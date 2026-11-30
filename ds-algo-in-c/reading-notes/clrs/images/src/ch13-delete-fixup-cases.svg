@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="650" viewBox="0 0 960 650">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .legend-box { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .psub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; fill: #475569; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .node-b { fill: #1e293b; stroke: #0f172a; stroke-width: 2; }
+      .node-r { fill: #dc2626; stroke: #991b1b; stroke-width: 2; }
+      .node-c { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+      .ring-2b { fill: none; stroke: #2563eb; stroke-width: 2.8; }
+      .ring-ok { fill: none; stroke: #16a34a; stroke-width: 2.5; }
+      .nt-w { font-family: 'DejaVu Sans', sans-serif; font-size: 12.5px; font-weight: 700; fill: #ffffff; text-anchor: middle; dominant-baseline: central; }
+      .nt-d { font-family: 'DejaVu Sans', sans-serif; font-size: 12.5px; font-weight: 700; fill: #92400e; text-anchor: middle; dominant-baseline: central; }
+      .arr { stroke: #2563eb; stroke-width: 2.2; fill: none; }
+      .lbl-b { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #1d4ed8; text-anchor: middle; }
+      .lbl-s { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #475569; text-anchor: middle; }
+      .lbl-g { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #15803d; }
+      .lbl-a { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #b45309; }
+      .foot { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #334155; }
+      .leg-t { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #334155; dominant-baseline: central; }
+      .bar { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; rx: 8; }
+      .bar-t { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12.5px; font-weight: 700; fill: #1e40af; text-anchor: middle; dominant-baseline: central; }
+    </style>
+    <marker id="arrow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="650"/>
+  <text class="title" x="30" y="34">CLRS RB-DELETE-FIXUP 四大修復案例（Fig. 13.7，當 x 為左子節點）</text>
+  <text class="sub" x="30" y="56">刪除黑節點後由 x 承接「額外一黑（+B）」維持性質 5；透過四案例將額外一黑上推或經由最多 3 次旋轉消解</text>
+
+  <!-- Legend Bar -->
+  <rect class="legend-box" x="30" y="68" width="900" height="32"/>
+  <circle class="node-b" cx="56" cy="84" r="9"/><text class="leg-t" x="72" y="84">黑節點</text>
+  <circle class="node-r" cx="144" cy="84" r="9"/><text class="leg-t" x="160" y="84">紅節點</text>
+  <circle class="node-c" cx="232" cy="84" r="9"/><text class="nt-d" x="232" y="84" font-size="10">c</text><text class="leg-t" x="248" y="84">任意色 c / c'（紅或黑）</text>
+  <circle class="ring-2b" cx="424" cy="84" r="12"/><circle class="node-b" cx="424" cy="84" r="8.5"/><text class="leg-t" x="444" y="84">雙黑／帶額外一黑（x 指標所在）</text>
+  <circle class="ring-ok" cx="688" cy="84" r="11.5"/><circle class="node-b" cx="688" cy="84" r="8.5"/><text class="leg-t" x="707" y="84">已消解額外一黑（恢復單黑）</text>
+
+  <!-- ==================== CASE 1 (TOP-LEFT) ==================== -->
+  <rect class="panel" x="30" y="112" width="442" height="222"/>
+  <text class="pt" x="46" y="135">Case 1：兄弟 w 為紅</text>
+  <text class="psub" x="46" y="153">互換 w, p 顏色並左旋 p → 使 x 換得黑兄弟（轉入 Case 2 / 3 / 4）</text>
+
+  <!-- Before -->
+  <line class="edge" x1="116" y1="184" x2="78" y2="230"/>
+  <line class="edge" x1="116" y1="184" x2="154" y2="230"/>
+  <line class="edge" x1="154" y1="230" x2="128" y2="278"/>
+  <line class="edge" x1="154" y1="230" x2="180" y2="278"/>
+
+  <circle class="node-b" cx="116" cy="184" r="14"/><text class="nt-w" x="116" y="184">p</text>
+  <circle class="ring-2b" cx="78" cy="230" r="18"/><circle class="node-b" cx="78" cy="230" r="14"/><text class="nt-w" x="78" y="230">x</text>
+  <circle class="node-r" cx="154" cy="230" r="14"/><text class="nt-w" x="154" y="230">w</text>
+  <circle class="node-b" cx="128" cy="278" r="13"/><text class="nt-w" x="128" y="278">L</text>
+  <circle class="node-b" cx="180" cy="278" r="13"/><text class="nt-w" x="180" y="278">R</text>
+
+  <!-- Arrow -->
+  <line class="arr" x1="202" y1="230" x2="266" y2="230" marker-end="url(#arrow-b)"/>
+  <text class="lbl-b" x="234" y="206">w→黑, p→紅</text>
+  <text class="lbl-b" x="234" y="221">LEFT-ROT(p)</text>
+  <text class="lbl-s" x="234" y="248">1 次旋轉</text>
+
+  <!-- After -->
+  <line class="edge" x1="376" y1="184" x2="332" y2="230"/>
+  <line class="edge" x1="376" y1="184" x2="420" y2="230"/>
+  <line class="edge" x1="332" y1="230" x2="300" y2="278"/>
+  <line class="edge" x1="332" y1="230" x2="364" y2="278"/>
+
+  <circle class="node-b" cx="376" cy="184" r="14"/><text class="nt-w" x="376" y="184">w</text>
+  <circle class="node-r" cx="332" cy="230" r="14"/><text class="nt-w" x="332" y="230">p</text>
+  <circle class="node-b" cx="420" cy="230" r="13"/><text class="nt-w" x="420" y="230">R</text>
+  <circle class="ring-2b" cx="300" cy="278" r="17.5"/><circle class="node-b" cx="300" cy="278" r="13.5"/><text class="nt-w" x="300" y="278">x</text>
+  <circle class="node-b" cx="364" cy="278" r="13"/><text class="nt-w" x="364" y="278">L</text>
+  <text class="lbl-b" x="404" y="282">← 新 w</text>
+
+  <text class="foot" x="46" y="320">轉換：Case 1 → Case 2 / 3 / 4（若進 Case 2，因 p 為紅將立即終止）</text>
+
+  <!-- ==================== CASE 2 (TOP-RIGHT) ==================== -->
+  <rect class="panel" x="488" y="112" width="442" height="222"/>
+  <text class="pt" x="504" y="135">Case 2：兄弟 w 為黑，且 w 兩子皆黑</text>
+  <text class="psub" x="504" y="153">x 與 w 各抽走一黑（w 變紅），將額外一黑上推至父節點 p</text>
+
+  <!-- Before -->
+  <line class="edge" x1="574" y1="184" x2="536" y2="230"/>
+  <line class="edge" x1="574" y1="184" x2="612" y2="230"/>
+  <line class="edge" x1="612" y1="230" x2="586" y2="278"/>
+  <line class="edge" x1="612" y1="230" x2="638" y2="278"/>
+
+  <circle class="node-c" cx="574" cy="184" r="14"/><text class="nt-d" x="574" y="184">c</text>
+  <text class="lbl-s" x="551" y="184">p</text>
+  <circle class="ring-2b" cx="536" cy="230" r="18"/><circle class="node-b" cx="536" cy="230" r="14"/><text class="nt-w" x="536" y="230">x</text>
+  <circle class="node-b" cx="612" cy="230" r="14"/><text class="nt-w" x="612" y="230">w</text>
+  <circle class="node-b" cx="586" cy="278" r="13"/><text class="nt-w" x="586" y="278">L</text>
+  <circle class="node-b" cx="638" cy="278" r="13"/><text class="nt-w" x="638" y="278">R</text>
+
+  <!-- Arrow -->
+  <line class="arr" x1="660" y1="230" x2="724" y2="230" marker-end="url(#arrow-b)"/>
+  <text class="lbl-b" x="692" y="206">w → 紅</text>
+  <text class="lbl-b" x="692" y="221">x ← p</text>
+  <text class="lbl-s" x="692" y="248">0 次旋轉</text>
+
+  <!-- After -->
+  <line class="edge" x1="814" y1="184" x2="776" y2="230"/>
+  <line class="edge" x1="814" y1="184" x2="852" y2="230"/>
+  <line class="edge" x1="852" y1="230" x2="826" y2="278"/>
+  <line class="edge" x1="852" y1="230" x2="878" y2="278"/>
+
+  <circle class="ring-2b" cx="814" cy="184" r="18"/><circle class="node-c" cx="814" cy="184" r="14"/><text class="nt-d" x="814" y="184">c</text>
+  <text class="lbl-b" x="862" y="188">← 新 x</text>
+  <circle class="ring-ok" cx="776" cy="230" r="17"/><circle class="node-b" cx="776" cy="230" r="13.5"/><text class="nt-w" x="776" y="230">x'</text>
+  <circle class="node-r" cx="852" cy="230" r="14"/><text class="nt-w" x="852" y="230">w</text>
+  <circle class="node-b" cx="826" cy="278" r="13"/><text class="nt-w" x="826" y="278">L</text>
+  <circle class="node-b" cx="878" cy="278" r="13"/><text class="nt-w" x="878" y="278">R</text>
+
+  <text class="lbl-a" x="504" y="320">唯一迴圈分支：c=紅 → 跳出塗黑結束；c=黑 → 雙黑續往上推 O(lg n)</text>
+
+  <!-- ==================== CASE 3 (BOTTOM-LEFT) ==================== -->
+  <rect class="panel" x="30" y="348" width="442" height="222"/>
+  <text class="pt" x="46" y="371">Case 3：w 黑、近姪 L 紅、遠姪 R 黑</text>
+  <text class="psub" x="46" y="389">互換 w 與左子 L 顏色並右旋 w → 轉成遠姪為紅的 Case 4</text>
+
+  <!-- Before -->
+  <line class="edge" x1="116" y1="420" x2="78" y2="466"/>
+  <line class="edge" x1="116" y1="420" x2="154" y2="466"/>
+  <line class="edge" x1="154" y1="466" x2="128" y2="514"/>
+  <line class="edge" x1="154" y1="466" x2="180" y2="514"/>
+
+  <circle class="node-c" cx="116" cy="420" r="14"/><text class="nt-d" x="116" y="420">c</text>
+  <text class="lbl-s" x="93" y="420">p</text>
+  <circle class="ring-2b" cx="78" cy="466" r="18"/><circle class="node-b" cx="78" cy="466" r="14"/><text class="nt-w" x="78" y="466">x</text>
+  <circle class="node-b" cx="154" cy="466" r="14"/><text class="nt-w" x="154" y="466">w</text>
+  <circle class="node-r" cx="128" cy="514" r="13"/><text class="nt-w" x="128" y="514">L</text>
+  <circle class="node-b" cx="180" cy="514" r="13"/><text class="nt-w" x="180" y="514">R</text>
+
+  <!-- Arrow -->
+  <line class="arr" x1="202" y1="466" x2="266" y2="466" marker-end="url(#arrow-b)"/>
+  <text class="lbl-b" x="234" y="442">L→黑, w→紅</text>
+  <text class="lbl-b" x="234" y="457">RIGHT-ROT(w)</text>
+  <text class="lbl-s" x="234" y="484">1 次旋轉</text>
+
+  <!-- After -->
+  <line class="edge" x1="346" y1="420" x2="306" y2="466"/>
+  <line class="edge" x1="346" y1="420" x2="386" y2="466"/>
+  <line class="edge" x1="386" y1="466" x2="416" y2="514"/>
+
+  <circle class="node-c" cx="346" cy="420" r="14"/><text class="nt-d" x="346" y="420">c</text>
+  <text class="lbl-s" x="323" y="420">p</text>
+  <circle class="ring-2b" cx="306" cy="466" r="18"/><circle class="node-b" cx="306" cy="466" r="14"/><text class="nt-w" x="306" y="466">x</text>
+  <circle class="node-b" cx="386" cy="466" r="14"/><text class="nt-w" x="386" y="466">L</text>
+  <text class="lbl-b" x="427" y="470">← 新 w</text>
+  <circle class="node-r" cx="416" cy="514" r="13"/><text class="nt-w" x="416" y="514">w</text>
+
+  <text class="foot" x="46" y="556">轉換：Case 3 必直落 Case 4（新兄弟 L 為黑，其右子 w 為紅）</text>
+
+  <!-- ==================== CASE 4 (BOTTOM-RIGHT) ==================== -->
+  <rect class="panel" x="488" y="348" width="442" height="222"/>
+  <text class="pt" x="504" y="371">Case 4：w 黑、遠姪 R 紅（終結案例）</text>
+  <text class="psub" x="504" y="389">w 繼承 p 原色 c、p 與 R 塗黑並左旋 p → 額外一黑消解</text>
+
+  <!-- Before -->
+  <line class="edge" x1="574" y1="420" x2="536" y2="466"/>
+  <line class="edge" x1="574" y1="420" x2="612" y2="466"/>
+  <line class="edge" x1="612" y1="466" x2="586" y2="514"/>
+  <line class="edge" x1="612" y1="466" x2="638" y2="514"/>
+
+  <circle class="node-c" cx="574" cy="420" r="14"/><text class="nt-d" x="574" y="420">c</text>
+  <text class="lbl-s" x="551" y="420">p</text>
+  <circle class="ring-2b" cx="536" cy="466" r="18"/><circle class="node-b" cx="536" cy="466" r="14"/><text class="nt-w" x="536" y="466">x</text>
+  <circle class="node-b" cx="612" cy="466" r="14"/><text class="nt-w" x="612" y="466">w</text>
+  <circle class="node-c" cx="586" cy="514" r="13"/><text class="nt-d" x="586" y="514">c'</text>
+  <circle class="node-r" cx="638" cy="514" r="13"/><text class="nt-w" x="638" y="514">R</text>
+
+  <!-- Arrow -->
+  <line class="arr" x1="660" y1="466" x2="724" y2="466" marker-end="url(#arrow-b)"/>
+  <text class="lbl-b" x="692" y="442">w→c; p,R→黑</text>
+  <text class="lbl-b" x="692" y="457">LEFT-ROT(p)</text>
+  <text class="lbl-s" x="692" y="484">1 次旋轉</text>
+
+  <!-- After -->
+  <line class="edge" x1="836" y1="420" x2="792" y2="466"/>
+  <line class="edge" x1="836" y1="420" x2="880" y2="466"/>
+  <line class="edge" x1="792" y1="466" x2="762" y2="514"/>
+  <line class="edge" x1="792" y1="466" x2="822" y2="514"/>
+
+  <circle class="node-c" cx="836" cy="420" r="14"/><text class="nt-d" x="836" y="420">c</text>
+  <text class="lbl-s" x="860" y="420">w</text>
+  <circle class="node-b" cx="792" cy="466" r="14"/><text class="nt-w" x="792" y="466">p</text>
+  <circle class="node-b" cx="880" cy="466" r="13"/><text class="nt-w" x="880" y="466">R</text>
+  <circle class="ring-ok" cx="762" cy="514" r="17"/><circle class="node-b" cx="762" cy="514" r="13.5"/><text class="nt-w" x="762" y="514">x</text>
+  <circle class="node-c" cx="822" cy="514" r="13"/><text class="nt-d" x="822" y="514">c'</text>
+
+  <text class="lbl-g" x="504" y="556">終止：x 恢復單黑，令 x = T.root 跳出迴圈（第 44 行收尾 x.color = BLACK）</text>
+
+  <!-- ==================== BOTTOM SUMMARY BAR ==================== -->
+  <rect class="bar" x="30" y="584" width="900" height="42"/>
+  <text class="bar-t" x="480" y="605">狀態轉移與旋轉上界：Case 1 (1 旋) → Case 2 (0 旋，上推 O(lg n)) 或 Case 3 (1 旋) → Case 4 (1 旋，終止)　｜　全流程最多 3 次旋轉</text>
+</svg>

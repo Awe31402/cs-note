@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="516" viewBox="0 0 960 516">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .subbox { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #334155; }
+      .lbl-sm { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; fill: #334155; }
+      .lbl-b { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #1e293b; }
+      .lbl-blue { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #1d4ed8; }
+      .lbl-amber { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #b45309; }
+      .lbl-green { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #15803d; }
+      .code { font-family: 'DejaVu Sans Mono', monospace; font-size: 11.5px; fill: #0f172a; }
+      .code-sm { font-family: 'DejaVu Sans Mono', monospace; font-size: 10.5px; fill: #0f172a; }
+      .node-blue { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+      .node-amber { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+      .nt { font-family: 'DejaVu Sans', sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .pill-blue { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.4; rx: 6; }
+      .pill-green { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.4; rx: 6; }
+      .pill-amber { fill: #fef3c7; stroke: #d97706; stroke-width: 1.4; rx: 6; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect class="bg" x="0" y="0" width="960" height="516"/>
+  <text class="title" x="30" y="34">全點對最短路徑的兩種 DP 結構對照：邊數擴展 (23.1) vs. 中繼頂點擴展 (23.2)</text>
+  <text class="sub" x="30" y="56">同樣套用最優子結構（Lemma 22.1），但 DP 狀態定義不同，直接決定了 Θ(V³ lg V) 與 Θ(V³) 的差距</text>
+
+  <!-- ==================== LEFT PANEL: Section 23.1 ==================== -->
+  <rect class="panel" x="30" y="74" width="440" height="412"/>
+  <text class="pt" x="48" y="100">(a) 23.1 矩陣乘法視角：依「邊數上限 r」遞推</text>
+  <text class="lbl" x="48" y="120">狀態 l^(r)[i, j] = 從 i 到 j、最多含 r 條邊的最短路徑權重</text>
+
+  <!-- Path Decomposition Diagram (23.1) -->
+  <rect class="subbox" x="48" y="134" width="404" height="122"/>
+  <text class="lbl-b" x="62" y="154">拆分最後一條邊 (k, j)：窮舉 j 的所有可能前驅 k</text>
+
+  <!-- Curved dashed path i ~> k -->
+  <path d="M 102 204 Q 178 164 252 202" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arr-blue)"/>
+  <text class="lbl-blue" x="176" y="176" text-anchor="middle">p′（≤ r−1 條邊）</text>
+  <text class="code" x="176" y="224" text-anchor="middle">l^(r-1)[i, k]</text>
+
+  <!-- Solid amber edge k -> j -->
+  <line x1="286" y1="204" x2="386" y2="204" stroke="#d97706" stroke-width="2.4" marker-end="url(#arr-amber)"/>
+  <text class="lbl-amber" x="338" y="192" text-anchor="middle">最後 1 條邊</text>
+  <text class="code" x="338" y="224" text-anchor="middle">w[k, j]</text>
+
+  <!-- Nodes i, k, j -->
+  <circle class="node-blue" cx="84" cy="204" r="18"/><text class="nt" x="84" y="204">i</text>
+  <circle class="node-amber" cx="268" cy="204" r="18"/><text class="nt" x="268" y="204">k</text>
+  <circle class="node-blue" cx="406" cy="204" r="18"/><text class="nt" x="406" y="204">j</text>
+
+  <text class="code" x="62" y="248">l^(r)[i,j] = min_{1≤k≤n} { l^(r-1)[i,k] + w[k,j] }</text>
+
+  <!-- Repeated Squaring Progression -->
+  <rect class="subbox" x="48" y="268" width="404" height="108"/>
+  <text class="lbl-b" x="62" y="288">加速關鍵：結合律 + 重複平方（Repeated Squaring）</text>
+
+  <rect class="pill-blue" x="62" y="298" width="54" height="28"/>
+  <text class="code" x="89" y="316" text-anchor="middle">W^1</text>
+  <line x1="118" y1="312" x2="142" y2="312" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <rect class="pill-blue" x="146" y="298" width="54" height="28"/>
+  <text class="code" x="173" y="316" text-anchor="middle">W^2</text>
+  <line x1="202" y1="312" x2="226" y2="312" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <rect class="pill-blue" x="230" y="298" width="54" height="28"/>
+  <text class="code" x="257" y="316" text-anchor="middle">W^4</text>
+  <line x1="286" y1="312" x2="310" y2="312" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <text class="lbl-b" x="326" y="316" text-anchor="middle">…</text>
+  <line x1="338" y1="312" x2="358" y2="312" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <rect class="pill-green" x="362" y="298" width="76" height="28"/>
+  <text class="code" x="400" y="316" text-anchor="middle">L^(n-1)</text>
+
+  <text class="lbl-sm" x="62" y="348">每次乘積 Θ(V³)：SLOW-APSP 乘 (n−1) 次 → Θ(V⁴)</text>
+  <text class="lbl-sm" x="62" y="366">FASTER-APSP 重複平方 ⌈lg(n−1)⌉ 次 → Θ(V³ lg V)</text>
+
+  <!-- Tropical Semiring Note -->
+  <rect class="pill-amber" x="48" y="388" width="404" height="84"/>
+  <text class="lbl-amber" x="62" y="408">與矩陣乘法的代數同構（Tropical Semiring）</text>
+  <text class="lbl-sm" x="62" y="428">標準乘法 (+, ·) 單位元 (0, 1)  ↔  最短路 (min, +) 單位元 (∞, 0)</text>
+  <text class="lbl-sm" x="62" y="448">因無負環，r ≥ n−1 後矩陣不再變化：L^(r) = L^(n−1)</text>
+  <text class="lbl-sm" x="62" y="464">（故多乘到 2^⌈lg(n−1)⌉ 次冪仍精確等於 L^(n−1)）</text>
+
+  <!-- ==================== RIGHT PANEL: Section 23.2 ==================== -->
+  <rect class="panel" x="490" y="74" width="440" height="412"/>
+  <text class="pt" x="508" y="100">(b) 23.2 Floyd-Warshall：依「中繼頂點 {1..k}」遞推</text>
+  <text class="lbl" x="508" y="120">狀態 d^(k)[i, j] = 中繼頂點全取自 {1, …, k} 的最短路徑權重</text>
+
+  <!-- Optimal Substructure Diagram (Fig. 23.3) -->
+  <rect class="subbox" x="508" y="134" width="404" height="164"/>
+  <text class="lbl-b" x="522" y="154">CLRS Fig. 23.3：對第 k 個中繼頂點二分討論</text>
+
+  <!-- Case 1: Bypass k (top arc, green dashed) -->
+  <path d="M 558 214 Q 710 154 862 214" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr-green)"/>
+  <text class="lbl-green" x="710" y="176" text-anchor="middle">情形 1：不經 k → 中繼皆 ∈ {1..k−1}（權重 d^(k-1)[i, j]）</text>
+
+  <!-- Case 2: Through k (lower two arcs, blue & amber) -->
+  <path d="M 562 232 Q 628 260 692 234" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-blue)"/>
+  <path d="M 728 234 Q 792 260 858 232" fill="none" stroke="#d97706" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-amber)"/>
+
+  <!-- Nodes i, k, j -->
+  <circle class="node-blue" cx="546" cy="228" r="18"/><text class="nt" x="546" y="228">i</text>
+  <circle class="node-amber" cx="710" cy="228" r="18"/><text class="nt" x="710" y="228">k</text>
+  <circle class="node-blue" cx="874" cy="228" r="18"/><text class="nt" x="874" y="228">j</text>
+
+  <text class="lbl-blue" x="628" y="264" text-anchor="middle">p₁ ∈ {1..k−1}</text>
+  <text class="lbl-amber" x="792" y="264" text-anchor="middle">p₂ ∈ {1..k−1}</text>
+  <text class="code-sm" x="520" y="288">d^(k)[i,j] = min(d^(k-1)[i,j], d^(k-1)[i,k] + d^(k-1)[k,j])</text>
+
+  <!-- Complexity & In-place Box -->
+  <rect class="subbox" x="508" y="310" width="404" height="80"/>
+  <text class="lbl-b" x="522" y="330">為什麼從 Θ(V³ lg V) 降到 Θ(V³)？</text>
+  <text class="lbl-sm" x="522" y="352">每個階段 k 對每對 (i, j) 只需 O(1) 次比較（不需再掃一層內迴圈），</text>
+  <text class="lbl-sm" x="522" y="372">共 n 階段 × n² 對點 = Θ(V³)；原地覆寫 FLOYD-WARSHALL′ 空間 Θ(V²)</text>
+
+  <!-- Transitive Closure Parallel Box -->
+  <rect class="pill-green" x="508" y="402" width="404" height="70"/>
+  <text class="lbl-green" x="522" y="422">一魚兩吃：換成布林運算即為遞移閉包（Transitive Closure）</text>
+  <text class="code-sm" x="522" y="446">t^(k)[i,j] = t^(k-1)[i,j] ∨ (t^(k-1)[i,k] ∧ t^(k-1)[k,j])</text>
+  <text class="lbl-sm" x="522" y="464">同為 Θ(V³)，實務可藉位元運算加速並省下 word-size 倍空間</text>
+
+  <!-- Footer legend -->
+  <text class="lbl" x="30" y="504" fill="#64748b">註：兩者皆允許負權邊、皆假設輸入圖無負權環；皆以鄰接矩陣 W 作為輸入，且常數因子極小。</text>
+</svg>

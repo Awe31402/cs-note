@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #334155; }
+      .edge { stroke: #64748b; stroke-width: 2; fill: none; }
+      .dbl { stroke: #2563eb; stroke-width: 2; fill: none; }
+      .cut { stroke: #dc2626; stroke-width: 2.2; stroke-dasharray: 5,3; fill: none; }
+      .node { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+      .min-node { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.5; }
+      .marked { fill: #fef3c7; stroke: #d97706; stroke-width: 2.5; }
+      .cut-node { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.5; }
+      .nt { font-family: 'DejaVu Sans', sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .tag { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #16a34a; }
+      .tag-r { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #dc2626; }
+      .tag-o { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #b45309; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="430"/>
+  <text class="title" x="30" y="34">Fibonacci Heap 結構與 Cascading Cut（級聯剪枝）機制</text>
+  <text class="sub" x="30" y="56">核心哲學：環狀雙向根串列 + 延遲合併（Insert / Union 皆 O(1)）；降鍵破壞堆性質時剪回根串列並觸發 mark 檢查</text>
+
+  <!-- Left Panel: Circular Doubly Linked Root List -->
+  <rect class="panel" x="30" y="76" width="445" height="328"/>
+  <text class="pt" x="48" y="104">1. 環狀雙向根串列與 min[H] 指標</text>
+
+  <!-- wrap-around circular arc routed cleanly above min[H] label -->
+  <path class="dbl" d="M 420 168 C 420 108, 100 108, 100 168" stroke-dasharray="4,3" marker-end="url(#arr-b)"/>
+
+  <!-- min[H] pointer tucked cleanly below the arc -->
+  <rect x="160" y="130" width="120" height="20" rx="4" fill="#dcfce7"/>
+  <text class="tag" x="220" y="144" text-anchor="middle">min[H]（O(1)）</text>
+  <line x1="220" y1="150" x2="220" y2="165" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arr-b)"/>
+
+  <!-- Doubly linked arrows between roots: 36(100,186), 4(220,186), 18(330,186), 24(420,186) -->
+  <line class="dbl" x1="120" y1="186" x2="198" y2="186" marker-start="url(#arr-b)" marker-end="url(#arr-b)"/>
+  <line class="dbl" x1="242" y1="186" x2="308" y2="186" marker-start="url(#arr-b)" marker-end="url(#arr-b)"/>
+  <line class="dbl" x1="352" y1="186" x2="398" y2="186" marker-start="url(#arr-b)" marker-end="url(#arr-b)"/>
+
+  <!-- Subtree edges -->
+  <line class="edge" x1="220" y1="206" x2="178" y2="256"/>
+  <line class="edge" x1="220" y1="206" x2="220" y2="256"/>
+  <line class="edge" x1="220" y1="206" x2="262" y2="256"/>
+  <line class="edge" x1="178" y1="274" x2="178" y2="318"/>
+  <line class="edge" x1="330" y1="206" x2="330" y2="256"/>
+  <line class="edge" x1="420" y1="206" x2="420" y2="256"/>
+
+  <!-- Root nodes -->
+  <circle class="node" cx="100" cy="186" r="18"/><text class="nt" x="100" y="186">36</text>
+  <circle class="min-node" cx="220" cy="186" r="18"/><text class="nt" x="220" y="186">4</text>
+  <circle class="node" cx="330" cy="186" r="18"/><text class="nt" x="330" y="186">18</text>
+  <circle class="node" cx="420" cy="186" r="18"/><text class="nt" x="420" y="186">24</text>
+
+  <!-- Child nodes -->
+  <circle class="node" cx="178" cy="264" r="15"/><text class="nt" x="178" y="264">19</text>
+  <circle class="node" cx="220" cy="264" r="15"/><text class="nt" x="220" y="264">54</text>
+  <circle class="node" cx="262" cy="264" r="15"/><text class="nt" x="262" y="264">36</text>
+  <circle class="node" cx="178" cy="322" r="15"/><text class="nt" x="178" y="322">33</text>
+  <circle class="node" cx="330" cy="264" r="15"/><text class="nt" x="330" y="264">27</text>
+  <circle class="node" cx="420" cy="264" r="15"/><text class="nt" x="420" y="264">44</text>
+
+  <text class="txt" x="48" y="366">• 根與子節點各自串成環狀雙向串列 → 拆節點與合併皆 O(1)</text>
+  <text class="txt" x="48" y="388">• Insert / Union 只直接塞入根串列，拖到 Extract-Min 才 Consolidate</text>
+
+  <!-- Right Panel: Decrease-Val & Cascading Cut -->
+  <rect class="panel" x="495" y="76" width="435" height="328"/>
+  <text class="pt" x="513" y="104">2. Decrease-Val 與 Cascading-Cut（mark 機制）</text>
+
+  <!-- Root list banner -->
+  <rect x="515" y="122" width="395" height="34" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text class="txt" x="712" y="143" text-anchor="middle" fill="#1d4ed8" font-weight="700">Root List（剪下的節點直接升級為根，mark 重設為 FALSE）</text>
+
+  <!-- Tree showing cascading cut: Root 17 -> Marked Parent 24 -> Marked Parent 27 -> Cut Child 39->9 -->
+  <line class="edge" x1="560" y1="186" x2="560" y2="232"/>
+  <line class="cut" x1="560" y1="252" x2="560" y2="294"/>
+  <line class="cut" x1="560" y1="314" x2="560" y2="356"/>
+
+  <circle class="node" cx="560" cy="186" r="16"/><text class="nt" x="560" y="186">17</text>
+  <circle class="marked" cx="560" cy="242" r="16"/><text class="nt" x="560" y="242">24</text>
+  <circle class="marked" cx="560" cy="304" r="16"/><text class="nt" x="560" y="304">27</text>
+  <circle class="cut-node" cx="560" cy="366" r="16"/><text class="nt" x="560" y="366">9</text>
+
+  <!-- Cut arrows flying up to root list -->
+  <path class="cut" d="M 576 366 C 640 366, 660 220, 660 160" marker-end="url(#arr-r)"/>
+  <path class="cut" d="M 576 304 C 620 304, 634 220, 634 160" marker-end="url(#arr-r)"/>
+  <path class="cut" d="M 576 242 C 602 242, 608 200, 608 160" marker-end="url(#arr-r)"/>
+
+  <!-- Annotations on right side -->
+  <text class="tag-r" x="684" y="200">① 39 降鍵為 9（&lt; 父 27）</text>
+  <text class="txt" x="696" y="218">Cut(9, 27) → 9 移到根串列</text>
+
+  <text class="tag-o" x="684" y="252">② 檢查父節點 27（mark=TRUE）</text>
+  <text class="txt" x="696" y="270">已失第二子 → Cascading-Cut！</text>
+  <text class="txt" x="696" y="286">把 27 剪成根，往父節點 24 遞迴</text>
+
+  <text class="tag-o" x="684" y="318">③ 檢查 24（mark=TRUE）</text>
+  <text class="txt" x="696" y="336">同樣剪成根，直到遇根 17 或</text>
+  <text class="txt" x="696" y="352">未標記節點（設 mark=TRUE 停）</text>
+
+  <!-- Legend pill -->
+  <circle class="marked" cx="526" cy="390" r="6"/>
+  <text class="txt" x="538" y="394">mark=TRUE（已失 1 子）</text>
+  <circle class="cut-node" cx="700" cy="390" r="6"/>
+  <text class="txt" x="712" y="394">觸發降鍵與剪枝</text>
+</svg>

@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="475" viewBox="0 0 960 475">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #334155; }
+      .txt-sm { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11px; fill: #475569; }
+      .txt-bold { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 11.5px; fill: #0f172a; }
+      .mono-sm { font-family: 'DejaVu Sans Mono', monospace; font-size: 10.5px; fill: #334155; }
+      .box-blue { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.8; rx: 8; }
+      .box-green { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.8; rx: 8; }
+      .box-amber { fill: #fef3c7; stroke: #d97706; stroke-width: 1.8; rx: 8; }
+      .box-inset { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.3; rx: 8; }
+      .stage-bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 4,3; rx: 6; }
+      .wire { stroke: #94a3b8; stroke-width: 1.5; fill: none; }
+      .bf-line { stroke: #2563eb; stroke-width: 1.8; fill: none; }
+      .bf-line-2 { stroke: #d97706; stroke-width: 1.8; fill: none; }
+      .bf-line-3 { stroke: #16a34a; stroke-width: 1.8; fill: none; }
+      .dot-blue { fill: #2563eb; }
+      .dot-amber { fill: #d97706; }
+      .dot-green { fill: #16a34a; }
+      .tw { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; font-weight: 700; text-anchor: middle; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect class="bg" x="0" y="0" width="960" height="475"/>
+
+  <!-- Main Header -->
+  <text class="title" x="30" y="34">FFT 多項式快速乘法流程與平行蝶形電路（Fig. 30.1, 30.3, 30.6）</text>
+  <text class="sub" x="30" y="56">左：透過複數單位根在係數與點值間 Θ(n lg n) 往返；右：位元反轉置換 + lg n 層平行蝶形電路（n = 8）</text>
+
+  <!-- ==================== LEFT PANEL ==================== -->
+  <rect class="panel" x="30" y="74" width="372" height="372"/>
+  <text class="pt" x="48" y="98">(a) 多項式乘法轉換迴路（Fig. 30.1）</text>
+
+  <!-- Top Left Box: Coefficient A, B -->
+  <rect class="box-blue" x="46" y="114" width="132" height="52"/>
+  <text class="txt-bold" x="112" y="135" text-anchor="middle" fill="#1d4ed8">係數表示 (補零 2n)</text>
+  <text class="mono" x="112" y="155" text-anchor="middle">a, b ∈ ℂ²ⁿ</text>
+
+  <!-- Direct slow arrow -->
+  <line x1="178" y1="140" x2="246" y2="140" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <text class="txt-sm" x="213" y="128" text-anchor="middle" fill="#dc2626" font-weight="700">直接卷積</text>
+  <text class="mono-sm" x="213" y="156" text-anchor="middle" fill="#dc2626" font-weight="700">Θ(n²)</text>
+
+  <!-- Top Right Box: Coefficient C -->
+  <rect class="box-green" x="252" y="114" width="132" height="52"/>
+  <text class="txt-bold" x="318" y="135" text-anchor="middle" fill="#15803d">乘積係數表示</text>
+  <text class="mono" x="318" y="155" text-anchor="middle">c = a ⊗ b</text>
+
+  <!-- Vertical Left Arrow: FFT Evaluate -->
+  <line x1="112" y1="166" x2="112" y2="242" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <rect x="48" y="185" width="128" height="36" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text class="txt-sm" x="112" y="200" text-anchor="middle" fill="#1d4ed8" font-weight="700">FFT 求值 (ω₂ₙ)</text>
+  <text class="mono-sm" x="112" y="215" text-anchor="middle" fill="#1d4ed8">Θ(n lg n)</text>
+
+  <!-- Vertical Right Arrow: Inverse FFT Interpolate -->
+  <line x1="318" y1="246" x2="318" y2="170" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="250" y="185" width="136" height="36" rx="6" fill="#ffffff" stroke="#86efac" stroke-width="1.2"/>
+  <text class="txt-sm" x="318" y="200" text-anchor="middle" fill="#15803d" font-weight="700">逆 FFT 插值 (ω₂ₙ⁻¹/2n)</text>
+  <text class="mono-sm" x="318" y="215" text-anchor="middle" fill="#15803d">Θ(n lg n)</text>
+
+  <!-- Bottom Left Box: Point-value A, B -->
+  <rect class="box-amber" x="46" y="248" width="132" height="52"/>
+  <text class="txt-bold" x="112" y="269" text-anchor="middle" fill="#b45309">點值表示 (2n 點)</text>
+  <text class="mono" x="112" y="289" text-anchor="middle">DFT(a), DFT(b)</text>
+
+  <!-- Fast Pointwise Multiply Arrow -->
+  <line x1="178" y1="274" x2="246" y2="274" stroke="#d97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <text class="txt-sm" x="213" y="263" text-anchor="middle" fill="#b45309" font-weight="700">逐點相乘</text>
+  <text class="mono-sm" x="213" y="290" text-anchor="middle" fill="#b45309" font-weight="700">Θ(n)</text>
+
+  <!-- Bottom Right Box: Point-value C -->
+  <rect class="box-amber" x="252" y="248" width="132" height="52"/>
+  <text class="txt-bold" x="318" y="269" text-anchor="middle" fill="#b45309">乘積點值表示</text>
+  <text class="mono" x="318" y="289" text-anchor="middle">DFT(a) · DFT(b)</text>
+
+  <!-- Butterfly Inset Card -->
+  <rect class="box-inset" x="46" y="318" width="338" height="114"/>
+  <text class="txt-bold" x="60" y="338">基本元件：蝶形運算 Butterfly（Fig. 30.3）</text>
+
+  <!-- Mini Butterfly Diagram -->
+  <!-- Upper wire: y=368, Lower wire: y=410 -->
+  <text class="mono" x="62" y="372">u</text>
+  <text class="mono" x="62" y="414">v</text>
+  <line x1="76" y1="368" x2="178" y2="368" stroke="#64748b" stroke-width="1.6"/>
+  <line x1="76" y1="410" x2="178" y2="410" stroke="#64748b" stroke-width="1.6"/>
+  <!-- Cross diagonals -->
+  <line x1="138" y1="368" x2="178" y2="410" stroke="#2563eb" stroke-width="1.8"/>
+  <line x1="138" y1="410" x2="178" y2="368" stroke="#2563eb" stroke-width="1.8"/>
+  <!-- Twiddle multiply circle -->
+  <circle cx="108" cy="410" r="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text class="mono-sm" x="108" y="414" text-anchor="middle" fill="#b45309" font-weight="700">×ω</text>
+  <!-- Plus and minus circles -->
+  <circle cx="186" cy="368" r="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+  <text class="mono" x="186" y="372" text-anchor="middle" fill="#15803d" font-weight="700">+</text>
+  <circle cx="186" cy="410" r="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+  <text class="mono" x="186" y="414" text-anchor="middle" fill="#dc2626" font-weight="700">−</text>
+  <!-- Output stubs & labels -->
+  <line x1="196" y1="368" x2="212" y2="368" stroke="#64748b" stroke-width="1.6"/>
+  <line x1="196" y1="410" x2="212" y2="410" stroke="#64748b" stroke-width="1.6"/>
+  <text class="mono" x="218" y="372" fill="#15803d" font-weight="700">u + ωv</text>
+  <text class="mono" x="218" y="414" fill="#dc2626" font-weight="700">u − ωv</text>
+  <!-- Explanation right column -->
+  <text class="txt-sm" x="282" y="366" fill="#0f172a" font-weight="700">暫存 t = ω·v</text>
+  <text class="txt-sm" x="282" y="384">同時產出加減</text>
+  <text class="txt-sm" x="282" y="402">省去一次乘法</text>
+
+  <!-- ==================== RIGHT PANEL ==================== -->
+  <rect class="panel" x="418" y="74" width="512" height="372"/>
+  <text class="pt" x="436" y="98">(b) 8 點平行 FFT 電路：位元反轉 + 3 層蝶形（Fig. 30.6）</text>
+
+  <!-- Stage background boxes -->
+  <rect class="stage-bg" x="562" y="130" width="60" height="270"/>
+  <rect class="stage-bg" x="638" y="130" width="96" height="270"/>
+  <rect class="stage-bg" x="750" y="130" width="126" height="270"/>
+
+  <!-- Column headers -->
+  <text class="txt-sm" x="441" y="121" text-anchor="middle" font-weight="700">輸入</text>
+  <text class="txt-sm" x="490" y="121" text-anchor="middle" fill="#b45309" font-weight="700">位元反轉</text>
+  <text class="txt-sm" x="592" y="121" text-anchor="middle" fill="#1d4ed8" font-weight="700">Stage 1</text>
+  <text class="txt-sm" x="686" y="121" text-anchor="middle" fill="#b45309" font-weight="700">Stage 2</text>
+  <text class="txt-sm" x="813" y="121" text-anchor="middle" fill="#15803d" font-weight="700">Stage 3</text>
+  <text class="txt-sm" x="904" y="121" text-anchor="middle" fill="#15803d" font-weight="700">輸出</text>
+
+  <!-- 8 Horizontal Wires (y = 148, 182, 216, 250, 284, 318, 352, 386) -->
+  <!-- Input stubs -->
+  <line class="wire" x1="454" y1="148" x2="470" y2="148"/>
+  <line class="wire" x1="454" y1="182" x2="470" y2="182"/>
+  <line class="wire" x1="454" y1="216" x2="470" y2="216"/>
+  <line class="wire" x1="454" y1="250" x2="470" y2="250"/>
+  <line class="wire" x1="454" y1="284" x2="470" y2="284"/>
+  <line class="wire" x1="454" y1="318" x2="470" y2="318"/>
+  <line class="wire" x1="454" y1="352" x2="470" y2="352"/>
+  <line class="wire" x1="454" y1="386" x2="470" y2="386"/>
+
+  <!-- Main horizontal wires from bit-reverse box (510) to output (888) -->
+  <line class="wire" x1="510" y1="148" x2="888" y2="148"/>
+  <line class="wire" x1="510" y1="182" x2="888" y2="182"/>
+  <line class="wire" x1="510" y1="216" x2="888" y2="216"/>
+  <line class="wire" x1="510" y1="250" x2="888" y2="250"/>
+  <line class="wire" x1="510" y1="284" x2="888" y2="284"/>
+  <line class="wire" x1="510" y1="318" x2="888" y2="318"/>
+  <line class="wire" x1="510" y1="352" x2="888" y2="352"/>
+  <line class="wire" x1="510" y1="386" x2="888" y2="386"/>
+
+  <!-- Natural order input labels -->
+  <text class="mono" x="441" y="152" text-anchor="middle">a₀</text>
+  <text class="mono" x="441" y="186" text-anchor="middle">a₁</text>
+  <text class="mono" x="441" y="220" text-anchor="middle">a₂</text>
+  <text class="mono" x="441" y="254" text-anchor="middle">a₃</text>
+  <text class="mono" x="441" y="288" text-anchor="middle">a₄</text>
+  <text class="mono" x="441" y="322" text-anchor="middle">a₅</text>
+  <text class="mono" x="441" y="356" text-anchor="middle">a₆</text>
+  <text class="mono" x="441" y="390" text-anchor="middle">a₇</text>
+
+  <!-- Bit-Reversal Permutation Box -->
+  <rect class="box-amber" x="470" y="136" width="40" height="262"/>
+  <text class="txt-bold" x="490" y="232" text-anchor="middle" fill="#b45309">位元</text>
+  <text class="txt-bold" x="490" y="250" text-anchor="middle" fill="#b45309">反轉</text>
+  <text class="txt-bold" x="490" y="268" text-anchor="middle" fill="#b45309">置換</text>
+  <text class="mono-sm" x="490" y="290" text-anchor="middle" fill="#92400e">rev(k)</text>
+
+  <!-- Bit-reversed order labels right after box -->
+  <text class="mono-sm" x="536" y="143" text-anchor="middle" fill="#0f172a" font-weight="700">a₀(000)</text>
+  <text class="mono-sm" x="536" y="177" text-anchor="middle" fill="#0f172a" font-weight="700">a₄(100)</text>
+  <text class="mono-sm" x="536" y="211" text-anchor="middle" fill="#0f172a" font-weight="700">a₂(010)</text>
+  <text class="mono-sm" x="536" y="245" text-anchor="middle" fill="#0f172a" font-weight="700">a₆(110)</text>
+  <text class="mono-sm" x="536" y="279" text-anchor="middle" fill="#0f172a" font-weight="700">a₁(001)</text>
+  <text class="mono-sm" x="536" y="313" text-anchor="middle" fill="#0f172a" font-weight="700">a₅(101)</text>
+  <text class="mono-sm" x="536" y="347" text-anchor="middle" fill="#0f172a" font-weight="700">a₃(011)</text>
+  <text class="mono-sm" x="536" y="381" text-anchor="middle" fill="#0f172a" font-weight="700">a₇(111)</text>
+
+  <!-- ===== STAGE 1: m=2, 4 groups of 1 butterfly (x=576..608) ===== -->
+  <!-- Pair (0,1): y=148,182 -->
+  <line class="bf-line" x1="576" y1="148" x2="608" y2="182"/>
+  <line class="bf-line" x1="576" y1="182" x2="608" y2="148"/>
+  <circle class="dot-blue" cx="576" cy="148" r="3.2"/><circle class="dot-blue" cx="608" cy="148" r="3.2"/>
+  <circle class="dot-blue" cx="576" cy="182" r="3.2"/><circle class="dot-blue" cx="608" cy="182" r="3.2"/>
+  <text class="tw" x="592" y="143" fill="#1d4ed8">ω₂⁰</text>
+
+  <!-- Pair (2,3): y=216,250 -->
+  <line class="bf-line" x1="576" y1="216" x2="608" y2="250"/>
+  <line class="bf-line" x1="576" y1="250" x2="608" y2="216"/>
+  <circle class="dot-blue" cx="576" cy="216" r="3.2"/><circle class="dot-blue" cx="608" cy="216" r="3.2"/>
+  <circle class="dot-blue" cx="576" cy="250" r="3.2"/><circle class="dot-blue" cx="608" cy="250" r="3.2"/>
+  <text class="tw" x="592" y="211" fill="#1d4ed8">ω₂⁰</text>
+
+  <!-- Pair (4,5): y=284,318 -->
+  <line class="bf-line" x1="576" y1="284" x2="608" y2="318"/>
+  <line class="bf-line" x1="576" y1="318" x2="608" y2="284"/>
+  <circle class="dot-blue" cx="576" cy="284" r="3.2"/><circle class="dot-blue" cx="608" cy="284" r="3.2"/>
+  <circle class="dot-blue" cx="576" cy="318" r="3.2"/><circle class="dot-blue" cx="608" cy="318" r="3.2"/>
+  <text class="tw" x="592" y="279" fill="#1d4ed8">ω₂⁰</text>
+
+  <!-- Pair (6,7): y=352,386 -->
+  <line class="bf-line" x1="576" y1="352" x2="608" y2="386"/>
+  <line class="bf-line" x1="576" y1="386" x2="608" y2="352"/>
+  <circle class="dot-blue" cx="576" cy="352" r="3.2"/><circle class="dot-blue" cx="608" cy="352" r="3.2"/>
+  <circle class="dot-blue" cx="576" cy="386" r="3.2"/><circle class="dot-blue" cx="608" cy="386" r="3.2"/>
+  <text class="tw" x="592" y="347" fill="#1d4ed8">ω₂⁰</text>
+
+  <!-- ===== STAGE 2: m=4, 2 groups of 2 butterflies ===== -->
+  <!-- Col 2a (x=650..680): (0,2) and (4,6) with ω₄⁰ -->
+  <line class="bf-line-2" x1="650" y1="148" x2="680" y2="216"/>
+  <line class="bf-line-2" x1="650" y1="216" x2="680" y2="148"/>
+  <circle class="dot-amber" cx="650" cy="148" r="3.2"/><circle class="dot-amber" cx="680" cy="148" r="3.2"/>
+  <circle class="dot-amber" cx="650" cy="216" r="3.2"/><circle class="dot-amber" cx="680" cy="216" r="3.2"/>
+  <text class="tw" x="665" y="143" fill="#b45309">ω₄⁰</text>
+
+  <line class="bf-line-2" x1="650" y1="284" x2="680" y2="352"/>
+  <line class="bf-line-2" x1="650" y1="352" x2="680" y2="284"/>
+  <circle class="dot-amber" cx="650" cy="284" r="3.2"/><circle class="dot-amber" cx="680" cy="284" r="3.2"/>
+  <circle class="dot-amber" cx="650" cy="352" r="3.2"/><circle class="dot-amber" cx="680" cy="352" r="3.2"/>
+  <text class="tw" x="665" y="279" fill="#b45309">ω₄⁰</text>
+
+  <!-- Col 2b (x=692..722): (1,3) and (5,7) with ω₄¹ -->
+  <line class="bf-line-2" x1="692" y1="182" x2="722" y2="250"/>
+  <line class="bf-line-2" x1="692" y1="250" x2="722" y2="182"/>
+  <circle class="dot-amber" cx="692" cy="182" r="3.2"/><circle class="dot-amber" cx="722" cy="182" r="3.2"/>
+  <circle class="dot-amber" cx="692" cy="250" r="3.2"/><circle class="dot-amber" cx="722" cy="250" r="3.2"/>
+  <text class="tw" x="707" y="177" fill="#b45309">ω₄¹</text>
+
+  <line class="bf-line-2" x1="692" y1="318" x2="722" y2="386"/>
+  <line class="bf-line-2" x1="692" y1="386" x2="722" y2="318"/>
+  <circle class="dot-amber" cx="692" cy="318" r="3.2"/><circle class="dot-amber" cx="722" cy="318" r="3.2"/>
+  <circle class="dot-amber" cx="692" cy="386" r="3.2"/><circle class="dot-amber" cx="722" cy="386" r="3.2"/>
+  <text class="tw" x="707" y="313" fill="#b45309">ω₄¹</text>
+
+  <!-- ===== STAGE 3: m=8, 1 group of 4 butterflies ===== -->
+  <!-- (0,4): x=760..782, ω₈⁰ -->
+  <line class="bf-line-3" x1="760" y1="148" x2="782" y2="284"/>
+  <line class="bf-line-3" x1="760" y1="284" x2="782" y2="148"/>
+  <circle class="dot-green" cx="760" cy="148" r="3.2"/><circle class="dot-green" cx="782" cy="148" r="3.2"/>
+  <circle class="dot-green" cx="760" cy="284" r="3.2"/><circle class="dot-green" cx="782" cy="284" r="3.2"/>
+  <text class="tw" x="771" y="143" fill="#15803d">ω₈⁰</text>
+
+  <!-- (1,5): x=788..810, ω₈¹ -->
+  <line class="bf-line-3" x1="788" y1="182" x2="810" y2="318"/>
+  <line class="bf-line-3" x1="788" y1="318" x2="810" y2="182"/>
+  <circle class="dot-green" cx="788" cy="182" r="3.2"/><circle class="dot-green" cx="810" cy="182" r="3.2"/>
+  <circle class="dot-green" cx="788" cy="318" r="3.2"/><circle class="dot-green" cx="810" cy="318" r="3.2"/>
+  <text class="tw" x="799" y="177" fill="#15803d">ω₈¹</text>
+
+  <!-- (2,6): x=816..838, ω₈² -->
+  <line class="bf-line-3" x1="816" y1="216" x2="838" y2="352"/>
+  <line class="bf-line-3" x1="816" y1="352" x2="838" y2="216"/>
+  <circle class="dot-green" cx="816" cy="216" r="3.2"/><circle class="dot-green" cx="838" cy="216" r="3.2"/>
+  <circle class="dot-green" cx="816" cy="352" r="3.2"/><circle class="dot-green" cx="838" cy="352" r="3.2"/>
+  <text class="tw" x="827" y="211" fill="#15803d">ω₈²</text>
+
+  <!-- (3,7): x=844..866, ω₈³ -->
+  <line class="bf-line-3" x1="844" y1="250" x2="866" y2="386"/>
+  <line class="bf-line-3" x1="844" y1="386" x2="866" y2="250"/>
+  <circle class="dot-green" cx="844" cy="250" r="3.2"/><circle class="dot-green" cx="866" cy="250" r="3.2"/>
+  <circle class="dot-green" cx="844" cy="386" r="3.2"/><circle class="dot-green" cx="866" cy="386" r="3.2"/>
+  <text class="tw" x="855" y="245" fill="#15803d">ω₈³</text>
+
+  <!-- Output labels -->
+  <text class="mono" x="904" y="152" text-anchor="middle" fill="#15803d" font-weight="700">y₀</text>
+  <text class="mono" x="904" y="186" text-anchor="middle" fill="#15803d" font-weight="700">y₁</text>
+  <text class="mono" x="904" y="220" text-anchor="middle" fill="#15803d" font-weight="700">y₂</text>
+  <text class="mono" x="904" y="254" text-anchor="middle" fill="#15803d" font-weight="700">y₃</text>
+  <text class="mono" x="904" y="288" text-anchor="middle" fill="#15803d" font-weight="700">y₄</text>
+  <text class="mono" x="904" y="322" text-anchor="middle" fill="#15803d" font-weight="700">y₅</text>
+  <text class="mono" x="904" y="356" text-anchor="middle" fill="#15803d" font-weight="700">y₆</text>
+  <text class="mono" x="904" y="390" text-anchor="middle" fill="#15803d" font-weight="700">y₇</text>
+
+  <!-- Bottom note in right panel -->
+  <text class="txt-sm" x="674" y="424" text-anchor="middle">僅與圓點端點線互動（中穿線不受影響）｜深度 Θ(lg n) = 3 層，總計 Θ(n lg n) 蝶形</text>
+</svg>

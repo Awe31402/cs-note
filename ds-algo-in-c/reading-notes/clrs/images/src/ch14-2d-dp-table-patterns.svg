@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="492" viewBox="0 0 960 492">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .psub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #475569; }
+      .hdr { font-family: 'DejaVu Sans Mono', monospace; font-size: 11px; font-weight: 700; fill: #334155; text-anchor: middle; dominant-baseline: central; }
+      .cell { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.1; }
+      .cell-base { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.1; }
+      .cell-dep { fill: #fef3c7; stroke: #d97706; stroke-width: 1.6; }
+      .cell-target { fill: #2563eb; stroke: #1d4ed8; stroke-width: 1.8; }
+      .cell-ans { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.8; }
+      .cell-path { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.5; }
+      .cell-match { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.8; }
+      .cell-empty { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 0.8; stroke-dasharray: 3,3; }
+      .val { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; fill: #1e293b; text-anchor: middle; dominant-baseline: central; }
+      .valb { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .valw { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #ffffff; text-anchor: middle; dominant-baseline: central; }
+      .valg { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #15803d; text-anchor: middle; dominant-baseline: central; }
+      .txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; fill: #334155; }
+      .txtb { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+      .green-txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #15803d; }
+    </style>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="492"/>
+  <text class="title" x="30" y="34">兩種經典 2D DP 填表範式：區間型（2D/1D）vs. 雙前綴型（2D/0D）</text>
+  <text class="sub" x="30" y="56">依 Galil &amp; Park 分類：兩者表大小皆 O(n²)，差異在於每格依賴 O(n) 個切點（區間 DP）或 O(1) 個鄰格（LCS）</text>
+
+  <!-- ==================== LEFT PANEL: MATRIX CHAIN (2D/1D) ==================== -->
+  <rect class="panel" x="30" y="74" width="415" height="394"/>
+  <text class="pt" x="48" y="99">(a) 區間 DP（2D/1D）：Matrix-Chain m[i, j]</text>
+  <text class="psub" x="48" y="119">n = 6（Fig. 14.5），沿對角線由鏈長 l = 1 → 6 填表</text>
+
+  <!-- Headers -->
+  <text class="hdr" x="56" y="138">i \ j</text>
+  <text class="hdr" x="103" y="138">1</text>
+  <text class="hdr" x="157" y="138">2</text>
+  <text class="hdr" x="211" y="138">3</text>
+  <text class="hdr" x="265" y="138">4</text>
+  <text class="hdr" x="319" y="138">5</text>
+  <text class="hdr" x="373" y="138">6</text>
+
+  <text class="hdr" x="58" y="165">1</text>
+  <text class="hdr" x="58" y="199">2</text>
+  <text class="hdr" x="58" y="233">3</text>
+  <text class="hdr" x="58" y="267">4</text>
+  <text class="hdr" x="58" y="301">5</text>
+  <text class="hdr" x="58" y="335">6</text>
+
+  <!-- Layer 1: Empty & Normal & Base cells -->
+  <rect class="cell-empty" x="76" y="182" width="54" height="34"/>
+  <rect class="cell-empty" x="76" y="216" width="54" height="34"/>
+  <rect class="cell-empty" x="130" y="216" width="54" height="34"/>
+  <rect class="cell-empty" x="76" y="250" width="54" height="34"/>
+  <rect class="cell-empty" x="130" y="250" width="54" height="34"/>
+  <rect class="cell-empty" x="184" y="250" width="54" height="34"/>
+  <rect class="cell-empty" x="76" y="284" width="54" height="34"/>
+  <rect class="cell-empty" x="130" y="284" width="54" height="34"/>
+  <rect class="cell-empty" x="184" y="284" width="54" height="34"/>
+  <rect class="cell-empty" x="238" y="284" width="54" height="34"/>
+  <rect class="cell-empty" x="76" y="318" width="54" height="34"/>
+  <rect class="cell-empty" x="130" y="318" width="54" height="34"/>
+  <rect class="cell-empty" x="184" y="318" width="54" height="34"/>
+  <rect class="cell-empty" x="238" y="318" width="54" height="34"/>
+  <rect class="cell-empty" x="292" y="318" width="54" height="34"/>
+
+  <rect class="cell-base" x="76" y="148" width="54" height="34"/><text class="val" x="103" y="165">0</text>
+  <rect class="cell" x="130" y="148" width="54" height="34"/><text class="val" x="157" y="165">15750</text>
+  <rect class="cell" x="184" y="148" width="54" height="34"/><text class="val" x="211" y="165">7875</text>
+  <rect class="cell" x="238" y="148" width="54" height="34"/><text class="val" x="265" y="165">9375</text>
+  <rect class="cell" x="292" y="148" width="54" height="34"/><text class="val" x="319" y="165">11875</text>
+  <rect class="cell" x="346" y="182" width="54" height="34"/><text class="val" x="373" y="199">10500</text>
+  <rect class="cell-base" x="184" y="216" width="54" height="34"/><text class="val" x="211" y="233">0</text>
+  <rect class="cell" x="238" y="216" width="54" height="34"/><text class="val" x="265" y="233">750</text>
+  <rect class="cell" x="346" y="216" width="54" height="34"/><text class="val" x="373" y="233">5375</text>
+  <rect class="cell-base" x="238" y="250" width="54" height="34"/><text class="val" x="265" y="267">0</text>
+  <rect class="cell" x="346" y="250" width="54" height="34"/><text class="val" x="373" y="267">3500</text>
+  <rect class="cell" x="346" y="284" width="54" height="34"/><text class="val" x="373" y="301">5000</text>
+  <rect class="cell-base" x="346" y="318" width="54" height="34"/><text class="val" x="373" y="335">0</text>
+
+  <!-- Layer 2: Highlighted dependency, target, and final answer cells (crisp 4-sided borders) -->
+  <rect class="cell-dep" x="130" y="182" width="54" height="34"/><text class="valb" x="157" y="199">0</text>
+  <rect class="cell-dep" x="184" y="182" width="54" height="34"/><text class="valb" x="211" y="199">2625</text>
+  <rect class="cell-dep" x="238" y="182" width="54" height="34"/><text class="valb" x="265" y="199">4375</text>
+  <rect class="cell-dep" x="292" y="216" width="54" height="34"/><text class="valb" x="319" y="233">2500</text>
+  <rect class="cell-dep" x="292" y="250" width="54" height="34"/><text class="valb" x="319" y="267">1000</text>
+  <rect class="cell-dep" x="292" y="284" width="54" height="34"/><text class="valb" x="319" y="301">0</text>
+  <rect class="cell-target" x="292" y="182" width="54" height="34"/><text class="valw" x="319" y="199">7125</text>
+  <rect class="cell-ans" x="346" y="148" width="54" height="34"/><text class="valg" x="373" y="165">15125</text>
+
+  <!-- Diagonal fill order arrow in empty lower-left -->
+  <line x1="94" y1="338" x2="188" y2="278" stroke="#16a34a" stroke-width="2.4" marker-end="url(#arr-g)"/>
+  <text class="green-txt" x="86" y="268">填表方向</text>
+  <text class="txt" x="86" y="286">鏈長 l = 1 → 6</text>
+
+  <!-- Left Panel Summary Box -->
+  <rect x="46" y="366" width="383" height="88" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text class="txtb" x="58" y="386">算藍格 m[2,5] 需掃描所有切點 k ∈ {2, 3, 4}（黃格配對）：</text>
+  <text class="txt" x="58" y="405">• 配對 (m[2,k], m[k+1,5]) 位於同列左側與同欄下方</text>
+  <text class="txt" x="58" y="424">• Θ(n²) 子問題 × O(n) 切點 = Θ(n³)（Optimal BST 同型）</text>
+  <text class="green-txt" x="58" y="443">• 綠格 m[1,6] = 15,125 → ((A₁(A₂A₃))((A₄A₅)A₆))</text>
+
+  <!-- ==================== RIGHT PANEL: LCS (2D/0D) ==================== -->
+  <rect class="panel" x="460" y="74" width="470" height="394"/>
+  <text class="pt" x="478" y="99">(b) 雙前綴 DP（2D/0D）：LCS c[i, j] 與回溯（Fig. 14.8）</text>
+  <text class="psub" x="478" y="119">X = ABCBDAB，Y = BDCABA；逐列填表，每格僅看 3 鄰格</text>
+
+  <!-- Headers -->
+  <text class="hdr" x="503" y="134">i \ j</text>
+  <text class="hdr" x="557" y="134">0 ε</text>
+  <text class="hdr" x="611" y="134">1 B</text>
+  <text class="hdr" x="665" y="134">2 D</text>
+  <text class="hdr" x="719" y="134">3 C</text>
+  <text class="hdr" x="773" y="134">4 A</text>
+  <text class="hdr" x="827" y="134">5 B</text>
+  <text class="hdr" x="881" y="134">6 A</text>
+
+  <text class="hdr" x="503" y="157.5">0 ε</text>
+  <text class="hdr" x="503" y="184.5">1 A</text>
+  <text class="hdr" x="503" y="211.5">2 B</text>
+  <text class="hdr" x="503" y="238.5">3 C</text>
+  <text class="hdr" x="503" y="265.5">4 B</text>
+  <text class="hdr" x="503" y="292.5">5 D</text>
+  <text class="hdr" x="503" y="319.5">6 A</text>
+  <text class="hdr" x="503" y="346.5">7 B</text>
+
+  <!-- Layer 1: Base and Normal cells -->
+  <!-- Row 0 -->
+  <rect class="cell-base" x="530" y="144" width="54" height="27"/><text class="val" x="557" y="157.5">0</text>
+  <rect class="cell-base" x="584" y="144" width="54" height="27"/><text class="val" x="611" y="157.5">0</text>
+  <rect class="cell-base" x="638" y="144" width="54" height="27"/><text class="val" x="665" y="157.5">0</text>
+  <rect class="cell-base" x="692" y="144" width="54" height="27"/><text class="val" x="719" y="157.5">0</text>
+  <rect class="cell-base" x="746" y="144" width="54" height="27"/><text class="val" x="773" y="157.5">0</text>
+  <rect class="cell-base" x="800" y="144" width="54" height="27"/><text class="val" x="827" y="157.5">0</text>
+  <rect class="cell-base" x="854" y="144" width="54" height="27"/><text class="val" x="881" y="157.5">0</text>
+  <!-- Row 1 -->
+  <rect class="cell-base" x="530" y="171" width="54" height="27"/><text class="val" x="557" y="184.5">0</text>
+  <rect class="cell" x="584" y="171" width="54" height="27"/><text class="val" x="611" y="184.5">↑ 0</text>
+  <rect class="cell" x="638" y="171" width="54" height="27"/><text class="val" x="665" y="184.5">↑ 0</text>
+  <rect class="cell" x="692" y="171" width="54" height="27"/><text class="val" x="719" y="184.5">↑ 0</text>
+  <rect class="cell" x="746" y="171" width="54" height="27"/><text class="val" x="773" y="184.5">↖ 1</text>
+  <rect class="cell" x="800" y="171" width="54" height="27"/><text class="val" x="827" y="184.5">← 1</text>
+  <rect class="cell" x="854" y="171" width="54" height="27"/><text class="val" x="881" y="184.5">↖ 1</text>
+  <!-- Row 2 -->
+  <rect class="cell-base" x="530" y="198" width="54" height="27"/><text class="val" x="557" y="211.5">0</text>
+  <rect class="cell" x="692" y="198" width="54" height="27"/><text class="val" x="719" y="211.5">← 1</text>
+  <rect class="cell" x="746" y="198" width="54" height="27"/><text class="val" x="773" y="211.5">↑ 1</text>
+  <rect class="cell" x="800" y="198" width="54" height="27"/><text class="val" x="827" y="211.5">↖ 2</text>
+  <rect class="cell" x="854" y="198" width="54" height="27"/><text class="val" x="881" y="211.5">← 2</text>
+  <!-- Row 3 -->
+  <rect class="cell-base" x="530" y="225" width="54" height="27"/><text class="val" x="557" y="238.5">0</text>
+  <rect class="cell" x="584" y="225" width="54" height="27"/><text class="val" x="611" y="238.5">↑ 1</text>
+  <rect class="cell" x="638" y="225" width="54" height="27"/><text class="val" x="665" y="238.5">↑ 1</text>
+  <rect class="cell" x="800" y="225" width="54" height="27"/><text class="val" x="827" y="238.5">↑ 2</text>
+  <rect class="cell" x="854" y="225" width="54" height="27"/><text class="val" x="881" y="238.5">↑ 2</text>
+  <!-- Row 4 -->
+  <rect class="cell-base" x="530" y="252" width="54" height="27"/><text class="val" x="557" y="265.5">0</text>
+  <rect class="cell" x="584" y="252" width="54" height="27"/><text class="val" x="611" y="265.5">↖ 1</text>
+  <rect class="cell" x="638" y="252" width="54" height="27"/><text class="val" x="665" y="265.5">↑ 1</text>
+  <rect class="cell" x="692" y="252" width="54" height="27"/><text class="val" x="719" y="265.5">↑ 2</text>
+  <rect class="cell" x="746" y="252" width="54" height="27"/><text class="val" x="773" y="265.5">↑ 2</text>
+  <rect class="cell" x="854" y="252" width="54" height="27"/><text class="val" x="881" y="265.5">← 3</text>
+  <!-- Row 5 -->
+  <rect class="cell-base" x="530" y="279" width="54" height="27"/><text class="val" x="557" y="292.5">0</text>
+  <rect class="cell" x="584" y="279" width="54" height="27"/><text class="val" x="611" y="292.5">↑ 1</text>
+  <rect class="cell" x="638" y="279" width="54" height="27"/><text class="val" x="665" y="292.5">↖ 2</text>
+  <rect class="cell" x="692" y="279" width="54" height="27"/><text class="val" x="719" y="292.5">↑ 2</text>
+  <rect class="cell" x="746" y="279" width="54" height="27"/><text class="val" x="773" y="292.5">↑ 2</text>
+  <rect class="cell" x="854" y="279" width="54" height="27"/><text class="val" x="881" y="292.5">↑ 3</text>
+  <!-- Row 6 -->
+  <rect class="cell-base" x="530" y="306" width="54" height="27"/><text class="val" x="557" y="319.5">0</text>
+  <rect class="cell" x="584" y="306" width="54" height="27"/><text class="val" x="611" y="319.5">↑ 1</text>
+  <rect class="cell" x="638" y="306" width="54" height="27"/><text class="val" x="665" y="319.5">↑ 2</text>
+  <rect class="cell" x="692" y="306" width="54" height="27"/><text class="val" x="719" y="319.5">↑ 2</text>
+  <rect class="cell" x="746" y="306" width="54" height="27"/><text class="val" x="773" y="319.5">↖ 3</text>
+  <rect class="cell" x="800" y="306" width="54" height="27"/><text class="val" x="827" y="319.5">↑ 3</text>
+  <!-- Row 7 -->
+  <rect class="cell-base" x="530" y="333" width="54" height="27"/><text class="val" x="557" y="346.5">0</text>
+  <rect class="cell" x="584" y="333" width="54" height="27"/><text class="val" x="611" y="346.5">↖ 1</text>
+  <rect class="cell" x="638" y="333" width="54" height="27"/><text class="val" x="665" y="346.5">↑ 2</text>
+  <rect class="cell" x="692" y="333" width="54" height="27"/><text class="val" x="719" y="346.5">↑ 2</text>
+  <rect class="cell" x="746" y="333" width="54" height="27"/><text class="val" x="773" y="346.5">↑ 3</text>
+  <rect class="cell" x="800" y="333" width="54" height="27"/><text class="val" x="827" y="346.5">↖ 4</text>
+
+  <!-- Layer 2: Blue backtracking path cells -->
+  <rect class="cell-path" x="638" y="198" width="54" height="27"/><text class="valb" x="665" y="211.5">← 1</text>
+  <rect class="cell-path" x="746" y="225" width="54" height="27"/><text class="valb" x="773" y="238.5">← 2</text>
+  <rect class="cell-path" x="800" y="279" width="54" height="27"/><text class="valb" x="827" y="292.5">↑ 3</text>
+  <rect class="cell-path" x="854" y="333" width="54" height="27"/><text class="valb" x="881" y="346.5">↑ 4</text>
+
+  <!-- Layer 3: Green match (↖) cells on top so all 4 borders are crisp -->
+  <rect class="cell-match" x="584" y="198" width="54" height="27"/><text class="valg" x="611" y="211.5">↖ 1</text>
+  <rect class="cell-match" x="692" y="225" width="54" height="27"/><text class="valg" x="719" y="238.5">↖ 2</text>
+  <rect class="cell-match" x="800" y="252" width="54" height="27"/><text class="valg" x="827" y="265.5">↖ 3</text>
+  <rect class="cell-match" x="854" y="306" width="54" height="27"/><text class="valg" x="881" y="319.5">↖ 4</text>
+
+  <!-- Right Panel Summary Box -->
+  <rect x="478" y="366" width="434" height="88" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text class="txtb" x="490" y="386">每格僅看 (i-1,j-1)、(i-1,j)、(i,j-1) 共 O(1) 格 → 時間 Θ(mn)：</text>
+  <text class="green-txt" x="490" y="405">• 從 c[7,6]=4 沿藍/綠路徑回溯，遇 ↖（綠格）取字 → BCBA</text>
+  <text class="txt" x="490" y="424">• 省表技巧：不存 b 表也能 O(1) 從 c 反推方向（仍需 O(m+n) 回溯）</text>
+  <text class="txt" x="490" y="443">• 僅求長度時只需 2 列（甚至 min(m,n) + O(1)），但無法直接還原字串</text>
+</svg>

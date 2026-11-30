@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .st { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12.5px; font-weight: 700; fill: #1e293b; }
+      .txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; fill: #334155; }
+      .small { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 10.5px; fill: #64748b; }
+      .crit-txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 10.5px; font-weight: 700; fill: #dc2626; }
+      .code { font-family: 'DejaVu Sans Mono', monospace; font-size: 11.5px; fill: #0f172a; }
+      .code-blue { font-family: 'DejaVu Sans Mono', monospace; font-size: 11.5px; font-weight: 700; fill: #1d4ed8; }
+      .edge { stroke: #94a3b8; stroke-width: 1.8; fill: none; marker-end: url(#arrow-gray); }
+      .crit { stroke: #dc2626; stroke-width: 2.8; fill: none; marker-end: url(#arrow-red); }
+      .n-pre { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+      .n-mid { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+      .n-post { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
+      .n-base { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.8; }
+      .nt { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .lvl { font-family: 'DejaVu Sans Mono', monospace; font-size: 10.5px; font-weight: 700; fill: #dc2626; text-anchor: middle; }
+      .box-a { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.8; rx: 6; }
+      .box-b { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.8; rx: 6; }
+      .dot { fill: #475569; }
+    </style>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="480"/>
+  <text class="title" x="30" y="34">Fork-Join 平行追蹤 DAG 與 Work / Span 分析模型（對應 Fig. 26.2 &amp; 26.3）</text>
+  <text class="sub" x="30" y="56">每個圓代表一個執行緒段（strand，數字為參數 n）；總節點數＝Work (T₁)，紅色最長路徑＝Span / 關鍵路徑 (T∞)</text>
+
+  <!-- Left Panel: P-FIB(4) Trace DAG -->
+  <rect class="panel" x="30" y="72" width="560" height="378"/>
+  <text class="pt" x="46" y="96">(a) P-FIB(4) 執行追蹤 DAG（T₁ = 17 strands，T∞ = 8 strands）</text>
+
+  <!-- Legend Row -->
+  <circle class="n-pre" cx="56" cy="116" r="6"/><text class="small" x="67" y="120">spawn 前</text>
+  <circle class="n-mid" cx="132" cy="116" r="6"/><text class="small" x="143" y="120">呼叫待 sync</text>
+  <circle class="n-post" cx="222" cy="116" r="6"/><text class="small" x="233" y="120">sync 後返回</text>
+  <circle class="n-base" cx="314" cy="116" r="6"/><text class="small" x="325" y="120">基底 (n ≤ 1)</text>
+  <line x1="404" y1="116" x2="430" y2="116" stroke="#dc2626" stroke-width="2.8"/><text class="crit-txt" x="436" y="120">關鍵路徑 (Span)</text>
+
+  <!-- Subtle level guides for Critical Path steps 1..8 -->
+  <text class="lvl" x="52" y="152">1</text>
+  <text class="lvl" x="52" y="188">2</text>
+  <text class="lvl" x="52" y="224">3</text>
+  <text class="lvl" x="52" y="260">4</text>
+  <text class="lvl" x="52" y="296">5</text>
+  <text class="lvl" x="52" y="332">6</text>
+  <text class="lvl" x="52" y="368">7</text>
+  <text class="lvl" x="52" y="404">8</text>
+  <text class="crit-txt" x="52" y="422" text-anchor="middle">步</text>
+
+  <!-- Non-critical edges (drawn first so critical path stands out) -->
+  <!-- 4-pre(305,148) -> 4-mid(445,184) -->
+  <line class="edge" x1="317" y1="151" x2="431" y2="180"/>
+  <!-- 3-pre(200,184) -> 3-mid(280,220) -->
+  <line class="edge" x1="211" y1="189" x2="267" y2="214"/>
+  <!-- 4-mid(445,184) -> 2R-pre(445,220) -->
+  <line class="edge" x1="445" y1="196" x2="445" y2="206"/>
+  <!-- 2L-pre(140,220) -> 1a(95,256) -->
+  <line class="edge" x1="130" y1="228" x2="106" y2="247"/>
+  <!-- 3-mid(280,220) -> 1b(280,256) -->
+  <line class="edge" x1="280" y1="232" x2="280" y2="242"/>
+  <!-- 2R-pre(445,220) -> 1c(395,256) -->
+  <line class="edge" x1="435" y1="227" x2="407" y2="247"/>
+  <!-- 2R-pre(445,220) -> 2R-mid(495,256) -->
+  <line class="edge" x1="455" y1="227" x2="483" y2="247"/>
+  <!-- 2R-mid(495,256) -> 0b(495,292) -->
+  <line class="edge" x1="495" y1="268" x2="495" y2="278"/>
+  <!-- 1a(95,256) -> 2L-post(140,328) -->
+  <line class="edge" x1="102" y1="267" x2="132" y2="316"/>
+  <!-- 1c(395,256) -> 2R-post(445,328) -->
+  <line class="edge" x1="402" y1="267" x2="437" y2="316"/>
+  <!-- 0b(495,292) -> 2R-post(445,328) -->
+  <line class="edge" x1="485" y1="299" x2="457" y2="319"/>
+  <!-- 1b(280,256) -> 3-post(215,364) -->
+  <line class="edge" x1="273" y1="267" x2="222" y2="352"/>
+  <!-- 2R-post(445,328) -> 4-post(330,400) -->
+  <line class="edge" x1="434" y1="335" x2="342" y2="392"/>
+
+  <!-- Critical Path edges (7 edges across 8 strands) -->
+  <!-- 4-pre(305,148) -> 3-pre(200,184) -->
+  <line class="crit" x1="293" y1="152" x2="214" y2="179"/>
+  <!-- 3-pre(200,184) -> 2L-pre(140,220) -->
+  <line class="crit" x1="189" y1="191" x2="152" y2="213"/>
+  <!-- 2L-pre(140,220) -> 2L-mid(185,256) -->
+  <line class="crit" x1="150" y1="228" x2="174" y2="247"/>
+  <!-- 2L-mid(185,256) -> 0a(185,292) -->
+  <line class="crit" x1="185" y1="268" x2="185" y2="278"/>
+  <!-- 0a(185,292) -> 2L-post(140,328) -->
+  <line class="crit" x1="175" y1="300" x2="151" y2="319"/>
+  <!-- 2L-post(140,328) -> 3-post(215,364) -->
+  <line class="crit" x1="152" y1="334" x2="202" y2="358"/>
+  <!-- 3-post(215,364) -> 4-post(330,400) -->
+  <line class="crit" x1="227" y1="368" x2="316" y2="396"/>
+
+  <!-- Subtle edge role annotations -->
+  <text class="crit-txt" x="234" y="160">spawn</text>
+  <text class="small" x="382" y="160">續行</text>
+  <text class="small" x="454" y="205">call</text>
+  <text class="small" x="404" y="376">return / sync</text>
+
+  <!-- 17 Strand Nodes -->
+  <!-- Level 1 -->
+  <circle class="n-pre" cx="305" cy="148" r="12"/><text class="nt" x="305" y="148">4</text>
+  <!-- Level 2 -->
+  <circle class="n-pre" cx="200" cy="184" r="12"/><text class="nt" x="200" y="184">3</text>
+  <circle class="n-mid" cx="445" cy="184" r="12"/><text class="nt" x="445" y="184">4</text>
+  <!-- Level 3 -->
+  <circle class="n-pre" cx="140" cy="220" r="12"/><text class="nt" x="140" y="220">2</text>
+  <circle class="n-mid" cx="280" cy="220" r="12"/><text class="nt" x="280" y="220">3</text>
+  <circle class="n-pre" cx="445" cy="220" r="12"/><text class="nt" x="445" y="220">2</text>
+  <!-- Level 4 -->
+  <circle class="n-base" cx="95" cy="256" r="12"/><text class="nt" x="95" y="256">1</text>
+  <circle class="n-mid" cx="185" cy="256" r="12"/><text class="nt" x="185" y="256">2</text>
+  <circle class="n-base" cx="280" cy="256" r="12"/><text class="nt" x="280" y="256">1</text>
+  <circle class="n-base" cx="395" cy="256" r="12"/><text class="nt" x="395" y="256">1</text>
+  <circle class="n-mid" cx="495" cy="256" r="12"/><text class="nt" x="495" y="256">2</text>
+  <!-- Level 5 -->
+  <circle class="n-base" cx="185" cy="292" r="12"/><text class="nt" x="185" y="292">0</text>
+  <circle class="n-base" cx="495" cy="292" r="12"/><text class="nt" x="495" y="292">0</text>
+  <!-- Level 6 -->
+  <circle class="n-post" cx="140" cy="328" r="12"/><text class="nt" x="140" y="328">2</text>
+  <circle class="n-post" cx="445" cy="328" r="12"/><text class="nt" x="445" y="328">2</text>
+  <!-- Level 7 -->
+  <circle class="n-post" cx="215" cy="364" r="12"/><text class="nt" x="215" y="364">3</text>
+  <!-- Level 8 -->
+  <circle class="n-post" cx="330" cy="400" r="12"/><text class="nt" x="330" y="400">4</text>
+
+  <!-- Summary footer inside left panel -->
+  <text class="txt" x="315" y="438" text-anchor="middle" font-weight="700" fill="#1e293b">平行度 T₁ / T∞ = 17 / 8 = 2.125（即使核心無限多，加速比上限僅 2.125×）</text>
+
+  <!-- Right Panel: Series-Parallel Composition & Scheduler Bounds -->
+  <rect class="panel" x="606" y="72" width="324" height="378"/>
+  <text class="pt" x="622" y="96">(b) 串並聯組合法則與排程界線</text>
+
+  <!-- Card 1: Series Composition -->
+  <rect class="card" x="622" y="108" width="292" height="100"/>
+  <text class="st" x="636" y="128">串聯組合（Series Composition）</text>
+  <rect class="box-a" x="676" y="138" width="66" height="24"/><text class="nt" x="709" y="150">A</text>
+  <line class="edge" x1="742" y1="150" x2="788" y2="150"/>
+  <rect class="box-b" x="794" y="138" width="66" height="24"/><text class="nt" x="827" y="150">B</text>
+  <text class="code" x="636" y="180">Work: T₁(A∪B) = T₁(A) + T₁(B)</text>
+  <text class="code" x="636" y="198">Span: T∞(A∪B) = T∞(A) + T∞(B)</text>
+
+  <!-- Card 2: Parallel Composition -->
+  <rect class="card" x="622" y="216" width="292" height="120"/>
+  <text class="st" x="636" y="236">並聯組合（Parallel Composition）</text>
+  <!-- Fork & Join mini-diagram -->
+  <circle class="dot" cx="658" cy="267" r="4"/>
+  <circle class="dot" cx="878" cy="267" r="4"/>
+  <line class="edge" x1="662" y1="264" x2="720" y2="251"/>
+  <line class="edge" x1="662" y1="270" x2="720" y2="283"/>
+  <rect class="box-a" x="726" y="241" width="84" height="21"/><text class="nt" x="768" y="251.5">A</text>
+  <rect class="box-b" x="726" y="272" width="84" height="21"/><text class="nt" x="768" y="282.5">B</text>
+  <line class="edge" x1="810" y1="251" x2="870" y2="265"/>
+  <line class="edge" x1="810" y1="283" x2="870" y2="269"/>
+  <text class="code" x="636" y="309">Work: T₁(A∪B) = T₁(A) + T₁(B)</text>
+  <text class="code" x="636" y="326">Span: T∞(A∪B) = max(T∞(A), T∞(B))</text>
+
+  <!-- Card 3: Greedy Scheduler Theorem 26.1 -->
+  <rect class="card" x="622" y="344" width="292" height="94"/>
+  <text class="st" x="636" y="364">Greedy Scheduler 核心界線（Thm 26.1）</text>
+  <text class="code-blue" x="636" y="386">max(T₁/P, T∞) ≤ T_P ≤ T₁/P + T∞</text>
+  <text class="txt" x="636" y="407">• 永遠在最優排程的 2 倍以內（Cor. 26.2）</text>
+  <text class="txt" x="636" y="426">• 當 slackness T₁/(P·T∞) ≥ 10 → 近線性加速</text>
+</svg>

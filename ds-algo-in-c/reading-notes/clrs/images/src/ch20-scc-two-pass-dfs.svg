@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .scc-bg { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; stroke-dasharray: 5,3; rx: 12; }
+      .scc-lbl { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #1d4ed8; }
+      .node { fill: #ffffff; stroke: #2563eb; stroke-width: 2; }
+      .root2 { fill: #fef3c7; stroke: #d97706; stroke-width: 2.3; }
+      .vname { font-family: 'DejaVu Sans', sans-serif; font-size: 12.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .vtime { font-family: 'DejaVu Sans Mono', monospace; font-size: 9.8px; fill: #475569; text-anchor: middle; dominant-baseline: central; }
+      .edge { stroke: #64748b; stroke-width: 1.7; fill: none; }
+      .tree-e { stroke: #2563eb; stroke-width: 2.3; fill: none; }
+      .blocked-e { stroke: #dc2626; stroke-width: 1.7; stroke-dasharray: 4,3; fill: none; }
+      .dag-node { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; rx: 10; }
+      .dag-e { stroke: #16a34a; stroke-width: 2.2; fill: none; }
+      .txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #334155; }
+      .txt-b { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .code { font-family: 'DejaVu Sans Mono', monospace; font-size: 11.5px; font-weight: 700; fill: #0f172a; }
+    </style>
+    <marker id="ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/>
+    </marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="agrn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="520"/>
+  <text class="title" x="30" y="34">兩次 DFS 求強連通元件（SCC）運作原理（對照 CLRS Fig. 20.9）</text>
+  <text class="sub" x="30" y="56">關鍵定理：G 中若有邊 C' → C 必有 f(C') &gt; f(C)；反轉為 G^T 後依 f 由大到小 DFS，每棵樹恰困在單一 SCC 內</text>
+
+  <!-- Panel (a): Original G with 1st DFS timestamps -->
+  <rect class="panel" x="30" y="76" width="440" height="252"/>
+  <text class="pt" x="48" y="100">(a) 原圖 G：第 1 次 DFS 計算完成時間 f（藍＝樹邊）</text>
+
+  <!-- SCC shaded regions in G -->
+  <!-- C1: {a,b,e} -->
+  <path d="M 54 128 Q 54 116 68 116 L 194 116 Q 208 116 208 128 L 208 186 Q 208 198 194 198 L 136 198 L 136 286 Q 136 298 122 298 L 68 298 Q 54 298 54 286 Z" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text class="scc-lbl" x="62" y="131">C1 (f=16)</text>
+
+  <!-- C2: {c,d} -->
+  <rect class="scc-bg" x="234" y="116" width="212" height="82"/>
+  <text class="scc-lbl" x="378" y="131">C2 (f=10)</text>
+
+  <!-- C3: {f,g} -->
+  <rect class="scc-bg" x="150" y="218" width="174" height="80"/>
+  <text class="scc-lbl" x="262" y="292">C3 (f=9)</text>
+
+  <!-- C4: {h} -->
+  <rect class="scc-bg" x="364" y="218" width="90" height="80"/>
+  <text class="scc-lbl" x="376" y="292">C4 (f=4)</text>
+
+  <!-- Edges in G -->
+  <!-- Positions: a(92,162), b(176,162), c(274,162), d(404,162) -->
+  <!--            e(92,258), f(184,258), g(288,258), h(404,258) -->
+  <!-- C1 internal: a->b, b->e (tree), e->a (tree) -->
+  <line class="edge" x1="114" y1="162" x2="152" y2="162" marker-end="url(#ag)"/>
+  <line class="tree-e" x1="162" y1="180" x2="108" y2="241" marker-end="url(#ab)"/>
+  <line class="tree-e" x1="92" y1="236" x2="92" y2="186" marker-end="url(#ab)"/>
+
+  <!-- C2 internal: c->d (tree, top curve), d->c (bottom curve) -->
+  <path class="tree-e" d="M 294 152 Q 339 132 383 152" marker-end="url(#ab)"/>
+  <path class="edge" d="M 383 172 Q 339 190 295 172" marker-end="url(#ag)"/>
+
+  <!-- C3 internal: g->f (tree, top curve), f->g (bottom curve) -->
+  <path class="tree-e" d="M 267 248 Q 236 232 206 248" marker-end="url(#ab)"/>
+  <path class="edge" d="M 206 268 Q 236 284 266 268" marker-end="url(#ag)"/>
+
+  <!-- C4 self-loop: h->h -->
+  <path class="edge" d="M 424 248 C 452 232, 452 280, 426 266" marker-end="url(#ag)"/>
+
+  <!-- Cross-SCC edges in G -->
+  <!-- b->c -->
+  <line class="edge" x1="198" y1="162" x2="250" y2="162" marker-end="url(#ag)"/>
+  <!-- b->f -->
+  <line class="edge" x1="178" y1="184" x2="182" y2="234" marker-end="url(#ag)"/>
+  <!-- e->f -->
+  <line class="edge" x1="114" y1="258" x2="160" y2="258" marker-end="url(#ag)"/>
+  <!-- c->g (tree) -->
+  <line class="tree-e" x1="277" y1="184" x2="284" y2="234" marker-end="url(#ab)"/>
+  <!-- d->h (tree) -->
+  <line class="tree-e" x1="404" y1="184" x2="404" y2="234" marker-end="url(#ab)"/>
+  <!-- g->h -->
+  <line class="edge" x1="310" y1="258" x2="380" y2="258" marker-end="url(#ag)"/>
+
+  <!-- Nodes in G (r=21) -->
+  <circle class="node" cx="92" cy="162" r="21"/><text class="vname" x="92" y="155">a</text><text class="vtime" x="92" y="169">13/14</text>
+  <circle class="node" cx="176" cy="162" r="21"/><text class="vname" x="176" y="155">b</text><text class="vtime" x="176" y="169">11/16</text>
+  <circle class="node" cx="274" cy="162" r="21"/><text class="vname" x="274" y="155">c</text><text class="vtime" x="274" y="169">1/10</text>
+  <circle class="node" cx="404" cy="162" r="21"/><text class="vname" x="404" y="155">d</text><text class="vtime" x="404" y="169">2/5</text>
+
+  <circle class="node" cx="92" cy="258" r="21"/><text class="vname" x="92" y="251">e</text><text class="vtime" x="92" y="265">12/15</text>
+  <circle class="node" cx="184" cy="258" r="21"/><text class="vname" x="184" y="251">f</text><text class="vtime" x="184" y="265">7/8</text>
+  <circle class="node" cx="288" cy="258" r="21"/><text class="vname" x="288" y="251">g</text><text class="vtime" x="288" y="265">6/9</text>
+  <circle class="node" cx="404" cy="258" r="21"/><text class="vname" x="404" y="251">h</text><text class="vtime" x="404" y="265">3/4</text>
+
+  <text class="txt" x="48" y="317">跨元件邊全滿足 f(起點SCC) &gt; f(終點SCC)：16 &gt; 10 &gt; 9 &gt; 4</text>
+
+  <!-- Panel (b): Transpose G^T with 2nd DFS -->
+  <rect class="panel" x="490" y="76" width="440" height="252"/>
+  <text class="pt" x="508" y="100">(b) 反轉圖 G^T：依 f 遞減做第 2 次 DFS（黃＝各樹根）</text>
+
+  <!-- SCC regions in G^T (shifted +460 in x) -->
+  <path d="M 514 128 Q 514 116 528 116 L 654 116 Q 668 116 668 128 L 668 186 Q 668 198 654 198 L 596 198 L 596 286 Q 596 298 582 298 L 528 298 Q 514 298 514 286 Z" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text class="scc-lbl" x="522" y="131">第1棵樹</text>
+
+  <rect class="scc-bg" x="694" y="116" width="212" height="82"/>
+  <text class="scc-lbl" x="852" y="131">第2棵樹</text>
+
+  <rect class="scc-bg" x="610" y="218" width="174" height="80"/>
+  <text class="scc-lbl" x="726" y="292">第3棵樹</text>
+
+  <rect class="scc-bg" x="824" y="218" width="90" height="80"/>
+  <text class="scc-lbl" x="840" y="292">第4棵樹</text>
+
+  <!-- Reversed internal edges in G^T -->
+  <!-- C1: b->a (tree), a->e (tree), e->b -->
+  <line class="tree-e" x1="614" y1="162" x2="576" y2="162" marker-end="url(#ab)"/>
+  <line class="tree-e" x1="552" y1="184" x2="552" y2="234" marker-end="url(#ab)"/>
+  <line class="edge" x1="566" y1="241" x2="620" y2="180" marker-end="url(#ag)"/>
+
+  <!-- C2: c->d (tree, bottom), d->c (top) -->
+  <path class="edge" d="M 843 152 Q 799 132 756 152" marker-end="url(#ag)"/>
+  <path class="tree-e" d="M 755 172 Q 799 190 842 172" marker-end="url(#ab)"/>
+
+  <!-- C3: g->f (tree, bottom), f->g (top) -->
+  <path class="edge" d="M 666 248 Q 696 232 726 248" marker-end="url(#ag)"/>
+  <path class="tree-e" d="M 727 268 Q 696 284 667 268" marker-end="url(#ab)"/>
+
+  <!-- C4 self-loop -->
+  <path class="edge" d="M 884 248 C 912 232, 912 280, 886 266" marker-end="url(#ag)"/>
+
+  <!-- Reversed cross-SCC edges (Red dashed = blocked by already-visited SCCs!) -->
+  <!-- c->b -->
+  <line class="blocked-e" x1="712" y1="162" x2="660" y2="162" marker-end="url(#ar)"/>
+  <!-- f->b -->
+  <line class="blocked-e" x1="642" y1="236" x2="638" y2="186" marker-end="url(#ar)"/>
+  <!-- f->e -->
+  <line class="blocked-e" x1="622" y1="258" x2="576" y2="258" marker-end="url(#ar)"/>
+  <!-- g->c -->
+  <line class="blocked-e" x1="744" y1="236" x2="737" y2="186" marker-end="url(#ar)"/>
+  <!-- h->d -->
+  <line class="blocked-e" x1="864" y1="236" x2="864" y2="186" marker-end="url(#ar)"/>
+  <!-- h->g -->
+  <line class="blocked-e" x1="842" y1="258" x2="772" y2="258" marker-end="url(#ar)"/>
+
+  <!-- Nodes in G^T (roots b, c, g, h highlighted in Amber) -->
+  <circle class="node" cx="552" cy="162" r="21"/><text class="vname" x="552" y="155">a</text><text class="vtime" x="552" y="169">f=14</text>
+  <circle class="root2" cx="636" cy="162" r="21"/><text class="vname" x="636" y="155">b</text><text class="vtime" x="636" y="169">f=16</text>
+  <circle class="root2" cx="734" cy="162" r="21"/><text class="vname" x="734" y="155">c</text><text class="vtime" x="734" y="169">f=10</text>
+  <circle class="node" cx="864" cy="162" r="21"/><text class="vname" x="864" y="155">d</text><text class="vtime" x="864" y="169">f=5</text>
+
+  <circle class="node" cx="552" cy="258" r="21"/><text class="vname" x="552" y="251">e</text><text class="vtime" x="552" y="265">f=15</text>
+  <circle class="node" cx="644" cy="258" r="21"/><text class="vname" x="644" y="251">f</text><text class="vtime" x="644" y="265">f=8</text>
+  <circle class="root2" cx="748" cy="258" r="21"/><text class="vname" x="748" y="251">g</text><text class="vtime" x="748" y="265">f=9</text>
+  <circle class="root2" cx="864" cy="258" r="21"/><text class="vname" x="864" y="251">h</text><text class="vtime" x="864" y="265">f=4</text>
+
+  <text class="txt" x="508" y="317"><tspan fill="#b91c1c" font-weight="700">紅虛線</tspan>：離開該 SCC 的邊全指向「已拜訪」元件 → 無法外溢！</text>
+
+  <!-- Panel (c): Contracted Component Graph G^SCC (DAG) -->
+  <rect class="panel" x="30" y="344" width="900" height="150"/>
+  <text class="pt" x="48" y="368">(c) 縮點後的元件圖 G^SCC（必為有向無環圖 DAG，Lemma 20.13）— 第 2 次 DFS 恰依拓撲序拜訪</text>
+
+  <!-- 4 Super-nodes in topological order -->
+  <rect class="dag-node" x="56" y="384" width="150" height="46"/>
+  <text class="txt-b" x="131" y="403" text-anchor="middle" fill="#15803d">C1 = {a, b, e}</text>
+  <text class="vtime" x="131" y="420" fill="#166534">根 b · f(C1) = 16</text>
+
+  <rect class="dag-node" x="282" y="384" width="150" height="46"/>
+  <text class="txt-b" x="357" y="403" text-anchor="middle" fill="#15803d">C2 = {c, d}</text>
+  <text class="vtime" x="357" y="420" fill="#166534">根 c · f(C2) = 10</text>
+
+  <rect class="dag-node" x="508" y="384" width="150" height="46"/>
+  <text class="txt-b" x="583" y="403" text-anchor="middle" fill="#15803d">C3 = {f, g}</text>
+  <text class="vtime" x="583" y="420" fill="#166534">根 g · f(C3) = 9</text>
+
+  <rect class="dag-node" x="734" y="384" width="150" height="46"/>
+  <text class="txt-b" x="809" y="403" text-anchor="middle" fill="#15803d">C4 = {h}</text>
+  <text class="vtime" x="809" y="420" fill="#166534">根 h · f(C4) = 4</text>
+
+  <!-- DAG edges: C1->C2, C2->C3, C3->C4, plus curved C1->C3 and C2->C4 -->
+  <line class="dag-e" x1="206" y1="407" x2="278" y2="407" marker-end="url(#agrn)"/>
+  <line class="dag-e" x1="432" y1="407" x2="504" y2="407" marker-end="url(#agrn)"/>
+  <line class="dag-e" x1="658" y1="407" x2="730" y2="407" marker-end="url(#agrn)"/>
+
+  <path class="dag-e" d="M 155 430 Q 357 464 554 432" marker-end="url(#agrn)"/>
+  <path class="dag-e" d="M 382 430 Q 583 464 780 432" marker-end="url(#agrn)"/>
+
+  <text class="txt" x="48" y="481" fill="#475569">總複雜度：第 1 次 DFS Θ(V+E) + 建 G^T Θ(V+E) + 第 2 次 DFS Θ(V+E) = <tspan font-weight="700" fill="#0f172a">Θ(V + E)</tspan></text>
+</svg>

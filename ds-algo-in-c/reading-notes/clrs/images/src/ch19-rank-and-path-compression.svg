@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #334155; }
+      .txt-sm { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11px; fill: #475569; }
+      .txt-b { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .txt-green { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #15803d; }
+      .txt-red { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #dc2626; }
+      .txt-amber { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #b45309; }
+      .code { font-family: 'DejaVu Sans Mono', monospace; font-size: 11.5px; fill: #0f172a; }
+      .rank-tag { font-family: 'DejaVu Sans Mono', monospace; font-size: 10.5px; font-weight: 700; fill: #1d4ed8; }
+      .rank-tag-red { font-family: 'DejaVu Sans Mono', monospace; font-size: 10.5px; font-weight: 700; fill: #dc2626; }
+      .node-root { fill: #2563eb; stroke: #1d4ed8; stroke-width: 2; }
+      .node-amb { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+      .node-green { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
+      .node-leaf { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.8; }
+      .nt { font-family: 'DejaVu Sans', sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .rt { font-family: 'DejaVu Sans', sans-serif; font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; dominant-baseline: central; }
+      .tri { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.4; }
+      .notebox { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .casebox { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.2; rx: 8; }
+      .arrow-gray { stroke: #64748b; stroke-width: 1.8; fill: none; }
+      .arrow-amber { stroke: #d97706; stroke-width: 2.2; fill: none; }
+      .arrow-green { stroke: #16a34a; stroke-width: 2; fill: none; }
+      .arrow-red { stroke: #dc2626; stroke-width: 2; fill: none; }
+    </style>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="a-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="a-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="a-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="500"/>
+  <text class="title" x="30" y="34">森林兩大啟發式優化：依秩合併（Union by Rank）與路徑壓縮（Path Compression）</text>
+  <text class="sub" x="30" y="56">對應 CLRS 19.3 &amp; Fig. 19.5：矮樹掛高樹控制 rank 上界 ≤ ⌊lg n⌋；查詢路徑回溯展平直指樹根且不改變 rank</text>
+
+  <!-- ==================== LEFT PANEL: UNION BY RANK ==================== -->
+  <rect class="panel" x="30" y="74" width="420" height="396"/>
+  <text class="pt" x="48" y="99">(a) 依秩合併 LINK(x, y) 的兩種情況</text>
+
+  <!-- Case 1: Unequal rank -->
+  <rect class="casebox" x="48" y="114" width="384" height="126"/>
+  <text class="txt-b" x="62" y="135">情況 1：rank 不等（x.rank &gt; y.rank）→ 矮掛高，rank 不變</text>
+
+  <!-- Tree x (rank 2) -->
+  <polygon class="tri" points="108,180 80,228 136,228"/>
+  <circle class="node-root" cx="108" cy="180" r="15"/><text class="rt" x="108" y="180">x</text>
+  <text class="rank-tag" x="108" y="159" text-anchor="middle">rank=2</text>
+
+  <!-- Tree y (rank 1) -->
+  <polygon class="tri" points="184,190 164,228 204,228"/>
+  <circle class="node-amb" cx="184" cy="190" r="15"/><text class="nt" x="184" y="190">y</text>
+  <text class="rank-tag" x="184" y="169" text-anchor="middle">rank=1</text>
+
+  <!-- Arrow to result -->
+  <line class="arrow-gray" x1="220" y1="194" x2="256" y2="194" marker-end="url(#a-gray)"/>
+  <text class="code" x="238" y="186" text-anchor="middle">LINK</text>
+
+  <!-- Result 1: x is root, y points to x -->
+  <polygon class="tri" points="310,176 282,228 338,228"/>
+  <polygon class="tri" points="376,206 358,232 394,232"/>
+  <line class="arrow-green" x1="363" y1="198" x2="326" y2="182" marker-end="url(#a-green)"/>
+  <circle class="node-root" cx="310" cy="176" r="15"/><text class="rt" x="310" y="176">x</text>
+  <text class="rank-tag" x="310" y="155" text-anchor="middle">rank=2</text>
+  <circle class="node-leaf" cx="376" cy="206" r="14"/><text class="nt" x="376" y="206">y</text>
+  <text class="txt-green" x="382" y="180" text-anchor="middle">rank 不變</text>
+
+  <!-- Case 2: Equal rank -->
+  <rect class="casebox" x="48" y="252" width="384" height="128"/>
+  <text class="txt-b" x="62" y="273">情況 2：rank 相等（x.rank == y.rank）→ 新根 rank + 1</text>
+
+  <!-- Tree x (rank 1) -->
+  <polygon class="tri" points="108,322 86,364 130,364"/>
+  <circle class="node-amb" cx="108" cy="322" r="15"/><text class="nt" x="108" y="322">x</text>
+  <text class="rank-tag" x="108" y="301" text-anchor="middle">rank=1</text>
+
+  <!-- Tree y (rank 1) -->
+  <polygon class="tri" points="184,322 162,364 206,364"/>
+  <circle class="node-root" cx="184" cy="322" r="15"/><text class="rt" x="184" y="322">y</text>
+  <text class="rank-tag" x="184" y="301" text-anchor="middle">rank=1</text>
+
+  <!-- Arrow to result -->
+  <line class="arrow-gray" x1="220" y1="332" x2="256" y2="332" marker-end="url(#a-gray)"/>
+  <text class="code" x="238" y="324" text-anchor="middle">LINK</text>
+
+  <!-- Result 2: y is root (rank 1->2), x points to y -->
+  <polygon class="tri" points="374,316 348,366 400,366"/>
+  <polygon class="tri" points="306,346 286,372 326,372"/>
+  <line class="arrow-red" x1="319" y1="338" x2="358" y2="322" marker-end="url(#a-red)"/>
+  <circle class="node-root" cx="374" cy="316" r="15"/><text class="rt" x="374" y="316">y</text>
+  <text class="rank-tag-red" x="374" y="294" text-anchor="middle">rank: 1 → 2</text>
+  <circle class="node-leaf" cx="306" cy="346" r="14"/><text class="nt" x="306" y="346">x</text>
+  <text class="txt-red" x="306" y="318" text-anchor="middle">x.p = y</text>
+
+  <!-- Note box bottom left -->
+  <rect class="notebox" x="48" y="392" width="384" height="62"/>
+  <text class="txt" x="62" y="415">• <tspan font-weight="700">rank 性質</tspan>：對所有非根節點，沿父鏈往上 <tspan class="code">rank</tspan> 嚴格遞增。</text>
+  <text class="txt" x="62" y="437">• 節點成為非根後，其 <tspan class="code">rank</tspan> 永久凍結，且上界 ≤ ⌊lg n⌋。</text>
+
+  <!-- ==================== RIGHT PANEL: PATH COMPRESSION ==================== -->
+  <rect class="panel" x="466" y="74" width="464" height="396"/>
+  <text class="pt" x="484" y="99">(b) 路徑壓縮：執行 FIND-SET(a) 前後對照（Fig. 19.5）</text>
+
+  <!-- Sub-label Before -->
+  <text class="txt-amber" x="564" y="122" text-anchor="middle">壓縮前（查詢路徑長 s = 5）</text>
+
+  <!-- Subtrees on left of chain -->
+  <polygon class="tri" points="564,150 510,188 534,188"/>
+  <polygon class="tri" points="564,208 510,246 534,246"/>
+  <polygon class="tri" points="564,266 510,304 534,304"/>
+  <polygon class="tri" points="564,324 510,362 534,362"/>
+  <polygon class="tri" points="564,382 546,416 582,416"/>
+
+  <!-- Amber find path edges pointing UP -->
+  <line class="arrow-amber" x1="564" y1="366" x2="564" y2="343" marker-end="url(#a-amber)"/>
+  <line class="arrow-amber" x1="564" y1="308" x2="564" y2="285" marker-end="url(#a-amber)"/>
+  <line class="arrow-amber" x1="564" y1="250" x2="564" y2="227" marker-end="url(#a-amber)"/>
+  <line class="arrow-amber" x1="564" y1="192" x2="564" y2="169" marker-end="url(#a-amber)"/>
+
+  <!-- Nodes Before -->
+  <circle class="node-root" cx="564" cy="150" r="15"/><text class="rt" x="564" y="150">f</text>
+  <text class="txt" x="586" y="154" fill="#2563eb" font-weight="700">根</text>
+  <circle class="node-amb" cx="564" cy="208" r="15"/><text class="nt" x="564" y="208">e</text>
+  <circle class="node-amb" cx="564" cy="266" r="15"/><text class="nt" x="564" y="266">d</text>
+  <circle class="node-amb" cx="564" cy="324" r="15"/><text class="nt" x="564" y="324">b</text>
+  <circle class="node-amb" cx="564" cy="382" r="15"/><text class="nt" x="564" y="382">a</text>
+  <text class="txt-amber" x="586" y="386">查詢起點</text>
+
+  <!-- Transition Arrow in middle -->
+  <line class="arrow-green" x1="616" y1="262" x2="670" y2="262" marker-end="url(#a-green)"/>
+  <text class="txt-green" x="643" y="242" text-anchor="middle">FIND-SET(a)</text>
+  <text class="txt-sm" x="643" y="280" text-anchor="middle">兩趟遞迴</text>
+  <text class="txt-sm" x="643" y="295" text-anchor="middle">回溯改指標</text>
+
+  <!-- Sub-label After -->
+  <text class="txt-green" x="802" y="122" text-anchor="middle">壓縮後（路徑節點全部直指樹根 f）</text>
+
+  <!-- After Tree: f at (802, 152) -->
+  <!-- Other subtree of f at far left (704, 240) -->
+  <polygon class="tri" points="704,240 690,276 718,276"/>
+  <line class="arrow-gray" x1="710" y1="236" x2="788" y2="162" marker-end="url(#a-gray)"/>
+
+  <!-- Flattened nodes e, d, b, a with subtrees below -->
+  <polygon class="tri" points="746,248 732,286 760,286"/>
+  <polygon class="tri" points="790,248 776,286 804,286"/>
+  <polygon class="tri" points="834,248 820,286 848,286"/>
+  <polygon class="tri" points="878,248 864,286 892,286"/>
+
+  <!-- Green compressed edges pointing UP directly to root f -->
+  <line class="arrow-green" x1="752" y1="234" x2="793" y2="167" marker-end="url(#a-green)"/>
+  <line class="arrow-green" x1="792" y1="233" x2="799" y2="170" marker-end="url(#a-green)"/>
+  <line class="arrow-green" x1="830" y1="233" x2="806" y2="170" marker-end="url(#a-green)"/>
+  <line class="arrow-green" x1="870" y1="234" x2="813" y2="167" marker-end="url(#a-green)"/>
+
+  <!-- Nodes After -->
+  <circle class="node-root" cx="802" cy="152" r="16"/><text class="rt" x="802" y="152">f</text>
+  <circle class="node-green" cx="746" cy="248" r="14"/><text class="nt" x="746" y="248">e</text>
+  <circle class="node-green" cx="790" cy="248" r="14"/><text class="nt" x="790" y="248">d</text>
+  <circle class="node-green" cx="834" cy="248" r="14"/><text class="nt" x="834" y="248">b</text>
+  <circle class="node-green" cx="878" cy="248" r="14"/><text class="nt" x="878" y="248">a</text>
+
+  <!-- Subtree legend cleanly inside panel bounds (right <= 912) -->
+  <polygon class="tri" points="698,308 689,324 707,324"/>
+  <text class="txt-sm" x="714" y="320">三角形 = 該節點原有子樹（隨之上提）</text>
+
+  <!-- Right Note Box -->
+  <rect class="notebox" x="684" y="340" width="230" height="114"/>
+  <text class="txt-b" x="698" y="362">為什麼勢能法證得動？</text>
+  <text class="txt" x="698" y="384">• 壓縮後父節點 <tspan class="code">rank</tspan> 跳升，</text>
+  <text class="txt" x="698" y="404">  路徑上絕大多數節點的</text>
+  <text class="txt" x="698" y="424">  <tspan class="code">iter(x)</tspan> 或 <tspan class="code">level(x)</tspan> 增加，</text>
+  <text class="txt" x="698" y="444">  <tspan font-weight="700" fill="#15803d">勢能下降抵消長路徑成本！</tspan></text>
+</svg>

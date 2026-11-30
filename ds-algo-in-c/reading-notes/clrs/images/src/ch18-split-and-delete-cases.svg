@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="546" viewBox="0 0 960 546">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .subcard { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .txt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #334155; }
+      .txt-b { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .txt-s { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11px; fill: #475569; }
+      .cell-blue { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.6; }
+      .cell-red { fill: #fee2e2; stroke: #dc2626; stroke-width: 1.6; }
+      .cell-amber { fill: #fef3c7; stroke: #d97706; stroke-width: 1.8; }
+      .cell-green { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.6; }
+      .cell-gray { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.5; }
+      .k { font-family: 'DejaVu Sans Mono', monospace; font-size: 12.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .k-red { font-family: 'DejaVu Sans Mono', monospace; font-size: 12.5px; font-weight: 700; fill: #991b1b; text-anchor: middle; dominant-baseline: central; }
+      .k-amb { font-family: 'DejaVu Sans Mono', monospace; font-size: 12.5px; font-weight: 700; fill: #92400e; text-anchor: middle; dominant-baseline: central; }
+      .k-grn { font-family: 'DejaVu Sans Mono', monospace; font-size: 12.5px; font-weight: 700; fill: #166534; text-anchor: middle; dominant-baseline: central; }
+      .edge { stroke: #64748b; stroke-width: 1.6; fill: none; }
+      .big-arr { stroke: #2563eb; stroke-width: 2.5; fill: none; }
+      .act-arr { stroke: #dc2626; stroke-width: 2; fill: none; }
+      .badge-r { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #dc2626; }
+      .badge-g { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #15803d; }
+      .badge-a { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11px; font-weight: 700; fill: #b45309; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="546"/>
+  <text class="title" x="30" y="34">B-Tree 單趟維護核心：主動分裂（插入）與主動補足（刪除）</text>
+  <text class="sub" x="30" y="56">藍＝父節點、紅＝滿節點（2t − 1）或下限節點（t − 1）、琥珀＝升降中位數／借鍵、綠＝調整後安全節點</text>
+
+  <!-- ==================== TOP PANEL: SPLIT CHILD ==================== -->
+  <rect class="panel" x="30" y="74" width="900" height="206"/>
+  <text class="pt" x="48" y="100">(a) 插入主動分裂：B-TREE-SPLIT-CHILD(x, i)（以 t = 4 為例，對應 Fig. 18.5）</text>
+
+  <!-- BEFORE (left side) -->
+  <text class="txt-b" x="56" y="124">分裂前：x 未滿，子節點 y = x.c_i 已滿（2t − 1 = 7 鍵）</text>
+
+  <!-- Parent x before -->
+  <text class="txt-s" x="122" y="151">x</text>
+  <rect class="cell-blue" x="142" y="134" width="38" height="28"/><text class="k" x="161" y="148">...</text>
+  <rect class="cell-blue" x="180" y="134" width="40" height="28"/><text class="k" x="200" y="148">N</text>
+  <rect class="cell-blue" x="220" y="134" width="40" height="28"/><text class="k" x="240" y="148">W</text>
+  <rect class="cell-blue" x="260" y="134" width="38" height="28"/><text class="k" x="279" y="148">...</text>
+
+  <!-- Pointer from x (between N and W, x=220) to y -->
+  <line class="edge" x1="220" y1="162" x2="220" y2="196"/>
+
+  <!-- Full child y: P Q R [S] T U V (7 cells * 34 = 238, start x=101) -->
+  <text class="badge-r" x="56" y="214">滿 y</text>
+  <rect class="cell-red"   x="101" y="196" width="34" height="30"/><text class="k-red" x="118" y="211">P</text>
+  <rect class="cell-red"   x="135" y="196" width="34" height="30"/><text class="k-red" x="152" y="211">Q</text>
+  <rect class="cell-red"   x="169" y="196" width="34" height="30"/><text class="k-red" x="186" y="211">R</text>
+  <rect class="cell-amber" x="203" y="196" width="34" height="30"/><text class="k-amb" x="220" y="211">S</text>
+  <rect class="cell-red"   x="237" y="196" width="34" height="30"/><text class="k-red" x="254" y="211">T</text>
+  <rect class="cell-red"   x="271" y="196" width="34" height="30"/><text class="k-red" x="288" y="211">U</text>
+  <rect class="cell-red"   x="305" y="196" width="34" height="30"/><text class="k-red" x="322" y="211">V</text>
+
+  <!-- Subtree labels under y -->
+  <text class="txt-s" x="152" y="245" text-anchor="middle">← T₁ ~ T₄（左 t 子樹）→</text>
+  <text class="txt-s" x="288" y="245" text-anchor="middle">← T₅ ~ T₈（右 t 子樹）→</text>
+  <text class="badge-a" x="220" y="264" text-anchor="middle">中位數 y.key_t = S</text>
+
+  <!-- Center Arrow -->
+  <line class="big-arr" x1="378" y1="190" x2="508" y2="190" marker-end="url(#arr-blue)"/>
+  <text class="txt-b" x="443" y="176" text-anchor="middle">切半＋升中位數</text>
+  <text class="txt-s" x="443" y="210" text-anchor="middle">CPU：Θ(t)</text>
+  <text class="txt-s" x="443" y="226" text-anchor="middle">磁碟：寫 y, z, x（O(1)）</text>
+
+  <!-- AFTER (right side) -->
+  <text class="txt-b" x="546" y="124">分裂後：S 升入 x，y 與新節點 z 各持 t − 1 = 3 鍵</text>
+
+  <!-- Parent x after -->
+  <text class="txt-s" x="606" y="151">x</text>
+  <rect class="cell-blue"  x="626" y="134" width="36" height="28"/><text class="k"     x="644" y="148">...</text>
+  <rect class="cell-blue"  x="662" y="134" width="40" height="28"/><text class="k"     x="682" y="148">N</text>
+  <rect class="cell-amber" x="702" y="134" width="40" height="28"/><text class="k-amb" x="722" y="148">S</text>
+  <rect class="cell-blue"  x="742" y="134" width="40" height="28"/><text class="k"     x="762" y="148">W</text>
+  <rect class="cell-blue"  x="782" y="134" width="36" height="28"/><text class="k"     x="800" y="148">...</text>
+
+  <!-- Pointers from x to y (x=702) and z (x=742) -->
+  <line class="edge" x1="702" y1="162" x2="646" y2="196"/>
+  <line class="edge" x1="742" y1="162" x2="798" y2="196"/>
+
+  <!-- Left child y after -->
+  <text class="badge-g" x="568" y="214">y</text>
+  <rect class="cell-green" x="588" y="196" width="38" height="30"/><text class="k-grn" x="607" y="211">P</text>
+  <rect class="cell-green" x="626" y="196" width="38" height="30"/><text class="k-grn" x="645" y="211">Q</text>
+  <rect class="cell-green" x="664" y="196" width="38" height="30"/><text class="k-grn" x="683" y="211">R</text>
+  <text class="txt-s" x="645" y="245" text-anchor="middle">保留 T₁ ~ T₄</text>
+
+  <!-- Right child z after -->
+  <rect class="cell-green" x="742" y="196" width="38" height="30"/><text class="k-grn" x="761" y="211">T</text>
+  <rect class="cell-green" x="780" y="196" width="38" height="30"/><text class="k-grn" x="799" y="211">U</text>
+  <rect class="cell-green" x="818" y="196" width="38" height="30"/><text class="k-grn" x="837" y="211">V</text>
+  <text class="badge-g" x="866" y="214">新 z</text>
+  <text class="txt-s" x="799" y="245" text-anchor="middle">搬移 T₅ ~ T₈</text>
+
+  <text class="txt-s" x="722" y="264" text-anchor="middle">※ 若根節點滿，先建空新根 s 再對 (s, 1) 分裂 → 樹高 +1 唯一途徑</text>
+
+  <!-- ==================== BOTTOM PANEL: DELETE CASES ==================== -->
+  <rect class="panel" x="30" y="296" width="900" height="224"/>
+  <text class="pt" x="48" y="322">(b) 刪除主動補足：進入子節點 x.c_i 前確保至少 t 鍵（t = 3；目標僅 t − 1 = 2 鍵時觸發 3a 或 3b）</text>
+
+  <!-- Left Subcard: Case 3a (Borrow / Rotate) -->
+  <rect class="subcard" x="48" y="336" width="424" height="168"/>
+  <text class="txt-b" x="64" y="358">Case 3a：立即兄弟有 ≥ t 鍵 → 經父節點借鍵（旋轉）</text>
+
+  <!-- 3a Before -->
+  <rect class="cell-blue"  x="114" y="370" width="34" height="24"/><text class="k"     x="131" y="382">C</text>
+  <line class="edge" x1="114" y1="394" x2="94"  y2="414"/>
+  <line class="edge" x1="148" y1="394" x2="178" y2="414"/>
+  <rect class="cell-red"   x="66"  y="414" width="28" height="24"/><text class="k-red" x="80"  y="426">A</text>
+  <rect class="cell-red"   x="94"  y="414" width="28" height="24"/><text class="k-red" x="108" y="426">B</text>
+  <rect class="cell-amber" x="138" y="414" width="28" height="24"/><text class="k-amb" x="152" y="426">E</text>
+  <rect class="cell-green" x="166" y="414" width="28" height="24"/><text class="k-grn" x="180" y="426">F</text>
+  <rect class="cell-green" x="194" y="414" width="28" height="24"/><text class="k-grn" x="208" y="426">G</text>
+  <text class="badge-r" x="94"  y="456" text-anchor="middle">t−1 鍵</text>
+  <text class="badge-g" x="180" y="456" text-anchor="middle">兄弟 ≥ t 鍵</text>
+
+  <!-- 3a Arrow -->
+  <line class="big-arr" x1="234" y1="414" x2="278" y2="414" marker-end="url(#arr-blue)"/>
+  <text class="txt-s" x="256" y="402" text-anchor="middle">C 下</text>
+  <text class="txt-s" x="256" y="432" text-anchor="middle">E 上</text>
+
+  <!-- 3a After -->
+  <rect class="cell-amber" x="358" y="370" width="34" height="24"/><text class="k-amb" x="375" y="382">E</text>
+  <line class="edge" x1="358" y1="394" x2="334" y2="414"/>
+  <line class="edge" x1="392" y1="394" x2="424" y2="414"/>
+  <rect class="cell-green" x="292" y="414" width="28" height="24"/><text class="k-grn" x="306" y="426">A</text>
+  <rect class="cell-green" x="320" y="414" width="28" height="24"/><text class="k-grn" x="334" y="426">B</text>
+  <rect class="cell-blue"  x="348" y="414" width="28" height="24"/><text class="k"     x="362" y="426">C</text>
+  <rect class="cell-gray"  x="394" y="414" width="28" height="24"/><text class="k"     x="408" y="426">F</text>
+  <rect class="cell-gray"  x="422" y="414" width="28" height="24"/><text class="k"     x="436" y="426">G</text>
+  <text class="badge-g" x="334" y="456" text-anchor="middle">補足為 t 鍵</text>
+  <text class="txt-s"   x="422" y="456" text-anchor="middle">仍 ≥ t−1</text>
+
+  <text class="txt-s" x="64" y="490">※ 內部節點時，同步把兄弟最鄰近的子指標搬移至 x.c_i 對應端</text>
+
+  <!-- Right Subcard: Case 3b / 2c (Merge) -->
+  <rect class="subcard" x="488" y="336" width="424" height="168"/>
+  <text class="txt-b" x="504" y="358">Case 3b / 2c：與立即兄弟皆 t − 1 鍵 → 降父鍵合併</text>
+
+  <!-- 3b Before -->
+  <rect class="cell-amber" x="568" y="370" width="36" height="24"/><text class="k-amb" x="586" y="382">P</text>
+  <line class="edge" x1="568" y1="394" x2="540" y2="414"/>
+  <line class="edge" x1="604" y1="394" x2="632" y2="414"/>
+  <rect class="cell-red"   x="512" y="414" width="28" height="24"/><text class="k-red" x="526" y="426">C</text>
+  <rect class="cell-red"   x="540" y="414" width="28" height="24"/><text class="k-red" x="554" y="426">L</text>
+  <rect class="cell-red"   x="604" y="414" width="28" height="24"/><text class="k-red" x="618" y="426">T</text>
+  <rect class="cell-red"   x="632" y="414" width="28" height="24"/><text class="k-red" x="646" y="426">X</text>
+  <text class="badge-r" x="540" y="456" text-anchor="middle">t−1 鍵</text>
+  <text class="badge-r" x="632" y="456" text-anchor="middle">t−1 鍵</text>
+
+  <!-- 3b Arrow -->
+  <line class="act-arr" x1="674" y1="414" x2="726" y2="414" marker-end="url(#arr-red)"/>
+  <text class="txt-s" x="700" y="402" text-anchor="middle">P 下移</text>
+  <text class="txt-s" x="700" y="432" text-anchor="middle">合併</text>
+
+  <!-- 3b After: merged 5 keys C L [P] T X -->
+  <text class="txt-s" x="818" y="386" text-anchor="middle">父節點少 1 鍵（若根變空則刪除）</text>
+  <rect class="cell-green" x="743" y="414" width="30" height="26"/><text class="k-grn" x="758" y="427">C</text>
+  <rect class="cell-green" x="773" y="414" width="30" height="26"/><text class="k-grn" x="788" y="427">L</text>
+  <rect class="cell-amber" x="803" y="414" width="30" height="26"/><text class="k-amb" x="818" y="427">P</text>
+  <rect class="cell-green" x="833" y="414" width="30" height="26"/><text class="k-grn" x="848" y="427">T</text>
+  <rect class="cell-green" x="863" y="414" width="30" height="26"/><text class="k-grn" x="878" y="427">X</text>
+  <text class="badge-g" x="818" y="458" text-anchor="middle">合併為滿節點（2t − 1 = 5 鍵）</text>
+
+  <text class="txt-s" x="504" y="490">※ 根節點因合併清空時，其唯一子節點成新根 → 樹高 −1 唯一途徑</text>
+</svg>

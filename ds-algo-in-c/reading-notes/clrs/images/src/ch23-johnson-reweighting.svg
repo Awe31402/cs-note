@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 18px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 13px; fill: #475569; }
+      .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .subbox { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 8; }
+      .pt { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; fill: #334155; }
+      .lbl-sm { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; fill: #334155; }
+      .lbl-b { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #1e293b; }
+      .lbl-blue { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #1d4ed8; }
+      .lbl-amber { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #b45309; }
+      .lbl-green { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #15803d; }
+      .lbl-red { font-family: 'Noto Sans CJK TC', 'Noto Sans CJK HK', 'DejaVu Sans', sans-serif; font-size: 11.5px; font-weight: 700; fill: #b91c1c; }
+      .code { font-family: 'DejaVu Sans Mono', monospace; font-size: 12px; fill: #0f172a; }
+      .code-sm { font-family: 'DejaVu Sans Mono', monospace; font-size: 11px; fill: #0f172a; }
+      .node-s { fill: #2563eb; stroke: #1d4ed8; stroke-width: 2; }
+      .node-v { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.8; }
+      .node-g { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.8; }
+      .nt { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .nt-w { font-family: 'DejaVu Sans', sans-serif; font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; dominant-baseline: central; }
+      .pill-amber { fill: #fef3c7; stroke: #d97706; stroke-width: 1.4; rx: 6; }
+      .pill-green { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.4; rx: 6; }
+      .pill-red { fill: #fee2e2; stroke: #dc2626; stroke-width: 1.4; rx: 6; }
+    </style>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="a-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="520"/>
+  <text class="title" x="30" y="34">Johnson 演算法（23.3）：虛擬源點、位能重新加權與伸縮和證明</text>
+  <text class="sub" x="30" y="56">稀疏圖首選（O(V² lg V + VE)）：一次 Bellman-Ford 消除負邊，讓 |V| 次 Dijkstra 得以合法執行</text>
+
+  <!-- ==================== TOP ROW: 3-STAGE PIPELINE ==================== -->
+  <!-- Stage 1 -->
+  <rect class="panel" x="30" y="74" width="286" height="224"/>
+  <text class="pt" x="46" y="98">步驟 1：建 G′ 並跑 Bellman-Ford</text>
+  <text class="lbl-blue" x="46" y="116">耗時 O(VE)｜偵測負權環</text>
+
+  <rect class="subbox" x="46" y="128" width="254" height="114"/>
+  <!-- Virtual source s and 0-weight edges -->
+  <line x1="88" y1="184" x2="152" y2="154" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#a-blue)"/>
+  <line x1="88" y1="184" x2="152" y2="184" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#a-blue)"/>
+  <line x1="88" y1="184" x2="152" y2="214" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#a-blue)"/>
+  <text class="lbl-blue" x="118" y="156">0</text>
+  <text class="lbl-blue" x="122" y="180">0</text>
+  <text class="lbl-blue" x="118" y="218">0</text>
+
+  <!-- Original graph edges inside G -->
+  <line x1="184" y1="154" x2="254" y2="178" stroke="#64748b" stroke-width="1.8" marker-end="url(#a-gray)"/>
+  <line x1="184" y1="214" x2="254" y2="190" stroke="#dc2626" stroke-width="1.8" marker-end="url(#a-red)"/>
+  <text class="code-sm" x="224" y="158">w&gt;0</text>
+  <text class="lbl-red" x="224" y="218">w&lt;0</text>
+
+  <circle class="node-s" cx="72" cy="184" r="16"/><text class="nt-w" x="72" y="184">s</text>
+  <circle class="node-v" cx="170" cy="152" r="13"/><text class="nt" x="170" y="152">v₁</text>
+  <circle class="node-v" cx="170" cy="184" r="13"/><text class="nt" x="170" y="184">v₂</text>
+  <circle class="node-v" cx="170" cy="216" r="13"/><text class="nt" x="170" y="216">v₃</text>
+  <circle class="node-v" cx="270" cy="184" r="14"/><text class="nt" x="270" y="184">v₄</text>
+
+  <text class="lbl" x="46" y="262">對所有 v ∈ V 設位能 h(v) = δ(s, v)</text>
+  <text class="lbl" x="46" y="280">無入邊指進 s → 不產生新環且全點可達</text>
+
+  <!-- Arrow Stage 1 -> Stage 2 -->
+  <line x1="318" y1="184" x2="334" y2="184" stroke="#64748b" stroke-width="2.2" marker-end="url(#a-gray)"/>
+
+  <!-- Stage 2 -->
+  <rect class="panel" x="338" y="74" width="286" height="224"/>
+  <text class="pt" x="354" y="98">步驟 2：重新加權 Reweighting</text>
+  <text class="lbl-amber" x="354" y="116">耗時 O(E)｜保證所有邊權 ≥ 0</text>
+
+  <rect class="pill-amber" x="354" y="128" width="254" height="44"/>
+  <text class="code" x="481" y="154" text-anchor="middle">ŵ(u, v) = w(u, v) + h(u) − h(v)</text>
+
+  <rect class="subbox" x="354" y="182" width="254" height="102"/>
+  <text class="lbl-b" x="366" y="202">為何保證非負？（三角不等式）</text>
+  <text class="code-sm" x="366" y="224">δ(s, v) ≤ δ(s, u) + w(u, v)</text>
+  <text class="code-sm" x="366" y="244">⇒ h(v) ≤ h(u) + w(u, v)</text>
+  <text class="lbl-green" x="366" y="268">⇒ w(u, v) + h(u) − h(v) = ŵ(u, v) ≥ 0</text>
+
+  <!-- Arrow Stage 2 -> Stage 3 -->
+  <line x1="626" y1="184" x2="642" y2="184" stroke="#64748b" stroke-width="2.2" marker-end="url(#a-gray)"/>
+
+  <!-- Stage 3 -->
+  <rect class="panel" x="646" y="74" width="284" height="224"/>
+  <text class="pt" x="662" y="98">步驟 3：|V| 次 Dijkstra + 還原</text>
+  <text class="lbl-green" x="662" y="116">耗時 O(V² lg V + VE)（Fib. Heap）</text>
+
+  <rect class="subbox" x="662" y="128" width="252" height="72"/>
+  <text class="lbl-b" x="674" y="148">對每個起點 u ∈ V 跑 DIJKSTRA(G, ŵ, u)</text>
+  <text class="lbl" x="674" y="168">因 ŵ ≥ 0，Dijkstra 完全合法且快速</text>
+  <text class="lbl" x="674" y="186">（若改用 Binary Min-Heap：O(VE lg V)）</text>
+
+  <rect class="pill-green" x="662" y="210" width="252" height="74"/>
+  <text class="lbl-green" x="674" y="230">還原原圖真實最短距離 δ(u, v)</text>
+  <text class="code" x="674" y="254">d[u, v] = δ(u, v) + h(v) − h(u)</text>
+  <!-- Crisp circumflex hat positioned directly over δ -->
+  <text class="code" x="746" y="244" font-size="11" font-weight="700">^</text>
+  <text class="lbl" x="674" y="274">扣回起點位能、補回終點位能</text>
+
+  <!-- ==================== BOTTOM PANEL: TELESCOPING PROOF & COUNTEREXAMPLE ==================== -->
+  <rect class="panel" x="30" y="312" width="900" height="186"/>
+  <text class="pt" x="48" y="336">Lemma 23.1 關鍵直覺：為什麼重新加權「絕不改變」最短路徑？——伸縮和（Telescoping Sum）</text>
+
+  <!-- Left: Telescoping path visual -->
+  <rect class="subbox" x="48" y="348" width="560" height="136"/>
+
+  <!-- Edge reweight offsets cleanly above arrows -->
+  <text class="code-sm" x="152" y="368" text-anchor="middle">+h(v₀) − h(v₁)</text>
+  <text class="code-sm" x="296" y="368" text-anchor="middle">+h(v₁) − h(v₂)</text>
+  <text class="code-sm" x="440" y="368" text-anchor="middle">+h(v₂) − h(v₃)</text>
+
+  <!-- Path v0 -> v1 -> v2 -> v3 -->
+  <line x1="98" y1="392" x2="204" y2="392" stroke="#2563eb" stroke-width="2" marker-end="url(#a-blue)"/>
+  <line x1="242" y1="392" x2="348" y2="392" stroke="#2563eb" stroke-width="2" marker-end="url(#a-blue)"/>
+  <line x1="386" y1="392" x2="492" y2="392" stroke="#2563eb" stroke-width="2" marker-end="url(#a-blue)"/>
+
+  <circle class="node-g" cx="80" cy="392" r="16"/><text class="nt" x="80" y="392">v₀</text>
+  <circle class="node-v" cx="224" cy="392" r="16"/><text class="nt" x="224" y="392">v₁</text>
+  <circle class="node-v" cx="368" cy="392" r="16"/><text class="nt" x="368" y="392">v₂</text>
+  <circle class="node-g" cx="512" cy="392" r="16"/><text class="nt" x="512" y="392">v₃</text>
+
+  <!-- Cancellation badges cleanly BELOW v1 and v2 -->
+  <rect x="172" y="414" width="104" height="18" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text class="lbl-red" x="224" y="427" text-anchor="middle">−h(v₁)+h(v₁) = 0</text>
+
+  <rect x="316" y="414" width="104" height="18" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text class="lbl-red" x="368" y="427" text-anchor="middle">−h(v₂)+h(v₂) = 0</text>
+
+  <text class="code" x="64" y="454">ŵ(p) = w(p) + h(v₀) − h(v₃)   （中間點位能全數抵消）</text>
+  <text class="lbl-sm" x="64" y="474">差值僅取決於起終點 → 最短路徑順序不變；對任意環 c (v₀=v₃) 更有 ŵ(c) = w(c)</text>
+
+  <!-- Right: Why naive constant shift fails (Exercise 23.3-4) -->
+  <rect class="pill-red" x="624" y="348" width="290" height="136"/>
+  <text class="lbl-red" x="638" y="372">陷阱對照（Exercise 23.3-4）</text>
+  <text class="lbl-b" x="638" y="394">為何不能把每條邊同加常數 (−w*)？</text>
+  <text class="lbl-sm" x="638" y="418">若令 ŵ(u, v) = w(u, v) + C，一條含 k 條邊</text>
+  <text class="lbl-sm" x="638" y="438">的路徑會額外多加 k·C → 懲罰邊數多的</text>
+  <text class="lbl-sm" x="638" y="458">路徑，反而會破壞原本的最短路徑順序！</text>
+</svg>
