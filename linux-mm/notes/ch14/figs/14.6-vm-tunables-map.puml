@@ -1,0 +1,17 @@
+@startuml
+!include common.iuml
+title 14.6 /proc/sys/vm 核心記憶體可調參數分類總覽（p.1270–1276）
+
+rectangle "/proc/sys/vm/*（sysctl vm.*）" as root {
+  rectangle "1. Overcommit 與映射保護\n· overcommit_memory (0/1/2)\n· overcommit_kbytes / overcommit_ratio (50%)\n· admin_reserve_kbytes (<=8 MiB)\n· user_reserve_kbytes (<=128 MiB)\n· max_map_count (~65530)\n· mmap_min_addr (預設 64 KiB)" as g1
+  rectangle "2. Writeback 與快取控制\n· dirty_background_bytes / ratio\n· dirty_bytes / ratio\n· dirty_expire_centisecs (30s)\n· dirty_writeback_centisecs (5s)\n· drop_caches (1/2/3/+4)" as g2
+  rectangle "3. 水位、緊縮與 PCP\n· min_free_kbytes（決定 min 水位）\n· lowmem_reserve_ratio\n· watermark_boost_factor (15000)\n· watermark_scale_factor (10)\n· compact_memory / compact_unevictable_allowed\n· compaction_proactiveness (20%)\n· percpu_pagelist_high_fraction" as g3
+  rectangle "4. 回收與 Swap 策略\n· swappiness (0..200，預設 60)\n· page-cluster (order，預設 3)\n· zone_reclaim_mode (1/2/4 遮罩)" as g4
+  rectangle "5. OOM 與統計更新\n· oom_dump_tasks (預設 1)\n· oom_kill_allocating_task (預設 0)\n· panic_on_oom (0/1/2，預設 0)\n· stat_interval / stat_refresh" as g5
+
+  g1 -[hidden]right-> g2
+  g2 -[hidden]right-> g3
+  g1 -[hidden]down-> g4
+  g2 -[hidden]down-> g5
+}
+@enduml

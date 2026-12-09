@@ -1,0 +1,42 @@
+@startuml
+!include common.iuml
+title 13.4 OOM Killer 核心介面總覽（對應原書 Figure 13-1）
+
+rectangle "核心配置慢路徑\n(mm/page_alloc.c)" as alloc {
+  rectangle "__alloc_pages_may_oom()\n取得 oom_lock、最後嘗試高水位配置\n排除 costly/NOFAIL/lowmem 等特例" as may_oom
+}
+
+rectangle "sysrq-f 手動觸發\n(drivers/tty/sysrq.c)" as sysrq {
+  rectangle "moom_callback()\n設定 oc.order = -1\n取得 oom_lock" as moom
+}
+
+rectangle "out_of_memory(oc)\n(mm/oom_kill.c)" as oom #FEF2F2;line:DC2626
+
+rectangle "階段一：評估與選拔受害者" as phase1 {
+  rectangle "select_bad_process()\nRCU 走訪 for_each_process()" as sel
+  rectangle "oom_evaluate_task()\n排除不可殺／已有 OOM 受害者／origin 優先" as eval
+  rectangle "oom_badness()\nRSS + Swap + 頁表 + oom_score_adj" as bad
+  sel -down-> eval
+  eval -down-> bad
+}
+
+rectangle "階段二：終止與排程收割" as phase2 {
+  rectangle "oom_kill_process()\n檢查是否正在退出、限速印 dump_header()" as kill
+  rectangle "__oom_kill_process()\n發 SIGKILL → mark_oom_victim()\n連坐共享 mm 的其他執行緒群組" as kill2
+  rectangle "mark_oom_victim()\n設 signal->oom_mm 與 MMF_OOM_VICTIM" as mark
+  rectangle "queue_oom_reaper()\n掛 2 秒計時器（OOM_REAPER_DELAY）" as qreap
+  kill -down-> kill2
+  kill2 -down-> mark
+  kill2 -down-> qreap
+}
+
+rectangle "非同步收割執行緒 [oom_reaper]" as reaper #FFFBEB;line:B45309 {
+  rectangle "wake_oom_reaper() → oom_reaper()\n→ oom_reap_task() → __oom_reap_task_mm()\n設 MMF_UNSTABLE、卸載匿名／私有頁、設 MMF_OOM_SKIP" as reap_detail
+}
+
+may_oom -down-> oom
+moom -down-> oom
+oom -down-> sel
+oom -down-> kill
+qreap -down-> reap_detail : 若 2 秒後未自行 exit_mmap()
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+!include common.iuml
+title 11.2 一個 lruvec（per-node、per-memcg）裡的 LRU 清單
+left to right direction
+skinparam rectangleFontSize 13
+
+rectangle "struct lruvec" as LV {
+  rectangle "lists[LRU_INACTIVE_ANON]" as IA #FEF3C7
+  rectangle "lists[LRU_ACTIVE_ANON]" as AA #DCFCE7
+  rectangle "lists[LRU_INACTIVE_FILE]" as IF #FEF3C7
+  rectangle "lists[LRU_ACTIVE_FILE]" as AF #DCFCE7
+  rectangle "LRU_UNEVICTABLE\n（只算數量，不真的串起來）" as UE #E5E7EB
+}
+
+rectangle "新配置的匿名 folio" as NA
+rectangle "新加入的檔案 folio" as NF
+rectangle "swap out（12.2）" as SO #FEE2E2
+rectangle "丟出 page cache" as EV #FEE2E2
+
+NA --> IA
+IA --> AA : 被參考 → activate
+AA --> IA : deactivate
+IA --> SO : 回收
+
+NF --> IF
+IF --> AF : 被參考 → activate
+AF --> IF : deactivate\n（被碰過的可執行檔頁留在 active）
+IF --> EV : 回收
+@enduml

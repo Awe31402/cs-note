@@ -1,0 +1,43 @@
+@startuml
+!include common.iuml
+title 11.1 __alloc_pages_slowpath()：從 kswapd 一路退到 OOM
+
+start
+:fast path（WMARK_LOW）失敗;
+:restart:\nalloc_flags = gfp_to_alloc_flags()\n（改用 ALLOC_WMARK_MIN）;
+if (ALLOC_KSWAPD ?) then (是)
+  :wake_all_kswapds()\n（間接回收，11.4）;
+endif
+if (get_page_from_freelist()\n@WMARK_MIN 成功?) then (是)
+  #DCFCE7:got_pg;
+  stop
+endif
+if (可直接回收 且 (costly order\n或 非 movable 的高階)?) then (是)
+  :__alloc_pages_direct_compact()\n（提早壓縮）;
+endif
+repeat :retry:\n再叫一次 kswapd;
+  :__gfp_pfmemalloc_flags()\n→ 可否動用緊急保留;
+  if (get_page_from_freelist() 成功?) then (是)
+    #DCFCE7:got_pg;
+    stop
+  endif
+  if (!can_direct_reclaim\n或 PF_MEMALLOC?) then (是)
+    #FEE2E2:nopage;
+    stop
+  endif
+  :__alloc_pages_direct_reclaim()\n（直接回收，11.3）;
+  :__alloc_pages_direct_compact();
+  if (__GFP_NORETRY\n或 costly 且無 RETRY_MAYFAIL?) then (是)
+    #FEE2E2:nopage;
+    stop
+  endif
+  if (should_reclaim_retry()\n或 should_compact_retry()?) then (是)
+  else (否)
+    :__alloc_pages_may_oom()\n（OOM killer，Ch13）;
+    if (OOM 沒進展\n或 自己就是 OOM 受害者?) then (是)
+      #FEE2E2:nopage;
+      stop
+    endif
+  endif
+repeat while (回到 retry)
+@enduml

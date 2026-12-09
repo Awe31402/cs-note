@@ -1,0 +1,67 @@
+@startuml
+!include common.iuml
+title 11.5.9 shrink_page_list()：一個 folio 的命運（簡化，對應原書 Figure 11-22）
+start
+if (folio_trylock() 失敗?) then (是)
+  :keep;
+  stop
+endif
+if (unevictable?) then (是)
+  #DCFCE7:activate;
+  stop
+endif
+if (正在寫回?) then (是)
+  if (kswapd 且已有 PG_reclaim\n且 node 有 PGDAT_WRITEBACK?) then (是)
+    :nr_immediate++（之後節流）;
+  else (否)
+    :設 PG_reclaim\n（寫完就排到 inactive 尾巴）;
+  endif
+  #DCFCE7:activate;
+  stop
+endif
+:folio_check_references()（11.5.10）;
+if (ACTIVATE / KEEP?) then (是)
+  #DCFCE7:activate 或 keep;
+  stop
+endif
+if (匿名 + swapbacked\n且不在 swap cache?) then (是)
+  if (不能 I/O 或 可能被 DMA pin?) then (是)
+    :keep;
+    stop
+  endif
+  if (add_to_swap() 失敗?) then (是)
+    #DCFCE7:activate;
+    stop
+  endif
+endif
+if (有映射?) then (是)
+  :try_to_unmap()（rmap，Ch7／12.2.2）;
+  if (還有映射?) then (是)
+    #DCFCE7:activate;
+    stop
+  endif
+endif
+if (髒?) then (是)
+  if (檔案頁 且 不是\n「kswapd + PG_reclaim + PGDAT_DIRTY」?) then (是)
+    :設 PG_reclaim，交給 flusher;
+    #DCFCE7:activate;
+    stop
+  endif
+  if (RECLAIM_CLEAN 或 不能進 FS\n或 !may_writepage?) then (是)
+    :keep;
+    stop
+  endif
+  :pageout()（11.5.11）;
+  if (KEEP / ACTIVATE / 還在寫回?) then (是)
+    :keep 或 activate;
+    stop
+  endif
+endif
+if (lazy free（匿名、非 swapbacked）?) then (是)
+  :folio_ref_freeze(1);
+else (否)
+  :__remove_mapping()\n（離開 page cache／swap cache，11.5.12）;
+endif
+#FEE2E2:加入 free_pages，nr_reclaimed += nr_pages;
+stop
+@enduml

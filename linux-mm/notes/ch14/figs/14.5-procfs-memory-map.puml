@@ -1,0 +1,22 @@
+@startuml
+!include common.iuml
+title 14.5 procfs 記憶體介面分類總覽（p.1251–1270）
+
+rectangle "全域實體記憶體與系統介面（/proc/*）" as sys {
+  rectangle "總覽與統計\n· /proc/meminfo（meminfo_proc_show）\n· /proc/vmstat（vmstat_show）\n· /proc/pressure/memory（psi_memory_show）" as s1
+  rectangle "Node / Zone / Buddy / 碎片\n· /proc/zoneinfo（zoneinfo_show）\n· /proc/buddyinfo（frag_show）\n· /proc/pagetypeinfo（pagetypeinfo_show，需權限）" as s2
+  rectangle "核心配置與實體頁陣列（需權限）\n· /proc/slabinfo（slab_show）\n· /proc/vmallocinfo（s_show）\n· /proc/kcore（fs/proc/kcore.c）\n· /proc/kpagecount / kpageflags（按 PFN 索引）" as s3
+  s1 -[hidden]down-> s2
+  s2 -[hidden]down-> s3
+}
+
+rectangle "行程級虛擬記憶體介面（/proc/$pid/*）" as proc {
+  rectangle "用量與映射清單\n· status / stat / statm（task_mem）\n· maps（show_map）\n· smaps / smaps_rollup（show_smap / show_smaps_rollup）\n· map_files（符號連結目錄）\n· numa_maps（show_numa_map）" as p1
+  rectangle "OOM 權重與控制\n· oom_score（proc_oom_score）\n· oom_score_adj（oom_score_adj_read/write）\n· oom_adj（已棄用）" as p2
+  rectangle "頁表內省與原始存取\n· pagemap（pagemap_read，按 VPN×8 索引）\n· mem（mem_rw → GUP access_remote_vm）" as p3
+  p1 -[hidden]down-> p2
+  p2 -[hidden]down-> p3
+}
+
+p3 -left-> s3 : 取得 PFN 後查\nkpagecount / kpageflags
+@enduml

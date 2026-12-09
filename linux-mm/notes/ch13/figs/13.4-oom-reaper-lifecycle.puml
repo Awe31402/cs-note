@@ -1,0 +1,33 @@
+@startuml
+!include common.iuml
+title 13.4 OOM 受害者終止、正常退出與 OOM Reaper 收割時序（p.1203–1215）
+
+participant "觸發端\n(__oom_kill_process)" as killer
+participant "受害行程\n(exit_mmap)" as victim
+participant "計時器\n(OOM_REAPER_DELAY=2s)" as timer
+participant "核心執行緒\n([oom_reaper])" as reaper
+
+killer -> killer : find_lock_task_mm() + mmgrab(mm)
+killer -> victim : do_send_sig_info(SIGKILL, PIDTYPE_TGID)\n（先發 SIGKILL 再給保留區權限）
+killer -> killer : mark_oom_victim(victim)\n設 signal->oom_mm、MMF_OOM_VICTIM、oom_victims++
+killer -> killer : 掃描其他共享 mm 的行程\n· init 釘住 → can_oom_reap=false + MMF_OOM_SKIP\n· PF_KTHREAD → 跳過\n· 其他 user 行程 → 補發 SIGKILL
+
+alt can_oom_reap == true
+  killer -> timer : queue_oom_reaper(victim)\n設 MMF_OOM_REAP_QUEUED + add_timer(jiffies + 2*HZ)
+end
+
+alt 情況 A：受害者在 2 秒內正常回應 SIGKILL 進入 exit_mmap()
+  victim -> victim : mm_is_oom_victim(mm) 為真\n主動呼叫 __oom_reap_task_mm(mm)
+  victim -> victim : set_bit(MMF_OOM_SKIP, &mm->flags)\n並走 mmap_write_lock/unlock 序列化
+  timer -> timer : 2 秒到期執行 wake_oom_reaper()
+  timer -> timer : 檢查 MMF_OOM_SKIP 已設\nput_task_struct() 直接返回（免喚醒 reaper）
+else 情況 B：受害者卡住未於 2 秒內退出
+  timer -> reaper : 2 秒到期執行 wake_oom_reaper()\n掛入 oom_reaper_list 並 wake_up(&oom_reaper_wait)
+  reaper -> reaper : oom_reaper() 取出 task → oom_reap_task(tsk)
+  loop 最多 MAX_OOM_REAP_RETRIES 次（失敗則睡 HZ/10）
+    reaper -> reaper : oom_reap_task_mm()\nmmap_read_trylock(mm) + 再查 MMF_OOM_SKIP
+    reaper -> reaper : __oom_reap_task_mm(mm)\n1. 設 MMF_UNSTABLE（後續 fault 回 SIGBUS）\n2. 跳過 VM_HUGETLB / VM_PFNMAP\n3. 對匿名或非 VM_SHARED VMA：\n   tlb_gather_mmu → unmap_page_range → tlb_finish_mmu
+  end
+  reaper -> reaper : 成功或重試耗盡皆設 MMF_OOM_SKIP\nput_task_struct(tsk)
+end
+@enduml

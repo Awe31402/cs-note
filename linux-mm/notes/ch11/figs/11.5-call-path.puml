@@ -1,0 +1,21 @@
+@startuml
+!include common.iuml
+title 11.5 回收核心：一層比一層細的「shrink」（對應原書 Figure 11-11）
+
+rectangle "shrink_node(pgdat, sc)\n設定 may_deactivate／cache_trim_mode／file_is_tiny\n回收後判斷寫回壅塞、要不要再來一次" as N #FEF3C7
+rectangle "shrink_node_memcgs()\n（無 cgroup 時就是本 node 的 lruvec）" as M
+rectangle "shrink_slab()\n（slab 快取，原書不涵蓋）" as S #E5E7EB
+rectangle "shrink_lruvec(lruvec, sc)\nget_scan_count() 決定四條清單各掃幾頁\n每次每條最多 32 頁，保持比例" as L
+rectangle "shrink_list(lru, nr)\nactive → 降級；inactive → 回收" as SL
+rectangle "shrink_active_list()\n降級：active → inactive\n（被碰過的可執行檔案頁留下）" as A #DCFCE7
+rectangle "shrink_inactive_list()\nisolate → 回收 → 放回" as I #FEF3C7
+rectangle "shrink_page_list()\n逐一 folio：參考？寫回？swap？unmap？\n→ 真正釋放" as P #FEE2E2
+
+N --> M
+M --> L
+M --> S
+L --> SL
+SL --> A
+SL --> I
+I --> P
+@enduml

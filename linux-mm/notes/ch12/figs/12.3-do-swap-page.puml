@@ -1,0 +1,33 @@
+@startuml
+!include common.iuml
+title 12.3 do_swap_page()：從 swap PTE 換入
+
+start
+:handle_pte_fault()\nPTE 非空但不 present;
+:entry = pte_to_swp_entry(orig_pte)\nget_swap_device()（擋 swapoff）;
+:page = lookup_swap_cache()\n（順便更新 readahead 命中）;
+if (在 swap cache？) then (是：minor fault)
+else (否)
+  if (SWP_SYNCHRONOUS_IO\n且 swap_count == 1？) then (是：例如 zram)
+    :alloc_page_vma()\n**不經 swap cache**\nswap_readpage(同步);
+  else (否)
+    :swapin_readahead();
+    if (swap_use_vma_readahead()？) then (SSD 等)
+      :swap_vma_readahead()\n依虛擬位址鄰居讀;
+    else (有旋轉硬碟)
+      :swap_cluster_readahead()\n依 swap slot 鄰居讀;
+    endif
+    :__read_swap_cache_async()\n配頁、進 swap cache、鎖住\nswap_readpage(非同步);
+  endif
+  :VM_FAULT_MAJOR;
+endif
+:lock_page_or_retry()\n**等 I/O 完成**（頁解鎖 = 已讀入）;
+:鎖 PTE，pte_same()？PageUptodate()？\n否 → 放棄／SIGBUS;
+:exclusive = pte_swp_exclusive()\n（新配的頁一定獨佔）;
+:swap_free(entry)\nshould_try_to_free_swap() → try_to_free_swap();
+:MM_SWAPENTS→MM_ANONPAGES\nmk_pte()、獨佔且寫入 → 直接可寫\npage_add_anon_rmap()、set_pte_at();
+if (寫入但不獨佔？) then (是)
+  :do_wp_page()（COW）;
+endif
+stop
+@enduml

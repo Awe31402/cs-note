@@ -1,0 +1,29 @@
+@startuml
+!include common.iuml
+title 14.1 free 指令、/proc/meminfo 與 si_mem_available() 計算模型（p.1219–1223）
+
+rectangle "/proc/meminfo（meminfo_proc_show()）" as meminfo {
+  rectangle "MemTotal\nMemFree\nBuffers / Cached / Shmem\nSReclaimable / SUnreclaim\nMemAvailable" as mi_fields
+}
+
+rectangle "free / free -h 欄位映射" as free_cmd {
+  rectangle "total = MemTotal\nused = MemTotal - MemAvailable\nfree = MemFree\nshared = Shmem\nbuff/cache = Buffers + Cached + SReclaimable\navailable = MemAvailable" as free_fields
+}
+
+rectangle "si_mem_available() 啟發式估算（mm/page_alloc.c:5919）" as si_avail #FFFBEB;line:B45309 {
+  rectangle "1. 基底空閒頁\nNR_FREE_PAGES - totalreserve_pages\n（扣掉各 Zone 高水位 + 最壞低記憶體保留）" as s1
+  rectangle "2. 加回可回收 Page Cache（不含 shmem）\npagecache = ACTIVE_FILE + INACTIVE_FILE\npagecache -= min(pagecache / 2, sum(wmark_low))" as s2
+  rectangle "3. 加回可回收 Slab 與雜項核心快取\nreclaimable = SLAB_RECLAIMABLE + MISC_RECLAIMABLE\nreclaimable -= min(reclaimable / 2, sum(wmark_low))" as s3
+  rectangle "4. 夾限 >= 0 回傳 MemAvailable\n（不觸發 Swap、顛簸或 OOM 的估計可用量）" as s4
+  s1 -down-> s2
+  s2 -down-> s3
+  s3 -down-> s4
+}
+
+rectangle "高階連續頁碎片檢查\n/proc/buddyinfo" as buddy {
+  rectangle "按 Node / Zone / Order (0..10) 列出空閒塊數\n（高階匱乏 → 實體記憶體碎片化風險）" as b_desc
+}
+
+si_avail -up-> meminfo : 計算 MemAvailable
+meminfo -right-> free_cmd : 讀取並轉換顯示
+@enduml

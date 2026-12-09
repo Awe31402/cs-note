@@ -4,7 +4,7 @@
 
 **規劃 103 篇，以一小節一篇為原則**，涵蓋全書 14 章（實體記憶體、虛擬記憶體、行程記憶體、mmap、Page Fault、反向映射、使用者記憶體操作、Page Cache、Writeback、Reclaim、Swap、OOM Killer 與實務除錯）。
 
-> 目前進度：**82 / 103 篇**（Chapter 1–10 全部完成）。
+> 目前進度：**103 / 103 篇**（Chapter 1–14 全部完成）。
 
 ---
 
@@ -25,7 +25,9 @@
 | 掌握 `uaccess`、GUP / `FOLL_PIN` 與 `madvise` | [8.1 Accessing User Memory](notes/ch08/8.1-accessing-user-memory-from-kernel.md) → [8.2 Userland APIs](notes/ch08/8.2-userland-memory-manipulation-apis.md) |
 | 徹底掌握 Page Cache、XArray、Readahead 與 Folio 鎖 | [9.1 VFS](notes/ch09/9.1-vfs.md) → [9.5 Page Cache 讀取與無鎖協定](notes/ch09/9.5-reading-page-cache-entries.md) → [9.11 Folio 鎖](notes/ch09/9.11-folio-locking-and-waiting.md) |
 | 搞懂髒頁追蹤、flusher 寫回與 `balance_dirty_pages()` 節流 | [10.1 Dirty Tracking](notes/ch10/10.1-dirty-tracking-in-the-kernel.md) → [10.10 Writing Back](notes/ch10/10.10-writing-back-to-disk.md) → [10.12 Flusher Thread](notes/ch10/10.12-flusher-thread-operation.md) → [10.14 Dirty Throttling](notes/ch10/10.14-dirty-throttling.md) → [10.23 Core Dirty Throttling](notes/ch10/10.23-core-dirty-throttling.md) |
-| 查某個子系統（Reclaim / Swap / OOM） | 直接從下方目錄跳對應章節 |
+| 徹底掌握 OOM Killer 評分選拔、`SIGKILL` 與 `oom_reaper` | [13.1 Causes of OOM](notes/ch13/13.1-causes-of-out-of-memory-conditions.md) → [13.2 Score Adjustment](notes/ch13/13.2-oom-killer-score-adjustment.md) → [13.4 Kernel Interface](notes/ch13/13.4-kernel-interface.md) |
+| 實務量測記憶體、解讀 OOM 報告、查 `procfs`/`pagemap` 與共享記憶體 | [14.1 Measuring free memory](notes/ch14/14.1-measuring-free-memory.md) → [14.4 Interpreting OOM reports](notes/ch14/14.4-interpreting-oom-reports.md) → [14.5 procfs](notes/ch14/14.5-procfs-memory-interfaces.md) → [14.6 Tunables](notes/ch14/14.6-memory-tunables.md) → [14.7 Sharing memory](notes/ch14/14.7-sharing-memory.md) |
+| 查某個子系統（Reclaim / Swap） | 直接從下方目錄跳對應章節 |
 
 ---
 
@@ -154,33 +156,33 @@
 - [x] [10.25 Background Writeback Threshold](notes/ch10/10.25-background-writeback-threshold.md)（p.936–938）
 
 ### Chapter 11: Reclaim and Memory Pressure（p.939–1112）
-- [ ] 11.1 Physical Allocation Slow Path（p.941–956）
-- [ ] 11.2 LRU Vectors（p.956–967）
-- [ ] 11.3 Direct Reclaim（p.967–976）
-- [ ] 11.4 Indirect Reclaim（p.976–998）
-- [ ] 11.5 The Reclaim Mechanism（p.998–1072）
-- [ ] 11.6 Reclaim Throttling（p.1072–1082）
-- [ ] 11.7 Folio Batches（p.1082–1112）
+- [x] [11.1 Physical Allocation Slow Path](notes/ch11/11.1-physical-allocation-slow-path.md)（p.941–956）
+- [x] [11.2 LRU Vectors](notes/ch11/11.2-lru-vectors.md)（p.956–967）
+- [x] [11.3 Direct Reclaim](notes/ch11/11.3-direct-reclaim.md)（p.967–976）
+- [x] [11.4 Indirect Reclaim](notes/ch11/11.4-indirect-reclaim.md)（p.976–998）
+- [x] [11.5 The Reclaim Mechanism](notes/ch11/11.5-the-reclaim-mechanism.md)（p.998–1072）
+- [x] [11.6 Reclaim Throttling](notes/ch11/11.6-reclaim-throttling.md)（p.1072–1082）
+- [x] [11.7 Folio Batches](notes/ch11/11.7-folio-batches.md)（p.1082–1112）
 
 ### Chapter 12: Swap Memory（p.1113–1176）
-- [ ] 12.1 The Swap Cache（p.1114–1122）
-- [ ] 12.2 Swapping Out（p.1122–1144）
-- [ ] 12.3 Swapping In（p.1144–1176）
+- [x] [12.1 The Swap Cache](notes/ch12/12.1-the-swap-cache.md)（p.1114–1122）
+- [x] [12.2 Swapping Out](notes/ch12/12.2-swapping-out.md)（p.1122–1144）
+- [x] [12.3 Swapping In](notes/ch12/12.3-swapping-in.md)（p.1144–1176）
 
 ### Chapter 13: The Out Of Memory (OOM) Killer（p.1177–1216）
-- [ ] 13.1 Causes of Out of Memory Conditions（p.1178–1180）
-- [ ] 13.2 OOM Killer Score Adjustment（p.1180–1182）
-- [ ] 13.3 OOM Killer Alternative Behaviours（p.1182）
-- [ ] 13.4 Kernel Interface（p.1182–1216）
+- [x] [13.1 Causes of Out of Memory Conditions](notes/ch13/13.1-causes-of-out-of-memory-conditions.md)（p.1178–1180）
+- [x] [13.2 OOM Killer Score Adjustment](notes/ch13/13.2-oom-killer-score-adjustment.md)（p.1180–1182）
+- [x] [13.3 OOM Killer Alternative Behaviours](notes/ch13/13.3-oom-killer-alternative-behaviours.md)（p.1182）
+- [x] [13.4 Kernel Interface](notes/ch13/13.4-kernel-interface.md)（p.1182–1216）
 
 ### Chapter 14: Practical Memory Management（p.1217–1286）
-- [ ] 14.1 Measuring free memory（p.1219–1224）
-- [ ] 14.2 Measuring the memory usage of a process（p.1224–1226）
-- [ ] 14.3 Memory mapping using mmap()（p.1226–1233）
-- [ ] 14.4 Interpreting Out Of Memory reports（p.1233–1251）
-- [ ] 14.5 procfs memory interfaces（p.1251–1270）
-- [ ] 14.6 Memory tunables（p.1270–1276）
-- [ ] 14.7 Sharing memory（p.1276–1286）
+- [x] [14.1 Measuring free memory](notes/ch14/14.1-measuring-free-memory.md)（p.1219–1224）
+- [x] [14.2 Measuring the memory usage of a process](notes/ch14/14.2-measuring-process-memory-usage.md)（p.1224–1226）
+- [x] [14.3 Memory mapping using mmap()](notes/ch14/14.3-memory-mapping-using-mmap.md)（p.1226–1233）
+- [x] [14.4 Interpreting Out Of Memory reports](notes/ch14/14.4-interpreting-oom-reports.md)（p.1233–1251）
+- [x] [14.5 procfs memory interfaces](notes/ch14/14.5-procfs-memory-interfaces.md)（p.1251–1270）
+- [x] [14.6 Memory tunables](notes/ch14/14.6-memory-tunables.md)（p.1270–1276）
+- [x] [14.7 Sharing memory](notes/ch14/14.7-sharing-memory.md)（p.1276–1286）
 
 ---
 
@@ -188,6 +190,6 @@
 
 - **PDF 頁碼與書本頁碼差 15 頁**：全書固定偏移 `PDF 頁次 = 書本頁碼 + 15`（例如書本 p.1 在 PDF 第 16 頁）。本筆記所有頁碼一律標**書本頁碼**。
 - **Ch5 與 Ch7 缺少第二層節標題**：原書 EA 版把第 5 章的 `5.0.1`–`5.0.6` 與第 7 章的 `7.0.1`–`7.0.17` 直接掛在 `.0` 底下；本筆記已依主題整併並在標題旁標註原書小節號。
-- **部分交互參照與拼字待校稿**：書中偶見 `Figure ??`、`listing ??`（例如 p.72、p.77、p.108、p.443、p.624）、`Transaction Lookaside Buffer`（3.4 節標題筆誤，應為 Translation）、`ALLOC_FRAGMENT`（p.99，應為 `ALLOC_NOFRAGMENT`）、`ZONE_BOSTED_WATERMARK`（p.104）、`compound_head` "high bit set"（p.17，實為 bit 0）、`VM_SHRED`（p.141，應為 `VM_SHARED`）、4.4 節多處引用 Listing 5-xx（實為 4-xx）、p.275 `brk()` 正文對 `MCL_FUTURE` 觸發 `mm_populate()` 的敘述與程式碼相反、p.305 分數 `5/6` 誤排為 `56`、Ch6–Ch8 則有 Figure 6-4 右下角 `wp_page_shared()` 誤標 `pfn_mkwrite`（實為 `page_mkwrite`）、p.412 `address_mapping`（應為 `address_space`）、p.427 `task_sched->thread`（應為 `task_struct->thread`）、p.471/473 引用 `Listing 7-73/7-74`（實為 7-25/7-27）、p.484 `rmap_walk_file()` 正文誤述「ensure that the folio is not locked」（程式碼 `VM_BUG_ON_FOLIO(!folio_test_locked)` 要求**必須已上鎖**）、p.584 誤述 `FOLL_DIRTY`（實為 `FOLL_WRITE`）、p.593 誤述呼叫 `__gup_longterm_locked()`（實為 `__gup_longterm_unlocked()`）及 p.613 `MADV_SEQUENTIAL` 誤植為設 `VM_RAND_READ`（實為 `VM_SEQ_READ`）；Ch9 另有 p.629「Read-Create-Update」（應為 Read-Copy-Update）、p.636 `XA_CHUNK_SIZE`（應為 `XA_CHUNK_SHIFT`）、p.636/638/640 指數 `2^6`/`2^9` 排為 `26`/`29`、p.695 誤述 `__filemap_add_folio()` 成功時會解鎖（實為持鎖回傳）、p.723 誤述 `get_init_ra_size()` 會平方、p.736/738 `VM_FAULT_NOPAGE` 與 `folio_try_get_rcu()` 解說有誤、p.761 誤述 `down_read(&sb->s_umount)` 為放鎖（實為加鎖）、p.764 誤述 `find_lock_entries()` 尋找已鎖頁（實為替未鎖頁上鎖）、p.778 誤述 `__block_commit_write()` 於 writeback 完成時呼叫（實為緩衝寫入完成時）及多處未解析 `Listing ??`／`Section ??`；Ch10 另有 p.798/810/836/841/842/898「Section 10.12」等錯誤章節引用（實為 10.1/10.4/10.5）、p.817「Section 10-3」、p.824 `fsync` 的 datasync 條件敘述相反、p.836 Listing 10-5（應為 10-13）、p.837 `nr_pages`（應為 `nr_to_write`）、p.838 `i_wb_list`（應為 `s_inodes_wb`）、p.843/863 `->status`/`->flags`（應為 `->state`）、p.851 `get_nr_dirty_inodes`（應為 `get_nr_dirty_pages`）、p.868 混淆 `dirty_expire` 與 `dirty_writeback_interval`、p.871 `vm.background_*`（應為 `vm.dirty_background_*`）、p.873 `dirtied_when`（應為 `dirtied_before`）、p.881 多處函式名拼錯、p.895 誤述 `mapping_can_writeback`、p.905/910/923 `stats[]`（應為 `stat[]`）、p.921 `dirty_poll_interval()` 回傳 1 的條件敘述有誤、p.931 頻寬更新條件敘述相反（實為距上次更新**超過** 200ms 才更新）、p.936 `DIRTY_SCOPE` 誤述為可弄髒頁的 1/8（實為 `dirty_limit` 的 1/8）、p.938 `wb_over_bg_thresh()` 誤述比較硬門檻（實為 wb 背景門檻）、Listing 10-9/10-94/10-101 行號重複，以及多處未解析 `Listing ??`。筆記皆已依原書 Listing 程式碼核實並在對應處提醒。
+- **部分交互參照與拼字待校稿**：書中偶見 `Figure ??`、`listing ??`（例如 p.72、p.77、p.108、p.443、p.624）、`Transaction Lookaside Buffer`（3.4 節標題筆誤，應為 Translation）、`ALLOC_FRAGMENT`（p.99，應為 `ALLOC_NOFRAGMENT`）、`ZONE_BOSTED_WATERMARK`（p.104）、`compound_head` "high bit set"（p.17，實為 bit 0）、`VM_SHRED`（p.141，應為 `VM_SHARED`）、4.4 節多處引用 Listing 5-xx（實為 4-xx）、p.275 `brk()` 正文對 `MCL_FUTURE` 觸發 `mm_populate()` 的敘述與程式碼相反、p.305 分數 `5/6` 誤排為 `56`、Ch6–Ch8 則有 Figure 6-4 右下角 `wp_page_shared()` 誤標 `pfn_mkwrite`（實為 `page_mkwrite`）、p.412 `address_mapping`（應為 `address_space`）、p.427 `task_sched->thread`（應為 `task_struct->thread`）、p.471/473 引用 `Listing 7-73/7-74`（實為 7-25/7-27）、p.484 `rmap_walk_file()` 正文誤述「ensure that the folio is not locked」（程式碼 `VM_BUG_ON_FOLIO(!folio_test_locked)` 要求**必須已上鎖**）、p.584 誤述 `FOLL_DIRTY`（實為 `FOLL_WRITE`）、p.593 誤述呼叫 `__gup_longterm_locked()`（實為 `__gup_longterm_unlocked()`）及 p.613 `MADV_SEQUENTIAL` 誤植為設 `VM_RAND_READ`（實為 `VM_SEQ_READ`）；Ch9 另有 p.629「Read-Create-Update」（應為 Read-Copy-Update）、p.636 `XA_CHUNK_SIZE`（應為 `XA_CHUNK_SHIFT`）、p.636/638/640 指數 `2^6`/`2^9` 排為 `26`/`29`、p.695 誤述 `__filemap_add_folio()` 成功時會解鎖（實為持鎖回傳）、p.723 誤述 `get_init_ra_size()` 會平方、p.736/738 `VM_FAULT_NOPAGE` 與 `folio_try_get_rcu()` 解說有誤、p.761 誤述 `down_read(&sb->s_umount)` 為放鎖（實為加鎖）、p.764 誤述 `find_lock_entries()` 尋找已鎖頁（實為替未鎖頁上鎖）、p.778 誤述 `__block_commit_write()` 於 writeback 完成時呼叫（實為緩衝寫入完成時）及多處未解析 `Listing ??`／`Section ??`；Ch10 另有 p.798/810/836/841/842/898「Section 10.12」等錯誤章節引用（實為 10.1/10.4/10.5）、p.817「Section 10-3」、p.824 `fsync` 的 datasync 條件敘述相反、p.836 Listing 10-5（應為 10-13）、p.837 `nr_pages`（應為 `nr_to_write`）、p.838 `i_wb_list`（應為 `s_inodes_wb`）、p.843/863 `->status`/`->flags`（應為 `->state`）、p.851 `get_nr_dirty_inodes`（應為 `get_nr_dirty_pages`）、p.868 混淆 `dirty_expire` 與 `dirty_writeback_interval`、p.871 `vm.background_*`（應為 `vm.dirty_background_*`）、p.873 `dirtied_when`（應為 `dirtied_before`）、p.881 多處函式名拼錯、p.895 誤述 `mapping_can_writeback`、p.905/910/923 `stats[]`（應為 `stat[]`）、p.921 `dirty_poll_interval()` 回傳 1 的條件敘述有誤、p.931 頻寬更新條件敘述相反（實為距上次更新**超過** 200ms 才更新）、p.936 `DIRTY_SCOPE` 誤述為可弄髒頁的 1/8（實為 `dirty_limit` 的 1/8）、p.938 `wb_over_bg_thresh()` 誤述比較硬門檻（實為 wb 背景門檻）、Listing 10-9/10-94/10-101 行號重複，以及多處未解析 `Listing ??`；Ch11 另有 p.947/968 引用錯的 Listing（11-4↔11-2、11-1→11-4）及 Listing 11-4/11-9/11-21 行號重複、p.962 `struct lru_vec`（應為 `lruvec`）、p.979 `->order`（應為 `->kswapd_order`）、p.984 kswapd 提早醒來的判斷說反（實為 `remaining != 0`）、p.990 `->rs`（應為 `reclaim_state`）、Figure 11-10 與 11-9 重複、p.1026 掃描比例推導分母寫錯（結果正確）、p.1070 誤述 `pageout()` 寫回 32 頁（實為只寫一個 folio）、p.1074 `2^3` 排為 `23` 且誤述 priority 1 掃整個清單（實為 1/2）、p.1086 誤述 callback 會 `folio_get()`（實為 API 端）、p.1100 `mark_page_lazyfree()` 誤標 `MADV_DONTNEED`（實為 `MADV_FREE`）、p.1111 `lru_cache_enable()` 誤述為遞增（實為遞減）；Ch12 另有 p.1117 `nr_swapper_spaces` 誤述存頁數（實為 `address_space` 個數）、p.1135 誤述回收的 rmap walk 持有 `mmap_lock`、p.1144 `try_to_free_swap()` 條件說反（`folio_swapped()` 為真時**不**釋放）、p.1153 `maybe_mkwrite()` 誤述 write-only（實為可寫）、p.1155 誤述換入的 `swap_free()` 立即釋放 slot、p.1159 `SWP_SYNCHRONOUS_IO` 誤述為 sequentially 及 `swap_cluster_readhead` 拼錯、p.1163 `-EEXIST` 意義說錯，以及多處 `Listing ??`／`Section ??`；Ch13 另有 p.1178 `/proc/oom_score_adj`（應為 `/proc/$pid/oom_score_adj`）、p.1184 `constraints`（應為 `constraint`）、p.1194/1206 缺字 `checked via .`（應為 `same_thread_group()`）、p.1196 誤述 `oom_evaluate_task()` 回傳 false 中止迴圈（實為回傳 `1`）、Listing 13-19/13-26 行號異常及多處 `Listing ??`；Ch14 另有 p.1218 `/proc/$pid/kpagecount`（應為 `/proc/kpagecount`）、p.1225 `/proc/smaps`（漏 `$pid`）、p.1244 Table 14-1 與 14-2 的 `DMA32` 列互換且誤排 `37,57,628`、p.1245 `active_file`/`inactive_file` 回收機率說反、p.1247 `MIGRATE_RECLAIMABLE` 誤標 `Movable`、p.1253 `/proc/$pid/numa_map`（應為 `numa_maps`）、p.1272 `dirty_expire_centisecs`/`dirty_writeback_centisecs` 預設值誤寫放大 10 倍（`30,000`/`5,000`，實為 `3,000`/`500`）與多處 `section ??`。筆記皆已依原書 Listing 程式碼核實並在對應處提醒。
 - **Slab 章節未收錄**：第 2 章多處提到 "see the slab chapter"，但本 EA 版（p.26 亦自承 "unfortunately slab allocation is out of scope for the book"）並未包含獨立 Slab 章節。
 - **核心版本範圍**：書中程式碼同時包含 `struct folio` 與尚未移除的 `CONFIG_SLOB`／`CONFIG_SLAB`（SLOB 於 Linux 6.4 移除），對應 Linux 6.x 早期版本；每段程式碼皆標出原書 Listing 的檔案路徑與行號。

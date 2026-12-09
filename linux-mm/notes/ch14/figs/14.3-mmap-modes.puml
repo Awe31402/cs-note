@@ -1,0 +1,30 @@
+@startuml
+!include common.iuml
+title 14.3 mmap() 四種實務映射模式與關鍵陷阱（p.1226–1233）
+
+start
+:呼叫 mmap(addr, length, prot, flags, fd, off)\n（length 自動無條件進位至頁邊界；失敗回傳 MAP_FAILED）;
+
+split
+  :1. 匿名私有映射（14.3.1）\nMAP_ANON | MAP_PRIVATE，fd = -1;
+  :獨立私有記憶體，延遲配置\n使用完畢呼叫 munmap();
+split again
+  :2. 共享檔案映射（14.3.2）\nMAP_SHARED_VALIDATE，fd >= 0;
+  :映射後即可 close(fd)（核心已增引用）\n直接讀寫 Page Cache;
+  :需落盤時呼叫 msync(..., MS_SYNC)\n注意：超出檔案尾頁或遭截斷／I/O 錯誤會觸發 SIGBUS;
+split again
+  :3. 私有檔案映射（14.3.3）\nMAP_PRIVATE，fd >= 0;
+  :初始共享唯讀 Page Cache\n寫入時觸發 Copy-on-Write 轉成匿名頁;
+  :陷阱：若原檔案被他行程覆寫或截斷\n已修改資料可能遺失並重置回新檔內容;
+split again
+  :4. 固定位址保留空間（14.3.4）\n先以 PROT_NONE 保留超大虛擬區間（如 4 TiB）;
+  :內部再用 MAP_FIXED 覆蓋子區段\n（PROT_NONE 不計入嚴格 overcommit）;
+  note right
+    · 無 MAP_FIXED：addr 僅作參考
+    · MAP_FIXED：會直接覆寫重疊舊映射
+    · MAP_FIXED_NOREPLACE：重疊時回錯
+    · 單次 munmap(span, size) 可一次釋放全部子映射
+  end note
+end split
+stop
+@enduml

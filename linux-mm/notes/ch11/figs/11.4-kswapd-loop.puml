@@ -1,0 +1,17 @@
+@startuml
+!include common.iuml
+title 11.4 kswapd 的生命週期：睡 → 被叫醒 → balance_pgdat() → 再睡
+hide empty description
+state "長睡\nschedule()\n（直到 wakeup_kswapd()）" as Long
+state "短睡\nschedule_timeout(HZ/10)\n先叫醒 kcompactd" as Short
+state "balance_pgdat()\npriority 12 → 1" as Bal #FEF3C7
+state "kswapd_try_to_sleep()" as Try
+
+[*] --> Try : kswapd_init() → kswapd_run()\nkthread "kswapdN"，設 PF_MEMALLOC|PF_KSWAPD
+Try --> Short : prepare_kswapd_sleep() 為真\n（node 已平衡，或失敗 ≥16 次）
+Try --> Bal : node 不平衡
+Short --> Long : 睡滿 0.1 s 且仍平衡
+Short --> Bal : 被提早叫醒\n（KSWAPD_LOW_WMARK_HIT_QUICKLY）
+Long --> Bal : wakeup_kswapd()\n（配置者跌破 low 水位）
+Bal --> Try : 回傳 reclaim_order
+@enduml

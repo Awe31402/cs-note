@@ -1,0 +1,31 @@
+@startuml
+!include common.iuml
+title 13.2 OOM 分數調整（oom_score_adj）與 /proc/$pid/oom_score 換算（p.1180–1182）
+
+start
+:取得系統總可用頁數 totalpages\n（實體 RAM 頁數 + 總 Swap 頁數）;
+:計算行程基準消耗（base pages）\nRSS + Swap 條目 + 頁表佔用頁數;
+
+if (/proc/$pid/oom_score_adj == -1000 ?) then (是)
+  :直接豁免（OOM_SCORE_ADJ_MIN）\noom_badness() 回傳 LONG_MIN\n永不被 OOM Killer 選中;
+  stop
+else (否，範圍 -999 ~ +1000)
+  :換算調整值為頁數\nadj_pages = oom_score_adj × (totalpages / 1000)\n（每單位 = 總記憶體的 0.1%）;
+  note right
+    負值（例 -400）：容許先用掉 40% 記憶體才開始納入考量
+    零值（0，預設）：純粹依實際常駐記憶體比例評分
+    正值（例 +20）：視同已額外佔用 2% 記憶體
+    +1000：幾乎必定優先被選中
+  end note
+  :核心內部評分（oom_badness）\npoints = base_pages + adj_pages;
+  split
+    :OOM Killer 選拔用\n直接比較各行程的 points\n取最高者為受害者;
+  split again
+    :讀取 /proc/$pid/oom_score\n（proc_oom_score()）;
+    :轉成千分比單位（範圍 -1000 ~ +2000）;
+    :平移 +1000 → 範圍 0 ~ 3000;
+    :乘以 2/3 正規化 → 範圍 0 ~ 2000\n（維持歷史 ABI 相容）;
+  end split
+endif
+stop
+@enduml

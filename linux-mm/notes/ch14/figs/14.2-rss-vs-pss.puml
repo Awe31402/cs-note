@@ -1,0 +1,23 @@
+@startuml
+!include common.iuml
+title 14.2 行程記憶體量測：/proc/$pid/status（快速估算）vs smaps_rollup（精確走訪）
+
+rectangle "快速路徑：/proc/$pid/status" as fast {
+  rectangle "讀取核心統計計數器\nVmHWM（歷史峰值）\nVmRSS = RssAnon + RssFile + RssShmem" as f1
+  rectangle "誤差來源\n· 節流更新：每執行緒最多偏移 64 頁（256 KiB）\n· vm_insert_pages()（零拷貝 TCP）不即時同步\n· 共享頁在每個行程重複計算（RSS 高估）" as f2 #FFFBEB;line:B45309
+  f1 -down-> f2
+}
+
+rectangle "精確路徑：/proc/$pid/smaps 與 smaps_rollup" as exact {
+  rectangle "持有 mm->mmap_lock\n透過 walk_page_vma() 逐 VMA 走訪頁表\n經 struct page 交由 smaps_account() 累加" as e1
+  rectangle "Proportional Set Size (PSS)\n每頁常駐記憶體 ÷ page_mapcount(page)\n· 私有頁：計 100%\n· N 個行程共享頁：各分攤 1/N\n→ 所有行程 PSS 加總 = 系統實際映射總記憶體" as e2 #ECFDF5;line:059669
+  e1 -down-> e2
+}
+
+rectangle "選用原則" as choose {
+  rectangle "一般監控當前／峰值用量 → /proc/$pid/status\n需要精確值、大量執行緒或分攤共享頁 → /proc/$pid/smaps_rollup" as c1
+}
+
+fast -down-> choose
+exact -down-> choose
+@enduml

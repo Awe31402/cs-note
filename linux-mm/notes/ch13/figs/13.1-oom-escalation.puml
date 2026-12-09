@@ -1,0 +1,31 @@
+@startuml
+!include common.iuml
+title 13.1 記憶體耗盡升級路徑與 OOM 觸發來源（p.1177–1180）
+
+rectangle "路徑 A：記憶體配置失敗（被動觸發）" as pathA {
+  rectangle "1. 虛擬映射與實體配置分離\nmalloc() / mmap() 僅建立 VMA\n（overcommit 允許超額映射）" as step1
+  rectangle "2. 首次存取觸發 Page Fault\n核心嘗試從 Zone 配置實體頁" as step2
+  rectangle "3. 跌破 WMARK_LOW\n喚醒每 NUMA 節點的 kswapd\n執行背景間接回收（至 WMARK_HIGH）" as step3
+  rectangle "4. 跌破 WMARK_MIN\n配置行程阻塞進入 Direct Reclaim\n（丟乾淨頁快取、匿名頁 Swap、Slab shrinker）" as step4
+  rectangle "5. Direct Reclaim 仍無法釋放足夠頁\n保留區耗盡，無法服務 Page Fault" as step5
+  step1 -down-> step2
+  step2 -down-> step3
+  step3 -down-> step4
+  step4 -down-> step5
+}
+
+rectangle "路徑 B：手動觸發（主動測試／排障）" as pathB {
+  rectangle "Alt + SysRq + f\n或 echo f > /proc/sysrq-trigger\n（受 kernel.sysrq 遮罩控制）" as sysrq
+  rectangle "無條件呼叫 OOM Killer\norder = -1（永不觸發 kernel panic）" as sysrq2
+  sysrq -down-> sysrq2
+}
+
+rectangle "Out Of Memory (OOM) Killer" as oom #FEF2F2;line:DC2626 {
+  rectangle "階段一：選出受害者（Victim）\n依常駐記憶體 + oom_score_adj 評分" as victim
+  rectangle "階段二：收割記憶體（Reaping）\n發送 SIGKILL + 喚醒 oom_reaper 核心執行緒" as reaper
+  victim -right-> reaper
+}
+
+step5 -down-> oom : 宣告取得進展，重試配置
+sysrq2 -down-> oom : 走相同選拔與終止流程
+@enduml

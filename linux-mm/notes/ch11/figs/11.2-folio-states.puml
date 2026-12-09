@@ -1,0 +1,19 @@
+@startuml
+!include common.iuml
+title 11.2 folio 的 active／referenced 狀態（對應原書 Figure 11-7）
+hide empty description
+state "inactive\nunreferenced" as IU
+state "inactive\nreferenced" as IR
+state "active\nunreferenced" as AU
+state "active\nreferenced" as AR
+state "被回收" as EV #FEE2E2
+
+[*] --> IU : 加入 LRU
+IU --> IR : folio_mark_accessed()\n或 回收看到 1 個 young PTE（KEEP）
+IR --> AU : folio_mark_accessed()
+IR --> AR : 回收：PG_referenced 已設\n或 >1 個 young PTE（ACTIVATE）
+AU --> AR : folio_mark_accessed()（只有它會）
+AR -[dashed]-> IR : deactivate（保留 PG_referenced，多繞一圈）
+AU -[dashed]-> IU : deactivate
+IU --> EV : 回收：沒有 young PTE（RECLAIM）
+@enduml

@@ -1,0 +1,60 @@
+@startuml
+!include common.iuml
+title 13.4 out_of_memory() 與 select_bad_process() 決策邏輯（p.1189–1201）
+
+start
+if (oom_killer_disabled ?) then (是)
+  :回傳 false（休眠/kexec 期間停用）;
+  stop
+endif
+
+if (task_will_free_mem(current) ?) then (是)
+  :mark_oom_victim(current)\nqueue_oom_reaper(current)\n讓正在退出的 current 動用保留區加速結束;
+  :回傳 true;
+  stop
+endif
+
+if (有 gfp_mask 且無 __GFP_FS\n且非 memcg OOM ?) then (是)
+  :不殺行程（避免檔案系統上下文無效操作）\n依慣例回傳 true 讓配置器重試;
+  stop
+endif
+
+:check_panic_on_oom(oc)\n（sysrq-f 不會 panic）;
+
+if (vm.oom_kill_allocating_task 啟用\n且 current 可殺且 adj != -1000 ?) then (是)
+  :oc->chosen = current\noom_kill_process(oc, ...);
+  :回傳 true;
+  stop
+endif
+
+partition "select_bad_process(oc)" {
+  :oc->chosen_points = LONG_MIN;
+  :rcu_read_lock() 走訪 for_each_process(p);
+  repeat
+    :oom_evaluate_task(p, oc);
+    if (oom_unkillable_task(p) ?\ninit 或 PF_KTHREAD) then (是)
+      :跳過（回傳 0）;
+    elseif (!is_sysrq_oom 且已是 OOM victim ?) then (是)
+      if (有 MMF_OOM_SKIP ?) then (是)
+        :已收割完，跳過;
+      else (否)
+        :已有受害者正在釋放\noc->chosen = -1UL，中斷掃描（回傳 1）;
+      endif
+    elseif (oom_task_origin(p) ?) then (是)
+      :points = LONG_MAX（最優先選中）;
+    else (一般候選)
+      :points = oom_badness(p, oc->totalpages)\n（跳過 adj==-1000 / MMF_OOM_SKIP / in_vfork）;
+    endif
+  repeat while (尚有行程且未中斷)
+  :rcu_read_unlock();
+}
+
+if (!oc->chosen ?) then (是)
+  :dump_header(oc, NULL)\n非 sysrq 且非 memcg → panic();
+elseif (oc->chosen != (void *)-1UL ?) then (是)
+  :oom_kill_process(oc, ...);
+else (掃描被既有 victim 中斷)
+  :不再多殺，直接回傳 true 等待釋放;
+endif
+stop
+@enduml

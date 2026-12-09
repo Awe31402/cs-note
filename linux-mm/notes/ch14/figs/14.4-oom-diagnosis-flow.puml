@@ -1,0 +1,26 @@
+@startuml
+!include common.iuml
+title 14.4 OOM 報告實務判讀與排錯流程（p.1237–1251）
+
+start
+:步驟 1：看首行 gfp_mask 與 order;
+if (order > 0 ?) then (是，但 <= 3)
+  :檢查 Zone Buddy 統計（14.4.6）\n確認是否高階連續頁匱乏或 Migrate Type (U/M/E) 碎片化;
+else (order == 0)
+  :排除高階碎片化，聚焦實體記憶體耗盡;
+endif
+
+:步驟 2：看 Per-Zone 水位（14.4.5）\n將目標 Zone 的 lowmem_reserve[] 與 boost 加回 min 水位;
+note right
+  範例 Normal 配置：
+  · DMA 需加 lowmem_reserve[2] (31,752 KiB) → min=31,876 > free=15,360
+  · DMA32 需加 lowmem_reserve[2] (19,912 KiB) → min=45,060 > free=44,940
+  · Normal min=42,304 > free=42,176
+  三區皆低於有效最低水位 → 無區可供配置
+end note
+
+:步驟 3：看 Mem-Info 與 Per-Node 指標（14.4.3–14.4.4）\n· all_unreclaimable? yes → kswapd 連 16 次無進展\n· slab_unreclaimable 過高 → 懷疑驅動或核心洩漏\n· unevictable / isolated 過高 → mlock 或遷移卡住\n· Total swap = 0kB → 匿名頁無處可換出;
+
+:步驟 4：看行程表與結尾摘要（14.4.8）\n· 對照 TGID（即使用者空間 PID）\n· 比較 rss + pgtables + swapents 與 oom_score_adj\n· 確認真正吃記憶體的大戶（不一定是首行觸發者）;
+stop
+@enduml

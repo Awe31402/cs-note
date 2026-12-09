@@ -1,0 +1,23 @@
+@startuml
+!include common.iuml
+title 14.7 四種行程間共享記憶體機制與底層共通點（p.1276–1286）
+
+rectangle "四種使用者空間介面" as apis {
+  rectangle "1. System V SHM（14.7.1）\nshmget(KEY, SIZE, IPC_CREAT|0666)\n→ shmat(shmid, NULL, 0)\n（最古老，附完整 IPC 工具）" as sysv
+  rectangle "2. POSIX SHM（14.7.2）\nshm_open(NAME, O_CREAT|O_RDWR)\n→ ftruncate() → mmap(MAP_SHARED)\n→ shm_unlink() 清除" as posix
+  rectangle "3. 匿名共享 + fork（14.7.3）\nmmap(MAP_ANON | MAP_SHARED)\n→ fork() 父子行程共享指標\n（免命名、不經檔案路徑）" as anon
+  rectangle "4. memfd（14.7.4）\nmemfd_create(NAME, MFD_ALLOW_SEALING)\n→ ftruncate() → fcntl(F_ADD_SEALS)\n→ 經 /proc/pid/fd/N 或 UNIX socket 傳遞" as memfd
+}
+
+rectangle "底層核心共通機制：shmem / tmpfs 檔案映射" as core #ECFDF5;line:059669 {
+  rectangle "· System V：newseg() → shmem_kernel_file_setup()（無目錄項 tmpfs 檔）\n· POSIX：直接掛在 /dev/shm/<name>（tmpfs 檔案系統）\n· 匿名共享：建立無目錄項 tmpfs 檔供父子映射\n· memfd：建立無目錄項 tmpfs 檔，並支援 F_SEAL_SHRINK / GROW / SEAL 封裝保護" as detail
+}
+
+rectangle "多行程頁表指向相同實體頁框\n（注意：共享記憶體本身不含同步，實務仍需搭配鎖／號誌）" as phys #FFFBEB;line:B45309
+
+sysv -down-> core
+posix -down-> core
+anon -down-> core
+memfd -down-> core
+core -down-> phys
+@enduml

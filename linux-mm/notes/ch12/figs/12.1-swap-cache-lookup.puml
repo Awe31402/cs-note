@@ -1,0 +1,19 @@
+@startuml
+!include common.iuml
+title 12.1 從 swap PTE 找到 swap cache 裡的 folio
+
+rectangle "swap PTE（x86-64）\n| type 5 bits | ~offset 50 bits | 保留 9 bits（present=0）|" as PTE
+rectangle "swp_entry_t（架構無關）\nval = type << SWP_TYPE_SHIFT | offset" as E
+rectangle "swapper_spaces[type]\n（swapon 時 init_swap_address_space() 配置）" as S
+rectangle "struct address_space [offset >> 14]\n每個管 16384 頁 = 64 MiB\na_ops = &swap_aops" as A
+rectangle "i_pages（xarray）\n索引 = swp_offset(entry)" as X
+rectangle "folio（PG_swapcache）\nfolio->private = swp_entry_t" as F #FEF3C7
+
+PTE --> E : pte_to_swp_entry()
+E --> PTE : swp_entry_to_pte()
+E --> S : swp_type()
+S --> A : swap_address_space(entry)
+A --> X
+X --> F : 查到
+F --> A : folio_mapping() 回傳\nswap_address_space(folio_swap_entry())
+@enduml

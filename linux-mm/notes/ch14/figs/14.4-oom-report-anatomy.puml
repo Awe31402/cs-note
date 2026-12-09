@@ -1,0 +1,29 @@
+@startuml
+!include common.iuml
+title 14.4 OOM 報告八大區塊結構與產生來源（p.1233–1251）
+
+rectangle "OOM 報告（dump_header()，可於 dmesg 檢視）" as report {
+  rectangle "1. 失敗配置摘要（14.4.1）\n觸發行程名、gfp_mask、order、oom_score_adj" as b1
+  rectangle "2. 核心呼叫堆疊（14.4.2）\nCPU、PID、核心版本、tainted 狀態、Call Trace（dump_stack()）" as b2
+  rectangle "3. 全域空閒頁統計（14.4.3）\nMem-Info（單位：base pages；active/inactive、dirty、slab、free_pcp）" as b3
+  rectangle "4. Per-Node 統計（14.4.4）\n單位 KiB；含 THP、kernel_stack、all_unreclaimable?（>=16 次失敗）" as b4
+  rectangle "5. Per-Zone 水位與保留（14.4.5）\nfree / boost / min / low / high + lowmem_reserve[]" as b5
+  rectangle "6. Zone Buddy 統計（14.4.6）\n各 Order (4kB..4096kB) 數量與 Migrate Type (U/M/E/H/C/I) + hugepages" as b6
+  rectangle "7. 全域匯總（14.4.7）\npagecache、swap cache、Free/Total swap、RAM 與 reserved 頁數" as b7
+  rectangle "8. OOM 行程表與裁決（14.4.8）\ndump_tasks()（pid / uid / tgid / total_vm / rss / pgtables / swapents / oom_score_adj）\n+ oom-kill constraint + Out of memory: Killed process ..." as b8
+
+  b1 -down-> b2
+  b2 -down-> b3
+  b3 -down-> b4
+  b4 -down-> b5
+  b5 -down-> b6
+  b6 -down-> b7
+  b7 -down-> b8
+}
+
+note right of b3
+  區塊 3～7 由 show_mem() / show_free_areas() 產生
+  平時也可執行：echo m > /proc/sysrq-trigger
+  直接輸出至 dmesg 檢視
+end note
+@enduml

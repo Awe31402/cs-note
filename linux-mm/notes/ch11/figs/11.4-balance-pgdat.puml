@@ -1,0 +1,32 @@
+@startuml
+!include common.iuml
+title 11.4 balance_pgdat()：把 node 回收到「至少一個 zone 過 high 水位」
+start
+:加總各 zone 的 watermark_boost\n→ nr_boost_reclaim;
+:restart: set_reclaim_active()\npriority = DEF_PRIORITY(12);
+repeat
+  if (pgdat_balanced()?) then (否)
+    if (nr_boost_reclaim?) then (是)
+      :放棄 boost 模式\nnr_boost_reclaim = 0;
+      :goto restart;
+      detach
+    endif
+  else (是)
+    if (nr_boost_reclaim == 0?) then (是)
+      #DCFCE7:goto out（已平衡）;
+      stop
+    endif
+  endif
+  :若在 boost 模式：不寫回、不 swap\npriority 停在 DEF_PRIORITY-2;
+  :age_active_anon()（背景老化匿名頁）;
+  :kswapd_shrink_node()\n→ shrink_node()（11.5）;
+  :低水位已過 → 叫醒 pfmemalloc_wait 上被節流的直接回收者;
+  if (boost 模式且這輪 0 頁?) then (是)
+    break
+  endif
+repeat while (掃得不夠或沒進展 → priority--\npriority >= 1 ?)
+:nr_reclaimed == 0 → kswapd_failures++;
+:out: 清 ZONE_RECLAIM_ACTIVE、扣掉 boost、叫醒 kcompactd;
+:snapshot_refaults(); return sc.order;
+stop
+@enduml

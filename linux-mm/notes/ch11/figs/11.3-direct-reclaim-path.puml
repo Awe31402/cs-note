@@ -1,0 +1,29 @@
+@startuml
+!include common.iuml
+title 11.3 直接回收與間接回收在 shrink_node() 會合（對應原書 Figure 11-9）
+
+rectangle "直接回收（配置者自己）" as D #EFF6FF {
+  rectangle "__alloc_pages_slowpath()" as s
+  rectangle "__alloc_pages_direct_reclaim()\n回收後試配置，失敗就 drain PCP 再試一次" as a
+  rectangle "__perform_reclaim()\n設 PF_MEMALLOC" as p
+  rectangle "try_to_free_pages()\n建 scan_control（nr_to_reclaim=32）" as t
+  rectangle "do_try_to_free_pages()\npriority 12 → 0 逐步加大掃描" as d
+  rectangle "shrink_zones()\n每個 node 只縮一次" as z
+}
+rectangle "間接回收（kswapd，11.4）" as K #F0FDF4 {
+  rectangle "kswapd()" as k
+  rectangle "balance_pgdat()" as b
+  rectangle "kswapd_shrink_node()" as ks
+}
+rectangle "shrink_node()\n共用核心（11.5）" as n #FEF3C7
+
+s --> a
+a --> p
+p --> t
+t --> d
+d --> z
+z --> n
+k --> b
+b --> ks
+ks --> n
+@enduml

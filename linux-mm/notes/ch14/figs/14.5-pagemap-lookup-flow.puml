@@ -1,0 +1,33 @@
+@startuml
+!include common.iuml
+title 14.5.3 pagemap / kpagecount / kpageflags 頁表內省流程（p.1265–1270）
+
+start
+:給定行程虛擬位址 ptr\n計算虛擬頁號 VPN = (uint64_t)ptr / getpagesize();
+:以 offset = VPN × 8 位元組\nlseek + read("/proc/self/pagemap") 取得 64-bit 條目;
+note right
+  64-bit pagemap 條目位元格式：
+  · Bit 63：PAGEMAP_PRESENT（常駐 RAM）
+  · Bit 62：PAGEMAP_SWAPPED（已換出至 Swap）
+  · Bit 61：PAGEMAP_FILE（檔案映射頁）
+  · Bit 56：PAGEMAP_EXCLUSIVE（獨佔映射）
+  · Bit 55：PAGEMAP_SOFTDIRTY（軟髒位元）
+  · Bits 0–54：PFN（常駐時）或 Swap type (0..4) + offset (5..54)
+end note
+
+if (Bit 63 PRESENT == 1 ?) then (是，常駐 RAM)
+  :擷取 PFN = pagemap & ((1UL << 55) - 1)\n判斷 anon / file、Soft-Dirty [SD]、Exclusive [EX];
+  split
+    :讀取 /proc/kpagecount\noffset = PFN × 8 → 取得實體頁 mapcount;
+  split again
+    :讀取 /proc/kpageflags\noffset = PFN × 8 → 解析 KPF_* 旗標\n（ACTIVE / DIRTY / LRU / MMAP / SWAPBACKED / WRITEBACK 等）;
+  end split
+else (否，未常駐)
+  if (Bit 62 SWAPPED == 1 ?) then (是)
+    :解析 Swap 裝置編號與偏移\ntype = pagemap & 0x1f\noffset = (pagemap & PFN_MASK) >> 5;
+  else (否)
+    :輸出 <not present>（尚未缺頁配置實體頁）;
+  endif
+endif
+stop
+@enduml

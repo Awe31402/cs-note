@@ -1,0 +1,42 @@
+@startuml
+!include common.iuml
+title 11.7 per-CPU folio batch：API → 批次 → drain 時的 callback（對應原書 Figure 11-24、11-25）
+left to right direction
+
+rectangle "API（呼叫者）" as API {
+  rectangle "folio_add_lru()\n新 folio 第一次進 LRU" as a1
+  rectangle "folio_activate()\n← folio_mark_accessed()" as a2
+  rectangle "folio_rotate_reclaimable()\n← folio_end_writeback()" as a3
+  rectangle "deactivate_page()\n← MADV_COLD/PAGEOUT、DAMON" as a4
+  rectangle "deactivate_file_folio()\n← invalidate_mapping_pagevec()" as a5
+  rectangle "mark_page_lazyfree()\n← MADV_FREE" as a6
+}
+rectangle "per-CPU 批次（每個 15 格）" as B {
+  rectangle "cpu_fbatches.lru_add" as b1
+  rectangle "cpu_fbatches.activate" as b2
+  rectangle "lru_rotate.fbatch\n（要關 IRQ）" as b3
+  rectangle "cpu_fbatches.lru_deactivate" as b4
+  rectangle "cpu_fbatches.lru_deactivate_file" as b5
+  rectangle "cpu_fbatches.lru_lazyfree" as b6
+}
+rectangle "drain：folio_batch_move_lru(fbatch, move_fn)" as C {
+  rectangle "lru_add_fn()\n依旗標加入（或標 unevictable）" as c1
+  rectangle "folio_activate_fn()\n設 PG_active → active 清單" as c2
+  rectangle "lru_move_tail_fn()\n清 active → inactive **尾巴**" as c3
+  rectangle "lru_deactivate_fn()\n清 active、referenced" as c4
+  rectangle "lru_deactivate_file_fn()\n髒／寫回中：前端+PG_reclaim\n乾淨：尾巴" as c5
+  rectangle "lru_lazyfree_fn()\n清 swapbacked → inactive file" as c6
+}
+a1 --> b1
+a2 --> b2
+a3 --> b3
+a4 --> b4
+a5 --> b5
+a6 --> b6
+b1 --> c1
+b2 --> c2
+b3 --> c3
+b4 --> c4
+b5 --> c5
+b6 --> c6
+@enduml

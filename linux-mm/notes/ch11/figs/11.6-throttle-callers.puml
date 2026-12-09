@@ -1,0 +1,22 @@
+@startuml
+!include common.iuml
+title 11.6 誰會呼叫 reclaim_throttle()（對應原書 Figure 11-23）
+
+rectangle "shrink_zones()\n→ consider_reclaim_throttle()\n直接回收 priority 1 仍 0 頁" as A
+rectangle "shrink_node()\nkswapd 看到 nr_immediate／\n直接回收遇 LRUVEC_CONGESTED" as B
+rectangle "shrink_inactive_list()\ntoo_many_isolated()" as C
+rectangle "isolate_migratepages_block()\n（壓縮）隔離太多" as D
+rectangle "do_writepages()\n寫回時配不到記憶體" as E
+
+rectangle "reclaim_throttle(pgdat, reason)\n在 pgdat->reclaim_wait[reason] 上\nTASK_UNINTERRUPTIBLE 睡" as R #FEF3C7
+
+A --> R : NOPROGRESS\n1 jiffy
+B --> R : WRITEBACK 0.1 s\nCONGESTED 1 jiffy
+C --> R : ISOLATED\n0.02 s
+D --> R : ISOLATED
+E --> R
+
+rectangle "throttle_direct_reclaim()\n（另一套：等 pfmemalloc_wait，\n直到 kswapd 讓 free > min 水位總和/2）" as T #DCFCE7
+rectangle "try_to_free_pages()" as F
+F --> T : 直接回收開始前
+@enduml

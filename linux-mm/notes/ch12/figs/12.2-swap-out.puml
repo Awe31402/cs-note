@@ -1,0 +1,18 @@
+@startuml
+!include common.iuml
+title 12.2 換出：shrink_page_list() 跑兩輪才把匿名 folio 釋放（對應原書 Figure 12-1）
+
+participant "shrink_page_list()\n（第 1 輪）" as R1
+participant "swap cache" as SC
+participant "頁表（每個映射）" as PT
+participant "區塊裝置" as BD
+participant "shrink_page_list()\n（第 2 輪）" as R2
+
+R1 -> SC : ① add_to_swap()\nfolio_alloc_swap() 拿 swap slot\nadd_to_swap_cache()：PG_swapcache、private=entry\nfolio_mark_dirty()
+R1 -> PT : ② try_to_unmap() → try_to_unmap_one()\n清 PTE（+TLB）→ 寫入 swap PTE\nswap_duplicate()、MM_ANONPAGES→MM_SWAPENTS
+R1 -> BD : ③ pageout() → swap_writepage()\n→ __swap_writepage()：PG_reclaim、PG_writeback、submit_bio()
+note over R1 : PAGE_SUCCESS 但還在寫回\n→ keep，放回 LRU
+BD --> SC : I/O 完成：end_swap_bio_write()\n→ folio_end_writeback()\n→ folio_rotate_reclaimable()（移到 inactive 尾巴）
+R2 -> SC : ④ __remove_mapping()\nfolio_ref_freeze()、__delete_from_swap_cache()\nput_swap_page()
+R2 -> R2 : free_unref_page_list()\n實體頁回到 buddy
+@enduml

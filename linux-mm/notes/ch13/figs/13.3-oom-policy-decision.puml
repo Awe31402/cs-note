@@ -1,0 +1,35 @@
+@startuml
+!include common.iuml
+title 13.3 OOM Killer 替代行為決策流程（vm.panic_on_oom 與 vm.oom_kill_allocating_task）
+
+start
+:進入 out_of_memory(oc);
+
+if (vm.panic_on_oom 已啟用 ?) then (是)
+  if (是否為 sysrq-f 手動觸發\noc->order == -1 ?) then (是)
+    :忽略 panic_on_oom\n繼續正常 OOM 流程;
+  else (否)
+    :dump_header(oc, NULL)\n呼叫 panic() 直接當機;
+    stop
+  endif
+else (否，預設 0)
+endif
+
+if (vm.oom_kill_allocating_task 已啟用\n且非 memcg OOM ?) then (是)
+  if (current 有 mm、可殺\n且 oom_score_adj != -1000 ?) then (是)
+    :直接將觸發配置的 current 設為受害者\noom_kill_process(oc, ...);
+    note right
+      實務上通常不理想：
+      無辜小行程可能先受害，
+      真正的記憶體大戶反而繼續引發連鎖傷害
+    end note
+    stop
+  else (否，例如 oom_score_adj == -1000)
+    :退回預設 OOM 選拔邏輯;
+  endif
+else (否，預設 0)
+endif
+
+:執行預設選拔 select_bad_process(oc)\n挑出記憶體消耗（含調整值）最高者終止;
+stop
+@enduml
