@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 4.2 使用者空間記憶體全景架構（對應原書 Figure 4-1）
+
+package "行程虛擬位址空間層" as L1 #F6F8FA {
+    rectangle "struct mm_struct\n（行程 A）" as mm1 #DDF4FF
+    rectangle "struct mm_struct\n（行程 B）" as mm2 #DDF4FF
+}
+
+package "虛擬記憶體區間層（雙向鏈表 + mm_rb 紅黑樹）" as L2 #EEF6FF {
+    rectangle "vma（匿名）" as vma1 #FFFFFF
+    rectangle "vma（匿名 / CoW）" as vma2 #FFFFFF
+    rectangle "vma（檔案映射）" as vma3 #FFF8C5
+    rectangle "vma（共享同一檔案）" as vma4 #FFF8C5
+}
+
+package "多對多反向映射黏合層（Reverse Mapping Glue）" as L3 #FFFDF0 {
+    rectangle "struct anon_vma_chain\n(avc 黏合節點)" as avc #FFFFFF
+    rectangle "struct anon_vma\n(匿名頁反向映射群組)" as av #FFEBE9
+    rectangle "struct file\n(行程開啟檔 f_mapping)" as filp #FFFFFF
+    rectangle "struct address_space\n(Page Cache 映射核心\ni_pages XArray + i_mmap 樹)" as aspace #DAFBE1
+}
+
+package "實體頁框與快取物件層" as L4 #F0FFF4 {
+    rectangle "struct folio（匿名）\nfolio->mapping → anon_vma" as fa #FFEBE9
+    rectangle "struct folio（Page Cache）\nfolio->mapping → address_space" as ff #DAFBE1
+    rectangle "Data Pages\n（實際存放資料的實體基準頁）" as data #FFFFFF
+}
+
+package "硬體位址轉譯層（稀疏五級頁表）" as L5 #F8FAFC {
+    rectangle "VA（使用者虛擬位址）→ PGD → P4D → PUD → PMD → PTE" as pt #E0E7FF
+}
+
+mm1 -down-> vma1 : mmap / mm_rb
+mm1 -down-> vma2 : mmap / mm_rb
+mm1 -down-> vma3 : mmap / mm_rb
+mm2 -down-> vma4 : mmap / mm_rb
+
+vma1 -down-> avc : anon_vma_chain
+vma2 -down-> avc : anon_vma_chain
+avc -down-> av : 串接多對多關係
+av -down-> fa : 反向映射 (Ch7)
+
+vma3 -down-> filp : vm_file
+vma4 -down-> filp : vm_file (可跨行程共享)
+filp -down-> aspace : f_mapping
+aspace -down-> ff : i_pages / i_mmap 區間樹
+
+fa -down-> data
+ff -down-> data
+pt -up-> data : PTE 指向實體頁框（PFN）
+mm1 -[hidden]right-> mm2
+@enduml

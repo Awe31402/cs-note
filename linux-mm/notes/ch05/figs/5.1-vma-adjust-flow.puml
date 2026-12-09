@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 5.1 __vma_adjust() 上鎖順序、區間樹重建與 Case 6 兩趟迴圈流程（Listings 5-37 ~ 5-44）
+
+package "1. 前置判定與 anon_vma 繼承（僅 !insert 合併路徑）" as p1 #EEF6FF {
+    rectangle "依 end 與 next->vm_end / vm_start 關係判定：\n• remove_next = 0 / 1 / 2 (Case 6) / 3 (Case 8 swap)\n• adjust_next = 邊界位移 (Case 4 <0 / Case 5 >0)\n• 設定 exporter 與 importer" as s1 #FFFFFF
+    rectangle "若 exporter->anon_vma != NULL 且 !importer->anon_vma：\n  importer->anon_vma = exporter->anon_vma\n  anon_vma_clone(importer, exporter)" as s2 #FFF8C5
+}
+
+package "2. 嚴格上鎖與區間樹預先摘除（again: 迴圈起點）" as p2 #FFEBE9 {
+    rectangle "若為檔案映射：\n  i_mmap_lock_write(mapping)\n  [若 insert != NULL] __vma_link_file(insert)\n若具 anon_vma：\n  anon_vma_lock_write(anon_vma)\n  anon_vma_interval_tree_pre_update_vma(vma / next)\n若為檔案映射：\n  vma_interval_tree_remove(vma / next, &mapping->i_mmap)" as s3 #FFFFFF
+}
+
+package "3. 原地更新邊界並重插區間樹" as p3 #DAFBE1 {
+    rectangle "更新 vma->vm_start / vm_end / vm_pgoff\n若 adjust_next != 0：\n  next->vm_start += adjust_next\n  next->vm_pgoff += adjust_next >> PAGE_SHIFT\n若為檔案映射：vma_interval_tree_insert(vma / next)" as s4 #FFFFFF
+}
+
+package "4. 異動 mm 紅黑樹與解鎖" as p4 #F6F8FA {
+    rectangle "• remove_next != 0：__vma_unlink(mm, next, ...) + __remove_shared_vm_struct()\n• insert != NULL（split 路徑）：__insert_vm_struct(mm, insert)\n• 否則：vma_gap_update() / 更新 mm->highest_vm_end\n解鎖順序（逆序）：anon_vma_interval_tree_post_update + unlock → i_mmap_unlock_write" as s5 #FFFFFF
+}
+
+package "5. 釋放被吞併 VMA 與 Case 6 二次迴圈" as p5 #FFF8C5 {
+    rectangle "若 remove_next != 0：\n  anon_vma_merge(vma, next) → mm->map_count-- → mpol_put → vm_area_free(next)\n若 remove_next == 2（Case 6 第一趟完畢）：\n  設 remove_next = 1、end = next->vm_end → goto again!\n否則更新鄰居 vma_gap_update() → validate_mm(mm)" as s6 #FFFFFF
+}
+
+s1 -down-> s2
+s2 -down-> s3
+s3 -down-> s4
+s4 -down-> s5
+s5 -down-> s6
+s6 -left-> s3 : Case 6 (remove_next==2)\n第二趟重入 again:
+@enduml

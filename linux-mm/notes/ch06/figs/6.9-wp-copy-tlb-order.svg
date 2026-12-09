@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; fill: #1f2328; }
+      .code-bold { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #0550ae; }
+      .code-red { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #cf222e; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-red { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #cf222e; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #0969da; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1a7f37; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.3; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .arrow { stroke: #1f2328; stroke-width: 1.5; fill: none; }
+      .arrow-red { stroke: #cf222e; stroke-width: 1.6; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="590"/>
+  <text class="title" x="24" y="30">6.9 wp_page_copy() 生死寫入順序（TLB 刷新 vs rmap 移除）與 fault_dirty_shared_page() 釋鎖節流</text>
+
+  <!-- ==================== LEFT: wp_page_copy ordering ==================== -->
+  <text class="sec-title" x="24" y="64">一、wp_page_copy() 持 PTL 期間的絕對順序（Listing 6-44, 6-45）</text>
+  <text class="sub-note" x="24" y="80">任何兩步顛倒都會導致跨核資料毀損或 CoW 隔離被破壞！</text>
+
+  <rect class="box-border" x="24" y="92" width="546" height="474"/>
+
+  <!-- Step 1 -->
+  <rect class="box-red" x="42" y="108" width="510" height="92"/>
+  <text class="zh-bold" x="54" y="127">步驟 1：ptep_clear_flush_notify(vma, address, vmf-&gt;pte)</text>
+  <text class="code-bold" x="54" y="145">ptep_get_and_clear() → if (pte_accessible()) flush_tlb_page()</text>
+  <text class="zh-small" x="54" y="163">• 必須先「清空舊 PTE 並發跨核 TLB Shootdown」，才能寫入新 PTE！</text>
+  <text class="zh-small" x="54" y="179">• 若先設新 PTE 再刷 TLB，會出現短暫視窗：CPU-A 載入新 PTE，CPU-B 仍命中舊 TLB</text>
+  <text class="zh-small" x="62" y="193">寫入／讀取不同實體頁，造成同一行程內記憶體一致性破裂。</text>
+
+  <line class="arrow" x1="297" y1="200" x2="297" y2="216" marker-end="url(#arr)"/>
+
+  <!-- Step 2 -->
+  <rect class="box-blue" x="42" y="218" width="510" height="66"/>
+  <text class="zh-bold" x="54" y="237">步驟 2：替新頁建立匿名 rmap 並加入 LRU</text>
+  <text class="code-mono" x="54" y="255">page_add_new_anon_rmap(new_page, vma, vmf-&gt;address);</text>
+  <text class="code-mono" x="54" y="272">lru_cache_add_inactive_or_unevictable(new_page, vma);</text>
+
+  <line class="arrow" x1="297" y1="284" x2="297" y2="300" marker-end="url(#arr)"/>
+
+  <!-- Step 3 -->
+  <rect class="box-green" x="42" y="302" width="510" height="68"/>
+  <text class="zh-bold" x="54" y="321">步驟 3：set_pte_at_notify(mm, address, vmf-&gt;pte, entry)</text>
+  <text class="zh-small" x="54" y="339">• 正式將 PTE 切換指向 new_page（若 unshare 則維持唯讀；若 write 則 maybe_mkwrite）</text>
+  <text class="zh-small" x="54" y="356">• 帶 _notify 後綴會同步通知 KVM shadow page table 等次級 MMU 直接映射到新頁。</text>
+
+  <line class="arrow" x1="297" y1="370" x2="297" y2="386" marker-end="url(#arr)"/>
+
+  <!-- Step 4 -->
+  <rect class="box-amber" x="42" y="388" width="510" height="96"/>
+  <text class="zh-bold" x="54" y="407">步驟 4：page_remove_rmap(old_page, vma, false)（必排在步驟 1 與 3 之後！）</text>
+  <text class="zh-small" x="54" y="425">• 內部含 atomic_add_negative 記憶體屏障，強制排在 ptep_clear_flush 之後。</text>
+  <text class="zh-small" x="54" y="441">• 傳遞性保證：他行程只有在看見 old_page 參照歸一後，才可能重用並改寫 old_page；</text>
+  <text class="zh-small" x="62" y="457">此時本行程所有 CPU 的舊 TLB 早就清光，絕不會讀到他行程寫入的資料！</text>
+  <text class="zh-red" x="54" y="475">[危險] 若提早降 mapcount → 他行程可能原地改寫 old_page，本行程仍透過舊 TLB 讀到髒資料</text>
+
+  <!-- Step 5 -->
+  <rect class="box-gray" x="42" y="498" width="510" height="54"/>
+  <text class="zh-bold" x="54" y="516">步驟 5：兩次 put_page(old_page) 與釋放 Swap Cache</text>
+  <text class="zh-small" x="54" y="534">① 持 PTL 下 put_page 歸還舊 PTE 持有的參照 → pte_unmap_unlock()</text>
+  <text class="zh-small" x="54" y="547">② 解鎖後 free_swap_cache(old_page) + put_page 歸還 do_wp_page() 入口取的參照</text>
+
+  <!-- ==================== RIGHT: fault_dirty_shared_page ==================== -->
+  <text class="sec-title" x="590" y="64">二、fault_dirty_shared_page() 標髒與釋鎖節流（Listing 6-40, 6-41）</text>
+  <text class="sub-note" x="590" y="80">由 do_shared_fault() 與 wp_page_shared() 共用；入口持頁鎖、出口解頁鎖</text>
+
+  <rect class="box-border" x="590" y="92" width="506" height="474"/>
+
+  <rect class="box-blue" x="608" y="108" width="470" height="58"/>
+  <text class="zh-bold" x="620" y="127">1. dirtied = set_page_dirty(page)</text>
+  <text class="zh-small" x="620" y="144">• 舊版包裝 folio_mark_dirty()，將 Page Cache Folio 標記為髒頁</text>
+  <text class="zh-small" x="620" y="158">• 斷言 !PageAnon(page)（此函式絕不處理匿名頁）</text>
+
+  <line class="arrow" x1="843" y1="166" x2="843" y2="182" marker-end="url(#arr)"/>
+
+  <rect class="box-amber" x="608" y="184" width="470" height="76"/>
+  <text class="zh-bold" x="620" y="203">2. 鎖內先快照 mapping，再解鎖頁面！</text>
+  <text class="code-bold" x="620" y="221">mapping = page_rmapping(page);  unlock_page(page);</text>
+  <text class="zh-small" x="620" y="238">• 一旦 unlock_page()，並發 truncate 可能立刻把 page-&gt;mapping 清零；</text>
+  <text class="zh-small" x="620" y="252">  但 struct address_space 本體由 vma-&gt;vm_file 釘住不釋放，故先抄錄本地指標。</text>
+
+  <line class="arrow" x1="843" y1="260" x2="843" y2="276" marker-end="url(#arr)"/>
+
+  <rect class="box-gray" x="608" y="278" width="470" height="44"/>
+  <text class="zh-bold" x="620" y="297">3. 若無 page_mkwrite 回呼 → file_update_time(vma-&gt;vm_file)</text>
+  <text class="zh-small" x="620" y="313">補更新檔案的 mtime / ctime（有 page_mkwrite 者通常已於回呼內自行更新）</text>
+
+  <line class="arrow" x1="843" y1="322" x2="843" y2="338" marker-end="url(#arr)"/>
+
+  <rect class="box-green" x="608" y="340" width="470" height="122"/>
+  <text class="zh-bold" x="620" y="359">4. maybe_unlock_mmap_for_io()（mm/internal.h:607）</text>
+  <text class="zh-small" x="620" y="377">條件：(dirtied || page_mkwrite) &amp;&amp; mapping 成立，準備做髒頁回寫節流</text>
+  <text class="code-mono" x="620" y="395">if (fault_flag_allow_retry_first(flags) &amp;&amp;</text>
+  <text class="code-mono" x="620" y="410">    !(flags &amp; FAULT_FLAG_RETRY_NOWAIT)) {</text>
+  <text class="code-bold" x="620" y="425">    fpin = get_file(vmf-&gt;vma-&gt;vm_file);</text>
+  <text class="code-bold" x="620" y="440">    mmap_read_unlock(vmf-&gt;vma-&gt;vm_mm);</text>
+  <text class="zh-small" x="620" y="455">}  // 用 fpin 釘住 file，提前釋放 mmap_lock 避免卡死整個行程！</text>
+
+  <line class="arrow" x1="843" y1="462" x2="843" y2="478" marker-end="url(#arr)"/>
+
+  <rect class="box-blue" x="608" y="480" width="470" height="72"/>
+  <text class="zh-bold" x="620" y="499">5. balance_dirty_pages_ratelimited(mapping) 與收尾</text>
+  <text class="zh-small" x="620" y="517">• 依 vm.dirty_ratio 等參數節流（可能休眠等磁碟 I/O，此時已無 mmap_lock 負擔）</text>
+  <text class="zh-small" x="620" y="533">• 若曾取得 fpin → fput(fpin) 並回傳 VM_FAULT_COMPLETED（告知上層已解鎖且完工）</text>
+  <text class="zh-small" x="620" y="546">• 否則回傳 0（由外層常規釋放 mmap_lock）</text>
+</svg>

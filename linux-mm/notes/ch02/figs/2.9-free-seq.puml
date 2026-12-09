@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+
+title 實體頁面釋放核心時序：PCP 指數退避排空與 Buddy 夥伴合併（mm/page_alloc.c）
+
+actor "呼叫端\n(put_page / __free_pages)" as caller
+participant "free_unref_page_commit()\n[已持 PCP Lock]" as commit
+participant "free_pcppages_bulk()\n[持 zone->lock]" as bulk
+participant "__free_one_page()\n[持 zone->lock]" as fone
+
+caller -> caller : put_page_testzero() / folio_put_testzero()\n確認 _refcount 歸零
+
+alt 低階頁走 PCP 快取（order <= 3 且非 ISOLATE）
+  caller -> commit : free_unref_page_commit(zone, pcp, page, mt, order)
+  commit -> commit : list_add(&page->pcp_list, &pcp->lists[pindex])\npcp->count += 1 << order
+  commit -> commit : 計算 free_high = (free_factor && 1 <= order <= 3)\nhigh = nr_pcp_high(pcp, zone, free_high)
+
+  opt pcp->count >= high（水位超標，需批次排空回 Buddy）
+    commit -> commit : count = nr_pcp_free(pcp, high, batch, free_high)\n（batch <<= free_factor，再遞增 free_factor，clamp 在 [batch, high-batch]）
+    commit -> bulk : free_pcppages_bulk(zone, count, pcp, pindex)
+    bulk -> bulk : spin_lock(&zone->lock)\n從目前 pindex 起 Round-Robin 掃描各 PCP list\n從串列尾端取頁（list_last_entry）並 bulkfree_pcp_prepare()
+    loop 直到已排空 count 個 base pages
+      bulk -> fone : __free_one_page(page, pfn, zone, order, mt, FPI_NONE)
+    end
+    bulk -> bulk : spin_unlock(&zone->lock)
+  end
+else 高階頁（> order-3）或 MIGRATE_ISOLATE
+  caller -> fone : 取得 zone->lock 後呼叫 __free_one_page(...)
+end
+
+group __free_one_page() 夥伴合併主迴圈
+  fone -> fone : __mod_zone_freepage_state(zone, 1 << order, mt)
+  loop while (order < MAX_ORDER - 1)
+    fone -> fone : buddy = find_buddy_page_pfn(page, pfn, order, &buddy_pfn)
+    opt !buddy 或跨 pageblock 遇不可合併遷移類型
+      fone -> fone : goto done_merging
+    end
+    fone -> fone : del_page_from_free_list(buddy, zone, order)\ncombined_pfn = buddy_pfn & pfn\npage += (combined_pfn - pfn); pfn = combined_pfn; order++
+  end
+
+  fone -> fone : done_merging:\nset_buddy_order(page, order)
+  fone -> fone : 決定插表頭或表尾（to_tail）：\nFPI_TO_TAIL / shuffle / buddy_merge_likely(order+1 夥伴是否空閒)
+  fone -> fone : to_tail ? add_to_free_list_tail() : add_to_free_list()\npage_reporting_notify_free(order)
+end
+@enduml

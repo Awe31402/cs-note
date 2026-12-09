@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 11.5
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 7.1 解除使用者映射與批次 TLB Shootdown 完整管線（unmap_region，Listings 7-51 ~ 7-99）
+
+rectangle "unmap_region(mm, vma, prev, start, end)（mm/mmap.c:2612）\n前提：持有 mmap_lock，且待釋放 VMA 鏈已由 detach_vmas_to_be_unmapped() 獨立切出" as entry #DDF4FF
+
+rectangle "1. 初始化批次收集器：lru_add_drain() → tlb_gather_mmu(&tlb, mm)\n• 設 active = &tlb.local (8 頁堆疊槽)、__tlb_reset_range()\n• inc_tlb_flush_pending(mm)（防並發 NUMA / 巢狀刷新競態）" as s1 #EEF6FF
+
+rectangle "2. unmap_vmas() → unmap_single_vma() → unmap_page_range()\n• tlb_start_vma() 記錄 vma_exec / vma_huge / vma_pfn\n• 四層走訪 zap_p4d → zap_pud → zap_pmd → zap_pte_range()：\n  a) 鎖 PTL → flush_tlb_batched_pending(mm)（清 reclaim 殘留批次！）\n  b) ptep_get_and_clear_full() 先清 PTE，再 tlb_remove_tlb_entry() 擴張 [start, end)\n  c) 非匿名髒頁：set_page_dirty() + 設 force_flush=1（防回寫競態）\n  d) page_remove_rmap() 減 _mapcount → __tlb_remove_page() 裝入 batch（滿則 force_flush=1）\n  e) 若 force_flush：先在 PTL 內 tlb_flush_mmu_tlbonly()，解 PTL 後 tlb_flush_mmu() 釋放頁\n• tlb_end_vma()：若為 VM_PFNMAP 則強制立刻刷 TLB（防 munmap vs unmap_mapping_range 競態）" as s2 #FFF8C5
+
+rectangle "3. free_pgtables(&tlb, vma, floor, ceiling)（Listing 7-80）\n• 先隱藏 VMA：unlink_anon_vmas() + unlink_file_vma()（移出 i_mmap）\n• 合併 PMD_SIZE 鄰近 VMA，由下而上釋放整張已空之頁表頁：\n  free_pgd → free_p4d → free_pud → free_pmd → free_pte_range\n• 依 floor/ceiling 與「end-1 > ceiling-1」規則確認無他 VMA 共用後，\n  clear 上層項並呼叫 *_free_tlb()（設 tlb->freed_tables=1）與 pgtable_*_page_dtor()" as s3 #DAFBE1
+
+rectangle "4. tlb_finish_mmu(&tlb)（Listing 7-79）\n• 若 mm_tlb_flush_nested(mm)（>1 並發刷新）→ 強制升級 fullmm=1 + freed_tables=1\n• 呼叫 tlb_flush_mmu(&tlb)：\n  ① tlb_flush_mmu_tlbonly() → tlb_flush() → flush_tlb_mm_range()\n     - 僅本核使用 → 直接關 IRQ 呼叫 flush_tlb_func()\n     - 多核共享 (mm_cpumask) → native_flush_tlb_multi() 發 IPI 遠端 Shootdown！\n       (freed_tables ? 全體發 IPI : 略過 Lazy TLB CPU)\n     - flush_tlb_func()：依三世代不變量選 invlpg（單頁）或重寫 CR3（全刷）\n  ② tlb_flush_mmu_free() → tlb_batch_pages_flush() → free_pages_and_swap_cache()\n     → release_pages()（folio_put_testzero → 移出 LRU → free_unref_page_list 歸還 Buddy）\n• tlb_batch_list_free() 釋放動態批次頁 → dec_tlb_flush_pending(mm)" as s4 #FFEBE9
+
+entry -down-> s1
+s1 -down-> s2
+s2 -down-> s3
+s3 -down-> s4
+@enduml

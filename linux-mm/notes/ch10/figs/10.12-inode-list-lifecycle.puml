@@ -1,0 +1,15 @@
+@startuml
+!include common.iuml
+title 10.12 inode 在 bdi_writeback 三條串列間的生命週期（對應原書 Figure 10-9）
+state "不在任何串列\n(乾淨)" as NONE
+state "b_dirty\n頭=最新，尾=最舊" as BD
+state "b_io\nI_SYNC_QUEUED\n(依 sb 分組，從尾巴處理)" as BIO
+state "b_more_io\n(這輪沒寫完)" as BMORE
+[*] --> NONE
+NONE --> BD : __mark_inode_dirty()\n記 dirtied_when
+BD --> BIO : queue_io() → move_expired_inodes()\n(dirtied_when ≤ dirtied_before)
+BMORE --> BIO : queue_io()\nlist_splice_init() 優先
+BIO --> BD : redirty_tail[_locked]()\n不是此 sb / 新建或釋放中 /\npages_skipped / 被別的原因卡住 /\n只剩 inode metadata 髒
+BIO --> BMORE : requeue_io()\nI_SYNC 且非 SYNC_ALL /\nnr_to_write 用完
+BIO --> NONE : requeue_inode() 判定乾淨\n→ inode_cgwb_move_to_attached()\n→ wb_io_lists_depopulated()
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+!include common.iuml
+title 10.7 ksys_sync()：先全部「送出」，再逐一「等待」的管線化同步
+participant "sync()\nksys_sync()" as S
+participant "flusher 執行緒\n(每個 bdi_writeback)" as FL
+participant "每個 super_block\n(iterate_supers)" as SB
+participant "區塊裝置\n(blockdev 檔案系統)" as BD
+S -> FL : ① wakeup_flusher_threads(WB_REASON_SYNC)\n所有裝置並行開始提交髒 inode 的 I/O
+S -> SB : ② sync_inodes_one_sb() → sync_inodes_sb()\n可靠地寫回並等待（也等於等 flusher 做完）
+note right of SB: 此時資料都已落盤\n中繼資料才可能穩定
+S -> SB : ③ sync_fs_one_sb(nowait)\ns_op->sync_fs(sb, 0)：先送出 metadata
+S -> SB : ④ sync_fs_one_sb(wait)\ns_op->sync_fs(sb, 1)：等 metadata 完成
+S -> BD : ⑤ sync_bdevs(false)：送出 blockdev page cache
+S -> BD : ⑥ sync_bdevs(true)：等待完成
+note right of BD: ext2 等只把 inode/bitmap 寫進\nblockdev page cache，靠這步落盤
+S -> S : ⑦ laptop_mode → laptop_sync_completion()（本書不談）
+@enduml

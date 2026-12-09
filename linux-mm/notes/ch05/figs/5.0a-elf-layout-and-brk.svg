@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" width="1080" height="560">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #1f2328; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1f2328; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.2; }
+      .box-hole { fill: #f0f2f5; stroke: #8c959f; stroke-width: 1.1; stroke-dasharray: 4 3; }
+      .divider { stroke: #1f2328; stroke-width: 1.0; }
+      .arrow-b { stroke: #0969da; stroke-width: 1.8; fill: none; }
+      .arrow-r { stroke: #cf222e; stroke-width: 1.8; fill: none; }
+      .arrow-k { stroke: #1f2328; stroke-width: 1.4; fill: none; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1080" height="560"/>
+  <text class="title" x="24" y="30">5.0a ELF 行程虛擬記憶體布局（Figure 5-1）與 brk() 擴張／收縮處理路徑</text>
+
+  <!-- ==================== LEFT: Simplified ELF Process Layout ==================== -->
+  <text class="sec-title" x="30" y="64">行程虛擬記憶體布局（高地址在上 → 低地址在下）</text>
+  <text class="sub-note" x="30" y="80">對應原書 Figure 5-1 與 mm_struct 位址邊界</text>
+
+  <!-- VA Axis Arrow -->
+  <line class="arrow-k" x1="48" y1="510" x2="48" y2="106" marker-end="url(#arr-k)"/>
+  <text class="zh-small-mid" x="48" y="99">高 VA</text>
+  <text class="zh-small-mid" x="48" y="528">低 VA</text>
+
+  <!-- Stack -->
+  <rect class="box-red" x="80" y="98" width="230" height="52"/>
+  <text class="zh-mid" x="195" y="120">Stack（堆疊，缺頁自動向下擴張）</text>
+  <text class="zh-small-mid" x="195" y="138">VM_GROWSDOWN + stack_guard_gap</text>
+  <path class="arrow-r" d="M 195 150 L 195 174" marker-end="url(#arr-r)"/>
+
+  <!-- mmap region + unmapped gap -->
+  <rect class="box-hole" x="80" y="178" width="230" height="84"/>
+  <text class="zh-mid" x="195" y="206">mmap() 映射區 &amp; 未映射空間</text>
+  <text class="zh-small-mid" x="195" y="225">自 mmap_base 向下成長（Top-Down）</text>
+  <text class="zh-small-mid" x="195" y="244">brk 擴張時須與下一 VMA 留 ≥ 1 頁空隙</text>
+
+  <!-- Program Break Line -->
+  <line x1="80" y1="274" x2="332" y2="274" stroke="#0969da" stroke-width="2.2" stroke-dasharray="5 3"/>
+  <text class="zh-bold" x="338" y="272" fill="#0969da">Program Break</text>
+  <text class="zh-small" x="338" y="287" fill="#0969da">(mm-&gt;brk)</text>
+  <path class="arrow-b" d="M 195 296 L 195 276" marker-end="url(#arr-b)"/>
+
+  <!-- Heap -->
+  <rect class="box-blue" x="80" y="274" width="230" height="68"/>
+  <text class="zh-mid" x="195" y="314">Heap（堆積：brk / sbrk 向上擴張）</text>
+  <text class="zh-small-mid" x="195" y="331">glibc malloc() 小額配置主戰場</text>
+  <text class="zh-small" x="320" y="344">← mm-&gt;start_brk (.bss 上界)</text>
+
+  <!-- Static ELF segments -->
+  <rect class="box-amber" x="80" y="342" width="230" height="40"/>
+  <text class="zh-mid" x="195" y="366">.bss（未初始化靜態資料）</text>
+
+  <rect class="box-amber" x="80" y="382" width="230" height="40"/>
+  <text class="zh-mid" x="195" y="406">.data（已初始化靜態資料）</text>
+
+  <rect class="box-green" x="80" y="422" width="230" height="40"/>
+  <text class="zh-mid" x="195" y="446">.rodata（唯讀常數資料）</text>
+
+  <rect class="box-gray" x="80" y="462" width="230" height="48"/>
+  <text class="zh-mid" x="195" y="484">.text（可執行程式碼段）</text>
+  <text class="zh-small-mid" x="195" y="500">只讀可執行（VM_READ | VM_EXEC）</text>
+
+  <!-- ==================== RIGHT: brk() Decision & Execution Architecture ==================== -->
+  <text class="sec-title" x="500" y="64">SYSCALL_DEFINE1(brk) 審查與雙向分支（Listings 5-1 &amp; 5-2）</text>
+  <rect class="box-border" x="500" y="80" width="556" height="456"/>
+
+  <!-- Step 1: Lock & Checks -->
+  <rect class="box-gray" x="520" y="96" width="516" height="74"/>
+  <text class="zh-bold" x="534" y="116">1. 取得 mmap_write_lock_killable(mm) 與邊界檢查</text>
+  <text class="zh-small" x="534" y="135">• 若 brk &lt; mm-&gt;start_brk → 拒絕並回傳原值 origbrk（不回傳 -errno）</text>
+  <text class="zh-small" x="534" y="153">• check_data_rlimit(RLIMIT_DATA) 須於頁對齊前檢查，避免未對齊上限被繞過</text>
+
+  <!-- Step 2: Same page fast path -->
+  <rect class="box-green" x="520" y="182" width="516" height="44"/>
+  <text class="zh-bold" x="534" y="202">2. 同頁快速路徑：PAGE_ALIGN(brk) == PAGE_ALIGN(mm-&gt;brk)</text>
+  <text class="zh-small" x="534" y="218">僅更新 mm-&gt;brk = brk，無需異動任何 VMA 直接跳至 success</text>
+
+  <!-- Step 3A: Shrink -->
+  <rect class="box-amber" x="520" y="240" width="248" height="162"/>
+  <text class="zh-mid" x="644" y="260">3A. 收縮（brk &lt;= mm-&gt;brk）</text>
+  <line class="divider" x1="520" y1="268" x2="768" y2="268"/>
+  <text class="zh-small" x="530" y="287">• 一律允許收縮（先改 mm-&gt;brk）</text>
+  <text class="zh-small" x="530" y="305">• 復用 __do_munmap(mm, newbrk,</text>
+  <text class="zh-small" x="538" y="321">oldbrk - newbrk, &amp;uf, true)</text>
+  <text class="zh-small" x="530" y="340">• 若失敗則回復 mm-&gt;brk = origbrk</text>
+  <text class="zh-small" x="530" y="358">• 回傳 1 表 mmap_lock 已降級為讀鎖</text>
+  <text class="zh-small" x="538" y="374">→ 結尾改呼叫 mmap_read_unlock()</text>
+
+  <!-- Step 3B: Expand -->
+  <rect class="box-blue" x="784" y="240" width="252" height="162"/>
+  <text class="zh-mid" x="910" y="260">3B. 擴張（brk &gt; mm-&gt;brk）</text>
+  <line class="divider" x1="784" y1="268" x2="1036" y2="268"/>
+  <text class="zh-small" x="794" y="287">• find_vma(mm, oldbrk) 防碰撞：</text>
+  <text class="zh-small" x="802" y="303">newbrk + PAGE_SIZE &gt; vm_start_gap(next)</text>
+  <text class="zh-small" x="794" y="321">• 呼叫 do_brk_flags() 核心：</text>
+  <text class="zh-small" x="802" y="337">get_unmapped_area(MAP_FIXED) →</text>
+  <text class="zh-small" x="802" y="353">mlock / may_expand_vm / overcommit →</text>
+  <text class="zh-small" x="802" y="369">先嘗試 vma_merge() 延伸舊 Heap VMA，</text>
+  <text class="zh-small" x="802" y="385">不成才 vm_area_alloc() + vma_link()</text>
+
+  <!-- Step 4: Unlock & Populate -->
+  <rect class="box-gray" x="520" y="416" width="516" height="106"/>
+  <text class="zh-bold" x="534" y="436">4. 釋鎖收尾與預先缺頁（success:）</text>
+  <text class="zh-small" x="534" y="455">• 視 downgraded 呼叫 mmap_read_unlock() 或 mmap_write_unlock()</text>
+  <text class="zh-small" x="534" y="473">• 呼叫 userfaultfd_unmap_complete(mm, &amp;uf)</text>
+  <text class="zh-small" x="534" y="491">• 若為擴張且 (mm-&gt;def_flags &amp; VM_LOCKED) != 0（即 mlockall(MCL_FUTURE)），</text>
+  <text class="zh-small" x="542" y="508">放鎖後立即執行 mm_populate(oldbrk, newbrk - oldbrk) 預先載入實體頁</text>
+</svg>

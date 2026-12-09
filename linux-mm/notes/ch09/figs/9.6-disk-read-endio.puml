@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #64748B
+  LifeLineBackgroundColor #F8FAFC
+  ParticipantBorderColor #3B82F6
+  ParticipantBackgroundColor #EFF6FF
+  BoxBorderColor #CBD5E1
+  BoxBackgroundColor #F8FAFC
+}
+
+title filemap_read_folio() 與 page_endio() 同步讀取與完成喚醒契約
+
+actor "呼叫者\n(filemap_read /\nfilemap_fault)" as Caller
+participant "filemap_read_folio()\nmm/filemap.c:2382" as FRF
+participant "檔案系統 filler()\na_ops->read_folio" as FS
+participant "區塊層 / 磁碟\n(中斷完成)" as BIO
+participant "page_endio()\nmm/filemap.c:1634" as ENDIO
+
+note over Caller: 前置條件：已持有 folio lock (PG_locked)
+Caller -> FRF : filemap_read_folio(file, filler, folio)
+activate FRF
+
+FRF -> FRF : folio_clear_error(folio)\n(清除舊暫時性 PG_error)
+FRF -> FS : error = filler(file, folio)
+activate FS
+FS -> BIO : 組裝 bio 提交非同步讀請求
+FS --> FRF : return 0 (I/O 已派發)
+deactivate FS
+
+FRF -> FRF : folio_wait_locked_killable(folio)\n<color:#B45309>進入可殺睡眠，等待 PG_locked 釋放</color>
+
+... 磁碟 DMA 將資料寫入 Folio ...
+
+BIO -> ENDIO : page_endio(page, is_write=false, err)
+activate ENDIO
+alt err == 0 (讀取成功)
+  ENDIO -> ENDIO : SetPageUptodate(page)
+else err != 0 (讀取失敗)
+  ENDIO -> ENDIO : ClearPageUptodate(page)\nSetPageError(page)
+end
+ENDIO -> FRF : unlock_page(page) → folio_unlock()\n<color:#15803D>喚醒等待佇列！</color>
+deactivate ENDIO
+
+alt folio_test_uptodate(folio) == true
+  FRF --> Caller : return 0 (資料已就緒，且 folio 已解鎖)
+else 未 Uptodate (I/O 失敗)
+  FRF -> FRF : shrink_readahead_size_eio(&file->f_ra)
+  FRF --> Caller : return -EIO
+end
+deactivate FRF
+
+note over ENDIO #FFFBEB
+  若為寫回完成 (is_write == true)：
+  失敗設 PG_error + mapping_set_error()，
+  並呼叫 end_page_writeback()（不走 unlock_page）
+end note
+@enduml

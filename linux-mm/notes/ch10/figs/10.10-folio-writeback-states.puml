@@ -1,0 +1,19 @@
+@startuml
+!include common.iuml
+title 10.10 一個 folio 在寫回中的旗標與 xarray 標記變化
+state "乾淨\nPG_dirty=0\nPTE 唯讀" as CLEAN
+state "髒\nPG_dirty=1\nTAG_DIRTY" as DIRTY
+state "待寫（防活鎖）\nPG_dirty=1\nTAG_DIRTY + TAG_TOWRITE" as TOWRITE
+state "準備寫回（持 folio 鎖）\nPG_dirty=0，PTE 已唯讀\nTAG_DIRTY 暫留" as CLEARING
+state "寫回中\nPG_writeback=1\nTAG_WRITEBACK" as WB
+state "寫回中又被寫\nPG_writeback=1 + PG_dirty=1\nTAG_WRITEBACK + TAG_DIRTY" as WBDIRTY
+[*] --> CLEAN
+CLEAN --> DIRTY : write() / 寫缺頁\n(10.4, 10.5)
+DIRTY --> TOWRITE : tag_pages_for_writeback()\n(WB_SYNC_ALL / tagged_writepages)
+DIRTY --> CLEARING : folio_clear_dirty_for_io()\nfolio_mkclean()
+TOWRITE --> CLEARING : folio_clear_dirty_for_io()
+CLEARING --> WB : __folio_start_writeback()\n清 TAG_DIRTY、清 TAG_TOWRITE
+WB --> CLEAN : __folio_end_writeback()\n清 TAG_WRITEBACK
+WB --> WBDIRTY : 寫回途中被寫（不 stable 時允許）
+WBDIRTY --> DIRTY : __folio_end_writeback()\n仍是髒的，之後再寫一次
+@enduml

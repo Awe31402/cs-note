@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; fill: #1f2328; }
+      .code-bold { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; font-weight: 700; fill: #0550ae; }
+      .code-red { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; font-weight: 700; fill: #cf222e; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.2px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-red { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #cf222e; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #0969da; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1a7f37; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .arrow { stroke: #1f2328; stroke-width: 1.4; fill: none; }
+      .arrow-red { stroke: #cf222e; stroke-width: 1.5; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="620"/>
+  <text class="title" x="24" y="30">8.1 核心存取使用者記憶體雙機制：uaccess 例外修復表（__ex_table）與 GUP FOLL_GET vs FOLL_PIN 計數模型</text>
+
+  <!-- ==================== LEFT: uaccess & __ex_table ==================== -->
+  <text class="sec-title" x="24" y="64">一、uaccess 與編譯期例外表（Listings 8-1 ~ 8-13）</text>
+  <text class="sub-note" x="24" y="80">不鎖頁表、不調 refcount；直接複製，遇非法使用者位址靠 __ex_table 逃過 kernel oops</text>
+
+  <rect class="box-border" x="24" y="92" width="516" height="504"/>
+
+  <!-- Step 1: copy_from_user -->
+  <rect class="box-blue" x="42" y="108" width="480" height="70"/>
+  <text class="zh-bold" x="54" y="127">1. 前端檢查與介面（_copy_from_user / _copy_to_user）</text>
+  <text class="zh-small" x="54" y="144">• access_ok(uaddr, n)：驗證整個範圍位於 TASK_SIZE_MAX 以下</text>
+  <text class="zh-small" x="54" y="159">• 呼叫 copy_user_generic()（依 CPU 特性選 ERMS / REP_GOOD / unrolled）</text>
+  <text class="zh-small" x="54" y="173">• 若失敗回傳未複製位元組數 res &gt; 0，並將目標緩衝區尾端 memset 清零防洩漏</text>
+
+  <line class="arrow" x1="282" y1="178" x2="282" y2="194" marker-end="url(#arr)"/>
+
+  <!-- Step 2: Assembly & __ex_table -->
+  <rect class="box-amber" x="42" y="196" width="480" height="114"/>
+  <text class="zh-bold" x="54" y="215">2. x86-64 組語核心（copy_user_enhanced_fast_string，Listing 8-8）</text>
+  <text class="code-mono" x="54" y="233">ASM_STAC                  /* SMAP: allow kernel access user */</text>
+  <text class="code-red" x="54" y="249">1:  rep movsb             /* may trigger #PF on bad user addr */</text>
+  <text class="code-mono" x="54" y="265">    ASM_CLAC; RET</text>
+  <text class="code-bold" x="54" y="281">12: movl %ecx,%edx; jmp .Lcopy_user_handle_tail</text>
+  <text class="code-bold" x="54" y="297">_ASM_EXTABLE_CPY(1b, 12b) /* emit entry into __ex_table */</text>
+
+  <line class="arrow-red" x1="282" y1="310" x2="282" y2="332" marker-end="url(#arr-r)"/>
+  <text class="zh-red" x="292" y="325">若 1: 處觸發非法 #PF（無法補頁）</text>
+
+  <!-- Step 3: __ex_table section -->
+  <rect class="box-gray" x="42" y="334" width="480" height="84"/>
+  <text class="zh-bold" x="54" y="353">3. ELF 區段 __ex_table（struct exception_table_entry，Listing 8-9）</text>
+  <rect class="box-border" x="54" y="364" width="150" height="42"/>
+  <text class="zh-mid" x="129" y="381">s32 insn (相對偏移)</text>
+  <text class="code-mono" x="72" y="398">(from) - .</text>
+  <rect class="box-border" x="204" y="364" width="150" height="42"/>
+  <text class="zh-mid" x="279" y="381">s32 fixup (相對偏移)</text>
+  <text class="code-mono" x="228" y="398">(to) - .</text>
+  <rect class="box-border" x="354" y="364" width="156" height="42"/>
+  <text class="zh-mid" x="432" y="381">s32 data (類型)</text>
+  <text class="code-bold" x="376" y="398">EX_TYPE_COPY</text>
+
+  <line class="arrow" x1="282" y1="418" x2="282" y2="434" marker-end="url(#arr)"/>
+
+  <!-- Step 4: fixup_exception -->
+  <rect class="box-green" x="42" y="436" width="480" height="144"/>
+  <text class="zh-bold" x="54" y="455">4. 缺頁救援：kernelmode_fixup_or_oops() → fixup_exception()</text>
+  <text class="zh-small" x="54" y="473">• 若是一般合法缺頁：正常補頁後回到 1: 繼續 rep movsb（與使用者態相同）</text>
+  <text class="zh-small" x="54" y="489">• 若為非法位址 → 進入 kernelmode_fixup_or_oops()（Listing 8-10）：</text>
+  <text class="zh-small" x="62" y="505">1) search_exception_tables(regs-&gt;ip)：二分搜尋 __ex_table（以 ex_to_insn 還原）</text>
+  <text class="zh-small" x="62" y="521">2) 命中 EX_TYPE_COPY → ex_handler_copy() 改寫 regs-&gt;ip = ex_fixup_addr(e)</text>
+  <text class="zh-small" x="62" y="537">3) 中斷返回後直接跳至 label 12:，回傳剩餘未複製位元組數（絕不 kernel oops！）</text>
+  <text class="zh-red" x="62" y="555">• 若未在 __ex_table 中登記（核心直接解參考使用者指標）→ page_fault_oops()！</text>
+  <text class="zh-small" x="54" y="571">（故核心程式絕不可直接 *user_ptr，必須經由 uaccess 或 GUP）</text>
+
+  <!-- ==================== RIGHT: FOLL_GET vs FOLL_PIN ==================== -->
+  <text class="sec-title" x="562" y="64">二、GUP 釘頁雙模型：FOLL_GET vs FOLL_PIN（8.1.3 節）</text>
+  <text class="sub-note" x="562" y="80">兩者嚴格互斥！依「是否跨越 mmap_lock 存活 / 是否給 DMA 與直接 I/O 使用」嚴格區分</text>
+
+  <rect class="box-border" x="562" y="92" width="534" height="504"/>
+
+  <!-- Comparison table top -->
+  <rect class="box-blue" x="578" y="108" width="244" height="156"/>
+  <text class="zh-mid" x="700" y="128">FOLL_GET（get_user_pages*）</text>
+  <text class="zh-small" x="588" y="148">• 用途：短暫存取（持 mmap_lock 內</text>
+  <text class="zh-small" x="596" y="163">或僅讀 struct page / VMA 元資料）</text>
+  <text class="zh-small" x="588" y="180">• 計數：folio_ref_inc(folio)（+1）</text>
+  <text class="zh-small" x="588" y="197">• 釋放：put_page() / folio_put()</text>
+  <text class="zh-small" x="588" y="214">• 放鎖後仍可能被 reclaim / migrate</text>
+  <text class="zh-small" x="596" y="229">或在 fork 時變成 CoW 共享頁</text>
+  <text class="zh-red" x="588" y="249">禁止用於 DMA 與 FOLL_LONGTERM！</text>
+
+  <rect class="box-amber" x="836" y="108" width="244" height="156"/>
+  <text class="zh-mid" x="958" y="128">FOLL_PIN（pin_user_pages*）</text>
+  <text class="zh-small" x="846" y="148">• 用途：跨 mmap_lock、DMA、Direct I/O</text>
+  <text class="zh-small" x="846" y="165">• 計數（見下方雙編碼）：</text>
+  <text class="zh-small" x="854" y="180">order-0：refcount += 1024 (BIAS)</text>
+  <text class="zh-small" x="854" y="195">large folio：ref += 1 且 pincount += 1</text>
+  <text class="zh-small" x="846" y="212">• 釋放：unpin_user_page(s)*</text>
+  <text class="zh-small" x="846" y="229">• 標記 MMF_HAS_PINNED；R/O 共享頁</text>
+  <text class="zh-small" x="854" y="244">立即觸發 FAULT_FLAG_UNSHARE 拆獨占</text>
+
+  <!-- Pin counting & folio_maybe_dma_pinned -->
+  <rect class="box-green" x="578" y="276" width="502" height="122"/>
+  <text class="zh-bold" x="590" y="295">folio_maybe_dma_pinned(folio) 判斷邏輯（Listing 8-14, 8-46）</text>
+  <text class="code-bold" x="590" y="314">large folio : atomic_read(folio_pincount_ptr(folio)) &gt; 0</text>
+  <text class="zh-small" x="590" y="330">→ 精確計數（存於第 2 個子頁的 compound_pincount 欄位）</text>
+  <text class="code-bold" x="590" y="349">order-0     : (unsigned int)folio_ref_count(folio) &gt;= 1024</text>
+  <text class="zh-small" x="590" y="365">→ GUP_PIN_COUNTING_BIAS = 2^10 (1024)：false 絕對精確，true 允許極低誤報</text>
+  <text class="zh-small" x="590" y="381">（轉 unsigned 避開負值溢位；/proc/vmstat 統計 nr_foll_pin_acquired/released）</text>
+
+  <!-- 4 callers of folio_maybe_dma_pinned -->
+  <rect class="box-gray" x="578" y="408" width="502" height="92"/>
+  <text class="zh-bold" x="590" y="427">四大核心子系統對 DMA-Pinned 頁的特別防護（p.547）：</text>
+  <text class="zh-small" x="590" y="445">1. Reclaim（shrink_page_list）：直接略過不回收，防止回收正在 DMA 的記憶體</text>
+  <text class="zh-small" x="590" y="460">2. procfs（clear_refs / clear_soft_dirty）：略過清除 soft-dirty 位元</text>
+  <text class="zh-small" x="590" y="475">3. rmap（page_try_share_anon_rmap）：禁止拔除 PG_anon_exclusive 旗標</text>
+  <text class="zh-small" x="590" y="490">4. Fork（copy_page_range → page_needs_cow_for_dma）：強制立刻拷貝，不設 CoW！</text>
+
+  <!-- FOLL_LONGTERM box -->
+  <rect class="box-red" x="578" y="510" width="502" height="72"/>
+  <text class="zh-bold" x="590" y="529">FOLL_LONGTERM（必搭配 FOLL_PIN）：防禦長期釘頁碎片化</text>
+  <text class="zh-small" x="590" y="547">• 進入前設 PF_MEMALLOC_PIN（濾除 __GFP_MOVABLE），使新缺頁直接配在不可遷移區塊</text>
+  <text class="zh-small" x="590" y="563">• 若釘到 ZONE_MOVABLE（!is_longterm_pinnable_page）→ 全部 unpin → migrate_pages()</text>
+  <text class="zh-small" x="598" y="576">遷出至不可遷移區再重試迴圈！（Zero Page 永遠可釘；Device Coherent 永不可釘）</text>
+</svg>

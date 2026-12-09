@@ -1,0 +1,97 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+
+title 5.0b mmap() 系統呼叫完整核心路徑時序（x86-64，Listings 5-4 ~ 5-24）
+
+participant "Userland\nmmap()" as u
+participant "ksys_mmap_pgoff()\n& vm_mmap_pgoff()" as entry
+participant "do_mmap()" as dommap
+participant "get_unmapped_area()\n& unmapped_area_topdown()" as gap
+participant "mmap_region()" as region
+participant "FS / shmem / VMA" as sub
+
+u -> entry : syscall:mmap(addr, len, prot, flags, fd, off)
+activate entry
+note right of entry
+  1. 檢查 off 頁對齊，轉為 pgoff = off >> PAGE_SHIFT
+  2. 非 MAP_ANONYMOUS 時 fget(fd) 取 struct file
+  3. security_mmap_file() 安全審查
+  4. mmap_write_lock_killable(mm) 取寫鎖
+end note
+
+entry -> dommap : do_mmap(file, addr, len, prot, flags, pgoff, &populate, &uf)
+activate dommap
+note right of dommap
+  • 檢查 len / pgoff 溢位、mm->map_count <= max_map_count
+  • 若 MAP_FIXED_NOREPLACE 則補設 MAP_FIXED；否則 round_hint_to_min()
+end note
+
+dommap -> gap : get_unmapped_area(file, addr, len, pgoff, flags)
+activate gap
+note right of gap
+  委派優先序：
+  1. file->f_op->get_unmapped_area
+  2. 共享匿名 → shmem_get_unmapped_area
+  3. 預設 mm->get_unmapped_area (x86-64: arch_get_unmapped_area_topdown)
+     → 先試 hint → vm_unmapped_area() 查 rb_subtree_gap
+     → 失敗退回 bottom-up arch_get_unmapped_area()
+end note
+gap --> dommap : 回傳合法頁對齊虛擬位址 addr（過 security_mmap_addr）
+deactivate gap
+
+note right of dommap
+  • MAP_FIXED_NOREPLACE：find_vma_intersection() 重疊則回 -EEXIST
+  • 計算 vm_flags（calc_vm_prot/flag_bits + def_flags + VM_MAY*）
+  • 分別審查檔案映射（file_mmap_ok / LEGACY_MAP_MASK / FMODE / f_op->mmap）
+    或匿名映射（MAP_SHARED 清 pgoff=0；MAP_PRIVATE 設 pgoff=addr>>PAGE_SHIFT）
+  • 依 overcommit 模式決定是否設 VM_NORESERVE
+end note
+
+dommap -> region : mmap_region(file, addr, len, vm_flags, pgoff, uf)
+activate region
+note right of region
+  1. may_expand_vm()（超限時扣除 MAP_FIXED 將解除的舊頁數重驗）
+  2. munmap_vma_range() 清舊映射並取得 prev / rb_link / rb_parent
+  3. accountable_mapping() → security_vm_enough_memory_mm() + VM_ACCOUNT
+  4. 優先嘗試 vma_merge()，命中直接跳 out!
+end note
+
+region -> sub : vm_area_alloc(mm) 建新 VMA
+activate sub
+note right of sub
+  • 檔案映射：mapping_map_writable() → get_file() → call_mmap() (f_op->mmap)
+    （若 f_op->mmap 改動了 vm_flags，再重試一次 vma_merge()！）
+  • 共享匿名：shmem_zero_setup() 建未連結 tmpfs /dev/zero + shmem_vm_ops
+  • 私有匿名：vma_set_anonymous() 清空 vm_ops
+  • arch_validate_flags() → vma_link() 掛進鏈表、mm_rb 與 i_mmap
+end note
+sub --> region : 完成 VMA 掛載
+deactivate sub
+
+note right of region
+  收尾（out:）：
+  • vm_stat_account() 更新統計，檢查特殊映射不可 VM_LOCKED
+  • 必設 VM_SOFTDIRTY
+  • vma_set_page_prot()（若 vma_wants_writenotify() 則剝除 VM_SHARED 轉唯讀以追蹤髒頁）
+end note
+region --> dommap : 回傳 addr
+deactivate region
+
+note right of dommap
+  若 VM_LOCKED 或 (MAP_POPULATE 且無 MAP_NONBLOCK)：*populate = len
+end note
+dommap --> entry : 回傳 addr
+deactivate dommap
+
+note right of entry
+  mmap_write_unlock(mm) 釋放寫鎖
+  若 populate != 0：呼叫 mm_populate(ret, populate) 預先缺頁
+  若有 file：fput(file)
+end note
+entry --> u : 回傳虛擬位址或錯誤碼
+deactivate entry
+@enduml

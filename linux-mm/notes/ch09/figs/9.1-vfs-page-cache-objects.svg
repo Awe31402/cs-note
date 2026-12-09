@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; fill: #1f2328; }
+      .code-bold { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; font-weight: 700; fill: #0550ae; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.2px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #0969da; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1a7f37; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.3; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .arrow { stroke: #1f2328; stroke-width: 1.4; fill: none; }
+      .arrow-blue { stroke: #0969da; stroke-width: 1.5; fill: none; }
+      .arrow-dash { stroke: #57606a; stroke-width: 1.3; fill: none; stroke-dasharray: 4,3; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="600"/>
+  <text class="title" x="24" y="30">9.1 虛擬檔案系統（VFS）核心物件拓撲（對應原書 Figure 9-1）與五大操作回呼表</text>
+
+  <!-- ==================== LEFT: VFS Object Graph ==================== -->
+  <text class="sec-title" x="24" y="64">一、行程、開啟檔、inode 與 Page Cache（struct address_space）連結全景</text>
+  <rect class="box-border" x="24" y="78" width="656" height="498"/>
+
+  <!-- Row 1: task_struct, mm_struct, super_block -->
+  <rect class="box-blue" x="44" y="96" width="170" height="58"/>
+  <text class="zh-mid" x="129" y="116">struct task_struct</text>
+  <text class="code-mono" x="58" y="135">files | mm</text>
+  <text class="zh-small" x="58" y="149">行程控制塊</text>
+
+  <rect class="box-blue" x="256" y="96" width="176" height="58"/>
+  <text class="zh-mid" x="344" y="116">struct mm_struct</text>
+  <text class="code-mono" x="270" y="135">mmap (VMA list/tree)</text>
+  <text class="zh-small" x="270" y="149">行程虛擬地址空間</text>
+
+  <rect class="box-gray" x="476" y="96" width="184" height="58"/>
+  <text class="zh-mid" x="568" y="116">struct super_block</text>
+  <text class="code-mono" x="490" y="135">s_inodes | s_op</text>
+  <text class="zh-small" x="490" y="149">掛載檔案系統實例</text>
+
+  <!-- Row 2: files_struct -> fdtable, vm_area_struct -->
+  <rect class="box-gray" x="44" y="186" width="170" height="58"/>
+  <text class="zh-mid" x="129" y="206">struct files_struct</text>
+  <text class="code-mono" x="58" y="224">fdt -&gt; fdtable.fd[]</text>
+  <text class="zh-small" x="58" y="238">檔案描述子對照表</text>
+
+  <rect class="box-green" x="256" y="186" width="176" height="58"/>
+  <text class="zh-mid" x="344" y="206">struct vm_area_struct</text>
+  <text class="code-mono" x="270" y="224">vm_file | vm_ops</text>
+  <text class="zh-small" x="270" y="238">mmap() 檔案映射區</text>
+
+  <!-- Row 3: struct file & struct inode -->
+  <rect class="box-blue" x="150" y="282" width="234" height="74"/>
+  <text class="zh-mid" x="267" y="302">struct file（每次 open 獨立）</text>
+  <text class="code-mono" x="164" y="320">f_inode | f_pos | f_mode</text>
+  <text class="code-bold" x="164" y="336">f_mapping | f_op</text>
+  <text class="zh-small" x="164" y="350">多個 struct file 可指同一個 inode</text>
+
+  <rect class="box-green" x="434" y="282" width="226" height="74"/>
+  <text class="zh-mid" x="547" y="302">struct inode（檔案唯一元資料）</text>
+  <text class="code-mono" x="448" y="320">i_ino | i_sb | i_size</text>
+  <text class="code-bold" x="448" y="336">i_mapping -&gt; &amp;i_data</text>
+  <text class="zh-small" x="448" y="350">i_op | i_fop（開檔時複製給 f_op）</text>
+
+  <!-- Row 4: struct address_space (CENTERPIECE) -->
+  <rect class="box-amber" x="150" y="392" width="510" height="74"/>
+  <text class="zh-mid" x="405" y="412">struct address_space（Page Cache 核心本體，內嵌於 inode-&gt;i_data）</text>
+  <text class="code-bold" x="168" y="432">host -&gt; inode   |   a_ops (address_space_operations)</text>
+  <text class="code-bold" x="168" y="449">i_pages (XArray of cached Folios)   |   i_mmap (rmap VMA interval tree)</text>
+
+  <!-- Row 5: Cached Folios -->
+  <rect class="box-gray" x="150" y="498" width="150" height="60"/>
+  <text class="zh-mid" x="225" y="518">Folio (index = 0)</text>
+  <text class="code-mono" x="164" y="536">mapping -&gt; as</text>
+  <text class="zh-small" x="164" y="550">檔案第 0 頁快取</text>
+
+  <rect class="box-gray" x="328" y="498" width="150" height="60"/>
+  <text class="zh-mid" x="403" y="518">Folio (index = 1)</text>
+  <text class="code-mono" x="342" y="536">mapping -&gt; as</text>
+  <text class="zh-small" x="342" y="550">檔案第 1 頁快取</text>
+
+  <rect class="box-gray" x="508" y="498" width="152" height="60"/>
+  <text class="zh-mid" x="584" y="518">Folio (index = N)</text>
+  <text class="code-mono" x="522" y="536">mapping -&gt; as</text>
+  <text class="zh-small" x="522" y="550">檔案末頁快取</text>
+
+  <!-- Arrows -->
+  <line class="arrow" x1="214" y1="125" x2="254" y2="125" marker-end="url(#arr)"/>
+  <line class="arrow" x1="129" y1="154" x2="129" y2="184" marker-end="url(#arr)"/>
+  <line class="arrow" x1="344" y1="154" x2="344" y2="184" marker-end="url(#arr)"/>
+  <line class="arrow" x1="568" y1="154" x2="568" y2="280" marker-end="url(#arr)"/>
+  <line class="arrow" x1="129" y1="244" x2="205" y2="280" marker-end="url(#arr)"/>
+  <line class="arrow-dash" x1="344" y1="244" x2="310" y2="280" marker-end="url(#arr)"/>
+  <line class="arrow" x1="384" y1="318" x2="432" y2="318" marker-end="url(#arr)"/>
+  <line class="arrow-blue" x1="267" y1="356" x2="267" y2="390" marker-end="url(#arr-b)"/>
+  <line class="arrow-blue" x1="547" y1="356" x2="547" y2="390" marker-end="url(#arr-b)"/>
+  <line class="arrow" x1="225" y1="466" x2="225" y2="496" marker-end="url(#arr)"/>
+  <line class="arrow" x1="403" y1="466" x2="403" y2="496" marker-end="url(#arr)"/>
+  <line class="arrow" x1="584" y1="466" x2="584" y2="496" marker-end="url(#arr)"/>
+
+  <!-- ==================== RIGHT: 5 VFS Ops Tables & Page Cache Role ==================== -->
+  <text class="sec-title" x="700" y="64">二、五大 VFS 操作函式表（p.627–628）</text>
+  <rect class="box-border" x="700" y="78" width="396" height="316"/>
+
+  <rect class="box-gray" x="716" y="92" width="364" height="48"/>
+  <text class="code-bold" x="726" y="110">inode-&gt;i_op (inode_operations)</text>
+  <text class="zh-small" x="726" y="128">路徑查詢、建立／刪除／權限等 inode 層級操作（初始化時設定）</text>
+
+  <rect class="box-blue" x="716" y="148" width="364" height="52"/>
+  <text class="code-bold" x="726" y="166">file-&gt;f_op (file_operations)</text>
+  <text class="zh-small" x="726" y="182">read_iter / write_iter / mmap / fsync 等（開檔由 inode-&gt;i_fop 複製）</text>
+
+  <rect class="box-amber" x="716" y="208" width="364" height="52"/>
+  <text class="code-bold" x="726" y="226">address_space-&gt;a_ops (address_space_ops)</text>
+  <text class="zh-small" x="726" y="242">read_folio / readahead / writepages / dirty_folio（Page Cache 核心！）</text>
+
+  <rect class="box-gray" x="716" y="268" width="364" height="48"/>
+  <text class="code-bold" x="726" y="286">super_block-&gt;s_op (super_operations)</text>
+  <text class="zh-small" x="726" y="304">alloc_inode / sync_fs 等檔案系統掛載層級操作</text>
+
+  <rect class="box-green" x="716" y="324" width="364" height="56"/>
+  <text class="code-bold" x="726" y="342">vma-&gt;vm_ops (vm_operations_struct)</text>
+  <text class="zh-small" x="726" y="358">fault / map_pages / page_mkwrite（由 f_op-&gt;mmap 掛入 VMA）</text>
+  <text class="zh-small" x="726" y="372">多數檔案系統直接導向 mm/filemap.c 共用函式庫！</text>
+
+  <!-- Bottom Right: Page Cache Read/Write Lifecycle -->
+  <text class="sec-title" x="700" y="422">三、Page Cache 讀寫與髒頁生命週期（p.625–626）</text>
+  <rect class="box-border" x="700" y="436" width="396" height="140"/>
+
+  <text class="zh-bold" x="714" y="458">• 為何需要 Page Cache？</text>
+  <text class="zh-small" x="722" y="474">SSD 慢於 RAM &gt;4 倍、HDD &gt;80 倍；兼作所有檔案 I/O 緩衝區</text>
+  <text class="zh-bold" x="714" y="496">• 讀取：查 i_pages → 命中直接用；未命中休眠 I/O 載入</text>
+  <text class="zh-bold" x="714" y="518">• 寫入（Dirty Tracking）：</text>
+  <text class="zh-small" x="722" y="534">MMU 初始唯讀映射 → 寫入觸發 page_mkwrite 標 dirty</text>
+  <text class="zh-small" x="722" y="550">→ writeback 寫回磁碟後經 rmap 恢復唯讀（clean）</text>
+  <text class="zh-small" x="722" y="566">（tmpfs / hugetlbfs 狀態全在 RAM 中，不需 dirty tracking）</text>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 520" width="1060" height="520">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .offset { font-family: "DejaVu Sans Mono", monospace; font-size: 10px; fill: #57606a; text-anchor: end; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; fill: #0550ae; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #1f2328; stroke-width: 1.1; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-green { fill: #ecfdf5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .divider { stroke: #1f2328; stroke-width: 1.0; }
+      .arrow-b { stroke: #0969da; stroke-width: 1.6; fill: none; }
+      .arrow-r { stroke: #cf222e; stroke-width: 1.5; fill: none; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1060" height="520"/>
+  <text class="title" x="24" y="30">4.6 每執行緒快取（struct task_rss_stat）與每行程原子統計（struct mm_rss_stat）批次同步機制</text>
+
+  <!-- ==================== LEFT: Per-thread task_rss_stat (x2 threads) ==================== -->
+  <text class="sec-title" x="48" y="66">每執行緒本地快取（無鎖更新）</text>
+  <text class="sub-note" x="48" y="82">include/linux/mm_types_task.h:54（20 bytes）</text>
+
+  <!-- Thread 1 -->
+  <text class="zh-bold" x="48" y="106">Thread 1（task_struct-&gt;rss_stat）</text>
+  <text class="offset" x="40" y="122">0</text>
+  <text class="offset" x="40" y="152">4</text>
+  <text class="offset" x="40" y="182">8</text>
+  <text class="offset" x="40" y="212">12</text>
+  <text class="offset" x="40" y="242">16</text>
+  <text class="offset" x="40" y="272">20</text>
+
+  <rect class="box-border" x="48" y="114" width="286" height="152"/>
+  <rect class="box-amber" x="48" y="114" width="286" height="32"/>
+  <text class="code-type" x="148" y="134">int</text><text class="code-name" x="154" y="134">events</text>
+  <text class="zh-small" x="215" y="134">觸發門檻計數</text>
+
+  <rect class="box-blue" x="48" y="146" width="286" height="30"/>
+  <text class="code-type" x="148" y="165">int</text><text class="code-name" x="154" y="165">count[MM_FILEPAGES]</text>
+  <rect class="box-blue" x="48" y="176" width="286" height="30"/>
+  <text class="code-type" x="148" y="195">int</text><text class="code-name" x="154" y="195">count[MM_ANONPAGES]</text>
+  <rect class="box-blue" x="48" y="206" width="286" height="30"/>
+  <text class="code-type" x="148" y="225">int</text><text class="code-name" x="154" y="225">count[MM_SWAPENTS]</text>
+  <rect class="box-blue" x="48" y="236" width="286" height="30"/>
+  <text class="code-type" x="148" y="255">int</text><text class="code-name" x="154" y="255">count[MM_SHMEMPAGES]</text>
+
+  <!-- Thread 2 (compact) -->
+  <text class="zh-bold" x="48" y="298">Thread 2（同 mm 的另一執行緒）</text>
+  <rect class="box-border" x="48" y="308" width="286" height="72"/>
+  <rect class="box-amber" x="48" y="308" width="286" height="28"/>
+  <text class="code-type" x="148" y="326">int</text><text class="code-name" x="154" y="326">events</text>
+  <text class="zh-small" x="215" y="326">各自獨立計數</text>
+  <rect class="box-blue" x="48" y="336" width="286" height="44"/>
+  <text class="code-type" x="148" y="362">int</text><text class="code-name" x="154" y="362">count[NR_MM_COUNTERS]</text>
+
+  <!-- ==================== CENTER: Synchronization Gate ==================== -->
+  <rect class="box-gray" x="378" y="128" width="246" height="236"/>
+  <text class="zh-mid" x="501" y="152">快速更新與門檻批次同步</text>
+  <line class="divider" x1="378" y1="162" x2="624" y2="162"/>
+
+  <text class="zh-bold" x="392" y="184">1. 一般更新：add_mm_counter_fast()</text>
+  <text class="zh-small" x="398" y="202">• 若 task-&gt;mm == mm：直接加減本地</text>
+  <text class="zh-small" x="406" y="218">task-&gt;rss_stat.count[member]（無原子鎖）</text>
+  <text class="zh-small" x="398" y="234">• 跨行程存取：退回 add_mm_counter()</text>
+
+  <text class="zh-bold" x="392" y="264">2. 缺頁入口：check_sync_rss_stat()</text>
+  <text class="zh-small" x="398" y="282">• 於 handle_mm_fault() 開頭呼叫</text>
+  <text class="zh-small" x="398" y="298">• 若 events++ &gt; TASK_RSS_EVENTS_THRESH</text>
+  <text class="zh-bold" x="406" y="318" fill="#cf222e">→ 呼叫 sync_mm_rss(task-&gt;mm) 沖刷</text>
+  <text class="zh-small" x="398" y="338">• 逐項 add_mm_counter() 並清零本地快取</text>
+
+  <!-- Arrows: Threads -> Gate -> mm_rss_stat -->
+  <path class="arrow-b" d="M 334 190 L 378 190" marker-end="url(#arr-b)"/>
+  <path class="arrow-b" d="M 334 344 L 356 344 L 356 260 L 378 260" marker-end="url(#arr-b)"/>
+  <path class="arrow-r" d="M 624 242 L 676 242" marker-end="url(#arr-r)"/>
+  <text class="zh-small-mid" x="644" y="233">批次沖刷</text>
+
+  <!-- ==================== RIGHT: Per-mm struct mm_rss_stat ==================== -->
+  <text class="sec-title" x="676" y="66">行程位址空間原子總計（32 bytes）</text>
+  <text class="sub-note" x="676" y="82">include/linux/mm_types_task.h:60（mm_struct-&gt;rss_stat）</text>
+
+  <text class="offset" x="668" y="122">0</text>
+  <text class="offset" x="668" y="170">8</text>
+  <text class="offset" x="668" y="218">16</text>
+  <text class="offset" x="668" y="266">24</text>
+  <text class="offset" x="668" y="314">32</text>
+
+  <rect class="box-border" x="676" y="114" width="356" height="196"/>
+  <rect class="box-green" x="676" y="114" width="356" height="49"/>
+  <text class="code-type" x="786" y="135">atomic_long_t</text><text class="code-name" x="792" y="135">count[MM_FILEPAGES]</text>
+  <text class="zh-small" x="792" y="153">常駐檔案頁（不含 shmem）</text>
+
+  <rect class="box-green" x="676" y="163" width="356" height="49"/>
+  <text class="code-type" x="786" y="184">atomic_long_t</text><text class="code-name" x="792" y="184">count[MM_ANONPAGES]</text>
+  <text class="zh-small" x="792" y="202">常駐私有匿名記憶體頁</text>
+
+  <rect class="box-green" x="676" y="212" width="356" height="49"/>
+  <text class="code-type" x="786" y="233">atomic_long_t</text><text class="code-name" x="792" y="233">count[MM_SWAPENTS]</text>
+  <text class="zh-small" x="792" y="251">已換出至 Swap 之匿名頁數</text>
+
+  <rect class="box-green" x="676" y="261" width="356" height="49"/>
+  <text class="code-type" x="786" y="282">atomic_long_t</text><text class="code-name" x="792" y="282">count[MM_SHMEMPAGES]</text>
+  <text class="zh-small" x="792" y="300">tmpfs 與共享匿名映射頁</text>
+
+  <text class="zh-small" x="676" y="330">需啟用 SPLIT_RSS_COUNTING（x86-64 隨 USE_SPLIT_PTE_PTLOCKS 預設啟用）</text>
+
+  <!-- ==================== BOTTOM WARNING / CAVEAT PANEL ==================== -->
+  <rect class="box-red" x="48" y="406" width="984" height="92"/>
+  <text class="zh-bold" x="64" y="429" fill="#cf222e">觀測誤差與實務注意事項（p.269–270）：</text>
+  <text class="zh-label" x="64" y="451">• 批次延遲誤差：每個執行緒最多可累積 TASK_RSS_EVENTS_THRESH 頁（x86-64 上最高 256 KiB / 執行緒）尚未沖刷，多執行緒行程讀 /proc/$pid/status 誤差可觀</text>
+  <text class="zh-label" x="64" y="470">• 精確替代方案：需絕對精準值時應改讀 /proc/$pid/smaps_rollup；另如 TCP zero-copy 使用 vm_insert_pages() 不更新 RSS 計數器</text>
+  <text class="zh-small" x="64" y="489">• 版本演進註記（原書 Note）：自 Linux 6.2 起（commit f1a7941243c1），mm-&gt;rss_stat 已進一步改為 percpu_counter 降低多執行緒誤差</text>
+</svg>

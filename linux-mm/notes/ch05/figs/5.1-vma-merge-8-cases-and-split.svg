@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 790" width="1120" height="790">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.3; }
+      .box-prev { fill: #dbeafe; stroke: #0969da; stroke-width: 1.2; }
+      .box-new { fill: #fef3c7; stroke: #d97706; stroke-width: 1.2; stroke-dasharray: 4 2; }
+      .box-area { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-next { fill: #dcfce7; stroke: #15803d; stroke-width: 1.2; }
+      .box-merged { fill: #e0e7ff; stroke: #3730a3; stroke-width: 1.4; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .arrow-k { stroke: #1f2328; stroke-width: 1.4; fill: none; }
+      .cut-line { stroke: #cf222e; stroke-width: 1.6; stroke-dasharray: 4 3; }
+    </style>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="790"/>
+  <text class="title" x="24" y="30">5.1 vma_merge() 八種合併情境（Figure 5-4）、Case 6 兩趟迴圈（Figure 5-5）與 __split_vma()（Figure 5-6）</text>
+
+  <!-- Legend -->
+  <rect class="box-prev" x="24" y="42" width="16" height="12"/><text class="zh-small" x="45" y="52">prev（前驅 VMA）</text>
+  <rect class="box-new" x="150" y="42" width="16" height="12"/><text class="zh-small" x="171" y="52">[addr, end) 新映射空洞／變更區</text>
+  <rect class="box-area" x="344" y="42" width="16" height="12"/><text class="zh-small" x="365" y="52">area（原既有 VMA）</text>
+  <rect class="box-next" x="488" y="42" width="16" height="12"/><text class="zh-small" x="509" y="52">next（後繼 VMA）</text>
+  <rect class="box-merged" x="622" y="42" width="16" height="12"/><text class="zh-small" x="643" y="52">合併後保留之單一 VMA</text>
+
+  <!-- ==================== TOP: 8 MERGE CASES (2 columns x 4 rows) ==================== -->
+  <!-- Column 1: Cases 1-4 (x=24..552, w=528) | Column 2: Cases 5-8 (x=568..1096, w=528) -->
+
+  <!-- Case 1: New mapping merge both -->
+  <rect class="box-border" x="24" y="64" width="528" height="114"/>
+  <text class="zh-bold" x="36" y="83">Case 1：新映射同時併前後（New mapping, merge both）</text>
+  <text class="zh-small" x="364" y="83">remove_next=1｜合併為 prev</text>
+  <rect class="box-prev" x="36" y="96" width="76" height="30"/><text class="code-mono" x="74" y="115">prev</text>
+  <rect class="box-new" x="112" y="96" width="84" height="30"/><text class="zh-mid" x="154" y="115">新區間</text>
+  <rect class="box-next" x="196" y="96" width="76" height="30"/><text class="code-mono" x="234" y="115">next</text>
+  <line class="arrow-k" x1="280" y1="111" x2="306" y2="111" marker-end="url(#arr-k)"/>
+  <rect class="box-merged" x="314" y="96" width="224" height="30"/><text class="zh-mid" x="426" y="115">prev（吞併新區間與 next，釋放 next）</text>
+  <text class="zh-small" x="36" y="146">條件：prev-&gt;vm_end == addr 且 end == next-&gt;vm_start，前後皆可合併且 anon_vma 相容</text>
+  <text class="zh-small" x="36" y="164">參數：vma=prev, start=prev-&gt;vm_start, end=next-&gt;vm_end, expand=prev</text>
+
+  <!-- Case 2: New mapping merge previous -->
+  <rect class="box-border" x="24" y="186" width="528" height="114"/>
+  <text class="zh-bold" x="36" y="205">Case 2：新映射僅併前驅（New mapping, merge previous）</text>
+  <text class="zh-small" x="364" y="205">remove_next=0｜合併為 prev</text>
+  <rect class="box-prev" x="36" y="218" width="84" height="30"/><text class="code-mono" x="78" y="237">prev</text>
+  <rect class="box-new" x="120" y="218" width="90" height="30"/><text class="zh-mid" x="165" y="237">新區間</text>
+  <rect class="box-gray" x="224" y="218" width="48" height="30"/><text class="zh-small-mid" x="248" y="237">不併</text>
+  <line class="arrow-k" x1="280" y1="233" x2="306" y2="233" marker-end="url(#arr-k)"/>
+  <rect class="box-merged" x="314" y="218" width="166" height="30"/><text class="zh-mid" x="397" y="237">prev（向後延伸至 end）</text>
+  <rect class="box-gray" x="492" y="218" width="46" height="30"/><text class="zh-small-mid" x="515" y="237">不併</text>
+  <text class="zh-small" x="36" y="268">條件：prev-&gt;vm_end == addr 且僅 prev 可合併（常見於 brk 向上擴張或連續 mmap）</text>
+  <text class="zh-small" x="36" y="286">參數：vma=prev, start=prev-&gt;vm_start, end=end, expand=prev</text>
+
+  <!-- Case 3: New mapping merge next -->
+  <rect class="box-border" x="24" y="308" width="528" height="114"/>
+  <text class="zh-bold" x="36" y="327">Case 3：新映射僅併後繼（New mapping, merge next）</text>
+  <text class="zh-small" x="364" y="327">remove_next=0｜合併為 next</text>
+  <rect class="box-gray" x="36" y="340" width="48" height="30"/><text class="zh-small-mid" x="60" y="359">不併</text>
+  <rect class="box-new" x="98" y="340" width="86" height="30"/><text class="zh-mid" x="141" y="359">新區間</text>
+  <rect class="box-next" x="184" y="340" width="88" height="30"/><text class="code-mono" x="228" y="359">next</text>
+  <line class="arrow-k" x1="280" y1="355" x2="306" y2="355" marker-end="url(#arr-k)"/>
+  <rect class="box-gray" x="314" y="340" width="46" height="30"/><text class="zh-small-mid" x="337" y="359">不併</text>
+  <rect class="box-merged" x="372" y="340" width="166" height="30"/><text class="zh-mid" x="455" y="359">next（向前延伸至 addr）</text>
+  <text class="zh-small" x="36" y="390">條件：end == next-&gt;vm_start 且僅 next 可合併（常見於 Top-Down mmap 連續向下配置）</text>
+  <text class="zh-small" x="36" y="408">參數：vma=next, start=addr, end=next-&gt;vm_end, pgoff=next-&gt;vm_pgoff-pglen</text>
+
+  <!-- Case 4: Adjust mapping merge next, shrink previous -->
+  <rect class="box-border" x="24" y="430" width="528" height="114"/>
+  <text class="zh-bold" x="36" y="449">Case 4：改屬性→右併 next、左縮 prev（mprotect 尾段）</text>
+  <text class="zh-small" x="356" y="449">adjust_next&lt;0｜移交邊界</text>
+  <rect class="box-prev" x="36" y="462" width="76" height="30"/><text class="zh-mid" x="74" y="481">prev 左</text>
+  <rect class="box-new" x="112" y="462" width="76" height="30"/><text class="zh-mid" x="150" y="481">prev 尾改</text>
+  <rect class="box-next" x="188" y="462" width="84" height="30"/><text class="code-mono" x="230" y="481">next</text>
+  <line class="arrow-k" x1="280" y1="477" x2="306" y2="477" marker-end="url(#arr-k)"/>
+  <rect class="box-prev" x="314" y="462" width="76" height="30"/><text class="zh-mid" x="352" y="481">prev 縮短</text>
+  <rect class="box-merged" x="390" y="462" width="148" height="30"/><text class="zh-mid" x="464" y="481">next（左移吸收尾段）</text>
+  <text class="zh-small" x="36" y="512">條件：addr 落在 prev 內（addr &lt; prev-&gt;vm_end）、end == next-&gt;vm_start，且僅 next 可併</text>
+  <text class="zh-small" x="36" y="530">不增刪節點！僅左移分界線（adjust_next = -(prev-&gt;vm_end - addr)）；exporter=prev→next</text>
+
+  <!-- Case 5: Adjust mapping merge previous, shrink current -->
+  <rect class="box-border" x="568" y="64" width="528" height="114"/>
+  <text class="zh-bold" x="580" y="83">Case 5：改屬性→左併 prev、右縮 area（mprotect 首段）</text>
+  <text class="zh-small" x="904" y="83">adjust_next&gt;0｜移交邊界</text>
+  <rect class="box-prev" x="580" y="96" width="80" height="30"/><text class="code-mono" x="620" y="115">prev</text>
+  <rect class="box-new" x="660" y="96" width="78" height="30"/><text class="zh-mid" x="699" y="115">area 首改</text>
+  <rect class="box-area" x="738" y="96" width="78" height="30"/><text class="zh-mid" x="777" y="115">area 餘</text>
+  <line class="arrow-k" x1="824" y1="111" x2="850" y2="111" marker-end="url(#arr-k)"/>
+  <rect class="box-merged" x="858" y="96" width="146" height="30"/><text class="zh-mid" x="931" y="115">prev（右移吸收首段）</text>
+  <rect class="box-area" x="1004" y="96" width="78" height="30"/><text class="zh-mid" x="1043" y="115">area 縮短</text>
+  <text class="zh-small" x="580" y="146">條件：addr == prev-&gt;vm_end == area-&gt;vm_start，end &lt; area-&gt;vm_end，且僅 prev 可併</text>
+  <text class="zh-small" x="580" y="164">不增刪節點！右移分界線（adjust_next = end - area-&gt;vm_start）；exporter=area→prev</text>
+
+  <!-- Case 6: Adjust mapping merge both (3 -> 1 in 2 passes!) -->
+  <rect class="box-border" x="568" y="186" width="528" height="114"/>
+  <text class="zh-bold" x="580" y="205">Case 6：改整塊 area→三合一（Adjust, merge both）</text>
+  <text class="zh-small" x="894" y="205" fill="#cf222e">remove_next=2｜兩趟 again!</text>
+  <rect class="box-prev" x="580" y="218" width="76" height="30"/><text class="code-mono" x="618" y="237">prev</text>
+  <rect class="box-new" x="656" y="218" width="84" height="30"/><text class="zh-mid" x="698" y="237">area 全改</text>
+  <rect class="box-next" x="740" y="218" width="76" height="30"/><text class="code-mono" x="778" y="237">next</text>
+  <line class="arrow-k" x1="824" y1="233" x2="850" y2="233" marker-end="url(#arr-k)"/>
+  <rect class="box-merged" x="858" y="218" width="224" height="30"/><text class="zh-mid" x="970" y="237">prev（釋放 area 與 next，三合一）</text>
+  <text class="zh-small" x="580" y="268">Pass 1 (remove_next=2)：prev 吞併 area 並釋放 area → remove_next=1, end=next-&gt;vm_end, goto again</text>
+  <text class="zh-small" x="580" y="286">Pass 2 (remove_next=1)：prev 再吞併 next 並釋放 next（對應原書 Figure 5-5）</text>
+
+  <!-- Case 7: Adjust mapping merge previous -->
+  <rect class="box-border" x="568" y="308" width="528" height="114"/>
+  <text class="zh-bold" x="580" y="327">Case 7：改整塊 area→僅併前驅（Adjust, merge previous）</text>
+  <text class="zh-small" x="908" y="327">remove_next=1｜釋放 area</text>
+  <rect class="box-prev" x="580" y="340" width="84" height="30"/><text class="code-mono" x="622" y="359">prev</text>
+  <rect class="box-new" x="664" y="340" width="90" height="30"/><text class="zh-mid" x="709" y="359">area 全改</text>
+  <rect class="box-gray" x="766" y="340" width="50" height="30"/><text class="zh-small-mid" x="791" y="359">不併</text>
+  <line class="arrow-k" x1="824" y1="355" x2="850" y2="355" marker-end="url(#arr-k)"/>
+  <rect class="box-merged" x="858" y="340" width="164" height="30"/><text class="zh-mid" x="940" y="359">prev（吞併並釋放 area）</text>
+  <rect class="box-gray" x="1032" y="340" width="50" height="30"/><text class="zh-small-mid" x="1057" y="359">不併</text>
+  <text class="zh-small" x="580" y="390">條件：addr == prev-&gt;vm_end == area-&gt;vm_start、end == area-&gt;vm_end，僅 prev 可併</text>
+  <text class="zh-small" x="580" y="408">參數：vma=prev, internal next=area, end=area-&gt;vm_end, remove_next=1</text>
+
+  <!-- Case 8: Adjust mapping merge next -->
+  <rect class="box-border" x="568" y="430" width="528" height="114"/>
+  <text class="zh-bold" x="580" y="449">Case 8：改整塊 area→僅併後繼（Adjust, merge next）</text>
+  <text class="zh-small" x="888" y="449" fill="#cf222e">remove_next=3｜swap(vma,next)</text>
+  <rect class="box-gray" x="580" y="462" width="50" height="30"/><text class="zh-small-mid" x="605" y="481">不併</text>
+  <rect class="box-new" x="642" y="462" width="86" height="30"/><text class="zh-mid" x="685" y="481">area 全改</text>
+  <rect class="box-next" x="728" y="462" width="88" height="30"/><text class="code-mono" x="772" y="481">next</text>
+  <line class="arrow-k" x1="824" y1="477" x2="850" y2="477" marker-end="url(#arr-k)"/>
+  <rect class="box-gray" x="858" y="462" width="50" height="30"/><text class="zh-small-mid" x="883" y="481">不併</text>
+  <rect class="box-merged" x="920" y="462" width="162" height="30"/><text class="zh-mid" x="1001" y="481">next（吞併並釋放 area）</text>
+  <text class="zh-small" x="580" y="512">唯一擴張 next 而刪原 vma(area) 之特例：執行 swap(vma, next) 設 remove_next=3，</text>
+  <text class="zh-small" x="580" y="530">後續統一走「刪 next」路徑，並改傳 ignore=vma 給 __vma_unlink() 以通過驗證</text>
+
+  <!-- ==================== BOTTOM: __split_vma() (Figure 5-6) ==================== -->
+  <text class="sec-title" x="24" y="578">VMA 切分：__split_vma(mm, vma, addr, new_below)（對應 Figure 5-6，Listing 5-47）</text>
+  <rect class="box-border" x="24" y="590" width="1072" height="178"/>
+
+  <!-- Left: !new_below -->
+  <text class="zh-bold" x="42" y="616">1. new_below == 0（!new_below）：新複本 new 置於高地址（addr ~ vm_end）</text>
+  <rect class="box-prev" x="42" y="630" width="180" height="36"/><text class="zh-mid" x="132" y="652">原始 vma（vm_start ~ vm_end）</text>
+  <line class="cut-line" x1="132" y1="624" x2="132" y2="674"/>
+  <text class="zh-small-mid" x="132" y="684" fill="#cf222e">addr</text>
+  <line class="arrow-k" x1="234" y1="648" x2="266" y2="648" marker-end="url(#arr-k)"/>
+  <rect class="box-prev" x="276" y="630" width="110" height="36"/><text class="zh-mid" x="331" y="652">原 vma（保留下方）</text>
+  <rect class="box-new" x="386" y="630" width="130" height="36"/><text class="zh-mid" x="451" y="652">new（上方新複製）</text>
+  <text class="zh-small" x="42" y="708">• new-&gt;vm_start = addr，new-&gt;vm_pgoff += (addr - vma-&gt;vm_start) &gt;&gt; PAGE_SHIFT</text>
+  <text class="zh-small" x="42" y="726">• 呼叫 vma_adjust(vma, vma-&gt;vm_start, addr, vma-&gt;vm_pgoff, new) 縮小 vma 並插入 new</text>
+  <text class="zh-small" x="42" y="746">• 典型用途：munmap() 切分左邊界 VMA（保留低地址原 vma，解除高地址 new）</text>
+
+  <!-- Vertical divider -->
+  <line x1="556" y1="600" x2="556" y2="758" stroke="#d0d7de" stroke-width="1.2"/>
+
+  <!-- Right: new_below -->
+  <text class="zh-bold" x="576" y="616">2. new_below == 1：新複本 new 置於低地址（vm_start ~ addr）</text>
+  <rect class="box-prev" x="576" y="630" width="180" height="36"/><text class="zh-mid" x="666" y="652">原始 vma（vm_start ~ vm_end）</text>
+  <line class="cut-line" x1="666" y1="624" x2="666" y2="674"/>
+  <text class="zh-small-mid" x="666" y="684" fill="#cf222e">addr</text>
+  <line class="arrow-k" x1="768" y1="648" x2="800" y2="648" marker-end="url(#arr-k)"/>
+  <rect class="box-new" x="810" y="630" width="130" height="36"/><text class="zh-mid" x="875" y="652">new（下方新複製）</text>
+  <rect class="box-prev" x="940" y="630" width="130" height="36"/><text class="zh-mid" x="1005" y="652">原 vma（保留上方）</text>
+  <text class="zh-small" x="576" y="708">• new-&gt;vm_end = addr（繼承原 vm_start 與 vm_pgoff）</text>
+  <text class="zh-small" x="576" y="726">• 呼叫 vma_adjust(vma, addr, vma-&gt;vm_end, vma-&gt;vm_pgoff + delta, new) 推移 vma</text>
+  <text class="zh-small" x="576" y="746">• 典型用途：munmap() 切分右邊界 VMA（解除低地址 new，保留高地址原 vma）</text>
+</svg>

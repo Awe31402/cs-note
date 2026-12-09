@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="840" viewBox="0 0 1120 840">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .col-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .col-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; fill: #57606a; text-anchor: middle; }
+      .addr { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; fill: #1f2328; text-anchor: end; }
+      .sz { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1d4ed8; text-anchor: end; }
+      .reg-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .reg-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #57606a; text-anchor: middle; }
+      .hole-txt { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-style: italic; fill: #57606a; text-anchor: middle; }
+      .caption { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-style: italic; fill: #1f2328; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="840" fill="#ffffff"/>
+  <text x="560" y="32" class="title">x86-64 核心與使用者虛擬位址空間佈局對照（4-Level 48-bit vs. 5-Level 57-bit，對應 Figure 3-8 &amp; 3-9）</text>
+
+  <!-- Column headers -->
+  <text x="370" y="64" class="col-hdr">4-Level Page Table（48-bit VA = 256 TiB）</text>
+  <text x="370" y="81" class="col-sub">核心 128 TiB ／ 使用者 128 TiB ／ Direct Map 上限 64 TiB (46-bit)</text>
+
+  <text x="890" y="64" class="col-hdr">5-Level Page Table（57-bit VA = 128 PiB）</text>
+  <text x="890" y="81" class="col-sub">核心 64 PiB ／ 使用者 64 PiB ／ Direct Map 保留 32 PiB（硬體限 4 PiB / 52-bit）</text>
+
+  <!-- Helper layout:
+       Left column:  addr x=205, box x=215..525 (w=310, cx=370)
+       Right column: addr x=725, box x=735..1045 (w=310, cx=890)
+       High address at top -> Low address at bottom (matching Figures 3-8 & 3-9)
+  -->
+
+  <!-- Top addr -->
+  <text x="205" y="106" class="addr">0xffffffffffffffff</text>
+  <text x="725" y="106" class="addr">0xffffffffffffffff</text>
+
+  <!-- Row 1: vsyscalls (y=102..136, h=34) -->
+  <rect x="215" y="102" width="310" height="34" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="370" y="123" class="reg-bold">vsyscalls（8 MiB）＋ 頂部空洞</text>
+  <rect x="735" y="102" width="310" height="34" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="890" y="123" class="reg-bold">vsyscalls（8 MiB）＋ 頂部空洞</text>
+
+  <!-- Row 2: Modules (y=136..174, h=38) -->
+  <text x="205" y="172" class="addr">0xffffffffc0000000</text>
+  <rect x="215" y="136" width="310" height="38" fill="#e0e7ff" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="370" y="153" class="reg-bold">Module mapping space（1 ~ 1.5 GiB）</text>
+  <text x="370" y="168" class="reg-sub">MODULES_VADDR</text>
+
+  <text x="725" y="172" class="addr">0xffffffffc0000000</text>
+  <rect x="735" y="136" width="310" height="38" fill="#e0e7ff" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="890" y="153" class="reg-bold">Module mapping space（1 ~ 1.5 GiB）</text>
+  <text x="890" y="168" class="reg-sub">MODULES_VADDR</text>
+
+  <!-- Row 3: Kernel text mapping (y=174..216, h=42) -->
+  <text x="205" y="214" class="addr">0xffffffff80000000</text>
+  <rect x="215" y="174" width="310" height="42" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="370" y="193" class="reg-bold">Kernel text mapping（1 GiB / KASLR 512 MiB）</text>
+  <text x="370" y="209" class="reg-sub">__START_KERNEL_map（核心 ELF 映像）</text>
+
+  <text x="725" y="214" class="addr">0xffffffff80000000</text>
+  <rect x="735" y="174" width="310" height="42" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="890" y="193" class="reg-bold">Kernel text mapping（1 GiB / KASLR 512 MiB）</text>
+  <text x="890" y="209" class="reg-sub">__START_KERNEL_map（核心 ELF 映像）</text>
+
+  <!-- Row 4: EFI + espfix + cpu_entry_area (y=216..270, h=54) -->
+  <text x="205" y="268" class="addr">0xfffffe0000000000</text>
+  <rect x="215" y="216" width="310" height="54" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="370" y="236" class="reg-bold" style="font-size: 11px;">EFI (64G) ｜ %esp fixup (0.5T) ｜ cpu_entry (0.5T)</text>
+  <text x="370" y="254" class="reg-sub">各區間之間均穿插未映射空洞（guard holes）</text>
+
+  <text x="725" y="268" class="addr">0xfffffe0000000000</text>
+  <rect x="735" y="216" width="310" height="54" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="890" y="236" class="reg-bold" style="font-size: 11px;">EFI (64G) ｜ %esp fixup (0.5T) ｜ cpu_entry (0.5T)</text>
+  <text x="890" y="254" class="reg-sub">與 4-Level 相同的高位固定保留區</text>
+
+  <!-- Row 5: KASAN shadow memory (y=270..312, h=42) -->
+  <text x="205" y="310" class="addr">0xffffec0000000000</text>
+  <rect x="215" y="270" width="310" height="42" fill="#f1f5f9" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="370" y="289" class="reg-bold">KASAN shadow memory（16 TiB）</text>
+  <text x="370" y="304" class="reg-sub">位址消毒器影子區（上下皆有空洞）</text>
+
+  <text x="725" y="310" class="addr">0xffdf000000000000</text>
+  <rect x="735" y="270" width="310" height="42" fill="#f1f5f9" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="890" y="289" class="reg-bold">KASAN shadow memory（8 PiB）</text>
+  <text x="890" y="304" class="reg-sub">位址消毒器影子區（上下皆有空洞）</text>
+
+  <!-- Row 6: Virtual memory map / vmemmap (y=312..362, h=50) -->
+  <text x="205" y="360" class="addr">0xffffea0000000000</text>
+  <rect x="215" y="312" width="310" height="50" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="370" y="334" class="reg-bold">Virtual memory map（vmemmap，1 TiB）</text>
+  <text x="370" y="352" class="reg-sub">VMEMMAP_START（存放全系統 struct page[]）</text>
+
+  <text x="725" y="360" class="addr">0xffd4000000000000</text>
+  <rect x="735" y="312" width="310" height="50" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="890" y="334" class="reg-bold">Virtual memory map（vmemmap，0.5 PiB）</text>
+  <text x="890" y="352" class="reg-sub">VMEMMAP_START（存放全系統 struct page[]）</text>
+
+  <!-- Row 7: vmalloc / ioremap space (y=362..432, h=70) -->
+  <text x="205" y="430" class="addr">0xffffc90000000000</text>
+  <rect x="215" y="362" width="310" height="70" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="370" y="391" class="reg-bold">vmalloc / ioremap space（32 TiB）</text>
+  <text x="370" y="410" class="reg-sub">VMALLOC_START ~ VMALLOC_END（虛擬連續配置）</text>
+
+  <text x="725" y="430" class="addr">0xffa0000000000000</text>
+  <rect x="735" y="362" width="310" height="70" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="890" y="391" class="reg-bold">vmalloc / ioremap space（12.5 PiB）</text>
+  <text x="890" y="410" class="reg-sub">VMALLOC_START ~ VMALLOC_END（虛擬連續配置）</text>
+
+  <!-- Row 8: Direct mapping (y=432..536, h=104) -->
+  <text x="205" y="534" class="addr">0xffff888000000000</text>
+  <rect x="215" y="432" width="310" height="104" fill="#dbeafe" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="370" y="471" class="reg-bold">Direct Mapping 直接映射區（64 TiB）</text>
+  <text x="370" y="491" class="reg-sub" style="font-size: 9.8px;">PAGE_OFFSET（佔總空間 1/4 → 限制 MAX_PHYSMEM_BITS=46）</text>
+  <text x="370" y="511" class="reg-sub">線性映射全部實體 RAM，供 __va() / __pa() 秒速轉換</text>
+
+  <text x="725" y="534" class="addr">0xff11000000000000</text>
+  <rect x="735" y="432" width="310" height="104" fill="#dbeafe" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="890" y="471" class="reg-bold">Direct Mapping 直接映射區（32 PiB）</text>
+  <text x="890" y="491" class="reg-sub">PAGE_OFFSET（保留 55-bit，硬體實限 52-bit = 4 PiB）</text>
+  <text x="890" y="511" class="reg-sub">KASLR 會隨機微調 PAGE_OFFSET（page_offset_base）</text>
+
+  <!-- Row 9: LDT remap + Hypervisor reserved (y=536..584, h=48) -->
+  <text x="205" y="582" class="addr">0xffff800000000000</text>
+  <rect x="215" y="536" width="310" height="48" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="370" y="556" class="reg-bold">LDT remap (0.5T) ＋ Hypervisor (8T)</text>
+  <text x="370" y="573" class="reg-sub">核心空間下界（MSB = 1）</text>
+
+  <text x="725" y="582" class="addr">0xff00000000000000</text>
+  <rect x="735" y="536" width="310" height="48" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="890" y="556" class="reg-bold">LDT remap (0.25P) ＋ Hypervisor (4P)</text>
+  <text x="890" y="573" class="reg-sub">核心空間下界（MSB = 1）</text>
+
+  <!-- Row 10: Non-canonical hole (y=584..664, h=80) -->
+  <rect x="215" y="584" width="310" height="80" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="370" y="619" class="reg-bold">非規範位址空洞（Non-Canonical Hole）</text>
+  <text x="370" y="639" class="hole-txt">bits 63..48 不等於 bit 47 → 硬體直接觸發 #GP 例外</text>
+
+  <rect x="735" y="584" width="310" height="80" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="890" y="619" class="reg-bold">非規範位址空洞（Non-Canonical Hole）</text>
+  <text x="890" y="639" class="hole-txt">bits 63..57 不等於 bit 56 → 硬體直接觸發 #GP 例外</text>
+
+  <!-- Row 11: Userland address space (y=664..770, h=106) -->
+  <text x="205" y="676" class="addr">0x00007fffffffffff</text>
+  <text x="205" y="768" class="addr">0x0000000000000000</text>
+  <rect x="215" y="664" width="310" height="106" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="370" y="707" class="reg-bold">使用者空間（Userland，128 TiB）</text>
+  <text x="370" y="728" class="reg-sub">MSB = 0，每個行程獨享各自獨立的下頁空間</text>
+  <text x="370" y="747" class="reg-sub">（程式碼、資料、Heap、mmap、Stack，詳見第 4 章）</text>
+
+  <text x="725" y="676" class="addr">0x00ffffffffffffff</text>
+  <text x="725" y="768" class="addr">0x0000000000000000</text>
+  <rect x="735" y="664" width="310" height="106" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="890" y="707" class="reg-bold">使用者空間（Userland，64 PiB）</text>
+  <text x="890" y="728" class="reg-sub">MSB = 0，每個行程獨享各自獨立的下頁空間</text>
+  <text x="890" y="747" class="reg-sub">（由 mm_struct + VMA 管理，詳見第 4 章）</text>
+
+  <text x="560" y="814" class="caption">Canonical 規則讓使用者與核心一刀兩斷（MSB 0 vs. 1）；Direct Mapping 固定取總空間 1/4，進而決定系統最大實體記憶體上限</text>
+</svg>

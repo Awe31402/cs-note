@@ -1,0 +1,19 @@
+@startuml
+!include common.iuml
+title 10.4 為什麼需要 stable writes：寫回途中被改寫造成「撕裂寫入」（torn write）
+participant "使用者\n(mmap 可寫)" as U
+participant "Page Cache folio" as PC
+participant "寫回 I/O\n(PG_writeback)" as WB
+participant "磁碟" as D
+note over PC: 內容 AAAAAA，已標髒
+WB -> PC : 開始寫回
+PC -> D : 前 3 bytes：AAA
+U -> PC : 寫入 BBBBBB（缺頁早已處理完，PTE 可寫）
+PC -> D : 後 3 bytes：BBB
+note over D #FFEBE9: 磁碟 = AAABBB\n(兩個版本都不是！)
+WB -> PC : 寫回完成：標 clean（但其實不一致）
+note over PC: 第二次寫入讓 folio 再次變髒，\n最終會再寫一次 → 磁碟終將一致；\n但斷電就會看到損毀
+== 設了 SB_I_STABLE_WRITES（NFS、RAID 5、依賴 checksum 的裝置）==
+U -> PC : 寫缺頁 → filemap_page_mkwrite()
+PC -> WB : folio_wait_stable() → folio_wait_writeback()\n先等這次寫回做完，才讓使用者寫
+@enduml

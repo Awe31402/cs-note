@@ -1,0 +1,21 @@
+@startuml
+!include common.iuml
+title 10 章全景：從「寫進 Page Cache」到「寫到區塊裝置」的七個階段
+start
+:<b>Dirty Tracking</b>（10.1–10.5）\nwrite() 或 mmap 寫缺頁 → 標記 folio 與 inode 為髒;
+if (髒資料 > vm.dirty_bytes / dirty_ratio ?) then (是)
+  :<b>Dirty Page Balancing</b>（10.14–10.23）\n寫入者被節流（throttle），等寫回;
+elseif (髒資料 > vm.dirty_background_bytes / _ratio ?) then (是)
+  :<b>Background Dirty Page Balancing</b>\n立刻喚醒 writeback 工作佇列;
+else (否)
+  :<b>Background Writeback</b>（10.11）\n每 vm.dirty_writeback_centisecs 醒來一次;
+endif
+note right
+  <b>Synchronisation</b>（10.6–10.9）
+  使用者主動 sync()/syncfs()/fsync()
+  也會直接進入寫回
+end note
+:<b>Writing Back to Disk</b>（10.10–10.13）\n寫回比 vm.dirty_expire_centisecs 還舊的資料，或同步要求的資料;
+:<b>Writing Back to the Block Device</b>（9.10.4）\n轉成 bio 提交給區塊層;
+stop
+@enduml

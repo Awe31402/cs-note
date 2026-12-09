@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 3.4 x86-64 TLB 失效路徑與大頁覆蓋效果
+
+package "頁表異動 / 行程切換觸發源" as src #F6F8FA {
+    rectangle "行程切換 (Context Switch)\n寫入 CR3 控制暫存器" as ctx #DDF4FF
+    rectangle "單頁映射失效\nflush_tlb_one_user(addr)" as one #FFF8C5
+    rectangle "全局失效\nnative_flush_tlb_global()" as glob #FFEBE9
+}
+
+package "x86-64 TLB 失效實作 (arch/x86/mm/tlb.c)" as impl #FFFFFF {
+    rectangle "硬體自動清空非 _PAGE_GLOBAL 項目\n(_PAGE_GLOBAL 核心映射保留)" as cr3_eff #EAF5FF
+    rectangle "__flush_tlb_one_user()\n→ native_flush_tlb_one_user(addr)" as native_one #FFFDF0
+    rectangle "1. invlpg (%0) 清單頁 TLB\n2. 若啟用 PTI (Meltdown 緩解):\n   - 有 INVPCID_SINGLE: invpcid_flush_one()\n   - 否則: invalidate_user_asid()" as invlpg #FFF8C5
+    rectangle "PCID 全局失效 或 重寫 CR3" as glob_impl #FFEBE9
+}
+
+package "TLB 快取競爭與大頁效益 (TLB Contention)" as tlb #F0FFF4 {
+    rectangle "4 KiB 基準頁\n1 筆 TLB 項目 = 4 KiB" as p4k #FFFFFF
+    rectangle "2 MiB 大頁 (PMD)\n1 筆 TLB 項目 = 512 個 4 KiB 頁" as p2m #DAFBE1
+    rectangle "1 GiB 大頁 (PUD)\n1 筆 TLB 項目 = 262,144 個 4 KiB 頁" as p1g #ACEEBB
+}
+
+ctx -down-> cr3_eff
+one -down-> native_one
+native_one -down-> invlpg
+glob -down-> glob_impl
+
+cr3_eff -[hidden]right-> native_one
+p4k -right-> p2m : 覆蓋 512x
+p2m -right-> p1g : 再擴大 512x
+invlpg -[hidden]down-> p4k
+@enduml

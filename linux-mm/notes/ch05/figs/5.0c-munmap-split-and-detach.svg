@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" width="1080" height="560">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-keep { fill: #eef6ff; stroke: #0969da; stroke-width: 1.3; }
+      .box-drop { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.3; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-green { fill: #ecfdf5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .cut-line { stroke: #cf222e; stroke-width: 1.8; stroke-dasharray: 5 3; }
+      .arrow-b { stroke: #0969da; stroke-width: 1.6; fill: none; }
+      .arrow-r { stroke: #cf222e; stroke-width: 1.5; fill: none; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1080" height="560"/>
+  <text class="title" x="24" y="30">5.0c munmap() 跨 VMA 切分、孤立摘除（detach_vmas_to_be_unmapped）與寫鎖降級條件</text>
+
+  <!-- ==================== TOP: Figure 5-3 Overlapping VMA Split & Detach ==================== -->
+  <text class="sec-title" x="24" y="64">① 切分兩端部分重疊之 VMA 並摘離整個 [start, start + len) 區間（對應 Figure 5-3，Listing 5-28）</text>
+
+  <rect class="box-border" x="24" y="78" width="1032" height="256"/>
+
+  <!-- Before row -->
+  <text class="zh-bold" x="42" y="128">切分前：</text>
+  <rect class="box-keep" x="120" y="102" width="210" height="44"/>
+  <text class="zh-mid" x="225" y="122">VMA A（左端跨過 start）</text>
+  <text class="zh-small-mid" x="225" y="138">vm_start &lt; start &lt; vm_end</text>
+
+  <rect class="box-drop" x="358" y="102" width="170" height="44"/>
+  <text class="zh-mid" x="443" y="122">VMA B（完全落入）</text>
+  <text class="zh-small-mid" x="443" y="138">整塊移除</text>
+
+  <rect class="box-drop" x="556" y="102" width="150" height="44"/>
+  <text class="zh-mid" x="631" y="122">VMA C（完全落入）</text>
+  <text class="zh-small-mid" x="631" y="138">整塊移除</text>
+
+  <rect class="box-keep" x="734" y="102" width="260" height="44"/>
+  <text class="zh-mid" x="864" y="122">VMA D（右端跨過 end）</text>
+  <text class="zh-small-mid" x="864" y="138">vm_start &lt; end &lt; vm_end</text>
+
+  <!-- Cut vertical dashed lines -->
+  <line class="cut-line" x1="236" y1="88" x2="236" y2="278"/>
+  <line class="cut-line" x1="854" y1="88" x2="854" y2="278"/>
+  <text class="zh-bold" x="236" y="302" text-anchor="middle" fill="#cf222e">start</text>
+  <text class="zh-bold" x="854" y="302" text-anchor="middle" fill="#cf222e">end (= start + len)</text>
+
+  <!-- Split labels in middle -->
+  <text class="zh-small-mid" x="236" y="168" fill="#cf222e">__split_vma(mm, vma, start, 0)</text>
+  <text class="zh-small-mid" x="854" y="168" fill="#cf222e">__split_vma(mm, last, end, 1)</text>
+  <text class="zh-small-mid" x="545" y="168">若單一 VMA 中段挖洞（start&gt;vm_start 且 end&lt;vm_end），先驗 map_count &lt; max_map_count</text>
+
+  <!-- After split & detach row -->
+  <text class="zh-bold" x="42" y="216">摘除後：</text>
+  <rect class="box-keep" x="120" y="186" width="116" height="44"/>
+  <text class="zh-mid" x="178" y="206">prev（留原樹）</text>
+  <text class="zh-small-mid" x="178" y="222">保留左半部</text>
+
+  <!-- Detached isolated list dashed group -->
+  <rect x="242" y="178" width="606" height="68" fill="#fff5f5" stroke="#cf222e" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <rect class="box-drop" x="248" y="186" width="82" height="44"/>
+  <text class="zh-mid" x="289" y="212">A 右半</text>
+  <rect class="box-drop" x="358" y="186" width="170" height="44"/>
+  <text class="zh-mid" x="443" y="212">VMA B</text>
+  <rect class="box-drop" x="556" y="186" width="150" height="44"/>
+  <text class="zh-mid" x="631" y="212">VMA C</text>
+  <rect class="box-drop" x="734" y="186" width="108" height="44"/>
+  <text class="zh-mid" x="788" y="212">D 左半</text>
+  <text class="zh-small-mid" x="545" y="242" fill="#cf222e">自 mm_rb 紅黑樹與 mm 鏈表摘除形成孤立鏈表（頭 vm_prev=NULL、尾 vm_next=NULL）</text>
+
+  <rect class="box-keep" x="854" y="186" width="140" height="44"/>
+  <text class="zh-mid" x="924" y="206">next（留原樹）</text>
+  <text class="zh-small-mid" x="924" y="222">保留右半部</text>
+
+  <!-- Re-link arrow jumping over detached range -->
+  <path class="arrow-b" d="M 178 230 L 178 266 L 924 266 L 924 230" marker-end="url(#arr-b)"/>
+  <text class="zh-small-mid" x="545" y="261" fill="#0969da">prev-&gt;vm_next = next（重連剩餘鏈表 + vma_gap_update(next) + vmacache_invalidate）</text>
+
+  <text class="zh-small" x="42" y="322">※ 技巧：左端 __split_vma(..., 0) 將新建 tmp VMA 放上方、右端 __split_vma(..., 1) 將 tmp 放下方，讓部分留存的原始 VMA 指標不被更換（相容 mremap）</text>
+
+  <!-- ==================== BOTTOM: 3-Stage Lock Downgrade & Cleanup ==================== -->
+  <text class="sec-title" x="24" y="366">② 鎖降級安全規則與兩階段資源清理（Listings 5-29 ~ 5-31）</text>
+
+  <!-- Stage 1: Downgrade decision -->
+  <rect class="box-amber" x="24" y="380" width="332" height="156"/>
+  <text class="zh-mid" x="190" y="402">寫鎖降級讀鎖（mmap_write_downgrade）</text>
+  <line x1="24" y1="410" x2="356" y2="410" stroke="#1f2328" stroke-width="1"/>
+  <text class="zh-small" x="36" y="430">• 目標：解除映射最耗時的清頁表／刷 TLB 改於</text>
+  <text class="zh-small" x="44" y="446">讀鎖下執行，不阻塞其他執行緒缺頁</text>
+  <text class="zh-bold" x="36" y="468" fill="#cf222e">禁止降級的兩大例外（回傳 false）：</text>
+  <text class="zh-small" x="36" y="487">1. 後續相鄰 VMA 含 VM_GROWSDOWN（向下堆疊）</text>
+  <text class="zh-small" x="36" y="504">2. 前驅相鄰 VMA 含 VM_GROWSUP（向上堆疊）</text>
+  <text class="zh-small" x="36" y="522">原因：堆疊可在讀鎖下擴張，會撞進尚未刷 TLB 區</text>
+
+  <!-- Stage 2: unmap_region -->
+  <rect class="box-green" x="378" y="380" width="322" height="156"/>
+  <text class="zh-mid" x="539" y="402">unmap_region(mm, vma, prev, start, end)</text>
+  <line x1="378" y1="410" x2="700" y2="410" stroke="#1f2328" stroke-width="1"/>
+  <text class="zh-small" x="390" y="432">• 針對已自紅黑樹摘離的孤立 VMA 鏈表：</text>
+  <text class="zh-small" x="398" y="452">1. 走訪並清除對應 PTE 與空頁表</text>
+  <text class="zh-small" x="398" y="472">2. 執行 TLB 失效（TLB flush）</text>
+  <text class="zh-small" x="398" y="492">3. 遞減底層實體 Folio 參照計數並歸還頁框</text>
+  <text class="zh-small" x="390" y="518">（詳細實作將於第 7 章 7.1.1 節深入拆解）</text>
+
+  <!-- Stage 3: remove_vma_list -->
+  <rect class="box-gray" x="722" y="380" width="334" height="156"/>
+  <text class="zh-mid" x="889" y="402">remove_vma_list() → remove_vma()</text>
+  <line x1="722" y1="410" x2="1056" y2="410" stroke="#1f2328" stroke-width="1"/>
+  <text class="zh-small" x="734" y="430">1. update_hiwater_vm(mm) 先刷新高水位紀錄</text>
+  <text class="zh-small" x="734" y="448">2. 逐一扣減 vm_stat_account（exec/stack/data）</text>
+  <text class="zh-small" x="734" y="466">3. remove_vma()：vm_ops-&gt;close() → fput(vm_file)</text>
+  <text class="zh-small" x="744" y="482">→ mpol_put() → vm_area_free(vma)</text>
+  <text class="zh-small" x="734" y="500">4. vm_unacct_memory() 扣減 Committed_AS</text>
+  <text class="zh-small" x="734" y="518">5. 回傳 1 表已降級（__vm_munmap 轉 0 並讀解鎖）</text>
+
+  <path class="arrow-r" d="M 356 458 L 378 458" marker-end="url(#arr-r)"/>
+  <path class="arrow-r" d="M 700 458 L 722 458" marker-end="url(#arr-r)"/>
+</svg>

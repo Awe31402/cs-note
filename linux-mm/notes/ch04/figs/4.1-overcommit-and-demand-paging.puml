@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 4.1 Overcommit 三種審查模式與 Demand Paging / CoW 延遲配置機制
+
+package "使用者空間呼叫 mmap() / malloc()" as user #F6F8FA {
+    rectangle "申請虛擬空間（如 20,000 B → 對齊 20 KiB）\n若 PROT_NONE / 唯讀 / MAP_NORESERVE(非 NEVER)\n則不計入 Commit 帳務" as req #DDF4FF
+}
+
+package "核心 Overcommit 審查：security_vm_enough_memory_mm() → __vm_enough_memory()" as chk #FFF8C5 {
+    rectangle "OVERCOMMIT_GUESS (0，預設)\n單次請求 <= RAM + Swap 則放行" as m0 #FFFFFF
+    rectangle "OVERCOMMIT_ALWAYS (1)\n完全不檢查，一律放行（適合稀疏大配置）" as m1 #DAFBE1
+    rectangle "OVERCOMMIT_NEVER (2)\n全系統總 Committed_AS <= CommitLimit\n(Swap + ratio% 或 kbytes 非 hugetlb RAM\n並保留 admin / user reserve)" as m2 #FFEBE9
+}
+
+package "審查通過後：僅建立 VMA（RSS 仍為 0 kB）" as vma #EEF6FF {
+    rectangle "配置 struct vm_area_struct 掛入 mm_struct\n不分配實體頁、不建 PTE\n（/proc/$PID/smaps 顯示 Size=20kB, Rss=0kB）" as vma_box #FFFFFF
+}
+
+package "首次存取觸發硬體 Page Fault → Demand Paging / CoW" as fault #F0FFF4 {
+    rectangle "讀取私有匿名頁\n可先 CoW 映射至全局 Zero Page（讀回全 0）" as rd #FFFFFF
+    rectangle "寫入首頁（如 ptr[0] = 'x'）\n查 mm_struct VMA 合法 → 配置實體頁並建立 PTE\n（smaps 顯示 Rss 增為 4 kB）" as wr #DAFBE1
+}
+
+req -down-> m0
+req -down-> m1
+req -down-> m2
+m0 -down-> vma_box
+m1 -down-> vma_box
+m2 -down-> vma_box
+vma_box -down-> rd
+vma_box -down-> wr
+@enduml

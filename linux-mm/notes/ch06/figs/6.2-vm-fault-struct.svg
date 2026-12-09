@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 580" width="1080" height="580">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; fill: #0550ae; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-const { fill: #eef6ff; stroke: #0969da; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-green { fill: #ecfdf5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .divider { stroke: #1f2328; stroke-width: 1.0; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1080" height="580"/>
+  <text class="title" x="24" y="30">6.2 struct vm_fault 貫穿缺頁狀態結構布局（Listing 6-15）與 enum fault_flag 核心旗標</text>
+
+  <!-- ==================== LEFT: struct vm_fault ==================== -->
+  <text class="sec-title" x="24" y="64">struct vm_fault（include/linux/mm.h:481）</text>
+  <text class="sub-note" x="24" y="80">建立於 __handle_mm_fault() 堆疊上，全程傳遞給所有底層缺頁回呼</text>
+
+  <rect class="box-border" x="24" y="92" width="510" height="464"/>
+
+  <!-- const struct { ... } -->
+  <rect class="box-const" x="24" y="92" width="510" height="24"/>
+  <text class="zh-mid" x="279" y="108">const 不可變輸入區塊（整個缺頁週期不變更）</text>
+
+  <rect class="box-gray" x="24" y="116" width="510" height="28"/>
+  <text class="code-type" x="220" y="134">struct vm_area_struct *</text><text class="code-name" x="226" y="134">vma</text>
+  <text class="zh-small" x="285" y="134">目標 VMA 指標</text>
+
+  <rect class="box-gray" x="24" y="144" width="510" height="28"/>
+  <text class="code-type" x="220" y="162">gfp_t</text><text class="code-name" x="226" y="162">gfp_mask</text>
+  <text class="zh-small" x="295" y="162">__get_fault_gfp_mask()（檔映射配置旗標）</text>
+
+  <rect class="box-gray" x="24" y="172" width="510" height="28"/>
+  <text class="code-type" x="220" y="190">pgoff_t</text><text class="code-name" x="226" y="190">pgoff</text>
+  <text class="zh-small" x="285" y="190">linear_page_index(vma, address) 邏輯頁偏移</text>
+
+  <rect class="box-gray" x="24" y="200" width="255" height="28"/>
+  <text class="code-type" x="148" y="218">ulong</text><text class="code-name" x="154" y="218">address</text>
+  <rect class="box-gray" x="279" y="200" width="255" height="28"/>
+  <text class="code-type" x="385" y="218">ulong</text><text class="code-name" x="391" y="218">real_address</text>
+
+  <!-- Mutable fields -->
+  <rect class="box-amber" x="24" y="228" width="510" height="30"/>
+  <text class="code-type" x="220" y="247">enum fault_flag</text><text class="code-name" x="226" y="247">flags</text>
+  <text class="zh-small" x="285" y="247">FAULT_FLAG_*（含 ORIG_PTE_VALID / MKWRITE）</text>
+
+  <rect class="box-gray" x="24" y="258" width="255" height="28"/>
+  <text class="code-type" x="155" y="276">pmd_t *</text><text class="code-name" x="161" y="276">pmd</text>
+  <rect class="box-gray" x="279" y="258" width="255" height="28"/>
+  <text class="code-type" x="405" y="276">pud_t *</text><text class="code-name" x="411" y="276">pud</text>
+
+  <!-- union orig_pte / orig_pmd -->
+  <rect class="box-green" x="24" y="286" width="255" height="44"/>
+  <text class="zh-mid" x="151" y="303">union：PTE 缺頁快照</text>
+  <text class="code-type" x="140" y="322">pte_t</text><text class="code-name" x="146" y="322">orig_pte</text>
+  <rect class="box-green" x="279" y="286" width="255" height="44"/>
+  <text class="zh-mid" x="406" y="303">union：PMD 大頁快照</text>
+  <text class="code-type" x="395" y="322">pmd_t</text><text class="code-name" x="401" y="322">orig_pmd</text>
+
+  <!-- cow_page & page -->
+  <rect class="box-amber" x="24" y="330" width="510" height="32"/>
+  <text class="code-type" x="220" y="350">struct page *</text><text class="code-name" x="226" y="350">cow_page</text>
+  <text class="zh-small" x="305" y="350">MAP_PRIVATE 寫入新配之 CoW 副本頁</text>
+
+  <rect class="box-amber" x="24" y="362" width="510" height="32"/>
+  <text class="code-type" x="220" y="382">struct page *</text><text class="code-name" x="226" y="382">page</text>
+  <text class="zh-small" x="285" y="382">vm_ops-&gt;fault() 回傳之已上鎖目標頁</text>
+
+  <!-- PTL protected block -->
+  <rect class="box-red" x="24" y="394" width="510" height="24"/>
+  <text class="zh-mid" x="279" y="410" fill="#cf222e">以下三個欄位僅於持有 ptl（頁表鎖）期間有效</text>
+
+  <rect class="box-gray" x="24" y="418" width="510" height="34"/>
+  <text class="code-type" x="220" y="439">pte_t *</text><text class="code-name" x="226" y="439">pte</text>
+  <text class="zh-small" x="285" y="439">指向目標 PTE（若頁表尚未配置則為 NULL）</text>
+
+  <rect class="box-gray" x="24" y="452" width="510" height="34"/>
+  <text class="code-type" x="220" y="473">spinlock_t *</text><text class="code-name" x="226" y="473">ptl</text>
+  <text class="zh-small" x="285" y="473">細粒度 PTE 鎖（pte == NULL 時護 PMD）</text>
+
+  <rect class="box-const" x="24" y="486" width="510" height="70"/>
+  <text class="code-type" x="220" y="510">pgtable_t</text><text class="code-name" x="226" y="510">prealloc_pte</text>
+  <text class="zh-small" x="322" y="510">預先配置的 PTE 頁表</text>
+  <text class="zh-small" x="38" y="530">• 供 do_fault_around()（原子上下文 map_pages）與 __do_fault()（防 memcg writeback</text>
+  <text class="zh-small" x="46" y="546">死鎖）提前配置；若最終未使用，由 do_fault() 結尾呼叫 pte_free() 釋放</text>
+
+  <!-- ==================== RIGHT: Page Table Alloc & Fault Flags ==================== -->
+  <text class="sec-title" x="558" y="64">x86-64 高階頁表按需配置（__handle_mm_fault，p.375）</text>
+  <rect class="box-border" x="558" y="92" width="498" height="162"/>
+
+  <rect class="box-const" x="576" y="108" width="462" height="38"/>
+  <text class="zh-bold" x="588" y="125">1. P4D：p4d_alloc() → p4d_alloc_one()</text>
+  <text class="zh-small" x="588" y="140">GFP_KERNEL_ACCOUNT + get_zeroed_page()，寫入對應 PGD 項目</text>
+
+  <rect class="box-green" x="576" y="154" width="462" height="38"/>
+  <text class="zh-bold" x="588" y="171">2. PUD：pud_alloc() → __pud_alloc_one()</text>
+  <text class="zh-small" x="588" y="186">GFP_PGTABLE_USER + get_zeroed_page()，寫入對應 P4D 項目</text>
+
+  <rect class="box-amber" x="576" y="200" width="462" height="42"/>
+  <text class="zh-bold" x="588" y="217">3. PMD：pmd_alloc() → pmd_alloc_one()</text>
+  <text class="zh-small" x="588" y="233">GFP_PGTABLE_USER + alloc_pages()，任一層失敗立刻回傳 VM_FAULT_OOM</text>
+
+  <!-- Right bottom: Key FAULT_FLAG_* & vma_is_anonymous -->
+  <text class="sec-title" x="558" y="282">關鍵設計規則：匿名判定與預設唯讀 CoW（6.2.1–6.2.2）</text>
+  <rect class="box-border" x="558" y="296" width="498" height="260"/>
+
+  <rect class="box-gray" x="576" y="312" width="462" height="58"/>
+  <text class="zh-bold" x="588" y="331">① vma_is_anonymous(vma) == (!vma-&gt;vm_ops)</text>
+  <text class="zh-small" x="588" y="349">沒有自訂 vm_ops 的 VMA 即為私有匿名映射（do_anonymous_page）；</text>
+  <text class="zh-small" x="588" y="363">有 vm_ops（含檔案映射與 shmem 共享匿名）一律走 do_fault()</text>
+
+  <rect class="box-amber" x="576" y="382" width="462" height="72"/>
+  <text class="zh-bold" x="588" y="401">② 非 VM_SHARED 映射預設皆為唯讀 CoW（6.2.2）</text>
+  <text class="zh-small" x="588" y="419">vma-&gt;vm_page_prot 凡未帶 VM_SHARED 者，預設皆不含寫權限，</text>
+  <text class="zh-small" x="588" y="434">無論匿名或 MAP_PRIVATE 檔案映射，寫入時皆自然觸發 CoW 流程</text>
+  <text class="zh-small" x="588" y="448">（共享寫入亦可能因 write-notify 降為唯讀以追蹤髒頁）</text>
+
+  <rect class="box-red" x="576" y="466" width="462" height="76"/>
+  <text class="zh-bold" x="588" y="485" fill="#cf222e">③ FAULT_FLAG_DEFAULT 與跨架構鎖競爭檢查</text>
+  <text class="zh-small" x="588" y="503">• 預設組合：ALLOW_RETRY | KILLABLE | INTERRUPTIBLE</text>
+  <text class="zh-small" x="588" y="519">• 進入 handle_pte_fault() 取得 ptl 後，必重驗 pte_same(*pte, orig_pte)；</text>
+  <text class="zh-small" x="596" y="534">若其他執行緒已搶先處理完畢，直接解鎖返回 0</text>
+</svg>

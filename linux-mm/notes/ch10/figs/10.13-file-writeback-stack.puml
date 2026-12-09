@@ -1,0 +1,30 @@
+@startuml
+!include common.iuml
+title 10.13 檔案粒度寫回：所有入口最後都收斂到「寫」與「等」兩個核心函式（對應原書 Figure 10-12）
+rectangle "fsync() / fdatasync()\n(__generic_file_fsync)" as FS #FFF8C5
+rectangle "syncfs()：blockdev\nsync_blockdev_nowait()" as SF1 #FFF8C5
+rectangle "syncfs()：blockdev\nsync_blockdev()" as SF2 #FFF8C5
+rectangle "__writeback_single_inode()\n(WB_SYNC_ALL 且非 for_sync)" as WSI #FFF8C5
+rectangle "file_write_and_wait_range()\n錯誤：file_check_and_advance_wb_err()" as FWW
+rectangle "filemap_flush()\nWB_SYNC_NONE" as FF
+rectangle "__filemap_fdatawrite()" as FFW
+rectangle "filemap_write_and_wait()" as FWAW
+rectangle "filemap_write_and_wait_range()\n錯誤：filemap_check_errors()" as FWAWR
+rectangle "filemap_fdatawait()" as FDW
+rectangle "filemap_fdatawait_range()" as FDWR
+rectangle "__filemap_fdatawrite_range()\n建 wbc（nr_to_write=LONG_MAX, range）\n→ filemap_fdatawrite_wbc() → do_writepages()" as CORE_W #ECFDF5
+rectangle "__filemap_fdatawait_range()\n走 PAGECACHE_TAG_WRITEBACK\n→ wait_on_page_writeback()" as CORE_A #FFEBE9
+FS --> FWW
+SF1 --> FF
+SF2 --> FWAW
+WSI --> FDW
+FF --> FFW
+FFW --> CORE_W
+FWAW --> FWAWR
+FWAWR --> CORE_W : WB_SYNC_ALL
+FWAWR --> CORE_A : err != -EIO
+FWW --> CORE_W : WB_SYNC_ALL
+FWW --> CORE_A : err != -EIO
+FDW --> FDWR
+FDWR --> CORE_A
+@enduml

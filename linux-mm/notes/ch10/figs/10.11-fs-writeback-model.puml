@@ -1,0 +1,16 @@
+@startuml
+!include common.iuml
+title 10.11 檔案系統層寫回：所有 bdi_writeback 共用一個 bdi_wq 工作佇列（對應原書 Figure 10-6）
+rectangle "bdi_wq（workqueue「writeback」）\nWQ_MEM_RECLAIM | WQ_UNBOUND | WQ_SYSFS" as WQ #ECFDF5
+rectangle "bdi_writeback #1\n──────────\ndwork → wb_workfn()\nwork_list：wb_writeback_work…" as WB1
+rectangle "bdi_writeback #2\n(另一顆裝置 / cgroup)" as WB2
+rectangle "b_dirty\n(依 dirtied_when 排序)" as BD #FFF8C5
+rectangle "b_io\n(這一輪要寫)" as BIO #FFEBE9
+rectangle "b_more_io\n(下一輪再寫)" as BMORE
+WB1 --> WQ : queue_delayed_work(&wb->dwork)\n每 vm.dirty_writeback_centisecs
+WB2 --> WQ
+WB1 --> BD
+BD --> BIO : queue_io()：搬移\n比 vm.dirty_expire_centisecs 舊的 inode
+BIO --> BMORE : 沒寫完的
+BMORE --> BIO : 下一輪
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+!include common.iuml
+title 10.21 wb_update_dirty_ratelimit()：在不知道寫入者人數 N 的情況下推出 write_bw / N
+start
+:dirty_rate = (dirtied − dirtied_stamp) × HZ / elapsed\n(此 wb 過去約 200ms 的實際弄髒速率，頁/秒);
+:task_ratelimit = dirty_ratelimit × pos_ratio + 1\n(每個寫入者被允許的速率，已往 setpoint 修正);
+note right
+  假設 N 個寫入者都以 task_ratelimit 弄髒：
+  dirty_rate ≈ N × task_ratelimit
+end note
+:balanced_dirty_ratelimit = task_ratelimit × write_bw / dirty_rate\n≈ write_bw / N，且不超過 write_bw;
+partition "平滑：dirty_ratelimit 小步追蹤" {
+  if (dirty < setpoint ?) then (是：可以放寬)
+    :x = min3(舊 balanced, 新 balanced, task_ratelimit)\ndirty_ratelimit < x 時 step = x − dirty_ratelimit;
+  else (否：需要收緊)
+    :x = max3(舊 balanced, 新 balanced, task_ratelimit)\ndirty_ratelimit > x 時 step = dirty_ratelimit − x;
+  endif
+  :接近目標就放慢：shift = dirty_ratelimit / (2·step + 1)\nstep = DIV_ROUND_UP(step >> shift, 8);
+  :dirty_ratelimit 往 balanced 方向移動 step;
+}
+:wb->dirty_ratelimit = max(dirty_ratelimit, 1)\nwb->balanced_dirty_ratelimit = balanced_dirty_ratelimit;
+stop
+@enduml

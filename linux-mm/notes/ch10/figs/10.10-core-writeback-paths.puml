@@ -1,0 +1,38 @@
+@startuml
+!include common.iuml
+title 10.10 核心寫回路徑（對應原書 Figure 10-5）
+start
+:do_writepages(mapping, wbc)\nwb_bandwidth_estimate_start(wb);
+:a_ops->writepages()\n(未提供則 generic_writepages());
+partition "write_cache_pages(mapping, wbc, writepage, data)" {
+  :選標記：WB_SYNC_ALL 或 tagged_writepages\n→ tag_pages_for_writeback() 改走 PAGECACHE_TAG_TOWRITE\n否則走 PAGECACHE_TAG_DIRTY;
+  repeat
+    :pagevec_lookup_range_tag() 一次取 ≤15 頁;
+    :lock_page(page)\n截斷？已乾淨？→ 跳過;
+    if (PageWriteback ?) then (是)
+      if (WB_SYNC_NONE ?) then (是)
+        :跳過，等它過期再寫;
+        detach
+      else (否)
+        :wait_on_page_writeback();
+      endif
+    endif
+    :<b>clear_page_dirty_for_io()</b> → folio_clear_dirty_for_io()\n· folio_mkclean()：經 rmap 把所有 PTE 改唯讀\n· 清 PG_dirty（xarray DIRTY tag 暫留）;
+    :<b>(*writepage)(page, wbc, data)</b>\n→ ~__writepage() → a_ops->writepage\n通常 block_write_full_page() → __block_write_full_page()\n(區塊層寫回見 9.10.4);
+    note right
+      set_page_writeback() → folio_start_writeback()
+      → __folio_start_writeback()
+      · 設 PG_writeback、xarray 標 WRITEBACK
+      · 清 DIRTY tag（若 folio 已乾淨）、清 TOWRITE
+      · mapping 第一個寫回頁 → inode 加入 sb 寫回串列
+    end note
+    :--nr_to_write；WB_SYNC_NONE 且用完就停;
+  repeat while (還有頁 且 index <= end ?)
+  :range_cyclic → 更新 mapping->writeback_index;
+}
+:頻寬間隔（200ms）到 → wb_update_bandwidth();
+stop
+partition "非同步 I/O 完成（中斷上下文）" {
+  :page_endio() → end_page_writeback()\n→ folio_end_writeback() → __folio_end_writeback()\n· 清 PG_writeback、清 xarray WRITEBACK tag\n· mapping 最後一個 → wb_inode_writeback_end()、\n  inode 移出 sb 寫回串列\n→ folio_wake() 喚醒等待者;
+}
+@enduml

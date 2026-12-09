@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 6.4 非匿名頁缺頁總控分派與 Folio 鎖定協同（do_fault，Listing 6-25）
+
+rectangle "do_fault(vmf)\n進入時持 mmap_lock 讀鎖（回呼中可能暫釋並回 VM_FAULT_RETRY）" as entry #DDF4FF
+
+package "例外分支：!vma->vm_ops->fault" as E #FFEBE9 {
+    rectangle "若 !pmd_present(*vmf->pmd) → VM_FAULT_SIGBUS\n否則取 ptl 鎖重檢 *vmf->pte：\n• 仍為 pte_none() → VM_FAULT_SIGBUS\n• 已被他核改寫（R/M/W 暫清競態）→ VM_FAULT_NOPAGE" as nof #FFFFFF
+}
+
+package "三路正常非匿名缺頁分派" as N #F0FFF4 {
+    rectangle "1. !(flags & FAULT_FLAG_WRITE)\n→ do_read_fault(vmf)（6.5 節）\n先試 do_fault_around() 批量映射\n未命中再走下方共用流程" as rd #EEF6FF
+    rectangle "2. WRITE 且 !(vma->vm_flags & VM_SHARED)\n→ do_cow_fault(vmf)（6.6 節）\nMAP_PRIVATE 檔案初次寫入：\n先配 cow_page → 讀檔 → 拷貝 → 掛匿名 rmap" as cow #FFF8C5
+    rectangle "3. WRITE 且 (vma->vm_flags & VM_SHARED)\n→ do_shared_fault(vmf)（6.7 節）\n讀檔 → 必要時呼叫 page_mkwrite()\n→ finish_fault() → fault_dirty_shared_page()" as sh #DAFBE1
+}
+
+package "三者共用的 Folio 鎖定與 PTE 安裝管線（6.8 節）" as S #F6F8FA {
+    rectangle "__do_fault(vmf)\n預配 prealloc_pte → 呼叫 vm_ops->fault()\n確保回傳已上鎖（PG_locked）之 Folio" as dof #FFFFFF
+    rectangle "finish_fault(vmf) → do_set_pte()\n（全程維持 Folio 鎖定防截斷/回收競態）\n上 ptl 鎖 → 驗 vmf_pte_changed() → 設 PTE & rmap" as fin #FFFFFF
+}
+
+rectangle "統一收尾：若 vmf->prealloc_pte 仍非 NULL，呼叫 pte_free() 歸還" as tail #EEF6FF
+
+entry -down-> nof : 無 fault 回呼
+entry -down-> rd : 讀缺頁
+entry -down-> cow : 私有寫缺頁
+entry -down-> sh : 共享寫缺頁
+
+rd -down-> dof
+cow -down-> dof
+sh -down-> dof
+dof -down-> fin
+fin -down-> tail
+nof -down-> tail
+@enduml

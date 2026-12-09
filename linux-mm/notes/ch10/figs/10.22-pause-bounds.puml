@@ -1,0 +1,26 @@
+@startuml
+!include common.iuml
+title 10.22 暫停時間的上下限：wb_max_pause() 與 wb_min_pause()
+start
+partition "wb_max_pause(wb, wb_dirty)" {
+  :bw = avg_write_bandwidth;
+  :t = wb_dirty / (1 + bw / roundup_pow_of_two(1 + HZ/8)) + 1\n≈ 這些髒頁要寫多久 × 8（安全比例）;
+  :return min(t, MAX_PAUSE)  ← MAX_PAUSE = 200ms;
+}
+partition "wb_min_pause(wb, max_pause, task_rl, dirty_rl, &pages)" {
+  :t = max(1, HZ/100)  ← 基準 10ms;
+  if (hi = ilog2(write_bw) > lo = ilog2(dirty_ratelimit) ?) then (寫入者多)
+    :t += (hi − lo) × 10·HZ / 1024\n(write_bw/dirty_rl ≈ N，每倍增約加 10ms);
+  endif
+  :t = min(t, 1 + max_pause/2)\npages = dirty_ratelimit × t / HZ;
+  if (pages < DIRTY_POLL_THRESH（32 頁）?) then (太少)
+    :t = max_pause，重算 pages\n超過 32 頁就截在 32 頁並回推 t;
+  endif
+  if (HZ × pages / (task_rl + 1) > max_pause ?) then (暫停會太長)
+    :t = max_pause\npages = task_rl × t / HZ;
+  endif
+  :輸出 nr_dirtied_pause = pages;
+  :return pages >= 32 ? 1 + t/2 : t;
+}
+stop
+@enduml

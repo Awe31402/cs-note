@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 540" width="1080" height="540">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #dbeafe; stroke: #0969da; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.4; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-green { fill: #ecfdf5; stroke: #15803d; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .box-out { fill: #e6eaef; stroke: #8c959f; stroke-width: 1.1; stroke-dasharray: 4 2; }
+      .bound { stroke: #cf222e; stroke-width: 1.8; stroke-dasharray: 5 3; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1080" height="540"/>
+  <text class="title" x="24" y="30">6.5 do_fault_around() 64 KiB 自然對齊視窗、三邊界夾擠規則（Listing 6-28）與 Readahead 差異</text>
+
+  <!-- ==================== TOP: Example 1 (0xe000 -> 0x0 .. 0xf000) ==================== -->
+  <text class="sec-title" x="24" y="64">① 「Around」而非「Ahead」：以 2 的次方自然對齊視窗（預設 fault_around_bytes = 64 KiB = 16 頁，p.389）</text>
+  <rect class="box-border" x="24" y="78" width="1032" height="148"/>
+
+  <text class="zh-small" x="42" y="102">範例：缺頁位址 vmf-&gt;address = 0xe000（第 14 頁），遮罩 mask = ~(64 KiB - 1) → 對齊至 0x0000 起共 16 頁 [0x0000 .. 0xf000]：</text>
+
+  <!-- 16 page cells (each 58px wide, x=42..970) + 1 next page out of window -->
+  <!-- Pages 0..13 (already in page cache or skipped if cold) -->
+  <rect class="box-blue" x="42" y="114" width="760" height="44"/>
+  <text class="zh-mid" x="422" y="134">頁 0x0000 ～ 0xd000（前 14 頁：若已駐留 Page Cache 且未上鎖，順手建立 PTE！）</text>
+  <text class="zh-small-mid" x="422" y="150">（不會觸發磁碟 I/O；冷頁直接略過）</text>
+
+  <!-- Page 14: 0xe000 (Faulting page!) -->
+  <rect class="box-red" x="802" y="114" width="108" height="44"/>
+  <text class="zh-mid" x="856" y="134" fill="#cf222e">0xe000 缺頁</text>
+  <text class="zh-small-mid" x="856" y="150">若命中回 NOPAGE</text>
+
+  <!-- Page 15: 0xf000 -->
+  <rect class="box-blue" x="910" y="114" width="70" height="44"/>
+  <text class="zh-mid" x="945" y="134">0xf000</text>
+  <text class="zh-small-mid" x="945" y="150">第 15 頁</text>
+
+  <!-- Page 16: outside 64K window -->
+  <rect class="box-out" x="980" y="114" width="58" height="44"/>
+  <text class="zh-small-mid" x="1009" y="140">0x10000</text>
+
+  <text class="zh-small" x="42" y="178">0x0000 (address &amp; mask)</text>
+  <text class="zh-small" x="822" y="178" fill="#cf222e">vmf-&gt;address</text>
+  <text class="zh-small" x="914" y="178">0xf000 (末頁)</text>
+  <text class="zh-small" x="42" y="212">核心原因：視窗大小強制為 2^k 且 &lt;= 2 MiB（PTRS_PER_PTE = 512 頁），自然對齊後絕不會跨越單張 PTE 頁表的 2 MiB 邊界！</text>
+
+  <!-- ==================== MIDDLE: Clamping Example (VMA & PTE boundaries) ==================== -->
+  <text class="sec-title" x="24" y="256">② 當 VMA 起點未對齊時的「三重夾擠」（start 夾 vm_start；end_pgoff 取 min3）</text>
+  <rect class="box-border" x="24" y="270" width="1032" height="122"/>
+
+  <rect class="box-out" x="42" y="294" width="120" height="38"/>
+  <text class="zh-small-mid" x="102" y="317">0x50000（VMA 外）</text>
+
+  <rect class="box-green" x="162" y="294" width="540" height="38"/>
+  <text class="zh-mid" x="432" y="317">實際交給 vm_ops-&gt;map_pages(vmf, start_pgoff, end_pgoff) 之安全範圍</text>
+
+  <rect class="box-out" x="702" y="294" width="336" height="38"/>
+  <text class="zh-small-mid" x="870" y="317">超過 min3(PTE 頁表尾端, VMA 尾端, start + nr_pages - 1)</text>
+
+  <line class="bound" x1="162" y1="284" x2="162" y2="344"/>
+  <line class="bound" x1="702" y1="284" x2="702" y2="344"/>
+
+  <text class="zh-small" x="42" y="362">• 起點夾擠：address = max(address &amp; mask, vmf-&gt;vma-&gt;vm_start) → start_pgoff 同步扣減對應頁數 off</text>
+  <text class="zh-small" x="42" y="380">• 終點夾擠：end_pgoff = min3(單張 PTE 表末項, vma 末頁偏移, start_pgoff + nr_pages - 1)；若 pmd_none 則先預配 vmf-&gt;prealloc_pte 防原子配置睡眠</text>
+
+  <!-- ==================== BOTTOM: Comparison Table Boxes ==================== -->
+  <rect class="box-amber" x="24" y="410" width="504" height="106"/>
+  <text class="zh-bold" x="40" y="432">Fault-Around（6.5 節，do_fault_around → filemap_map_pages）</text>
+  <text class="zh-small" x="40" y="452">• 目標層：Page Cache → 使用者 PTE 頁表（僅作 Minor Fault，極廉價）</text>
+  <text class="zh-small" x="40" y="470">• 策略：只映射已存在且未鎖定之現成快取頁，絕不發起磁碟讀取</text>
+  <text class="zh-small" x="40" y="488">• 調校：/sys/kernel/debug/fault_around_bytes（預設 64 KiB）</text>
+  <text class="zh-small" x="40" y="505">• 結果：若缺頁目標本身已被映射則回傳 VM_FAULT_NOPAGE 直接收工</text>
+
+  <rect class="box-gray" x="552" y="410" width="504" height="106"/>
+  <text class="zh-bold" x="568" y="432">Readahead（9.7 節，檔案預讀）</text>
+  <text class="zh-small" x="568" y="452">• 目標層：磁碟 / SSD → Page Cache（屬昂貴的磁碟 I/O 預載）</text>
+  <text class="zh-small" x="568" y="470">• 策略：往「後方（較大偏移）」預讀尚未進記憶體的檔案區塊</text>
+  <text class="zh-small" x="568" y="488">• 觸發：當 Fault-Around 未命中（冷快取）退回 __do_fault() → filemap_fault()</text>
+  <text class="zh-small" x="568" y="505">• 關聯：先 Readahead 把資料搬進 Page Cache，後續存取再由 Fault-Around 批次建 PTE</text>
+</svg>

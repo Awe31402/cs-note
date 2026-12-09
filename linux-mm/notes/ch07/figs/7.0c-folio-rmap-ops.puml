@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 11.5
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 7.0c Folio 反向映射操作全覽（Listings 7-20 ~ 7-30）
+
+package "一、匿名 Folio 建立與搬移（新增映射）" #EEF6FF {
+  rectangle "page_add_new_anon_rmap(page, vma, addr)\n• 僅限全新頁（免頁鎖、免 atomic_inc_and_test）\n• __SetPageSwapBacked(page)\n• atomic_set(&page->_mapcount, 0)（原為 -1）\n• 遞增 NR_ANON_MAPPED\n→ __page_set_anon_rmap(..., exclusive=1)" as addnew #DDF4FF
+
+  rectangle "page_add_anon_rmap(page, vma, addr, flags)\n• 既有頁（swap-in / migration / fork restore），須持 PTL 與頁鎖\n• first = atomic_inc_and_test(&page->_mapcount)\n• 若 first：遞增 NR_ANON_MAPPED → __page_set_anon_rmap(..., !!(flags & RMAP_EXCLUSIVE))\n• 否則：__page_check_anon_rmap()\n• mlock_vma_page()（VM_LOCKED 自動鎖定）" as addanon #DDF4FF
+
+  rectangle "__page_set_anon_rmap(page, vma, addr, exclusive)\n1) 若 !exclusive → anon_vma = anon_vma->root（必掛最老根節點！）\n2) WRITE_ONCE(page->mapping, anon_vma + PAGE_MAPPING_ANON)\n   （防止無鎖 rmap 掃描將匿名頁誤判為 address_space！）\n3) page->index = linear_page_index(vma, addr)（保留 mremap 偏移）\n4) 若 exclusive → SetPageAnonExclusive(page)" as setanon #FFF8C5
+
+  rectangle "page_move_anon_rmap(page, vma)\n（do_wp_page 確認單一參照重用時呼叫，須持頁鎖）\n• WRITE_ONCE(page->mapping, vma->anon_vma + PAGE_MAPPING_ANON)\n• SetPageAnonExclusive(subpage)\n→ 脫離父樹，日後 rmap 不再白掃父/兄弟行程！" as moveanon #DAFBE1
+}
+
+package "二、檔案 Folio 建立與移除（Listing 7-26 / 7-27）" #DAFBE1 {
+  rectangle "page_add_file_rmap(page, vma, compound)\n• 持 PTL + lock_page_memcg()\n• atomic_inc_and_test(&page->_mapcount) → 遞增 NR_FILE_MAPPED\n• mlock_vma_page()（mapping 早就指向 address_space）" as addfile #FFFFFF
+
+  rectangle "page_remove_rmap(page, vma, compound)（Listing 7-25）\n• !PageAnon → page_remove_file_rmap()（減 _mapcount 與 NR_FILE_MAPPED）\n• PageAnon → atomic_add_negative(-1, &page->_mapcount)\n  - 仍 >= 0：尚有他處映射，直接跳出\n  - 降回 -1：遞減 NR_ANON_MAPPED（刻意不清空 page->mapping，防競態且利 swapoff！）\n• 最後 munlock_vma_page()" as remrmap #FFEBE9
+}
+
+package "三、VMA 解除全鏈：兩階段 unlink_anon_vmas(vma)（Listing 7-28）" #FFF8C5 {
+  rectangle "Pass 1（持 root->rwsem 寫鎖，依「新→舊」遍歷 anon_vma_chain）：\n• anon_vma_interval_tree_remove(avc, &anon_vma->rb_root)\n• 若 rb_root 變空：anon_vma->parent->num_children--，暫留鏈上（不可鎖內 put！）\n• 若非空：list_del(&avc->same_vma) + anon_vma_chain_free(avc)\n• 尾聲：vma->anon_vma->num_active_vmas--; vma->anon_vma = NULL;\n• unlock_anon_vma_root(root)" as u1 #FFFFFF
+
+  rectangle "Pass 2（已釋放 root 鎖，只剩已空的 anon_vma）：\n• 逐一呼叫 put_anon_vma(anon_vma)\n  → refcount 歸零觸發 __put_anon_vma()：先釋放自己，若 != root 再 dec root->refcount！\n• list_del(&avc->same_vma) + anon_vma_chain_free(avc)" as u2 #FFEBE9
+}
+
+addnew -down-> setanon
+addanon -down-> setanon
+setanon -[hidden]down-> addfile
+moveanon -[hidden]down-> addfile
+addfile -down-> remrmap
+remrmap -[hidden]down-> u1
+u1 -down-> u2
+@enduml

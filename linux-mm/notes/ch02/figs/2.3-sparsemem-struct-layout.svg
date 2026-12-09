@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box-title { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; fill: #57606a; text-anchor: middle; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; fill: #1f2328; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mid-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .axis-label { font-family: "Liberation Serif", serif; font-size: 12.5px; fill: #1f2328; text-anchor: end; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+      .arrow-lbl { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 10.5px; font-weight: 700; fill: #1d4ed8; text-anchor: middle; }
+      .caption { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-style: italic; fill: #1f2328; text-anchor: middle; }
+      .border-solid { stroke: #1f2328; stroke-width: 1.2; fill: none; }
+      .divider-inner { stroke: #57606a; stroke-width: 0.9; fill: none; }
+      .tick { stroke: #1f2328; stroke-width: 1; }
+      .arrow-line { stroke: #1d4ed8; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1100" height="620" fill="#ffffff"/>
+  <text x="550" y="32" class="title">SPARSEMEM + VMEMMAP + EXTREME 核心結構與位址轉換（x86-64，1 Section = 128 MiB）</text>
+
+  <!-- ==================== Top Half: 2D mem_section[][] -> struct mem_section -> struct mem_section_usage ==================== -->
+
+  <!-- Box 1: mem_section[][] (SPARSEMEM_EXTREME) -->
+  <text x="140" y="72" class="box-title">mem_section[][]</text>
+  <text x="140" y="89" class="box-sub">二維動態指標陣列（EXTREME）</text>
+  <rect x="40" y="102" width="200" height="36" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="140" y="125" class="code-mid-bold">mem_section[0]</text>
+  <rect x="40" y="138" width="200" height="36" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="140" y="161" class="code-mid-bold">mem_section[root]</text>
+  <rect x="40" y="174" width="200" height="36" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="140" y="197" class="note">NULL（記憶體空洞不配置）</text>
+  <rect x="40" y="210" width="200" height="36" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="140" y="233" class="code-mid-bold">mem_section[N-1]</text>
+  <text x="140" y="266" class="note">root = nr / SECTIONS_PER_ROOT</text>
+  <text x="140" y="283" class="note">offset = nr &amp; SECTION_ROOT_MASK</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 240 156 L 355 156" class="arrow-line"/>
+  <text x="296" y="145" class="arrow-lbl">__nr_to_section()</text>
+
+  <!-- Box 2: struct mem_section (16 bytes, proportional 8px/byte) -->
+  <text x="515" y="72" class="box-title">struct mem_section</text>
+  <text x="515" y="89" class="box-sub">16 Bytes（必為 2 的冪次，128 MiB/節）</text>
+  <!-- Offset ticks -->
+  <line x1="354" y1="102" x2="360" y2="102" class="tick"/><text x="348" y="107" class="axis-label">0</text>
+  <line x1="354" y1="182" x2="360" y2="182" class="tick"/><text x="348" y="187" class="axis-label">8</text>
+  <line x1="354" y1="246" x2="360" y2="246" class="tick"/><text x="348" y="251" class="axis-label">16</text>
+
+  <rect x="360" y="102" width="310" height="80" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="505" y="130" class="code-type">unsigned long</text>
+  <text x="511" y="130" class="code-name">section_mem_map</text>
+  <text x="515" y="152" class="warn">低 6 bits：SECTION_*（PRESENT/HAS_MEM_MAP/ONLINE）</text>
+  <text x="515" y="170" class="note">高位指向該 section 的 struct page 陣列（含初期 nid）</text>
+
+  <rect x="360" y="182" width="310" height="64" fill="#eef2f6" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="556" y="212" class="code-type">struct mem_section_usage *</text>
+  <text x="562" y="212" class="code-name">usage</text>
+  <text x="515" y="233" class="note">指向本 section 的有效子區與 pageblock 旗標表</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 670 214 L 745 214" class="arrow-line"/>
+  <text x="708" y="204" class="arrow-lbl">-&gt;usage</text>
+
+  <!-- Box 3: struct mem_section_usage -->
+  <text x="905" y="72" class="box-title">struct mem_section_usage</text>
+  <text x="905" y="89" class="box-sub">2 MiB 精度有效位圖 ＋ Pageblock 旗標</text>
+  <line x1="744" y1="102" x2="750" y2="102" class="tick"/><text x="738" y="107" class="axis-label">0</text>
+  <line x1="744" y1="182" x2="750" y2="182" class="tick"/><text x="738" y="187" class="axis-label">8</text>
+  <line x1="744" y1="278" x2="750" y2="278" class="tick"/><text x="738" y="283" class="axis-label">var</text>
+
+  <rect x="750" y="102" width="310" height="80" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="905" y="130" class="code-mid-bold">subsection_map[64 bits]</text>
+  <text x="905" y="151" class="note">64 個 subsection × 2 MiB = 128 MiB</text>
+  <text x="905" y="169" class="note">pfn_valid() 以 2 MiB 粒度查此位圖</text>
+
+  <rect x="750" y="182" width="310" height="96" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="905" y="210" class="code-mid-bold">unsigned long pageblock_flags[0]</text>
+  <text x="905" y="232" class="note">Section Use Map（柔性陣列）</text>
+  <text x="905" y="250" class="note">每 2 MiB pageblock 佔 4 bits：</text>
+  <text x="905" y="267" class="note">3 bits migratetype + 1 bit PB_migrate_skip</text>
+
+  <!-- ==================== Bottom Half: O(1) VMEMMAP Fast Path ==================== -->
+  <rect x="45" y="330" width="1015" height="230" fill="#f8fafc" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="552" y="358" class="box-title">CONFIG_SPARSEMEM_VMEMMAP：PFN ↔ struct page 的 O(1) 虛擬線性轉換</text>
+
+  <!-- Left: PFN -->
+  <rect x="70" y="395" width="185" height="72" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="162" y="425" class="code-mid-bold">unsigned long pfn</text>
+  <text x="162" y="448" class="note">實體位址 &gt;&gt; PAGE_SHIFT</text>
+
+  <!-- Bidirectional arrows (wide 245px gap) -->
+  <path d="M 255 416 L 495 416" class="arrow-line"/>
+  <text x="375" y="406" class="arrow-lbl">pfn_to_page(pfn) = vmemmap + pfn</text>
+  <path d="M 495 448 L 255 448" class="arrow-line"/>
+  <text x="375" y="468" class="arrow-lbl">page_to_pfn(page) = page - vmemmap</text>
+
+  <!-- Right: Virtual vmemmap array -->
+  <rect x="500" y="384" width="535" height="96" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="767" y="408" class="code-mid-bold">struct page vmemmap[]（虛擬連續、實體稀疏映射）</text>
+  <rect x="518" y="422" width="95" height="40" fill="#ecfdf5" stroke="#1f2328" stroke-width="1"/>
+  <text x="565" y="446" class="code-mid-bold">Sec 0 pages</text>
+  <rect x="613" y="422" width="102" height="40" fill="#e0e2e5" stroke="#1f2328" stroke-width="1"/>
+  <text x="664" y="446" class="note">未映射空洞</text>
+  <rect x="715" y="422" width="105" height="40" fill="#ecfdf5" stroke="#1f2328" stroke-width="1"/>
+  <text x="767" y="446" class="code-mid-bold">Sec 2 pages</text>
+  <rect x="820" y="422" width="98" height="40" fill="#e0e2e5" stroke="#1f2328" stroke-width="1"/>
+  <text x="869" y="446" class="note">未映射空洞</text>
+  <rect x="918" y="422" width="100" height="40" fill="#ecfdf5" stroke="#1f2328" stroke-width="1"/>
+  <text x="968" y="446" class="code-mid-bold">Sec k pages</text>
+
+  <text x="552" y="512" class="note">為什麼快？靠虛擬記憶體頁表把所有存在的 section 映成一個「虛擬連續」的 vmemmap 陣列：空洞不耗實體 RAM，</text>
+  <text x="552" y="532" class="note">轉換 PFN ↔ struct page 卻不需查 mem_section[][]，只需一次指標加減即可完成！</text>
+
+  <text x="550" y="596" class="caption">對應原書 2.3.1 ~ 2.3.5 節（Listing 2-24 ~ 2-36）：SPARSEMEM 管理空洞與熱插拔，VMEMMAP 保住 O(1) 查詢效能</text>
+</svg>

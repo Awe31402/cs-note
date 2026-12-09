@@ -1,0 +1,40 @@
+@startuml
+!include common.iuml
+title 10.4 檔案映射寫缺頁的典型標髒路徑（對應原書 Figure 10-2）
+participant "handle_pte_fault()\ndo_wp_page()\nwp_page_shared()" as WP
+participant "do_page_mkwrite()" as MK
+participant "filemap_page_mkwrite()\nmm/filemap.c:3399" as FPM
+participant "folio_mark_dirty()\nmm/page-writeback.c:2730" as FMD
+participant "block_dirty_folio()\nfs/buffer.c:616\n(a_ops->dirty_folio)" as BDF
+participant "__folio_mark_dirty()\n(10.2)" as XA
+participant "__mark_inode_dirty()\n(10.3)" as INO
+note over WP: 乾淨的檔案映射是唯讀 PTE\n使用者寫入 → 寫保護缺頁
+WP -> MK : 共享映射寫入
+MK -> FPM : vm_ops->page_mkwrite(vmf)
+activate FPM
+FPM -> FPM : sb_start_pagefault(sb)\n(擋住檔案系統凍結)
+FPM -> FPM : file_update_time()\n(更新 mtime/ctime)
+FPM -> FPM : folio_lock(folio)
+alt folio->mapping != mapping (被截斷)
+  FPM --> MK : folio_unlock(); VM_FAULT_NOPAGE
+else
+  FPM -> FMD : folio_mark_dirty(folio)
+  activate FMD
+  FMD -> FMD : 清 PG_reclaim
+  FMD -> BDF : mapping->a_ops->dirty_folio()
+  activate BDF
+  BDF -> BDF : spin_lock(private_lock)\n所有 buffer_head set_buffer_dirty()\nnewly_dirty = !folio_test_set_dirty()
+  alt newly_dirty
+    BDF -> XA : 標 PAGECACHE_TAG_DIRTY
+    BDF -> INO : I_DIRTY_PAGES，掛 b_dirty
+  end
+  deactivate BDF
+  deactivate FMD
+  FPM -> FPM : folio_wait_stable(folio)\n(SB_I_STABLE_WRITES 時等寫回完成)
+  FPM --> MK : VM_FAULT_LOCKED（folio 仍上鎖）
+end
+FPM -> FPM : sb_end_pagefault(sb)
+deactivate FPM
+MK --> WP : 返回，PTE 設為可寫
+WP -> WP : fault_dirty_shared_page()\n→ balance_dirty_pages_ratelimited()\n(10.14 節流)
+@enduml

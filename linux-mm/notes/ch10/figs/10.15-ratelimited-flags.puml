@@ -1,0 +1,29 @@
+@startuml
+!include common.iuml
+title 10.15 balance_dirty_pages_ratelimited_flags()：只有「髒得夠多」才進入昂貴的 balance_dirty_pages()
+start
+if (BDI 沒有 BDI_CAP_WRITEBACK ?) then (是)
+  :return 0;
+  stop
+endif
+:wb = cgroup 寫回 ? wb_get_create_current() : &bdi->wb;
+:ratelimit = current->nr_dirtied_pause;
+if (wb->dirty_exceeded ?) then (是：曾超過 dirty threshold)
+  :ratelimit = min(ratelimit, 32 KiB = 8 頁);
+endif
+:preempt_disable();
+if (current->nr_dirtied >= ratelimit ?) then (是)
+  :本 CPU bdp_ratelimits = 0;
+elseif (本 CPU bdp_ratelimits >= ratelimit_pages ?) then (是：本 CPU 已累積太多)
+  :bdp_ratelimits = 0\nratelimit = 0（強制進入 balance）;
+endif
+if (本 CPU dirty_throttle_leaks > 0\n且 nr_dirtied < ratelimit ?) then (是)
+  :把已結束行程留下的髒頁數\n轉嫁到 current->nr_dirtied;
+endif
+:preempt_enable();
+if (current->nr_dirtied >= ratelimit ?) then (是)
+  :ret = balance_dirty_pages(wb, nr_dirtied, flags)\n(10.23);
+endif
+:wb_put(wb); return ret;
+stop
+@enduml

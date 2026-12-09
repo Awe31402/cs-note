@@ -1,0 +1,28 @@
+@startuml
+!include common.iuml
+title 10.12 requeue_inode()：寫完一個 inode 後把它放到哪裡（對應原書 Figure 10-11）
+start
+if (I_FREEING ?) then (是)
+  :不動，交給 evict;
+  stop
+endif
+if (仍 I_DIRTY 且 (WB_SYNC_ALL 或 tagged_writepages) ?) then (是)
+  :dirtied_when = jiffies\n(同步防活鎖：本輪不再排入);
+endif
+if (wbc->pages_skipped ?) then (是：buffer 被鎖住等)
+  :redirty_tail_locked() → b_dirty;
+  stop
+endif
+if (mapping 仍有 PAGECACHE_TAG_DIRTY ?) then (是)
+  if (wbc->nr_to_write <= 0 ?) then (是：配額用完)
+    :requeue_io() → b_more_io\n下一輪接著寫;
+  else (否：被其他原因擋住)
+    :redirty_tail_locked() → b_dirty\n延後，避免 100% iowait 空轉;
+  endif
+elseif (inode 仍 I_DIRTY ?) then (是：只剩 metadata，如 delalloc)
+  :redirty_tail_locked() → b_dirty;
+else (乾淨)
+  :inode_cgwb_move_to_attached()\n移出所有寫回串列;
+endif
+stop
+@enduml

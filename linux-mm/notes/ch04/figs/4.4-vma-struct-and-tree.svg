@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" width="1120" height="690">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .offset { font-family: "DejaVu Sans Mono", monospace; font-size: 10px; fill: #57606a; text-anchor: end; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; fill: #0550ae; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #1f2328; stroke-width: 1.1; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-green { fill: #ecfdf5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.1; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .divider { stroke: #1f2328; stroke-width: 1.0; }
+      .cacheline { stroke: #cf222e; stroke-width: 1.8; stroke-dasharray: 6 3; }
+      .tree-edge { stroke: #1f2328; stroke-width: 1.3; fill: none; }
+      .list-edge { stroke: #0969da; stroke-width: 1.3; stroke-dasharray: 3 2; fill: none; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="690"/>
+  <text class="title" x="24" y="30">4.4 struct vm_area_struct 快取行布局、雙結構組織（mm_rb + 鏈表）與每執行緒 struct vmacache</text>
+
+  <!-- ==================== LEFT: struct vm_area_struct ==================== -->
+  <text class="sec-title" x="50" y="62">struct vm_area_struct 核心布局（include/linux/mm_types.h:403）</text>
+  <text class="sub-note" x="50" y="78">前 64 bytes 塞滿樹走訪熱欄位（Cache Line 1），減少 find_vma() 快取未命中</text>
+
+  <!-- Byte offsets for Cache Line 1 -->
+  <text class="offset" x="42" y="96">0</text>
+  <text class="offset" x="42" y="124">8</text>
+  <text class="offset" x="42" y="152">16</text>
+  <text class="offset" x="42" y="180">32</text>
+  <text class="offset" x="42" y="220">56</text>
+  <text class="offset" x="42" y="250">64</text>
+
+  <rect class="box-border" x="50" y="88" width="466" height="576"/>
+
+  <!-- Cache Line 1: 0..64 -->
+  <rect class="box-blue" x="50" y="88" width="466" height="28"/>
+  <text class="code-type" x="210" y="106">unsigned long</text><text class="code-name" x="216" y="106">vm_start</text>
+  <text class="zh-small" x="292" y="106">起始位址（含，頁對齊）</text>
+
+  <rect class="box-blue" x="50" y="116" width="466" height="28"/>
+  <text class="code-type" x="210" y="134">unsigned long</text><text class="code-name" x="216" y="134">vm_end</text>
+  <text class="zh-small" x="292" y="134">結束位址（不含；紅黑樹排序鍵）</text>
+
+  <rect class="box-blue" x="50" y="144" width="233" height="28"/>
+  <text class="code-type" x="150" y="162">vma *</text><text class="code-name" x="156" y="162">vm_next</text>
+  <rect class="box-blue" x="283" y="144" width="233" height="28"/>
+  <text class="code-type" x="383" y="162">vma *</text><text class="code-name" x="389" y="162">vm_prev</text>
+
+  <rect class="box-blue" x="50" y="172" width="466" height="40"/>
+  <text class="code-type" x="210" y="191">struct rb_node</text><text class="code-name" x="216" y="191">vm_rb</text>
+  <text class="zh-small" x="275" y="191">24B（__rb_parent_color / rb_right / rb_left）</text>
+  <text class="zh-small" x="62" y="206">掛載於 mm_struct-&gt;mm_rb 擴增紅黑樹</text>
+
+  <rect class="box-amber" x="50" y="212" width="466" height="32"/>
+  <text class="code-type" x="210" y="232">unsigned long</text><text class="code-name" x="216" y="232">rb_subtree_gap</text>
+  <text class="zh-small" x="330" y="232">子樹最大空洞（加速空位搜尋）</text>
+
+  <!-- Cache Line Boundary -->
+  <line class="cacheline" x1="36" y1="244" x2="526" y2="244"/>
+  <text class="zh-small" x="58" y="259" fill="#cf222e">▲ Cache Line 1 結尾 (64B) ／ ▼ Cache Line 2 起點（權限、反向映射與檔案關聯）</text>
+
+  <!-- Cache Line 2+ -->
+  <rect class="box-gray" x="50" y="266" width="466" height="28"/>
+  <text class="code-type" x="210" y="284">struct mm_struct *</text><text class="code-name" x="216" y="284">vm_mm</text>
+  <text class="zh-small" x="290" y="284">所屬行程位址空間</text>
+
+  <rect class="box-gray" x="50" y="294" width="233" height="28"/>
+  <text class="code-type" x="148" y="312">pgprot_t</text><text class="code-name" x="154" y="312">vm_page_prot</text>
+  <rect class="box-gray" x="283" y="294" width="233" height="28"/>
+  <text class="code-type" x="368" y="312">ulong</text><text class="code-name" x="374" y="312">vm_flags</text>
+
+  <!-- Union: shared vs anon_name (two columns!) -->
+  <rect class="box-green" x="50" y="322" width="256" height="68"/>
+  <text class="zh-mid" x="178" y="339">union：檔案映射（shared）</text>
+  <line class="divider" x1="50" y1="345" x2="306" y2="345"/>
+  <text class="code-type" x="180" y="363">struct rb_node</text><text class="code-name" x="186" y="363">shared.rb</text>
+  <text class="code-type" x="180" y="381">ulong</text><text class="code-name" x="186" y="381">rb_subtree_last</text>
+
+  <rect class="box-amber" x="306" y="322" width="210" height="68"/>
+  <text class="zh-mid" x="411" y="339">union：匿名映射（vm_file=NULL）</text>
+  <line class="divider" x1="306" y1="345" x2="516" y2="345"/>
+  <text class="code-type" x="425" y="366">anon_vma_name *</text><text class="code-name" x="431" y="366">anon_name</text>
+  <text class="zh-small-mid" x="411" y="383">kref 計數名稱（heap / stack 等）</text>
+
+  <!-- anon_vma_chain & anon_vma -->
+  <rect class="box-red" x="50" y="390" width="466" height="32"/>
+  <text class="code-type" x="210" y="410">struct list_head</text><text class="code-name" x="216" y="410">anon_vma_chain</text>
+  <text class="zh-small" x="332" y="410">串接多世代 anon_vma（Ch7）</text>
+
+  <rect class="box-red" x="50" y="422" width="466" height="28"/>
+  <text class="code-type" x="210" y="440">struct anon_vma *</text><text class="code-name" x="216" y="440">anon_vma</text>
+  <text class="zh-small" x="298" y="440">匿名反向映射群組（page_table_lock 保護）</text>
+
+  <!-- vm_ops -->
+  <rect class="box-blue" x="50" y="450" width="466" height="32"/>
+  <text class="code-type" x="210" y="470">vm_operations_struct *</text><text class="code-name" x="216" y="470">vm_ops</text>
+  <text class="zh-small" x="272" y="470">fault()/huge_fault()（初始 dummy_vm_ops）</text>
+
+  <!-- Backing store -->
+  <rect class="box-green" x="50" y="482" width="466" height="32"/>
+  <text class="code-type" x="210" y="502">unsigned long</text><text class="code-name" x="216" y="502">vm_pgoff</text>
+  <text class="zh-small" x="292" y="502">檔案頁偏移，或匿名原始虛擬頁偏移</text>
+
+  <rect class="box-green" x="50" y="514" width="466" height="28"/>
+  <text class="code-type" x="210" y="532">struct file *</text><text class="code-name" x="216" y="532">vm_file</text>
+  <text class="zh-small" x="292" y="532">底層檔案指標（匿名映射時為 NULL）</text>
+
+  <rect class="box-gray" x="50" y="542" width="466" height="28"/>
+  <text class="code-type" x="210" y="560">void *</text><text class="code-name" x="216" y="560">vm_private_data</text>
+  <text class="zh-small" x="336" y="560">驅動程式或特殊映射私有指標</text>
+
+  <rect class="box-gray" x="50" y="570" width="466" height="28"/>
+  <text class="code-type" x="210" y="588">struct mempolicy *</text><text class="code-name" x="216" y="588">vm_policy</text>
+  <text class="zh-small" x="300" y="588">NUMA 記憶體配置政策（Ch10）</text>
+
+  <rect class="box-gray" x="50" y="598" width="466" height="66"/>
+  <text class="zh-bold" x="64" y="618">注意：檔案 MAP_PRIVATE 區間在寫入 CoW 後，可同時掛於：</text>
+  <text class="zh-label" x="64" y="637">1) address_space-&gt;i_mmap 區間樹（透過 shared.rb）</text>
+  <text class="zh-label" x="64" y="654">2) anon_vma_chain 雙向鏈表（追蹤 CoW 產生的匿名副本）</text>
+
+  <!-- ==================== RIGHT TOP: VMA Layout (Figure 4-15) ==================== -->
+  <text class="sec-title" x="544" y="62">VMA 雙結構組織：紅黑樹 mm_rb（鍵值 vm_end）＋ 排序鏈表（Figure 4-15）</text>
+  <rect class="box-border" x="544" y="74" width="552" height="330"/>
+
+  <!-- Root mm_struct box -->
+  <rect class="box-amber" x="740" y="88" width="160" height="36"/>
+  <text class="code-mono" x="820" y="104">mm_struct</text>
+  <text class="zh-small-mid" x="820" y="118">mmap (首)  /  mm_rb (根)</text>
+
+  <!-- Tree edges (solid black) -->
+  <!-- Root -> VMA4 (3250-3750) -->
+  <line class="tree-edge" x1="820" y1="124" x2="820" y2="148" marker-end="url(#arr-k)"/>
+  <!-- VMA4 -> VMA2 (500-1000) & VMA5 (4000-4500) -->
+  <line class="tree-edge" x1="790" y1="184" x2="670" y2="212" marker-end="url(#arr-k)"/>
+  <line class="tree-edge" x1="850" y1="184" x2="918" y2="212" marker-end="url(#arr-k)"/>
+  <!-- VMA2 -> VMA1 (0-500) & VMA3 (2000-3000) -->
+  <line class="tree-edge" x1="646" y1="248" x2="604" y2="276" marker-end="url(#arr-k)"/>
+  <line class="tree-edge" x1="690" y1="248" x2="740" y2="276" marker-end="url(#arr-k)"/>
+  <!-- VMA5 -> VMA6 (6000-7000) -->
+  <line class="tree-edge" x1="946" y1="248" x2="1018" y2="276" marker-end="url(#arr-k)"/>
+
+  <!-- VMA nodes in tree -->
+  <!-- Level 1: VMA4 [0x3250, 0x3750) -->
+  <rect class="box-blue" x="770" y="148" width="100" height="36"/>
+  <text class="code-mono" x="820" y="164">VMA 4</text>
+  <text class="zh-small-mid" x="820" y="178">3250–3750</text>
+
+  <!-- Level 2: VMA2 [0x500, 0x1000) and VMA5 [0x4000, 0x4500) -->
+  <rect class="box-blue" x="620" y="212" width="96" height="36"/>
+  <text class="code-mono" x="668" y="228">VMA 2</text>
+  <text class="zh-small-mid" x="668" y="242">0x500–1000</text>
+
+  <rect class="box-blue" x="874" y="212" width="100" height="36"/>
+  <text class="code-mono" x="924" y="228">VMA 5</text>
+  <text class="zh-small-mid" x="924" y="242">4000–4500</text>
+
+  <!-- Level 3: VMA1, VMA3, VMA6 -->
+  <rect class="box-blue" x="556" y="276" width="90" height="36"/>
+  <text class="code-mono" x="601" y="292">VMA 1</text>
+  <text class="zh-small-mid" x="601" y="306">0x0–0x500</text>
+
+  <rect class="box-blue" x="698" y="276" width="96" height="36"/>
+  <text class="code-mono" x="746" y="292">VMA 3</text>
+  <text class="zh-small-mid" x="746" y="306">2000–3000</text>
+
+  <rect class="box-blue" x="976" y="276" width="104" height="36"/>
+  <text class="code-mono" x="1028" y="292">VMA 6</text>
+  <text class="zh-small-mid" x="1028" y="306">6000–7000</text>
+
+  <!-- Doubly linked list order bar along virtual address axis -->
+  <line class="divider" x1="560" y1="342" x2="1080" y2="342"/>
+  <rect class="box-green" x="560" y="330" width="38" height="22"/>
+  <rect class="box-green" x="598" y="330" width="38" height="22"/>
+  <rect class="box-green" x="710" y="330" width="74" height="22"/>
+  <rect class="box-green" x="802" y="330" width="38" height="22"/>
+  <rect class="box-green" x="860" y="330" width="38" height="22"/>
+  <rect class="box-green" x="1006" y="330" width="74" height="22"/>
+  <!-- Blue dashed vm_next links between sorted VMAs -->
+  <path class="list-edge" d="M 636 330 Q 673 318 710 330" marker-end="url(#arr-b)"/>
+  <path class="list-edge" d="M 784 330 Q 793 320 802 330" marker-end="url(#arr-b)"/>
+  <path class="list-edge" d="M 840 330 Q 850 320 860 330" marker-end="url(#arr-b)"/>
+  <path class="list-edge" d="M 898 330 Q 952 316 1006 330" marker-end="url(#arr-b)"/>
+
+  <text class="zh-small" x="560" y="368">0</text>
+  <text class="zh-small" x="628" y="368">1000</text>
+  <text class="zh-small" x="706" y="368">2000</text>
+  <text class="zh-small" x="776" y="368">3000</text>
+  <text class="zh-small" x="854" y="368">4000</text>
+  <text class="zh-small" x="932" y="368">5000</text>
+  <text class="zh-small" x="1002" y="368">6000</text>
+  <text class="zh-small" x="1054" y="368">7000 (VA)</text>
+  <text class="zh-small" x="560" y="392">實線：mm_rb 紅黑樹（find_vma O(log n) 找首個 addr &lt; vm_end）｜ 藍虛線：vm_prev/vm_next 排序鏈表</text>
+
+  <!-- ==================== RIGHT BOTTOM: struct vmacache ==================== -->
+  <text class="sec-title" x="544" y="432">每執行緒 VMA Cache：struct vmacache（4.4.5.1，Listing 4-25 ~ 4-29）</text>
+  <rect class="box-border" x="544" y="444" width="552" height="220"/>
+
+  <!-- struct vmacache box -->
+  <rect class="box-amber" x="564" y="462" width="236" height="32"/>
+  <text class="code-type" x="665" y="482">u64</text><text class="code-name" x="671" y="482">seqnum</text>
+  <text class="zh-small" x="725" y="482">比對 mm 序號</text>
+
+  <rect class="box-blue" x="564" y="494" width="236" height="28"/>
+  <text class="zh-mid" x="682" y="512">vmas[0]（2 MiB hash 槽 0）</text>
+  <rect class="box-blue" x="564" y="522" width="236" height="28"/>
+  <text class="zh-mid" x="682" y="540">vmas[1]（2 MiB hash 槽 1）</text>
+  <rect class="box-blue" x="564" y="550" width="236" height="28"/>
+  <text class="zh-mid" x="682" y="568">vmas[2]（2 MiB hash 槽 2）</text>
+  <rect class="box-blue" x="564" y="578" width="236" height="28"/>
+  <text class="zh-mid" x="682" y="596">vmas[3]（2 MiB hash 槽 3）</text>
+
+  <text class="zh-small" x="564" y="624">VMACACHE_BITS=2（4 槽，存於 task-&gt;vmacache）</text>
+  <text class="zh-small" x="564" y="642">VMACACHE_HASH(addr) = (addr &gt;&gt; PMD_SHIFT) &amp; 3</text>
+
+  <!-- Right side logic description -->
+  <rect class="box-gray" x="818" y="462" width="260" height="184"/>
+  <text class="zh-bold" x="830" y="484">find_vma() 查詢與失效規則：</text>
+  <text class="zh-label" x="830" y="506">1. 先查 vmacache_valid(mm)：</text>
+  <text class="zh-small" x="838" y="523">若 seqnum != mm-&gt;vmacache_seqnum</text>
+  <text class="zh-small" x="838" y="539">則同步序號並清空 vmas[4]</text>
+  <text class="zh-label" x="830" y="562">2. 從 idx 起最多掃 4 槽：</text>
+  <text class="zh-small" x="838" y="579">僅快取真正包含 addr 的 VMA</text>
+  <text class="zh-label" x="830" y="602">3. 寫入/移除 VMA 時：</text>
+  <text class="zh-small" x="838" y="619">vmacache_invalidate() 遞增 mm 序號，</text>
+  <text class="zh-small" x="838" y="635">所有執行緒免鎖自動感測失效</text>
+</svg>

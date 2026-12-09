@@ -1,0 +1,18 @@
+@startuml
+!include common.iuml
+title 10.2 __folio_mark_dirty()：在 i_pages 鎖下打 PAGECACHE_TAG_DIRTY，並避開與截斷的競爭
+start
+:xa_lock_irqsave(&mapping->i_pages)\n(關中斷 + 取 xarray 鎖);
+if (folio->mapping != NULL ?) then (是：還在 Page Cache)
+  :WARN_ON_ONCE(warn && !uptodate)\n(非 uptodate 卻被標髒 → 警告);
+  :folio_account_dirtied(folio, mapping)\n· 更新髒頁統計\n· inode_attach_wb() 補上 inode->i_wb;
+  :__xa_set_mark(&mapping->i_pages,\n  folio_index(folio), PAGECACHE_TAG_DIRTY);
+else (否：已被截斷)
+  note right
+    truncate 會把 folio->mapping 清成 NULL
+    (見 9.9)，此時什麼都不做
+  end note
+endif
+:xa_unlock_irqrestore();
+stop
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+!include common.iuml
+title 10.16 髒頁節流統計欄位在哪裡被更新
+left to right direction
+rectangle "folio 被標髒\n__folio_mark_dirty()\n→ folio_account_dirtied()" as DIRTY #FFF8C5
+rectangle "寫回完成\n__folio_end_writeback()" as END #FFF8C5
+rectangle "每 200ms / do_writepages()\n/ balance_dirty_pages()\n→ __wb_update_bandwidth()" as BW #FFF8C5
+rectangle "balance_dirty_pages()\n(update_ratelimit = true)" as BDP #FFF8C5
+rectangle "struct bdi_writeback\n──────────\nstat[WB_DIRTIED]\nstat[WB_WRITTEN]\ncompletions\ndirtied_stamp / written_stamp / bw_time_stamp\nwrite_bandwidth / avg_write_bandwidth\nbalanced_dirty_ratelimit / dirty_ratelimit\nbw_dwork" as WB #ECFDF5
+rectangle "global_wb_domain\n──────────\ncompletions" as DOM #ECFDF5
+rectangle "struct task_struct\n──────────\nnr_dirtied\nnr_dirtied_pause\ndirty_paused_when" as TASK #EFF6FF
+rectangle "per-CPU\n──────────\nbdp_ratelimits\ndirty_throttle_leaks（do_exit）" as CPU #EFF6FF
+DIRTY --> WB : stat[WB_DIRTIED]++
+DIRTY --> TASK : nr_dirtied++
+DIRTY --> CPU : bdp_ratelimits++
+END --> WB : __wb_writeout_add()：stat[WB_WRITTEN]++\nwb_domain_writeout_add()：completions
+END --> DOM : completions
+END --> WB : 最後一頁 → wb_inode_writeback_end()\n排 bw_dwork（200ms 後）
+BW --> WB : dirtied/written/bw_time_stamp、write_bandwidth、avg_write_bandwidth
+BDP --> WB : 另外 wb_update_dirty_ratelimit()\nbalanced_dirty_ratelimit、dirty_ratelimit
+BDP --> TASK : 暫停後 nr_dirtied = 0\n設 nr_dirtied_pause、dirty_paused_when
+@enduml

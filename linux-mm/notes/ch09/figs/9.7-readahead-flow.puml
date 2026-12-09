@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+}
+
+title Linux Readahead 完整呼叫路徑圖（對應 Figure 9-10）
+
+package "1. 觸發來源（read() / page fault / fadvise）" #F0F9FF {
+  rectangle "filemap_get_pages()\n[read() 快取未中 / 踩到 R]" as FGP #DBEAFE
+  rectangle "filemap_fault()\n[mmap() Major / Minor Fault]" as FMF #DBEAFE
+  rectangle "posix_fadvise(WILLNEED)\n/ readahead() syscall" as FADV #E0E7FF
+}
+
+package "2. 同步 / 非同步分流層" #F5F3FF {
+  rectangle "page_cache_sync_readahead()\n→ page_cache_sync_ra()" as PCSR #EDE9FE
+  rectangle "do_sync_mmap_readahead()\n[VM_SEQ_READ / mmap read-around]" as DSMR #EDE9FE
+  rectangle "do_async_mmap_readahead()\n[遞減 mmap_miss，查 PG_readahead]" as DAMR #EDE9FE
+  rectangle "filemap_readahead()\n→ page_cache_async_ra()\n[查 !PG_writeback，清 R]" as PCAR #EDE9FE
+}
+
+package "3. 策略與啟發式決策層（mm/readahead.c）" #FFFBEB {
+  rectangle "force_page_cache_ra()\n[FMODE_RANDOM / !ra_pages / WILLNEED]\n每次 2 MiB 切塊，async_size=0" as FPCA #FEF3C7
+  rectangle "ondemand_readahead()\n6 道啟發式：\n1. !index 2. 預期點倍增\n3. 失步補掃 4. 超大/相鄰\n5. context 歷史 6. 隨機直讀" as ODRA #FEF3C7
+}
+
+package "4. 建頁與區塊 I/O 提交層" #ECFDF5 {
+  rectangle "page_cache_ra_order()\n[大 Folio 支援；否則 fallback]" as PCRO #DCFCE7
+  rectangle "do_page_cache_ra()\n[依 i_size 截斷不越 EOF]" as DPCR #DCFCE7
+  rectangle "page_cache_ra_unbounded()\n[memalloc_nofs_save + invalidate_lock\n逐頁建頁上鎖 + 標 PG_readahead]" as PCRU #DCFCE7
+  rectangle "read_pages()\n[呼叫 a_ops->readahead()\n無則回退逐頁 a_ops->read_folio()\n並透過 readahead_folio() 清理殘頁]" as RP #BBF7D0
+}
+
+FGP --> PCSR : 快取未中
+FGP --> PCAR : 踩到 PG_readahead
+FMF --> DSMR : Major Fault
+FMF --> DAMR : Minor Fault
+FADV --> FPCA : force_page_cache_readahead()
+
+DSMR --> PCSR : VM_SEQ_READ
+DSMR --> PCRO : 一般 mmap read-around
+DAMR --> PCAR : 踩到 PG_readahead
+
+PCSR --> FPCA : FMODE_RANDOM / !ra_pages
+PCSR --> ODRA : 正常同步預讀
+PCAR --> ODRA : 正常非同步預讀
+
+FPCA --> DPCR
+ODRA --> DPCR : 純隨機小讀 (lookahead=0)
+ODRA --> PCRO : 循序預讀 (readit)
+PCRO --> DPCR : fallback / 缺口
+PCRO --> RP : 大 Folio 批次
+DPCR --> PCRU
+PCRU --> RP
+@enduml

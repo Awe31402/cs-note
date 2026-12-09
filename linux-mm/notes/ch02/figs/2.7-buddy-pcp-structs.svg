@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="680" viewBox="0 0 1120 680">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box-title { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; fill: #57606a; text-anchor: middle; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; fill: #1f2328; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mid-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .code-mid { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+      .arrow-lbl { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 11px; font-weight: 700; fill: #1d4ed8; text-anchor: middle; }
+      .caption { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-style: italic; fill: #1f2328; text-anchor: middle; }
+      .border-solid { stroke: #1f2328; stroke-width: 1.2; fill: none; }
+      .divider-inner { stroke: #57606a; stroke-width: 0.9; fill: none; }
+      .arrow-line { stroke: #1d4ed8; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1120" height="680" fill="#ffffff"/>
+  <text x="560" y="32" class="title">Buddy Allocator 兩大核心結構（struct free_area / struct per_cpu_pages）與 XOR 夥伴演算法</text>
+
+  <!-- ==================== Top Left: struct zone -> struct free_area[MAX_ORDER] ==================== -->
+  <text x="275" y="70" class="box-title">struct zone -&gt; free_area[MAX_ORDER]</text>
+  <text x="275" y="88" class="box-sub">全域 Buddy 空閒陣列（由 zone-&gt;lock 保護，Listing 2-48）</text>
+
+  <!-- free_area[0..10] overview -->
+  <rect x="45" y="100" width="160" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="125" y="126" class="code-mid-bold">free_area[0] (4K)</text>
+  <rect x="45" y="144" width="160" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="125" y="170" class="code-mid-bold">free_area[1] (8K)</text>
+  <rect x="45" y="188" width="160" height="44" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="125" y="214" class="code-mid-bold">free_area[order]</text>
+  <rect x="45" y="232" width="160" height="44" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="125" y="258" class="code-mid-bold">... [MAX_ORDER-1]</text>
+
+  <path d="M 205 210 L 258 210" class="arrow-line"/>
+
+  <!-- struct free_area detail -->
+  <rect x="260" y="100" width="270" height="224" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+  <rect x="260" y="100" width="270" height="32" fill="#eef2f6" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="395" y="121" class="box-title">struct free_area</text>
+
+  <rect x="260" y="132" width="270" height="140" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="342" y="154" class="code-type">list_head</text>
+  <text x="348" y="154" class="code-name">free_list[MIGRATE_TYPES]</text>
+  <text x="395" y="178" class="code-mid">[0] MIGRATE_UNMOVABLE  -&gt; page-&gt;lru</text>
+  <text x="395" y="198" class="code-mid">[1] MIGRATE_MOVABLE    -&gt; page-&gt;lru</text>
+  <text x="395" y="218" class="code-mid">[2] MIGRATE_RECLAIMABLE -&gt; page-&gt;lru</text>
+  <text x="395" y="238" class="code-mid">[3] HIGHATOMIC / CMA / ISOLATE</text>
+  <text x="395" y="261" class="note">每頁以 page-&gt;lru 串成雙向環狀串列</text>
+
+  <rect x="260" y="272" width="270" height="52" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="415" y="297" class="code-type">unsigned long</text>
+  <text x="421" y="297" class="code-name">nr_free</text>
+  <text x="395" y="316" class="note">此階所有遷移類型的空閒區塊總數</text>
+
+  <!-- ==================== Top Right: struct per_cpu_pages (PCP / Pageset) ==================== -->
+  <text x="825" y="70" class="box-title">struct per_cpu_pages（per_cpu_pageset）</text>
+  <text x="825" y="88" class="box-sub">每 CPU 無 zone-&gt;lock 快取（cacheline 對齊防 false sharing，Listing 2-49）</text>
+
+  <rect x="575" y="100" width="500" height="260" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+
+  <rect x="575" y="100" width="500" height="36" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="730" y="123" class="code-type">spinlock_t</text>
+  <text x="736" y="123" class="code-name">lock</text>
+  <text x="935" y="123" class="note">關中斷保護 lists（遠端 drain 可搶鎖）</text>
+
+  <rect x="575" y="136" width="500" height="36" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="720" y="159" class="code-type">int</text>
+  <text x="726" y="159" class="code-name">count</text>
+  <text x="920" y="159" class="note">目前快取的 base page 總數（增減 2^order）</text>
+
+  <rect x="575" y="172" width="500" height="36" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="720" y="195" class="code-type">int</text>
+  <text x="726" y="195" class="code-name">high</text>
+  <text x="920" y="195" class="note">高水位上限（超過即 drain 回 Buddy）</text>
+
+  <rect x="575" y="208" width="500" height="36" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="720" y="231" class="code-type">int</text>
+  <text x="726" y="231" class="code-name">batch</text>
+  <text x="920" y="231" class="note">補貨／歸還基本批量（min(1MiB, 0.1% managed)）</text>
+
+  <rect x="575" y="244" width="500" height="44" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="720" y="264" class="code-type">short</text>
+  <text x="726" y="264" class="code-name">free_factor / expire</text>
+  <text x="825" y="281" class="note">free_factor：配置時減半、釋放時加倍（指數退避）｜ expire：延遲排空遠端節點</text>
+
+  <rect x="575" y="288" width="500" height="72" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="795" y="314" class="code-type">struct list_head</text>
+  <text x="801" y="314" class="code-name">lists[NR_PCP_LISTS]</text>
+  <text x="825" y="335" class="note">支援 order 0 ~ 3（PAGE_ALLOC_COSTLY_ORDER）× MIGRATE_PCPTYPES（+ 1 給 THP）</text>
+  <text x="825" y="352" class="note">NR_PCP_LISTS = MIGRATE_PCPTYPES * (3 + 1) + NR_PCP_THP</text>
+
+  <!-- ==================== Bottom: O(1) XOR Buddy Math ==================== -->
+  <rect x="45" y="395" width="1030" height="225" fill="#f8fafc" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="560" y="423" class="box-title">Buddy Allocator O(1) 位元魔法：對齊區塊 + XOR 找夥伴 + AND 合併（原書 p.67 範例）</text>
+
+  <!-- Order-3 parent block -->
+  <rect x="260" y="445" width="600" height="40" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="560" y="470" class="code-mid-bold">Order-3 區塊（8 頁，對齊至 8）：起始 PFN = 0b01011000</text>
+
+  <!-- Split arrows -->
+  <path d="M 410 485 L 410 518" class="arrow-line"/>
+  <path d="M 710 485 L 710 518" class="arrow-line"/>
+  <text x="560" y="507" class="arrow-lbl">對半拆分（bit 2 翻轉：^ (1 &lt;&lt; 2)）</text>
+
+  <!-- Two Order-2 buddy blocks -->
+  <rect x="260" y="520" width="295" height="44" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="407" y="547" class="code-mid-bold">Order-2 左夥伴：PFN = 0b01011000</text>
+
+  <rect x="565" y="520" width="295" height="44" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="712" y="547" class="code-mid-bold">Order-2 右夥伴：PFN = 0b01011100</text>
+
+  <!-- Formula summary -->
+  <text x="560" y="587" class="code-mid-bold">找夥伴：buddy_pfn = pfn ^ (1 &lt;&lt; order)    ｜    合併後起點：combined_pfn = pfn &amp; buddy_pfn</text>
+  <text x="560" y="608" class="note">合併四大檢查（page_is_buddy）：① 不在空洞 ② PageBuddy(buddy) 為真 ③ buddy_order(buddy) == order ④ 同一個 Zone</text>
+
+  <text x="560" y="656" class="caption">對應原書 2.7 節（Listing 2-45 ~ 2-50）：Buddy 以 O(MAX_ORDER) 完成拆分合併，PCP 則在每核心前擋掉全域鎖競爭</text>
+</svg>

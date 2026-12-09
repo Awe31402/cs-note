@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+
+title Migrate Types 反碎片分組與跨類型偷頁（Pageblock = 2 MiB，對應 2.5 節）
+
+package "1. 開機初期：全部 Pageblock 預設標為 MIGRATE_MOVABLE" #DBEAFE {
+  [memmap_init_zone_range()\n→ set_pageblock_migratetype(..., MIGRATE_MOVABLE)] as init
+}
+
+package "2. 依移動能力分組管理（free_area[order].free_list[MIGRATE_TYPES]）" #DCFCE7 {
+  [MIGRATE_UNMOVABLE\n核心直接定址頁（無法搬移）] as unmov
+  [MIGRATE_MOVABLE\n使用者空間虛擬映射頁（可任意遷移）] as mov
+  [MIGRATE_RECLAIMABLE\nSLAB_ACCOUNT 頁（不可移但可 shrink）] as recl
+  [特殊非合併類型：\nMIGRATE_HIGHATOMIC / CMA / ISOLATE] as spec
+}
+
+package "3. 某類型無空頁時：__rmqueue_fallback() 啟發式偷頁" #FEF3C7 {
+  [優先偷最大階（>= pageblock_order）\n整塊改旗易幟 → 零碎片！] as whole
+  [迫不得已小塊混用：\nboost_watermark() 抬高水位加速回收] as mix
+}
+
+init --> mov : 全部可用 2 MiB pageblock
+mov ..> unmov : 需要 UNMOVABLE 時\n優先整塊轉讓（零碎片）
+mov ..> recl : 需要 RECLAIMABLE 時\n優先整塊轉讓（零碎片）
+unmov --> whole : 空閒表耗盡
+recl --> whole : 空閒表耗盡
+whole --> mix : 無整塊可偷時
+@enduml

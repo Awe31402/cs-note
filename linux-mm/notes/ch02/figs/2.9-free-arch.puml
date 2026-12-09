@@ -1,0 +1,50 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+
+title Linux 實體頁面釋放分層架構（對應原書 Figure 2-22）
+
+package "第 1 層：公開釋放入口 API（皆以 _refcount 歸零為前提）" #F1F5F9 {
+  [put_page() / folio_put()\n單頁或單 folio 減參考計數] as api1
+  [__pagevec_release() / release_pages()\n使用者頁批次釋放] as api2
+  [put_pages_list()\n串列批次減參考計數] as api3
+  [free_page() / free_pages() / __free_pages()\n核心直接釋放（含 slab）] as api4
+}
+
+package "第 2 層：依單頁／複合頁分派（put_page_testzero 歸零後）" #DBEAFE {
+  [__folio_put_large() → destroy_large_folio()\n→ free_compound_page()] as flarge
+  [__folio_put_small() / free_unref_page_list()\n→ free_unref_page()] as fsmall
+  [free_the_page()\n依 pcp_allowed_order() 分流] as fthe
+}
+
+package "第 3 層：PCP 無鎖歸還 vs. Buddy 直接歸還" #DCFCE7 {
+  [free_unref_page_commit()\n掛回本核 PCP list（核心匯聚點 ①）] as pcp_commit
+  [free_pcppages_bulk()\n持 zone->lock 輪詢排空 PCP] as pcp_bulk
+  [free_one_page() / __free_pages_ok()\n取得 zone->lock 直接交給 Buddy] as buddy_entry
+}
+
+package "第 4 層：Buddy 夥伴合併核心（持 zone->lock）" #FEE2E2 {
+  [__free_one_page()\nXOR 迴圈合併夥伴 + head/tail 決策\n（核心匯聚點 ②）] as free_one
+}
+
+api1 --> flarge : compound
+api1 --> fsmall : 非 compound
+api2 --> flarge : compound
+api2 --> fsmall : 非 compound
+api3 --> fsmall
+api4 --> fthe : 參考計數歸零
+flarge --> fthe : 呼叫 dtor
+
+fthe --> fsmall : PCP 允許階數
+fthe --> buddy_entry : 高階頁（> order-3）
+fsmall --> pcp_commit : 非 ISOLATE 且鎖到 PCP
+fsmall --> buddy_entry : MIGRATE_ISOLATE 或 PCP 鎖失敗
+
+pcp_commit --> pcp_bulk : pcp->count >= nr_pcp_high()
+pcp_bulk --> free_one : 逐頁合併回 Buddy
+buddy_entry --> free_one
+@enduml

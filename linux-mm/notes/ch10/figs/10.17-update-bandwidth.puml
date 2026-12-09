@@ -1,0 +1,27 @@
+@startuml
+!include common.iuml
+title 10.17 __wb_update_bandwidth()：差分快照算頻寬，必要時更新速率上限
+start
+:wb_update_bandwidth(wb)：每 200ms（bw_dwork）/ do_writepages()\n→ gdtc = { GDTC_INIT(wb) }，update_ratelimit = false;
+note right: balance_dirty_pages() 呼叫時\nupdate_ratelimit = true
+:spin_lock(&wb->list_lock);
+:elapsed = max(now - bw_time_stamp, 1)  ← 防除以零\ndirtied = stat[WB_DIRTIED]\nwritten = stat[WB_WRITTEN];
+if (update_ratelimit ?) then (是)
+  :domain_update_dirty_limit(gdtc, now)（主要給 cgroup）;
+  :wb_update_dirty_ratelimit(gdtc, dirtied, elapsed)\n→ balanced_dirty_ratelimit / dirty_ratelimit（10.21）;
+endif
+partition "wb_update_write_bandwidth(wb, elapsed, written)" {
+  :Δwritten = written - written_stamp\nperiod = roundup_pow_of_two(3 × HZ)（約 3 秒）;
+  if (elapsed > period ?) then (是)
+    :bw = avg = Δwritten × HZ / elapsed;
+  else (否)
+    :bw = (Δwritten × HZ + write_bandwidth × (period - elapsed)) / period\n(3 秒滾動平均);
+    :avg 再平滑：往 old 方向移動差距的 1/8\n(濾掉突發尖峰);
+  endif
+  :avg = max(avg, 1)；有髒 I/O 則同步調整 bdi->tot_write_bandwidth;
+  :write_bandwidth = bw; avg_write_bandwidth = avg;
+}
+:dirtied_stamp = dirtied; written_stamp = written; bw_time_stamp = now;
+:spin_unlock(&wb->list_lock);
+stop
+@enduml

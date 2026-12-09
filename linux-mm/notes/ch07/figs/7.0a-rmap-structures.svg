@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; fill: #0550ae; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; fill: #1f2328; }
+      .code-bold { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; font-weight: 700; fill: #0550ae; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-blue-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #0550ae; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #0969da; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1a7f37; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .arrow { stroke: #1f2328; stroke-width: 1.4; fill: none; }
+      .arrow-blue { stroke: #0969da; stroke-width: 1.4; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="620"/>
+  <text class="title" x="24" y="30">7.0a 反向映射核心資料結構：struct anon_vma、struct anon_vma_chain 與匿名／檔案雙軌對照</text>
+
+  <!-- ==================== LEFT: struct anon_vma & struct anon_vma_chain ==================== -->
+  <text class="sec-title" x="24" y="64">一、匿名反向映射三層結構（include/linux/rmap.h，Listings 7-1~7-3）</text>
+
+  <!-- struct vm_area_struct (excerpt) -->
+  <rect class="box-border" x="24" y="78" width="520" height="86"/>
+  <rect class="box-blue" x="24" y="78" width="520" height="24"/>
+  <text class="zh-mid" x="284" y="94">struct vm_area_struct（mm_types.h:460 關鍵欄位）</text>
+  <rect class="box-gray" x="24" y="102" width="520" height="30"/>
+  <text class="code-type" x="196" y="121">struct list_head</text><text class="code-name" x="202" y="121">anon_vma_chain</text>
+  <text class="zh-small" x="310" y="121">串接此 VMA 相關的所有 AVC（由 same_vma 連結）</text>
+  <rect class="box-gray" x="24" y="132" width="520" height="32"/>
+  <text class="code-type" x="196" y="152">struct anon_vma *</text><text class="code-name" x="202" y="152">anon_vma</text>
+  <text class="zh-small" x="272" y="152">新缺頁匿名頁歸屬之目標（未缺頁前為 NULL）</text>
+
+  <!-- struct anon_vma_chain -->
+  <rect class="box-border" x="24" y="182" width="520" height="174"/>
+  <rect class="box-amber" x="24" y="182" width="520" height="24"/>
+  <text class="zh-mid" x="284" y="198">struct anon_vma_chain（AVC 黏合橋樑，rmap.h:82）</text>
+
+  <rect class="box-gray" x="24" y="206" width="520" height="26"/>
+  <text class="code-type" x="196" y="223">struct vm_area_struct *</text><text class="code-name" x="202" y="223">vma</text>
+  <text class="zh-small" x="260" y="223">指向連結的一端：目標 VMA</text>
+
+  <rect class="box-gray" x="24" y="232" width="520" height="26"/>
+  <text class="code-type" x="196" y="249">struct anon_vma *</text><text class="code-name" x="202" y="249">anon_vma</text>
+  <text class="zh-small" x="272" y="249">指向連結的另一端：目標 anon_vma</text>
+
+  <rect class="box-gray" x="24" y="258" width="520" height="26"/>
+  <text class="code-type" x="196" y="275">struct list_head</text><text class="code-name" x="202" y="275">same_vma</text>
+  <text class="zh-small" x="272" y="275">掛入 vma-&gt;anon_vma_chain 鏈結串列節點</text>
+
+  <rect class="box-green" x="24" y="284" width="520" height="26"/>
+  <text class="code-type" x="196" y="301">struct rb_node</text><text class="code-name" x="202" y="301">rb</text>
+  <text class="zh-small" x="260" y="301">掛入 anon_vma-&gt;rb_root 紅黑區間樹節點</text>
+
+  <rect class="box-gray" x="24" y="310" width="520" height="46"/>
+  <text class="code-type" x="196" y="328">unsigned long</text><text class="code-name" x="202" y="328">rb_subtree_last</text>
+  <text class="zh-small" x="316" y="328">區間樹子樹最大上界（區間查詢剪枝用）</text>
+  <text class="zh-small" x="36" y="348">核心不變量：任一對相異 (VMA, anon_vma) 之間恰存在唯一一個 AVC 橋接節點</text>
+
+  <!-- struct anon_vma -->
+  <rect class="box-border" x="24" y="374" width="520" height="222"/>
+  <rect class="box-green" x="24" y="374" width="520" height="24"/>
+  <text class="zh-mid" x="284" y="390">struct anon_vma（匿名頁集合中介物件，rmap.h:31）</text>
+
+  <rect class="box-red" x="24" y="398" width="520" height="28"/>
+  <text class="code-type" x="196" y="416">struct anon_vma *</text><text class="code-name" x="202" y="416">root</text>
+  <text class="zh-small" x="260" y="416">整棵 fork 樹的根節點（全樹共用 root-&gt;rwsem 鎖！）</text>
+
+  <rect class="box-red" x="24" y="426" width="520" height="28"/>
+  <text class="code-type" x="196" y="444">struct rw_semaphore</text><text class="code-name" x="202" y="444">rwsem</text>
+  <text class="zh-small" x="260" y="444">保護全樹異動（W）與反向走訪（R）；僅鎖 root</text>
+
+  <rect class="box-gray" x="24" y="454" width="520" height="26"/>
+  <text class="code-type" x="196" y="471">atomic_t</text><text class="code-name" x="202" y="471">refcount</text>
+  <text class="zh-small" x="272" y="471">物件生命週期計數（get_anon_vma / put_anon_vma）</text>
+
+  <rect class="box-amber" x="24" y="480" width="260" height="32"/>
+  <text class="code-type" x="128" y="500">ulong</text><text class="code-name" x="134" y="500">num_children</text>
+  <rect class="box-amber" x="284" y="480" width="260" height="32"/>
+  <text class="code-type" x="392" y="500">ulong</text><text class="code-name" x="398" y="500">num_active_vmas</text>
+
+  <rect class="box-gray" x="24" y="512" width="520" height="26"/>
+  <text class="code-type" x="196" y="529">struct anon_vma *</text><text class="code-name" x="202" y="529">parent</text>
+  <text class="zh-small" x="260" y="529">父行程 anon_vma（初始指向自己，用於維護 num_children）</text>
+
+  <rect class="box-blue" x="24" y="538" width="520" height="58"/>
+  <text class="code-type" x="196" y="558">struct rb_root_cached</text><text class="code-name" x="202" y="558">rb_root</text>
+  <text class="zh-small" x="268" y="558">紅黑區間樹根，以 folio-&gt;index（虛擬頁偏移）索引 AVC</text>
+  <text class="zh-small" x="36" y="578">• 註：num_children 與 num_active_vmas 共同決定 fork 時能否重用空殭屍 anon_vma</text>
+  <text class="zh-small" x="36" y="591">• 註：rb_root.rb_node 最低位保留給 mm_take_all_locks() 使用，須持 rwsem 存取</text>
+
+  <!-- ==================== RIGHT TOP: folio->mapping low-bit encoding ==================== -->
+  <text class="sec-title" x="568" y="64">二、folio-&gt;mapping 低位元多工編碼（p.436, 469, 479）</text>
+  <rect class="box-border" x="568" y="78" width="528" height="176"/>
+
+  <rect class="box-gray" x="584" y="92" width="380" height="36"/>
+  <text class="zh-mid" x="774" y="114">高位指標位元（4-byte 以上對齊，低 2 bit 恆為 0）</text>
+  <rect class="box-amber" x="964" y="92" width="58" height="36"/>
+  <text class="zh-mid" x="993" y="114">bit 1</text>
+  <rect class="box-red" x="1022" y="92" width="58" height="36"/>
+  <text class="zh-mid" x="1051" y="114">bit 0</text>
+
+  <text class="code-bold" x="586" y="150">00 (0)</text>
+  <text class="zh-small" x="668" y="150">檔案 Page Cache 頁 → 指向 struct address_space（以 folio_mapping() 讀取）</text>
+
+  <text class="code-bold" x="586" y="174">01 (1)</text>
+  <text class="zh-small" x="668" y="174">PAGE_MAPPING_ANON → 指向 struct anon_vma（減去 1 還原，見 folio_anon_vma()）</text>
+
+  <text class="code-bold" x="586" y="198">10 (2)</text>
+  <text class="zh-small" x="668" y="198">PAGE_MAPPING_MOVABLE → 非 LRU 可遷移裝置／驅動頁（zsmalloc / balloon 等）</text>
+
+  <text class="code-bold" x="586" y="222">11 (3)</text>
+  <text class="zh-small" x="668" y="222">PAGE_MAPPING_KSM (ANON | MOVABLE) → Kernel Same-page Merging 合併頁</text>
+
+  <text class="zh-small" x="586" y="244">核心以 PAGE_MAPPING_FLAGS (0x3) 遮罩精確比對，避免誤將匿名頁當作 address_space 解參考崩潰</text>
+
+  <!-- ==================== RIGHT BOTTOM: Anon vs File Rmap comparison ==================== -->
+  <text class="sec-title" x="568" y="284">三、匿名反向映射 vs 檔案反向映射（Figure 7-1 vs Figure 7-6）</text>
+  <rect class="box-border" x="568" y="298" width="528" height="298"/>
+
+  <!-- Left sub-column: Anonymous -->
+  <rect class="box-amber" x="584" y="314" width="242" height="266"/>
+  <text class="zh-mid" x="705" y="334">匿名反向映射（多對多）</text>
+
+  <rect class="box-border" x="602" y="348" width="206" height="36"/>
+  <text class="zh-mid" x="705" y="365">VMA（多行程 / 已分割）</text>
+  <text class="zh-small" x="616" y="379">vma-&gt;anon_vma_chain 串列</text>
+
+  <line class="arrow" x1="705" y1="384" x2="705" y2="404" marker-end="url(#arr)"/>
+
+  <rect class="box-blue" x="602" y="406" width="206" height="38"/>
+  <text class="zh-mid" x="705" y="423">anon_vma_chain (AVC)</text>
+  <text class="zh-small" x="616" y="438">雙向膠水：same_vma + rb</text>
+
+  <line class="arrow" x1="705" y1="444" x2="705" y2="464" marker-end="url(#arr)"/>
+
+  <rect class="box-green" x="602" y="466" width="206" height="38"/>
+  <text class="zh-mid" x="705" y="483">struct anon_vma</text>
+  <text class="zh-small" x="616" y="498">rb_root 區間樹（鍵：虛擬頁偏移）</text>
+
+  <line class="arrow" x1="705" y1="526" x2="705" y2="506" marker-end="url(#arr)"/>
+
+  <rect class="box-border" x="602" y="528" width="206" height="38"/>
+  <text class="zh-mid" x="705" y="545">匿名 Folio</text>
+  <text class="zh-small" x="614" y="560">mapping = anon_vma + 1, index</text>
+
+  <!-- Right sub-column: File -->
+  <rect class="box-green" x="838" y="314" width="242" height="266"/>
+  <text class="zh-mid" x="959" y="334">檔案反向映射（無需 AVC！）</text>
+
+  <rect class="box-border" x="856" y="348" width="206" height="38"/>
+  <text class="zh-mid" x="959" y="365">VMA（直接內嵌 shared.rb）</text>
+  <text class="zh-small" x="870" y="380">vm_file -&gt; f_mapping</text>
+
+  <line class="arrow-blue" x1="959" y1="386" x2="959" y2="438" marker-end="url(#arr-b)"/>
+  <text class="zh-small" x="968" y="416">無 CoW 分叉，直掛樹上</text>
+
+  <rect class="box-blue" x="856" y="440" width="206" height="58"/>
+  <text class="zh-mid" x="959" y="458">struct address_space</text>
+  <text class="zh-small" x="866" y="475">• i_mmap 區間樹（鍵：檔頁偏移）</text>
+  <text class="zh-small" x="866" y="490">• i_pages XArray（可反查 Folio！）</text>
+
+  <line class="arrow-blue" x1="959" y1="526" x2="959" y2="500" marker-end="url(#arr-b)"/>
+
+  <rect class="box-border" x="856" y="528" width="206" height="38"/>
+  <text class="zh-mid" x="959" y="545">Page Cache Folio</text>
+  <text class="zh-small" x="866" y="560">mapping = address_space, index</text>
+</svg>

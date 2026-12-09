@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+
+title x86-64 Direct Mapping 開機初始化完整時序（arch/x86/mm/init*.c）
+
+participant "early_alloc_pgt_buf()" as boot
+participant "init_mem_mapping()" as imm
+participant "memory_map_top_down()\n/ bottom_up()" as dir
+participant "init_memory_mapping()\n+ split_mem_range()" as split
+participant "__kernel_physical_\nmapping_init()" as kpmi
+participant "phys_{p4d,pud,pmd,pte}_init()\n+ alloc_low_page()" as lv
+
+boot -> boot : extend_brk(INIT_PGT_BUF_SIZE)\n建立 pgt_buf_{start,end,top} 打破雞生蛋困境
+
+imm -> imm : probe_page_size_mask()\n偵測 CPU 支援 2 MiB (PSE) 與 1 GiB (GBPAGES)
+imm -> split : init_memory_mapping(0, ISA_END_ADDRESS, PAGE_KERNEL)\n率先映射前 1 MiB ISA 空間
+
+imm -> dir : 依 memblock_bottom_up() 決定方向\n（預設 top-down；熱插拔 movable_node 走 bottom-up）
+
+loop step_size 由 PMD_SIZE (2 MiB) 動態放大（get_new_step_size）
+  dir -> split : init_range_memory_mapping(start, next)\n僅走訪 E820 可用 RAM（跳過記憶體空洞）
+  split -> split : split_mem_range() 最多切成 5 段 map_range\n(4K | 2M | 1G | 2M | 4K)\n+ adjust_range_page_size_mask() 升級大頁並合併相鄰段
+
+  loop 逐段 mr[0..nr_range-1]
+    split -> kpmi : kernel_physical_mapping_init(mr[i].start, end, mask, prot)
+    kpmi -> lv : 查 pgd_offset_k(vaddr)；未建則 alloc_low_page()\n（先用 pgt_buf，用盡改從已映射區向 memblock 借頁）
+    lv -> lv : phys_p4d_init() → phys_pud_init()（1 GiB PSE）\n→ phys_pmd_init()（2 MiB PSE）→ phys_pte_init()（4 KiB）\n順手清除 E820 空洞的殘留頁表項
+    opt 有任何 PGD 項目被新增（pgd_changed == true）
+      kpmi -> kpmi : sync_global_pgds() 走訪 pgd_list\n把新 PGD 項目同步到所有既有行程的 PGD
+    end
+  end
+  split --> dir : add_pfn_range_mapped() 擴張 [min_pfn_mapped, max_pfn_mapped)
+end
+@enduml

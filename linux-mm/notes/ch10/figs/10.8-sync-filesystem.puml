@@ -1,0 +1,21 @@
+@startuml
+!include common.iuml
+title 10.8 sync_filesystem(sb)：同一個 superblock 上「三組非同步 → 三組同步」
+start
+:WARN_ON(!rwsem_is_locked(&sb->s_umount))\n(防止同步途中 r/o ↔ r/w 切換);
+if (sb_rdonly(sb) ?) then (唯讀)
+  :return 0;
+  stop
+endif
+partition "第一輪：只送出、不等待" #ECFDF5 {
+  :① writeback_inodes_sb(sb, WB_REASON_SYNC)\n非同步寫回 folio（Listing 10-40）;
+  :② s_op->sync_fs(sb, 0)\n送出 superblock metadata;
+  :③ sync_blockdev_nowait(sb->s_bdev)\n→ filemap_flush(blockdev inode)（Listing 10-68）;
+}
+partition "第二輪：寫回並等待" #FFF8C5 {
+  :④ sync_inodes_sb(sb)\n等每個髒 folio 寫完（Listing 10-39）;
+  :⑤ s_op->sync_fs(sb, 1)\n等 superblock metadata;
+  :⑥ sync_blockdev(sb->s_bdev)\n→ filemap_write_and_wait()\n→ filemap_write_and_wait_range()（Listing 10-71）;
+}
+stop
+@enduml

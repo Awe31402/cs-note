@@ -1,0 +1,22 @@
+@startuml
+!include common.iuml
+title 10.1 髒資料追蹤的兩條線：inode 掛在 bdi_writeback->b_dirty，folio 標在 i_pages 的 PAGECACHE_TAG_DIRTY（對應原書 Figure 10-1）
+left to right direction
+rectangle "struct backing_dev_info\n(BDI，一個後備裝置一個)" as BDI
+rectangle "struct bdi_writeback\n(bdi->wb，或 cgroup 時 inode->i_wb)\n──────────\nb_dirty / b_io / b_more_io\nlist_lock\nstate: WB_has_dirty_io" as WB #ECFDF5
+rectangle "struct inode (髒)\n──────────\ni_state |= I_DIRTY_PAGES\ndirtied_when = jiffies\ni_io_list" as INODE #FFF8C5
+rectangle "struct address_space\n(inode->i_data / i_mapping)\n──────────\ni_pages (xarray)" as AS
+rectangle "folio\n(clean)" as F1 #F6F8FA
+rectangle "folio\nPAGECACHE_TAG_DIRTY" as F2 #FFEBE9
+rectangle "folio\nPAGECACHE_TAG_DIRTY" as F3 #FFEBE9
+BDI --> WB : wb
+WB --> INODE : b_dirty 串 i_io_list\n(依 dirtied_when 排序)
+INODE --> AS : 內嵌
+AS --> F1 : i_pages[idx]
+AS --> F2 : i_pages[idx]
+AS --> F3 : i_pages[idx]
+note bottom of F3
+  xas_for_each_marked(..., PAGECACHE_TAG_DIRTY)
+  可以只走訪髒 folio，不必掃整棵 xarray
+end note
+@enduml

@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 10.6px; fill: #0550ae; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 10.6px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.6px; fill: #1f2328; }
+      .code-bold { font-family: "DejaVu Sans Mono", monospace; font-size: 10.6px; font-weight: 700; fill: #0550ae; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.3px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #0969da; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1a7f37; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .arrow { stroke: #1f2328; stroke-width: 1.4; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="620"/>
+  <text class="title" x="24" y="30">9.2 XArray 核心結構（Listings 9-1, 9-15, 9-19）、低位元項目編碼與多階樹擴張（Figures 9-2~9-4）</text>
+
+  <!-- ==================== LEFT: Structs ==================== -->
+  <text class="sec-title" x="24" y="64">一、三大核心資料結構（include/linux/xarray.h）</text>
+
+  <!-- struct xarray -->
+  <rect class="box-border" x="24" y="78" width="516" height="96"/>
+  <rect class="box-blue" x="24" y="78" width="516" height="24"/>
+  <text class="zh-mid" x="282" y="94">struct xarray（輕量錨點，內嵌於 address_space-&gt;i_pages）</text>
+  <rect class="box-gray" x="24" y="102" width="516" height="24"/>
+  <text class="code-type" x="150" y="118">spinlock_t</text><text class="code-name" x="156" y="118">xa_lock</text>
+  <text class="zh-small" x="224" y="118">保護寫入／結構變動（讀取走無鎖 RCU！）</text>
+  <rect class="box-gray" x="24" y="126" width="516" height="24"/>
+  <text class="code-type" x="150" y="142">gfp_t</text><text class="code-name" x="156" y="142">xa_flags</text>
+  <text class="zh-small" x="224" y="142">XArray 配置與屬性旗標</text>
+  <rect class="box-amber" x="24" y="150" width="516" height="24"/>
+  <text class="code-type" x="150" y="166">void __rcu *</text><text class="code-name" x="156" y="166">xa_head</text>
+  <text class="zh-small" x="224" y="166">空=NULL；僅 index 0=直接存值；否則指根 xa_node</text>
+
+  <!-- struct xa_node -->
+  <rect class="box-border" x="24" y="188" width="516" height="218"/>
+  <rect class="box-green" x="24" y="188" width="516" height="24"/>
+  <text class="zh-mid" x="282" y="204">struct xa_node（64-bit 佔 576 B，每 4 KiB 頁可排 7 個）</text>
+
+  <rect class="box-gray" x="24" y="212" width="129" height="28"/>
+  <text class="code-name" x="34" y="230">u8 shift</text>
+  <rect class="box-gray" x="153" y="212" width="129" height="28"/>
+  <text class="code-name" x="163" y="230">u8 offset</text>
+  <rect class="box-gray" x="282" y="212" width="129" height="28"/>
+  <text class="code-name" x="292" y="230">u8 count</text>
+  <rect class="box-gray" x="411" y="212" width="129" height="28"/>
+  <text class="code-name" x="421" y="230">u8 nr_values</text>
+
+  <rect class="box-gray" x="24" y="240" width="258" height="26"/>
+  <text class="code-type" x="148" y="257">xa_node *</text><text class="code-name" x="154" y="257">parent</text>
+  <rect class="box-gray" x="282" y="240" width="258" height="26"/>
+  <text class="code-type" x="380" y="257">xarray *</text><text class="code-name" x="386" y="257">array</text>
+
+  <rect class="box-gray" x="24" y="266" width="516" height="26"/>
+  <text class="code-type" x="150" y="283">union</text><text class="code-name" x="156" y="283">private_list / rcu_head</text>
+  <text class="zh-small" x="336" y="283">使用者私有串列或 RCU 釋放節點</text>
+
+  <rect class="box-blue" x="24" y="292" width="516" height="54"/>
+  <text class="code-type" x="150" y="311">void __rcu *</text><text class="code-name" x="156" y="311">slots[64]</text>
+  <text class="zh-small" x="234" y="311">XA_CHUNK_SIZE = 2^6 = 64 槽（512 B），快取極友善</text>
+  <text class="zh-small" x="36" y="334">shift=0 每槽表 1 個 index；shift=6 每槽跨 64 個；shift=12 每槽跨 4096 個</text>
+
+  <rect class="box-amber" x="24" y="346" width="516" height="60"/>
+  <text class="code-type" x="150" y="365">union ulong</text><text class="code-name" x="156" y="365">marks[3][1] / tags[3][1]</text>
+  <text class="zh-small" x="36" y="384">• 最多 XA_MAX_MARKS=3 組 64-bit 位圖（Page Cache 用作 DIRTY / WRITEBACK / TOWRITE）</text>
+  <text class="zh-small" x="36" y="398">• marks 會向上傳播至根節點以加速稀疏搜尋；tags 僅留本地不向上傳播</text>
+
+  <!-- struct xa_state -->
+  <rect class="box-border" x="24" y="420" width="516" height="176"/>
+  <rect class="box-red" x="24" y="420" width="516" height="24"/>
+  <text class="zh-mid" x="282" y="436">struct xa_state（堆疊迭代器，進階 API 專用，Listing 9-19）</text>
+
+  <rect class="box-gray" x="24" y="444" width="258" height="26"/>
+  <text class="code-type" x="118" y="461">xarray *</text><text class="code-name" x="124" y="461">xa</text>
+  <rect class="box-gray" x="282" y="444" width="258" height="26"/>
+  <text class="code-type" x="372" y="461">ulong</text><text class="code-name" x="378" y="461">xa_index</text>
+
+  <rect class="box-gray" x="24" y="470" width="172" height="26"/>
+  <text class="code-name" x="34" y="487">u8 xa_shift</text>
+  <rect class="box-gray" x="196" y="470" width="172" height="26"/>
+  <text class="code-name" x="206" y="487">u8 xa_sibs</text>
+  <rect class="box-gray" x="368" y="470" width="172" height="26"/>
+  <text class="code-name" x="378" y="487">u8 xa_offset</text>
+
+  <rect class="box-blue" x="24" y="496" width="516" height="28"/>
+  <text class="code-type" x="150" y="514">xa_node *</text><text class="code-name" x="156" y="514">xa_node</text>
+  <text class="zh-small" x="224" y="514">現有節點，或 XAS_RESTART / XAS_BOUNDS / XA_ERROR</text>
+
+  <rect class="box-gray" x="24" y="524" width="516" height="72"/>
+  <text class="code-type" x="150" y="542">xa_node *</text><text class="code-name" x="156" y="542">xa_alloc</text>
+  <text class="zh-small" x="224" y="542">__xas_nomem() 預配節點；另有 xa_update 回呼</text>
+  <text class="zh-bold" x="36" y="564">多頁大 Folio 定位宏 XA_STATE_ORDER(xas, xa, index, order)：</text>
+  <text class="zh-small" x="36" y="582">shift = order - (order % 6)，sibs = (1 &lt;&lt; (order % 6)) - 1（例：order 9 → shift 6 + 7 個 sibling！）</text>
+
+  <!-- ==================== RIGHT TOP: Entry Lower-2-Bit Encoding ==================== -->
+  <text class="sec-title" x="564" y="64">二、Slot 項目低 2 位元編碼（Listing 9-3 ~ 9-14）</text>
+  <rect class="box-border" x="564" y="78" width="532" height="218"/>
+
+  <rect class="box-green" x="580" y="92" width="500" height="36"/>
+  <text class="code-bold" x="592" y="114">xx...00</text>
+  <text class="zh-bold" x="668" y="114">指標項目（Pointer Entry）</text>
+  <text class="zh-small" x="832" y="114">須 4-byte 對齊（如 struct folio*）</text>
+
+  <rect class="box-amber" x="580" y="136" width="500" height="38"/>
+  <text class="code-bold" x="592" y="159">xx...x1</text>
+  <text class="zh-bold" x="668" y="159">數值項目（Value Entry）</text>
+  <text class="zh-small" x="832" y="159">存 0..LONG_MAX（(v&lt;&lt;1)|1，如 Shadow）</text>
+
+  <rect class="box-red" x="580" y="182" width="500" height="102"/>
+  <text class="code-bold" x="592" y="202">xx...10</text>
+  <text class="zh-bold" x="668" y="202">內部項目（Internal Entry，xa_is_internal）</text>
+  <text class="zh-small" x="592" y="222">• 0..62：Sibling 項目（指向多索引大 Folio 主槽的偏移，僅進階 API 可見）</text>
+  <text class="zh-small" x="592" y="238">• 256 (XA_RETRY_ENTRY)：他執行緒正持 xa_lock 更新中，須重試走訪</text>
+  <text class="zh-small" x="592" y="254">• 257 (XA_ZERO_ENTRY)：已預留但語意為 NULL 的佔位項目</text>
+  <text class="zh-small" x="592" y="270">• &gt; 4096：子 xa_node 指標（xa_mk_node）；-4094..-2：負數錯誤碼（xa_err）</text>
+
+  <!-- ==================== RIGHT BOTTOM: Tree Expansion ==================== -->
+  <text class="sec-title" x="564" y="324">三、XArray 樹高自動擴張機制（Figures 9-2 ~ 9-4）</text>
+  <rect class="box-border" x="564" y="338" width="532" height="258"/>
+
+  <!-- Stage 1 -->
+  <rect class="box-gray" x="580" y="354" width="144" height="100"/>
+  <text class="zh-mid" x="652" y="374">僅 index 0（0 節點）</text>
+  <rect class="box-blue" x="596" y="388" width="112" height="36"/>
+  <text class="zh-mid" x="652" y="410">xa_head = *</text>
+  <text class="zh-small" x="592" y="443">免配 xa_node！</text>
+
+  <line class="arrow" x1="724" y1="404" x2="746" y2="404" marker-end="url(#arr)"/>
+
+  <!-- Stage 2 -->
+  <rect class="box-gray" x="748" y="354" width="154" height="100"/>
+  <text class="zh-mid" x="825" y="374">2..64 項（樹高 1）</text>
+  <rect class="box-green" x="760" y="388" width="130" height="44"/>
+  <text class="zh-mid" x="825" y="405">xa_node (shift=0)</text>
+  <text class="code-mono" x="772" y="423">[*][*]...[*](64)</text>
+  <text class="zh-small" x="760" y="446">單節點覆蓋 0..63</text>
+
+  <line class="arrow" x1="902" y1="404" x2="924" y2="404" marker-end="url(#arr)"/>
+
+  <!-- Stage 3 -->
+  <rect class="box-gray" x="926" y="354" width="156" height="100"/>
+  <text class="zh-mid" x="1004" y="374">65..4096 項（樹高 2）</text>
+  <rect class="box-amber" x="938" y="384" width="132" height="26"/>
+  <text class="zh-mid" x="1004" y="401">新根 (shift=6)</text>
+  <rect class="box-green" x="938" y="416" width="62" height="28"/>
+  <text class="zh-mid" x="969" y="434">off=0</text>
+  <rect class="box-green" x="1008" y="416" width="62" height="28"/>
+  <text class="zh-mid" x="1039" y="434">off=1</text>
+
+  <!-- Summary note below -->
+  <rect class="box-blue" x="580" y="468" width="502" height="114"/>
+  <text class="zh-bold" x="592" y="488">擴張與多階索引規則（第 65 項與第 4,097 項）：</text>
+  <text class="zh-small" x="592" y="506">• 超過 64 項：原地保留舊 shift=0 節點塞進新根 slot[0]，新根設 shift=6（每槽跨 64）</text>
+  <text class="zh-small" x="592" y="522">• 超過 4,096 項（64^2）：插新根 shift=12（每槽跨 4,096），並為新分支向下補建節點</text>
+  <text class="zh-small" x="592" y="538">• 範例（p.640）：欲存入跨越 2^9 = 512 頁之大 Folio → 放於 shift=6 節點（每槽 64 頁）</text>
+  <text class="zh-small" x="600" y="553">緊接 7 個 sibling 項目（8 × 64 = 512 頁）！</text>
+  <text class="zh-small" x="592" y="571">• 正常 API（xa_load/store/erase/find）自動管鎖；進階 API（xas_*）由呼叫端管鎖</text>
+</svg>

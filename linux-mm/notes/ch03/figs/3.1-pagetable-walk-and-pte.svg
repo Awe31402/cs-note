@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="720" viewBox="0 0 1140 720">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .bit-num { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; fill: #57606a; text-anchor: middle; }
+      .bit-num-zh { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .lbl-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #57606a; text-anchor: middle; }
+      .row-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #57606a; text-anchor: end; }
+      .code-small { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .row-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: end; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+      .caption { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-style: italic; fill: #1f2328; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1140" height="720" fill="#ffffff"/>
+  <text x="570" y="32" class="title">x86-64 多級頁表位址拆解（4/5 級、Huge Pages）與 64-bit PTE 旗標佈局（Figure 3-1 ~ 3-7）</text>
+
+  <!-- ==================== Top Half: Virtual Address Bit Partition ==================== -->
+  <text x="40" y="68" class="sec-title">① 64-bit 虛擬位址索引分段（每級 9 bits = 512 項；4-Level 折疊 P4D；Huge Page 直接省去底層）</text>
+
+  <!-- Row 1: 5-Level 4 KiB (x=180..1100, w=920) -->
+  <text x="168" y="114" class="row-hdr">5-Level 4 KiB</text>
+  <text x="168" y="130" class="row-sub">57-bit VA / 52-bit PA</text>
+  <!-- 63..57 (7b) | 56..48 PGD (9b) | 47..39 P4D (9b) | 38..30 PUD (9b) | 29..21 PMD (9b) | 20..12 PTE (9b) | 11..0 off (12b) -->
+  <rect x="180" y="92" width="110" height="44" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="235" y="111" class="lbl-bold">Canonical</text><text x="235" y="128" class="bit-num">63..57 (sign)</text>
+
+  <rect x="290" y="92" width="130" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="355" y="111" class="lbl-bold">PGD (9b)</text><text x="355" y="128" class="bit-num">56..48</text>
+
+  <rect x="420" y="92" width="130" height="44" fill="#e0e7ff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="485" y="111" class="lbl-bold">P4D (9b)</text><text x="485" y="128" class="bit-num">47..39</text>
+
+  <rect x="550" y="92" width="130" height="44" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="615" y="111" class="lbl-bold">PUD (9b)</text><text x="615" y="128" class="bit-num">38..30</text>
+
+  <rect x="680" y="92" width="130" height="44" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="745" y="111" class="lbl-bold">PMD (9b)</text><text x="745" y="128" class="bit-num">29..21</text>
+
+  <rect x="810" y="92" width="130" height="44" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="875" y="111" class="lbl-bold">PTE (9b)</text><text x="875" y="128" class="bit-num">20..12</text>
+
+  <rect x="940" y="92" width="160" height="44" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1020" y="111" class="lbl-bold">Page Offset (12b)</text><text x="1020" y="128" class="bit-num">11..0 (4 KiB)</text>
+
+  <!-- Row 2: 4-Level 4 KiB -->
+  <text x="168" y="174" class="row-hdr">4-Level 4 KiB</text>
+  <text x="168" y="190" class="row-sub">48-bit VA / 46-bit PA</text>
+  <rect x="180" y="152" width="240" height="44" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="300" y="171" class="lbl-bold">Canonical (bits 63..48 = bit 47)</text><text x="300" y="188" class="bit-num-zh">63..48 (P4D 折疊為 0)</text>
+
+  <rect x="420" y="152" width="130" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="485" y="171" class="lbl-bold">PGD (9b)</text><text x="485" y="188" class="bit-num">47..39</text>
+
+  <rect x="550" y="152" width="130" height="44" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="615" y="171" class="lbl-bold">PUD (9b)</text><text x="615" y="188" class="bit-num">38..30</text>
+
+  <rect x="680" y="152" width="130" height="44" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="745" y="171" class="lbl-bold">PMD (9b)</text><text x="745" y="188" class="bit-num">29..21</text>
+
+  <rect x="810" y="152" width="130" height="44" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="875" y="171" class="lbl-bold">PTE (9b)</text><text x="875" y="188" class="bit-num">20..12</text>
+
+  <rect x="940" y="152" width="160" height="44" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1020" y="171" class="lbl-bold">Offset (12b)</text><text x="1020" y="188" class="bit-num">11..0 (4 KiB)</text>
+
+  <!-- Row 3: 4-Level 2 MiB Huge Page -->
+  <text x="168" y="234" class="row-hdr">2 MiB Huge Page</text>
+  <text x="168" y="250" class="row-sub">PMD 設 _PAGE_PSE</text>
+  <rect x="180" y="212" width="240" height="44" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="300" y="238" class="lbl-bold">Canonical (63..48)</text>
+  <rect x="420" y="212" width="130" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="485" y="238" class="lbl-bold">PGD</text>
+  <rect x="550" y="212" width="130" height="44" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="615" y="238" class="lbl-bold">PUD</text>
+  <rect x="680" y="212" width="130" height="44" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="745" y="232" class="lbl-bold">PMD (PSE=1)</text><text x="745" y="248" class="warn">終止查表</text>
+  <rect x="810" y="212" width="290" height="44" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="955" y="232" class="lbl-bold">2 MiB Page Offset (21 bits)</text><text x="955" y="248" class="bit-num-zh">20..0（省略整層 PTE）</text>
+
+  <!-- Row 4: 4-Level 1 GiB Huge Page -->
+  <text x="168" y="294" class="row-hdr">1 GiB Huge Page</text>
+  <text x="168" y="310" class="row-sub">PUD 設 _PAGE_PSE</text>
+  <rect x="180" y="272" width="240" height="44" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="300" y="298" class="lbl-bold">Canonical (63..48)</text>
+  <rect x="420" y="272" width="130" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="485" y="298" class="lbl-bold">PGD</text>
+  <rect x="550" y="272" width="130" height="44" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="615" y="292" class="lbl-bold">PUD (PSE=1)</text><text x="615" y="308" class="warn">終止查表</text>
+  <rect x="680" y="272" width="420" height="44" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="890" y="292" class="lbl-bold">1 GiB Page Offset (30 bits)</text><text x="890" y="308" class="bit-num-zh">29..0（省略 PMD 與 PTE）</text>
+
+  <!-- ==================== Bottom Half: 64-bit x86-64 PTE Bit Layout ==================== -->
+  <text x="40" y="362" class="sec-title">② 64-bit 頁表項目（pte_t / pmd_t / pud_t）位元佈局（對應原書 Figure 3-7、Table 3-4 &amp; 3-5）</text>
+
+  <!-- Main 64-bit bar (x=40..1100, w=1060) -->
+  <!-- Bit 63: NX (w=75) -->
+  <rect x="40"  y="386" width="75"  height="54" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="77"  y="408" class="code-small">NX</text>
+  <text x="77"  y="428" class="bit-num">63</text>
+
+  <!-- Bits 62..59: PKEY (w=95) -->
+  <rect x="115" y="386" width="95"  height="54" fill="#e0e7ff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="162" y="408" class="code-small">PKEY[3:0]</text>
+  <text x="162" y="428" class="bit-num">62..59</text>
+
+  <!-- Bit 58: SOFTW4 / DEVMAP (w=85) -->
+  <rect x="210" y="386" width="85"  height="54" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="252" y="408" class="code-small">SOFTW4</text>
+  <text x="252" y="428" class="bit-num">58 (DEVMAP)</text>
+
+  <!-- Bits 57..52: Reserved / Ignored (w=75) -->
+  <rect x="295" y="386" width="75"  height="54" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="332" y="408" class="lbl-sub">保留</text>
+  <text x="332" y="428" class="bit-num">57..52</text>
+
+  <!-- Bits 51..12: Physical Page Frame Number (PFN) (w=250) -->
+  <rect x="370" y="386" width="250" height="54" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="495" y="408" class="lbl-bold">實體頁框位址（PFN &lt;&lt; 12）</text>
+  <text x="495" y="428" class="bit-num-zh">51..12（40 bits；bit 12 大頁兼 PAT_LARGE）</text>
+
+  <!-- Bits 11..9: SOFTW3..1 (w=120) -->
+  <rect x="620" y="386" width="120" height="54" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="680" y="408" class="code-small">SOFTW[3:1]</text>
+  <text x="680" y="428" class="bit-num-zh">11..9（軟體重載）</text>
+
+  <!-- Bit 8: G / PROTNONE (w=60) -->
+  <rect x="740" y="386" width="60"  height="54" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="770" y="408" class="code-small">G</text>
+  <text x="770" y="428" class="bit-num">8</text>
+
+  <!-- Bit 7: PSE / PAT (w=60) -->
+  <rect x="800" y="386" width="60"  height="54" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="830" y="408" class="code-small">PSE/PAT</text>
+  <text x="830" y="428" class="bit-num">7</text>
+
+  <!-- Bits 6..5: D, A (w=70) -->
+  <rect x="860" y="386" width="35"  height="54" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="877" y="408" class="code-small">D</text><text x="877" y="428" class="bit-num">6</text>
+  <rect x="895" y="386" width="35"  height="54" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="912" y="408" class="code-small">A</text><text x="912" y="428" class="bit-num">5</text>
+
+  <!-- Bits 4..3: PCD, PWT (w=70) -->
+  <rect x="930" y="386" width="35"  height="54" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="947" y="408" class="code-small">PCD</text><text x="947" y="428" class="bit-num">4</text>
+  <rect x="965" y="386" width="35"  height="54" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="982" y="408" class="code-small">PWT</text><text x="982" y="428" class="bit-num">3</text>
+
+  <!-- Bits 2..0: U, RW, P (w=100) -->
+  <rect x="1000" y="386" width="34" height="54" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1017" y="408" class="code-small">U</text><text x="1017" y="428" class="bit-num">2</text>
+  <rect x="1034" y="386" width="33" height="54" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1050" y="408" class="code-small">RW</text><text x="1050" y="428" class="bit-num">1</text>
+  <rect x="1067" y="386" width="33" height="54" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1083" y="408" class="code-small">P</text><text x="1083" y="428" class="bit-num">0</text>
+
+  <!-- Explanation boxes underneath -->
+  <rect x="40"  y="465" width="335" height="190" fill="#f8fafc" stroke="#1f2328" stroke-width="1"/>
+  <text x="207" y="488" class="lbl-bold">硬體保護與快取旗標</text>
+  <text x="54" y="512" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• P (0) / RW (1) / U (2)：存在、可寫、Ring 3 可存</text>
+  <text x="54" y="534" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• PWT (3) / PCD (4)：寫穿／停用快取（MMIO 用）</text>
+  <text x="54" y="556" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• A (5) / D (6)：硬體黏性位（讀設 A、寫設 D）</text>
+  <text x="54" y="578" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• PSE (7)：PMD/PUD 大頁標記（2 MiB / 1 GiB）</text>
+  <text x="54" y="600" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• G (8)：Global，切換 CR3 時不刷出 TLB</text>
+  <text x="54" y="622" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• NX (63)：禁止執行（防堆疊／堆積程式碼注入）</text>
+  <text x="54" y="644" font-family="Noto Sans CJK TC" font-size="11.5" fill="#57606a">（封裝於 pgprot_t 結構，型別安全防錯用）</text>
+
+  <rect x="392" y="465" width="350" height="190" fill="#fffbeb" stroke="#1f2328" stroke-width="1"/>
+  <text x="567" y="488" class="lbl-bold">Linux 軟體重載旗標（Table 3-5）</text>
+  <text x="406" y="512" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• bit 8 (_PAGE_PROTNONE)：P=0 時重載 G 位，</text>
+  <text x="418" y="530" font-family="Noto Sans CJK TC" font-size="11" fill="#b91c1c">存取必觸發 fault，且反轉實體位址防推測讀取</text>
+  <text x="406" y="554" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• bit 9 (_PAGE_SPECIAL)：無對應 struct page</text>
+  <text x="406" y="576" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• bit 10 (_PAGE_UFFD_WP)：userfaultfd 寫保護</text>
+  <text x="406" y="598" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• bit 11 (_PAGE_SOFT_DIRTY)：追蹤行程寫入</text>
+  <text x="406" y="620" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• bit 58 (_PAGE_DEVMAP)：ZONE_DEVICE 頁面</text>
+  <text x="406" y="644" font-family="Noto Sans CJK TC" font-size="11" fill="#57606a">（頁框必對齊 4 KiB，低 12 bits 與高位自然可用）</text>
+
+  <rect x="759" y="465" width="341" height="190" fill="#eef2f6" stroke="#1f2328" stroke-width="1"/>
+  <text x="929" y="488" class="lbl-bold">多級頁表鎖定分層（3.1.5 節）</text>
+  <text x="773" y="516" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• PGD / P4D / PUD 層級：</text>
+  <text x="785" y="536" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1d4ed8">共用 mm_struct-&gt;page_table_lock</text>
+  <text x="773" y="564" font-family="Noto Sans CJK TC" font-size="11.5" fill="#1f2328">• PMD / PTE 層級（現代多核系統）：</text>
+  <text x="785" y="584" font-family="Noto Sans CJK TC" font-size="11.5" fill="#15803d">Split Page Table Lock（存於 page-&gt;ptl）</text>
+  <text x="773" y="612" font-family="Noto Sans CJK TC" font-size="11" fill="#57606a">條件：NR_CPUS &gt;= CONFIG_SPLIT_PTLOCK_CPUS</text>
+  <text x="773" y="632" font-family="Noto Sans CJK TC" font-size="11" fill="#57606a">大幅消除多執行緒同時修改不同 PTE 的鎖競爭</text>
+
+  <text x="570" y="694" class="caption">對應原書 3.1 節：五級稀疏頁表讓 64-bit 空間不需 32 PB 元資料；低 12 bits 與高位則被充分榨乾存放權限與狀態</text>
+</svg>

@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 6.2 跨架構通用缺頁處理分派流程（對應原書 Figure 6-3，Listings 6-14 ~ 6-18）
+
+rectangle "handle_mm_fault(vma, address, flags, regs)\n1. TASK_RUNNING + PGFAULT 統計 + check_sync_rss_stat()\n2. arch_vma_access_permitted() 驗證\n3. 非 hugetlb → __handle_mm_fault() + mm_account_fault()" as top #DDF4FF
+
+rectangle "__handle_mm_fault(vma, address, flags)\n建立 struct vm_fault vmf\n依序 p4d_alloc() → pud_alloc() → pmd_alloc() → handle_pte_fault(&vmf)" as mid #EEF6FF
+
+rectangle "handle_pte_fault(vmf)：讀取 PMD 與 orig_pte 快照" as pte #FFF8C5
+
+package "分支 A：無 PTE 映射（!vmf->pte，即 pmd_none 或 pte_none）" as A #F0FFF4 {
+    rectangle "vma_is_anonymous(vma)?\n(!vma->vm_ops)" as isanon #FFFFFF
+    rectangle "do_anonymous_page(vmf)\n（6.3 節：Zero Page 或配匿名頁）" as anon #DAFBE1
+    rectangle "do_fault(vmf)\n（6.4 節：檔案 / shmem 缺頁）" as dfault #DAFBE1
+    rectangle "do_read_fault() (6.5)\ndo_cow_fault() (6.6)\ndo_shared_fault() (6.7)\n→ __do_fault() → finish_fault() → do_set_pte() (6.8)" as subf #FFFFFF
+}
+
+package "分支 B：已有非空 PTE（orig_pte 存在）" as B #FFF5F5 {
+    rectangle "!pte_present(orig_pte)?\n→ do_swap_page(vmf)\n（頁已換出至 Swap，Ch12）" as swap #FFEBE9
+    rectangle "pte_protnone() && accessible?\n→ do_numa_page(vmf)\n（NUMA 自動平衡遷移，Ch10）" as numa #FFEBE9
+    rectangle "spin_lock(vmf->ptl) 鎖住 PTE\n若 !pte_same(*pte, orig_pte) → 競態已解決，解鎖回 0" as race #FFFFFF
+    rectangle "寫保護缺頁：\n(WRITE || UNSHARE) && !pte_write()\n→ do_wp_page(vmf)（6.9 節 CoW / mkwrite）" as wp #FFD8D3
+    rectangle "其餘（假寫缺頁 / 讀缺頁）：\n設 pte_mkdirty / pte_mkyoung\n→ ptep_set_access_flags() → 解鎖回 0" as misc #FFFFFF
+}
+
+top -down-> mid
+mid -down-> pte
+
+pte -down-> isanon : !vmf->pte
+isanon -down-> anon : Yes
+isanon -down-> dfault : No
+dfault -down-> subf
+
+pte -down-> swap : 有 PTE 且 !present
+pte -down-> numa : present 且 protnone
+pte -down-> race : present 且非 NUMA
+race -down-> wp : 寫保護 / UNSHARE
+race -down-> misc : 否則
+@enduml

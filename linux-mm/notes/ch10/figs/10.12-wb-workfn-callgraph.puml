@@ -1,0 +1,35 @@
+@startuml
+!include common.iuml
+title 10.12 wb_workfn() 的呼叫路徑（對應原書 Figure 10-8）
+rectangle "wb_workfn()\nset_worker_desc(「flush-MAJ:MIN」)" as WF #FFF8C5
+rectangle "writeback_inodes_wb(wb, 1024)\n(rescuer 緊急路徑)" as WIW #FFEBE9
+rectangle "wb_do_writeback()\n(一般路徑)" as WDW #ECFDF5
+rectangle "work_list 上的工作\n(sync / syncfs)" as WL
+rectangle "wb_check_start_all()" as CSA
+rectangle "wb_check_old_data_flush()\n(kupdate)" as COD
+rectangle "wb_check_background_flush()" as CBF
+rectangle "wb_writeback()" as WW #ECFDF5
+rectangle "queue_io()\nb_more_io+過期 b_dirty → b_io" as QIO #FFF8C5
+rectangle "__writeback_inodes_wb()\n逐 sb trylock_super()" as UWIW
+rectangle "writeback_sb_inodes()" as WSI #ECFDF5
+rectangle "__writeback_single_inode()" as WSIN
+rectangle "do_writepages()\n(10.10)" as DWP #FFEBE9
+WF --> WIW
+WF --> WDW
+WDW --> WL
+WDW --> CSA
+WDW --> COD
+WDW --> CBF
+WL --> WW
+CSA --> WW
+COD --> WW
+CBF --> WW
+WIW ..> QIO
+WW ..> QIO
+WIW --> UWIW
+WW --> UWIW : work->sb == NULL
+WW --> WSI : work->sb != NULL
+UWIW --> WSI
+WSI --> WSIN
+WSIN --> DWP
+@enduml

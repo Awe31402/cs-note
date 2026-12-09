@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #1f2328; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1f2328; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.2; }
+      .node-circle { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.6; }
+      .node-num { font-family: "DejaVu Sans Mono", monospace; font-size: 13px; font-weight: 700; fill: #0550ae; text-anchor: middle; }
+      .divider { stroke: #1f2328; stroke-width: 1.0; }
+      .tree-edge { stroke: #1f2328; stroke-width: 1.3; fill: none; }
+      .walk-edge { stroke: #cf222e; stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+    </style>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="560"/>
+  <text class="title" x="24" y="30">5.0b Top-Down 空位搜尋（Figure 5-2）、mmap_base() 邊界計算與髒頁寫通知（vma_wants_writenotify）</text>
+
+  <!-- ==================== LEFT: Figure 5-2 Top-Down Tree Gap Traversal ==================== -->
+  <text class="sec-title" x="24" y="64">unmapped_area_topdown() 紅黑樹由右至左走訪順序（Figure 5-2）</text>
+  <text class="sub-note" x="24" y="80">利用每個節點的 rb_subtree_gap 剪枝；永遠優先探訪高位址右子樹，無空位時回溯走訪左子樹</text>
+
+  <rect class="box-border" x="24" y="92" width="516" height="444"/>
+
+  <!-- Tree edges -->
+  <!-- 6 (282,140) -> 8 (172,210) & 4 (392,210) -->
+  <line class="tree-edge" x1="264" y1="152" x2="188" y2="198"/>
+  <line class="tree-edge" x1="300" y1="152" x2="376" y2="198"/>
+  <!-- 8 -> 9 (112,284) & 7 (232,284) -->
+  <line class="tree-edge" x1="158" y1="226" x2="124" y2="268"/>
+  <line class="tree-edge" x1="186" y1="226" x2="220" y2="268"/>
+  <!-- 4 -> 5 (332,284) & 1 (452,284) -->
+  <line class="tree-edge" x1="378" y1="226" x2="344" y2="268"/>
+  <line class="tree-edge" x1="406" y1="226" x2="440" y2="268"/>
+  <!-- 1 -> 2 (412,348) -> 3 (372,408) -->
+  <line class="tree-edge" x1="440" y1="300" x2="422" y2="332"/>
+  <line class="tree-edge" x1="400" y1="364" x2="382" y2="392"/>
+
+  <!-- Nodes (numbers = visit order 1 -> 9) -->
+  <circle class="node-circle" cx="282" cy="140" r="20"/><text class="node-num" x="282" y="145">6</text>
+  <circle class="node-circle" cx="172" cy="210" r="20"/><text class="node-num" x="172" y="215">8</text>
+  <circle class="node-circle" cx="392" cy="210" r="20"/><text class="node-num" x="392" y="215">4</text>
+  <circle class="node-circle" cx="112" cy="284" r="20"/><text class="node-num" x="112" y="289">9</text>
+  <circle class="node-circle" cx="232" cy="284" r="20"/><text class="node-num" x="232" y="289">7</text>
+  <circle class="node-circle" cx="332" cy="284" r="20"/><text class="node-num" x="332" y="289">5</text>
+  <circle class="node-circle" cx="452" cy="284" r="20"/><text class="node-num" x="452" y="289">1</text>
+  <circle class="node-circle" cx="412" cy="348" r="20"/><text class="node-num" x="412" y="353">2</text>
+  <circle class="node-circle" cx="372" cy="408" r="20"/><text class="node-num" x="372" y="413">3</text>
+
+  <!-- Direction note -->
+  <text class="zh-small" x="46" y="138" fill="#0969da">（最左＝最低 VA）</text>
+  <text class="zh-small" x="424" y="138" fill="#cf222e">（最右＝最高 VA）</text>
+  <path class="walk-edge" d="M 480 284 L 480 180 L 420 180" marker-end="url(#arr-r)"/>
+  <text class="zh-small" x="450" y="172" fill="#cf222e">由右往左回溯</text>
+
+  <!-- Bottom algorithm summary inside left panel -->
+  <rect class="box-gray" x="42" y="438" width="480" height="84"/>
+  <text class="zh-bold" x="54" y="457">搜尋核心規則（mm/mmap.c:1966，Listing 5-24 &amp; 5-25）：</text>
+  <text class="zh-small" x="54" y="476">1. 先查最高尾端：若 mm-&gt;highest_vm_end &lt;= high_limit 直接配置於最高處（found_highest）</text>
+  <text class="zh-small" x="54" y="493">2. 否則找「前方空洞足夠大」的 VMA：gap_start = vm_end_gap(prev)，gap_end = vm_start_gap(vma)</text>
+  <text class="zh-small" x="54" y="510">3. 永遠先入右子樹 (right-&gt;rb_subtree_gap &gt;= len) → 檢本節點 → 入左子樹 → 沿父節點回溯</text>
+
+  <!-- ==================== RIGHT TOP: x86-64 mmap_base() Calculation ==================== -->
+  <text class="sec-title" x="564" y="64">x86-64 mmap_base() 頂端基址計算（Listing 5-23）</text>
+  <rect class="box-border" x="564" y="92" width="512" height="218"/>
+
+  <!-- Formula bar -->
+  <rect class="box-blue" x="582" y="108" width="476" height="36"/>
+  <text class="code-mono" x="820" y="130" style="font-size: 9.6px;">mmap_base = PAGE_ALIGN(task_size - clamp(gap, 128 MiB, 5/6 * task_size) - rnd)</text>
+
+  <!-- Breakdown boxes -->
+  <rect class="box-amber" x="582" y="156" width="230" height="72"/>
+  <text class="zh-mid" x="697" y="175">gap 組成（防堆疊撞擊）</text>
+  <line class="divider" x1="582" y1="183" x2="812" y2="183"/>
+  <text class="zh-small" x="592" y="200">• rlim_stack-&gt;rlim_cur (RLIMIT_STACK)</text>
+  <text class="zh-small" x="592" y="217">• + stack_maxrandom_size (64b: 1 GiB)</text>
+
+  <rect class="box-green" x="828" y="156" width="230" height="72"/>
+  <text class="zh-mid" x="943" y="175">防護與隨機化（ASLR）</text>
+  <line class="divider" x1="828" y1="183" x2="1058" y2="183"/>
+  <text class="zh-small" x="838" y="200">• + stack_guard_gap (預設 256 頁 = 1 MiB)</text>
+  <text class="zh-small" x="838" y="217">• rnd：vm.mmap_rnd_bits (x86-64 28b/256M)</text>
+
+  <rect class="box-gray" x="582" y="240" width="476" height="56"/>
+  <text class="zh-small" x="594" y="259">• 於 setup_new_exec() → arch_pick_mmap_layout() 設定；若設 ADDR_COMPAT_LAYOUT</text>
+  <text class="zh-small" x="602" y="276">或 sysctl vm.legacy_va_layout，或帶 MAP_32BIT，則改走 Bottom-Up (arch_get_unmapped_area)</text>
+  <text class="zh-small" x="594" y="291">• Top-Down 找不到空間時亦自動回退 Bottom-Up，避免大堆疊上限導致無謂失敗</text>
+
+  <!-- ==================== RIGHT BOTTOM: Dirty Tracking / vma_wants_writenotify ==================== -->
+  <text class="sec-title" x="564" y="340">vma_set_page_prot() 與髒頁追蹤技巧（Listings 5-18 &amp; 5-19）</text>
+  <rect class="box-border" x="564" y="354" width="512" height="182"/>
+
+  <rect class="box-red" x="582" y="370" width="476" height="44"/>
+  <text class="zh-bold" x="594" y="390" fill="#cf222e">關鍵巧思：共享可寫檔案映射刻意先設成「唯讀 PTE」（剝除 VM_SHARED 查表）</text>
+  <text class="zh-small" x="594" y="407">強制首次寫入觸發 Page Fault，讓檔案系統得知頁面變髒以排程 Writeback 回寫磁碟</text>
+
+  <rect class="box-gray" x="582" y="426" width="476" height="96"/>
+  <text class="zh-bold" x="594" y="445">vma_wants_writenotify() 回傳 1 的四大條件（前提：具 VM_WRITE | VM_SHARED）：</text>
+  <text class="zh-small" x="594" y="464">1. 檔案系統提供 vm_ops-&gt;page_mkwrite 或 pfn_mkwrite 回呼</text>
+  <text class="zh-small" x="594" y="481">2. 啟用軟髒追蹤（VM_SOFTDIRTY 尚未設定且非 hugetlb）</text>
+  <text class="zh-small" x="594" y="498">3. 非 VM_PFNMAP 特殊映射，且底層 file-&gt;f_mapping 支援回寫 (mapping_can_writeback)</text>
+  <text class="zh-small" x="594" y="515">4. 執行：vm_flags &amp;= ~VM_SHARED → vm_pgprot_modify() → WRITE_ONCE(vma-&gt;vm_page_prot)</text>
+</svg>

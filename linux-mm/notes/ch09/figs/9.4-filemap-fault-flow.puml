@@ -1,0 +1,94 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  DiamondBackgroundColor #FFFBEB
+  DiamondBorderColor #D97706
+  StartColor #2563EB
+  EndColor #DC2626
+}
+
+title filemap_fault() 檔案映射讀缺頁完整流程（Figures 9-6 ~ 9-8）
+
+start
+if (index >= max_idx ?) then (是: 越界檔尾)
+  #FEE2E2:return VM_FAULT_SIGBUS;
+  stop
+else (否)
+endif
+
+partition "1. 查詢快取與預讀 (retry_find)" #F0F9FF {
+  :folio = filemap_get_folio(mapping, index);
+  if (folio != NULL ?) then (命中: Minor Fault)
+    if (!(FAULT_FLAG_TRIED) ?) then (是)
+      :fpin = do_async_mmap_readahead(vmf, folio);
+    endif
+    if (!folio_test_uptodate(folio) ?) then (是)
+      :filemap_invalidate_lock_shared(mapping)\nmapping_locked = true;
+    endif
+  else (未中: Major Fault)
+    :記 PGMAJFAULT，ret = VM_FAULT_MAJOR\nfpin = do_sync_mmap_readahead(vmf);
+    :filemap_invalidate_lock_shared(mapping)\nmapping_locked = true;
+    :folio = __filemap_get_folio(\n  mapping, index, FGP_CREAT|FGP_FOR_MMAP, gfp);
+    if (folio == NULL ?) then (OOM)
+      if (fpin != NULL ?) then (已放 mmap_lock)
+        #FEF3C7:goto out_retry\n(put folio / unlock / fput)\nreturn ret | VM_FAULT_RETRY;
+        stop
+      else (未放鎖)
+        #FEE2E2:filemap_invalidate_unlock_shared()\nreturn VM_FAULT_OOM;
+        stop
+      endif
+    endif
+  endif
+}
+
+partition "2. 後處理與競態複查 (Listing 9-37)" #F5F3FF {
+  if (lock_folio_maybe_drop_mmap(vmf, folio, &fpin) ?) then (失敗)
+    #FEF3C7:goto out_retry → VM_FAULT_RETRY;
+    stop
+  endif
+
+  if (folio->mapping != mapping ?) then (已被並發截斷)
+    :folio_unlock() + folio_put()\n跳回 retry_find;
+    detach
+  endif
+
+  if (!folio_test_uptodate(folio) ?) then (未就緒)
+    if (!mapping_locked ?) then (缺 invalidate_lock)
+      :folio_unlock() + folio_put()\n跳回 retry_find;
+      detach
+    else (已持 invalidate_lock)
+      #FFF7ED:<b>page_not_uptodate:</b>\nfpin = maybe_unlock_mmap_for_io(vmf, fpin)\nerror = filemap_read_folio(file, read_folio, folio);
+      if (fpin != NULL ?) then (放過 mmap_lock)
+        #FEF3C7:goto out_retry → VM_FAULT_RETRY;
+        stop
+      elseif (!error || AOP_TRUNCATED_PAGE ?) then (成功或重試)
+        :folio_put(folio) → 跳回 retry_find;
+        detach
+      else (不可恢復 I/O 錯)
+        #FEE2E2:unlock invalidate_lock\nreturn VM_FAULT_SIGBUS;
+        stop
+      endif
+    endif
+  endif
+
+  if (fpin != NULL ?) then (過程放過 mmap_lock)
+    #FEF3C7:folio_unlock(folio)\ngoto out_retry → VM_FAULT_RETRY;
+    stop
+  endif
+
+  :若 mapping_locked 則釋放 invalidate_lock;
+  if (index >= max_idx ? (持 folio lock 複查)) then (截斷越界)
+    #FEE2E2:folio_unlock() + folio_put()\nreturn VM_FAULT_SIGBUS;
+    stop
+  endif
+}
+
+#DCFCE7:vmf->page = folio_file_page(folio, index)\nreturn ret | VM_FAULT_LOCKED;
+stop
+@enduml

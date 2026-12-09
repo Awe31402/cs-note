@@ -1,0 +1,35 @@
+@startuml
+!include common.iuml
+title 10.23 balance_dirty_pages()：判斷區間 → 收集統計 → 計算並暫停
+start
+:gdtc = { GDTC_INIT(wb) }; start_time = jiffies;
+repeat
+  :avail = global_dirtyable_memory()\ndirty = NR_FILE_DIRTY + NR_WRITEBACK\ndomain_dirty_limits(gdtc);
+  if (!laptop_mode 且 file_dirty > bg_thresh 且沒在寫回 ?) then (是)
+    :wb_start_background_writeback(wb);
+  endif
+  if (dirty <= freerun ceiling ?) then (freerun)
+    :nr_dirtied_pause = dirty_poll_interval(dirty, thresh)\ndirty_paused_when = now; nr_dirtied = 0;
+    stop
+  endif
+  :確保背景寫回在跑（laptop mode 也一樣）;
+  :wb_dirty_limits(gdtc)\ndirty_exceeded = wb_dirty > wb_thresh 且 dirty > thresh\nwb_position_ratio(gdtc);
+  if (距上次頻寬更新超過 200ms ?) then (是)
+    :__wb_update_bandwidth(gdtc, mdtc, true)\n→ 更新 write_bw 與 dirty_ratelimit;
+  endif
+  :task_ratelimit = dirty_ratelimit × pos_ratio\nmax_pause = wb_max_pause()\nmin_pause = wb_min_pause(..., &nr_dirtied_pause);
+  if (task_ratelimit == 0 ?) then (失控)
+    :pause = period = max_pause;
+  else
+    :period = HZ × pages_dirtied / task_ratelimit\npause = period − (now − dirty_paused_when);
+    if (pause < min_pause ?) then (不必睡)
+      :補償或重設虛擬時間\n(pause < −HZ 重設；否則 dirty_paused_when += period);
+      stop
+    endif
+    :pause = min(pause, max_pause);
+  endif
+  :TASK_KILLABLE; io_schedule_timeout(pause);
+  :dirty_paused_when = now + pause; nr_dirtied = 0\nnr_dirtied_pause = 新值;
+repeat while (task_ratelimit == 0 且 wb_dirty > wb_stat_error() 且無致命訊號 ?) is (再暫停一次)
+stop
+@enduml

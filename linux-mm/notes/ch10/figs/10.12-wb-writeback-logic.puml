@@ -1,0 +1,41 @@
+@startuml
+!include common.iuml
+title 10.12 wb_writeback() 的迴圈邏輯（對應原書 Figure 10-10）
+start
+:dirtied_before = jiffies（迴圈開始前就固定 → 防活鎖）;
+:spin_lock(&wb->list_lock);
+repeat
+  if (work->nr_pages <= 0 ?) then (是)
+    break
+  endif
+  if ((background 或 kupdate) 且 work_list 非空 ?) then (是：讓位給 sync)
+    break
+  endif
+  if (background 且 !wb_over_bg_thresh() ?) then (是：已降到門檻下)
+    break
+  endif
+  if (kupdate ?) then (是)
+    :dirtied_before = jiffies - dirty_expire_interval;
+  elseif (background ?) then (是)
+    :dirtied_before = jiffies;
+  endif
+  if (b_io 為空 ?) then (是)
+    :queue_io(wb, work, dirtied_before);
+  endif
+  if (work->sb ?) then (有)
+    :progress = writeback_sb_inodes(sb, wb, work);
+  else (無)
+    :progress = __writeback_inodes_wb(wb, work);
+  endif
+  if (progress ?) then (有進展)
+  else (沒進展)
+    if (b_more_io 為空 ?) then (是)
+      break
+    endif
+    :inode_sleep_on_writeback(b_more_io 最舊 inode)\n等它的 I_SYNC 清掉，避免空轉;
+  endif
+repeat while (繼續)
+:spin_unlock(&wb->list_lock);
+:return 寫了幾頁;
+stop
+@enduml

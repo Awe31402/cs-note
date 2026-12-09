@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 6.7 非匿名共享映射首次寫入缺頁（do_shared_fault / do_page_mkwrite，Listings 6-30, 6-31）
+
+rectangle "do_shared_fault(vmf)\n條件：非匿名 VMA + FAULT_FLAG_WRITE + (vm_flags & VM_SHARED)\n（MAP_SHARED 檔案映射，尚未先讀取便直接寫入，PTE 為空）" as entry #DDF4FF
+
+rectangle "1. __do_fault(vmf)\n預配置 prealloc_pte → 呼叫 vm_ops->fault()\n將 Page Cache Folio 載入 vmf->page 並保證上鎖（VM_FAULT_LOCKED）" as s1 #EEF6FF
+
+rectangle "2. 是否定義 vma->vm_ops->page_mkwrite？" as q_mk #FFF8C5
+
+rectangle "2a. 檔案系統要求寫前通知：\n• unlock_page(vmf->page)（先解鎖，允許 page_mkwrite 休眠/配置磁碟區塊）\n• do_page_mkwrite(vmf)：\n  1) 暫時設 vmf->flags = FAULT_FLAG_WRITE | FAULT_FLAG_MKWRITE\n  2) 呼叫 vm_ops->page_mkwrite(vmf)，隨即還原 old_flags\n  3) 若未持鎖回傳 → lock_page(page)；若 !page->mapping（遭並發截斷）\n     則 unlock_page 並回傳 0（要求觸發重試缺頁）" as mk #DAFBE1
+
+rectangle "3. finish_fault(vmf)\n在持有 page 鎖的穩定狀態下：\n安裝 PTE（maybe_mkwrite + pte_mkdirty）\n遞增檔案頁統計 + page_add_file_rmap()\n（出錯則 unlock_page + put_page）" as s3 #EEF6FF
+
+rectangle "4. fault_dirty_shared_page(vmf)\n• 標記 Folio 為 dirty（set_page_dirty）\n• 更新檔案 mtime/ctime（file_update_time）\n• 解鎖 vmf->page（承擔釋放 page lock 的責任）\n• 必要時暫釋 mmap_lock 做 balance_dirty_pages_ratelimited 節流" as s4 #FFEBE9
+
+entry -down-> s1
+s1 -down-> q_mk
+q_mk -down-> mk : 有 page_mkwrite
+q_mk -right-> s3 : 無 page_mkwrite\n（維持鎖定直接進入）
+mk -down-> s3 : 成功（持鎖回傳 VM_FAULT_LOCKED）
+s3 -down-> s4
+@enduml

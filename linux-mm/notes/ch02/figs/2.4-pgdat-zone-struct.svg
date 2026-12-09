@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="690" viewBox="0 0 1140 690">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box-title { font-family: "DejaVu Sans Mono", monospace; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; fill: #57606a; text-anchor: middle; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; fill: #1f2328; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mid-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .arrow-lbl { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 11px; font-weight: 700; fill: #1d4ed8; text-anchor: middle; }
+      .caption { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-style: italic; fill: #1f2328; text-anchor: middle; }
+      .border-solid { stroke: #1f2328; stroke-width: 1.2; fill: none; }
+      .divider-inner { stroke: #57606a; stroke-width: 0.9; fill: none; }
+      .arrow-line { stroke: #1d4ed8; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1140" height="690" fill="#ffffff"/>
+  <text x="570" y="32" class="title">NUMA Node（pg_data_t）與 Zone（struct zone）核心資料結構關聯（對應 Listing 2-37 ~ 2-40）</text>
+
+  <!-- ==================== Left: pg_data_t (x=40..380) ==================== -->
+  <text x="210" y="70" class="box-title">typedef struct pglist_data (pg_data_t)</text>
+  <text x="210" y="88" class="box-sub">每個 NUMA Node 一個實例（由 NODE_DATA(nid) 存取）</text>
+
+  <rect x="40" y="100" width="340" height="58" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="180" y="125" class="code-type">struct zone</text>
+  <text x="186" y="125" class="code-name">node_zones[MAX_NR_ZONES]</text>
+  <text x="210" y="146" class="note">本節點內各 Zone（DMA / DMA32 / NORMAL / MOVABLE）</text>
+
+  <rect x="40" y="158" width="340" height="58" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="172" y="183" class="code-type">struct zonelist</text>
+  <text x="178" y="183" class="code-name">node_zonelists[2]</text>
+  <text x="210" y="204" class="note">[0] ZONELIST_FALLBACK ｜ [1] ZONELIST_NOFALLBACK</text>
+
+  <rect x="40" y="216" width="340" height="44" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="188" y="238" class="code-type">int</text>
+  <text x="194" y="238" class="code-name">nr_zones</text>
+  <text x="210" y="254" class="note">本節點實際有頁（populated）的 zone 數量</text>
+
+  <rect x="40" y="260" width="340" height="106" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="212" y="284" class="code-type">unsigned long</text>
+  <text x="218" y="284" class="code-name">node_start_pfn</text>
+  <text x="200" y="308" class="code-type">unsigned long</text>
+  <text x="206" y="308" class="code-name">node_present_pages</text>
+  <text x="200" y="332" class="code-type">unsigned long</text>
+  <text x="206" y="332" class="code-name">node_spanned_pages</text>
+  <text x="210" y="354" class="note">spanned 含空洞；present = 實際存在可用頁數</text>
+
+  <rect x="40" y="366" width="340" height="42" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="195" y="392" class="code-type">int</text>
+  <text x="201" y="392" class="code-name">node_id</text>
+
+  <rect x="40" y="408" width="340" height="58" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="200" y="433" class="code-type">unsigned long</text>
+  <text x="206" y="433" class="code-name">totalreserve_pages</text>
+  <text x="210" y="454" class="note">sum(max(lowmem_reserve) + high_wmark)，保留給高優先級</text>
+
+  <rect x="40" y="466" width="340" height="62" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="220" y="490" class="code-type">unsigned long</text>
+  <text x="226" y="490" class="code-name">flags</text>
+  <text x="210" y="513" class="note">PGDAT_DIRTY / PGDAT_WRITEBACK / PGDAT_RECLAIM_LOCKED</text>
+
+  <!-- ==================== Middle: struct zonelist & zoneref (x=420..650) ==================== -->
+  <text x="535" y="160" class="box-title">struct zonelist</text>
+  <text x="535" y="178" class="box-sub">配置時嘗試的 Zone 優先序列</text>
+  <rect x="420" y="190" width="230" height="128" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="535" y="216" class="code-mid-bold">_zonerefs[0] (Local Normal)</text>
+  <line x1="420" y1="228" x2="650" y2="228" class="divider-inner"/>
+  <text x="535" y="248" class="code-mid-bold">_zonerefs[1] (Local DMA32)</text>
+  <line x1="420" y1="260" x2="650" y2="260" class="divider-inner"/>
+  <text x="535" y="280" class="code-mid-bold">_zonerefs[2] (Remote ...)</text>
+  <line x1="420" y1="292" x2="650" y2="292" class="divider-inner"/>
+  <text x="535" y="311" class="note">每個元素為 struct zoneref { *zone, zone_idx }</text>
+
+  <!-- ==================== Right: struct zone (x=700..1100) ==================== -->
+  <text x="900" y="70" class="box-title">struct zone</text>
+  <text x="900" y="88" class="box-sub">節點內單一實體位址特性區段（cacheline 對齊）</text>
+
+  <rect x="700" y="100" width="400" height="72" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="880" y="123" class="code-type">unsigned long</text>
+  <text x="886" y="123" class="code-name">_watermark[NR_WMARK]</text>
+  <text x="894" y="144" class="code-type">unsigned long</text>
+  <text x="900" y="144" class="code-name">watermark_boost</text>
+  <text x="900" y="164" class="note">MIN / LOW / HIGH / PROMO ＋ 跨類型碎片化時的臨時抬升值</text>
+
+  <rect x="700" y="172" width="400" height="68" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="845" y="195" class="code-type">long</text>
+  <text x="851" y="195" class="code-name">lowmem_reserve[MAX_NR_ZONES]</text>
+  <text x="875" y="216" class="code-type">unsigned long</text>
+  <text x="881" y="216" class="code-name">nr_reserved_highatomic</text>
+  <text x="900" y="234" class="note">保護低位址 Zone 不被高階請求耗盡（/proc/zoneinfo protection）</text>
+
+  <rect x="700" y="240" width="400" height="66" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="895" y="263" class="code-type">struct per_cpu_pages *</text>
+  <text x="901" y="263" class="code-name">per_cpu_pageset</text>
+  <text x="900" y="284" class="code-mid-bold">pageset_high / pageset_batch / per_cpu_zonestats</text>
+  <text x="900" y="300" class="note">每 CPU 無鎖空閒頁快取（PCP）與本地統計</text>
+
+  <rect x="700" y="306" width="400" height="90" fill="#ffffff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="892" y="329" class="code-type">unsigned long</text>
+  <text x="898" y="329" class="code-name">zone_start_pfn</text>
+  <text x="900" y="352" class="code-mid-bold">spanned_pages &gt;= present_pages &gt;= managed_pages</text>
+  <text x="900" y="372" class="note">spanned（含空洞）→ present（扣空洞）→ managed（扣保留頁，交 Buddy）</text>
+  <text x="900" y="389" class="note">另含 int node、*zone_pgdat、const char *name、bool contiguous</text>
+
+  <rect x="700" y="396" width="400" height="78" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="880" y="420" class="code-type">struct free_area</text>
+  <text x="886" y="420" class="code-name">free_area[MAX_ORDER]</text>
+  <text x="910" y="443" class="code-type">spinlock_t</text>
+  <text x="916" y="443" class="code-name">lock</text>
+  <text x="900" y="465" class="note">Buddy System 各階（0..MAX_ORDER-1）空閒串列與全域保護鎖</text>
+
+  <rect x="700" y="474" width="400" height="54" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="900" y="497" class="code-mid-bold">flags / vm_stat[] / vm_numa_event[]</text>
+  <text x="900" y="518" class="note">enum zone_flags（如 ZONE_BOOSTED_WATERMARK）與計數器</text>
+
+  <!-- Arrows connecting the 3 structures -->
+  <path d="M 380 128 L 700 128" class="arrow-line"/>
+  <text x="535" y="120" class="arrow-lbl">內嵌各 Zone 實例</text>
+
+  <path d="M 380 188 L 418 228" class="arrow-line"/>
+  <path d="M 650 228 L 700 228" class="arrow-line"/>
+  <text x="675" y="218" class="arrow-lbl">*zone</text>
+
+  <path d="M 700 375 L 535 375 L 535 555 L 210 555 L 210 530" class="arrow-line"/>
+  <text x="455" y="547" class="arrow-lbl">zone-&gt;zone_pgdat（反指所屬節點）</text>
+
+  <!-- Bottom relation summary -->
+  <rect x="40" y="580" width="1060" height="58" fill="#f8fafc" stroke="#1f2328" stroke-width="1"/>
+  <text x="570" y="603" class="code-mid-bold">enum zone_type 順序：ZONE_DMA (0) &lt; ZONE_DMA32 (1) &lt; ZONE_NORMAL (2) &lt; ZONE_MOVABLE (3) &lt; ZONE_DEVICE (4)</text>
+  <text x="570" y="625" class="note">同一物理位址必唯一屬於一個 Node 與一個 Zone，但 Zone 可橫跨多個 Node（每個 Node 各自保存該 Zone 的重疊區段）。</text>
+
+  <text x="570" y="668" class="caption">對應原書 2.4 節：Node 負責 NUMA 存取延遲分區，Zone 負責實體位址特性分區，兩者正交切分全部實體記憶體</text>
+</svg>

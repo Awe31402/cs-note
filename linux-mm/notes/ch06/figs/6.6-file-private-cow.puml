@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 6.6 MAP_PRIVATE 檔案映射首次直接寫入缺頁（do_cow_fault，Listing 6-29）
+
+rectangle "do_cow_fault(vmf)\n條件：非匿名 VMA + FAULT_FLAG_WRITE + !(vm_flags & VM_SHARED)\n（尚未先觸發過讀缺頁，PTE 仍為空）" as entry #DDF4FF
+
+rectangle "1. anon_vma_prepare(vma)\n準備匿名反向映射（寫入後此頁將成為私有匿名頁，\n使該 VMA 同時掛於 i_mmap 與 anon_vma 雙樹！）" as s1 #EEF6FF
+
+rectangle "2. vmf->cow_page = alloc_page_vma(GFP_HIGHUSER_MOVABLE, vma, address)\n※ 不加 __GFP_ZERO！因為稍後立刻完整覆寫檔案內容，省去清零開銷" as s2 #FFF8C5
+
+rectangle "3. __do_fault(vmf)\n呼叫 vm_ops->fault() 將底層檔案頁載入 Page Cache 並上鎖\n（存入 vmf->page；若 DAX 回傳 VM_FAULT_DONE_COW 則直接返回）" as s3 #DAFBE1
+
+rectangle "4. copy_user_highpage(vmf->cow_page, vmf->page, address, vma)\n將 Page Cache 原始檔案內容 memcpy 進 cow_page\n→ __SetPageUptodate(vmf->cow_page)" as s4 #DAFBE1
+
+rectangle "5. finish_fault(vmf)\n偵測 WRITE && !VM_SHARED → 選用 vmf->cow_page 建立可寫 PTE\n→ 遞增 MM_ANONPAGES + page_add_new_anon_rmap() + 加入 LRU" as s5 #EEF6FF
+
+rectangle "6. 釋放原始 Page Cache 頁：\nunlock_page(vmf->page) → put_page(vmf->page)\n（若 finish_fault 出錯或競態，再 put_page(vmf->cow_page)）" as s6 #F6F8FA
+
+rectangle "⚠ 潛在風險（p.393）：\n若底層檔案日後遭 ftruncate() 或 O_TRUNC 截斷至低於該頁偏移，\n核心會一併廢除該映射，導致行程已寫入 cow_page 的私有資料全數遺失，\n後續存取將觸發 SIGBUS！" as warn #FFEBE9
+
+entry -down-> s1
+s1 -down-> s2
+s2 -down-> s3
+s3 -down-> s4
+s4 -down-> s5
+s5 -down-> s6
+s6 -down-> warn
+@enduml

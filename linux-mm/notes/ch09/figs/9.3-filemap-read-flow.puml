@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 11.5
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 9.3 從檔案讀取資料：read() → filemap_read() 批次複製流程（Figure 9-5, Listings 9-24 ~ 9-34）
+
+rectangle "使用者呼叫 read(fd, buf, count)\n→ ksys_read()：fdget_pos(fd)（多執行緒規則檔自動設 FMODE_ATOMIC_POS 並鎖 f_pos_lock！）" as s0 #DDF4FF
+
+rectangle "vfs_read() → new_sync_read(filp, buf, len, ppos)（Listing 9-24）\n• 堆疊初始化 struct kiocb（帶 ki_filp, ki_flags=f_iocb_flags, ki_pos=*ppos）\n• iov_iter_ubuf(&iter, READ, buf, len) 封裝使用者目標緩衝區\n• call_read_iter() → file->f_op->read_iter()" as s1 #EEF6FF
+
+rectangle "ext4_file_read_iter() → generic_file_read_iter() → filemap_read(iocb, iter, already_read)\n• 檢查 ki_pos < s_maxbytes、iov_iter_truncate(iter, s_maxbytes)\n• folio_batch_init(&fbatch)（每次最多載入 PAGEVEC_SIZE 個 Folio）" as s2 #FFF8C5
+
+rectangle "主迴圈 do { ... } while (iov_iter_count(iter) && ki_pos < isize && !error)" as loop #DAFBE1 {
+  rectangle "1. 前置檢核與取頁（Listing 9-30）：\n• cond_resched() → 若 ki_pos >= i_size_read(inode) 則 break\n• filemap_get_pages(iocb, iter, &fbatch)（詳見 9.5 節）\n  從 Page Cache 撈出（或觸發 Readahead / 磁碟讀取）一批已 Uptodate 且 refcount+1 的 Folio！" as l1 #FFFFFF
+
+  rectangle "2. 後置 i_size 校準與首頁存取去重（Listing 9-31, 9-32）：\n• 必在頁 Uptodate 後再讀一次 isize = i_size_read(inode)（防並發截斷／避免複製檔尾填零區！）\n• end_offset = min(isize, ki_pos + iter->count)\n• 若 !pos_same_folio(ki_pos, ra->prev_pos - 1, fbatch.folios[0])\n  才對首頁呼叫 folio_mark_accessed()（避免小塊循序讀取反覆虛增同一頁熱度！）" as l2 #FFF8C5
+
+  rectangle "3. 逐頁複製至使用者緩衝區（Listing 9-33）：\nfor (i = 0; i < folio_batch_count(&fbatch); i++)：\n• 若 i > 0 → folio_mark_accessed(folio)\n• offset = ki_pos & (fsize - 1); bytes = min(end_offset - ki_pos, fsize - offset)\n• copied = copy_folio_to_iter(folio, offset, bytes, iter)\n• 更新 already_read、ki_pos 與 ra->prev_pos；若 copied < bytes 記 error = -EFAULT 並 break" as l3 #FFFFFF
+
+  rectangle "4. 釋放本批參照（Listing 9-34）：\nput_folios: 逐一 folio_put(fbatch.folios[i]) → folio_batch_init(&fbatch)" as l4 #FFEBE9
+}
+
+rectangle "收尾返回（Listing 9-34）：\n• file_accessed(filp) → touch_atime()（預設 relatime 節流避免每次讀檔寫磁碟 atime）\n• return already_read ? already_read : error（已複製部分位元組時優先回傳已讀長度！）" as s4 #EEF6FF
+
+s0 -down-> s1
+s1 -down-> s2
+s2 -down-> l1
+l1 -down-> l2
+l2 -down-> l3
+l3 -down-> l4
+l4 -down-> s4
+@enduml

@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title-zh { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .sub-zh { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #475569; }
+      .struct-box { fill: #FFFFFF; stroke: #334155; stroke-width: 1.6; rx: 8; }
+      .struct-hdr-blue { fill: #DBEAFE; stroke: #3B82F6; stroke-width: 1.5; rx: 8; }
+      .struct-hdr-green { fill: #DCFCE7; stroke: #16A34A; stroke-width: 1.5; rx: 8; }
+      .struct-title-blue { font-family: "DejaVu Sans Mono", monospace; font-size: 14.5px; font-weight: 700; fill: #1E3A8A; }
+      .struct-title-green { font-family: "DejaVu Sans Mono", monospace; font-size: 14.5px; font-weight: 700; fill: #14532D; }
+      .row-alt { fill: #F8FAFC; }
+      .row-priv { fill: #FFFBEB; }
+      .row-line { stroke: #E2E8F0; stroke-width: 1; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 12px; fill: #475569; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 12.2px; font-weight: 700; fill: #0F172A; text-anchor: start; }
+      .code-priv { font-family: "DejaVu Sans Mono", monospace; font-size: 12.2px; font-weight: 700; fill: #B45309; text-anchor: start; }
+      .code-small { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; fill: #1E293B; }
+      .code-center { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; font-weight: 700; fill: #0F172A; text-anchor: middle; }
+      .code-white-c { font-family: "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; }
+      .zh-note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.8px; fill: #334155; }
+      .zh-bold { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .zh-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.2px; fill: #475569; }
+      .zh-badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1E3A8A; }
+      .zh-amber { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.8px; font-weight: 700; fill: #92400E; }
+      .panel { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.5; rx: 10; }
+      .pg-empty { fill: #FFFFFF; stroke: #94A3B8; stroke-width: 1.2; stroke-dasharray: 4,3; rx: 3; }
+      .pg-ra { fill: #DBEAFE; stroke: #3B82F6; stroke-width: 1.4; rx: 3; }
+      .pg-fault { fill: #1E293B; stroke: #0F172A; stroke-width: 1.4; rx: 3; }
+      .pg-mark { fill: #F59E0B; stroke: #B45309; stroke-width: 1.5; rx: 3; }
+      .pg-read { fill: #86EFAC; stroke: #16A34A; stroke-width: 1.4; rx: 3; }
+      .brace { stroke: #2563EB; stroke-width: 1.6; fill: none; }
+      .brace-amber { stroke: #D97706; stroke-width: 1.6; fill: none; }
+      .conn { stroke: #2563EB; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1180" height="680"/>
+
+  <!-- Main Title -->
+  <text class="title-zh" x="28" y="34">Readahead 核心資料結構、環繞預讀視窗與循序倍增流水線</text>
+  <text class="sub-zh" x="28" y="55">上：struct readahead_control 與 struct file_ra_state 欄位佈局（Listings 9-59, 9-61）　｜　下：mmap read-around 與 On-Demand 4→8→16→32 頁爬升</text>
+
+  <!-- ==================== TOP LEFT: struct readahead_control ==================== -->
+  <rect class="struct-box" x="28" y="74" width="528" height="236"/>
+  <rect class="struct-hdr-blue" x="28" y="74" width="528" height="34"/>
+  <text class="struct-title-blue" x="42" y="96">struct readahead_control</text>
+  <text class="code-small" x="310" y="96">include/linux/pagemap.h:1168</text>
+
+  <!-- Rows of readahead_control -->
+  <line class="row-line" x1="28" y1="140" x2="556" y2="140"/>
+  <text class="code-type" x="195" y="129">struct file *</text>
+  <text class="code-name" x="205" y="129">file</text>
+  <text class="zh-note" x="315" y="129">開檔物件（可為 NULL，網路 FS 驗證用）</text>
+
+  <rect class="row-alt" x="29" y="141" width="526" height="30"/>
+  <line class="row-line" x1="28" y1="171" x2="556" y2="171"/>
+  <text class="code-type" x="195" y="161">struct address_space *</text>
+  <text class="code-name" x="205" y="161">mapping</text>
+  <text class="zh-note" x="315" y="161">目標 Page Cache（i_pages 所在）</text>
+
+  <line class="row-line" x1="28" y1="202" x2="556" y2="202"/>
+  <text class="code-type" x="195" y="192">struct file_ra_state *</text>
+  <text class="code-name" x="205" y="192">ra</text>
+  <text class="zh-note" x="315" y="192">指向 file-&gt;f_ra（跨請求統計）</text>
+
+  <rect class="row-priv" x="29" y="203" width="526" height="32"/>
+  <line class="row-line" x1="28" y1="235" x2="556" y2="235"/>
+  <text class="code-type" x="195" y="224">pgoff_t</text>
+  <text class="code-priv" x="205" y="224">_index</text>
+  <text class="zh-note" x="305" y="224">[private] 起始頁索引（readahead_index）</text>
+
+  <rect class="row-priv" x="29" y="236" width="526" height="34"/>
+  <line class="row-line" x1="28" y1="270" x2="556" y2="270"/>
+  <text class="code-type" x="195" y="258">unsigned int</text>
+  <text class="code-priv" x="205" y="258">_nr_pages</text>
+  <text class="zh-note" x="305" y="258">[private] 待讀頁數（readahead_count）</text>
+
+  <rect class="row-priv" x="29" y="271" width="526" height="38"/>
+  <text class="code-type" x="195" y="294">unsigned int</text>
+  <text class="code-priv" x="205" y="294">_batch_count</text>
+  <text class="zh-note" x="305" y="294">[private] 前一張 Folio 頁數（推進游標）</text>
+
+  <!-- Connector arrow from ra -> file_ra_state -->
+  <path class="conn" d="M 556 187 L 614 187" marker-end="url(#arr-blue)"/>
+  <text class="zh-badge" x="562" y="179">f_ra</text>
+
+  <!-- ==================== TOP RIGHT: struct file_ra_state ==================== -->
+  <rect class="struct-box" x="620" y="74" width="532" height="236"/>
+  <rect class="struct-hdr-green" x="620" y="74" width="532" height="34"/>
+  <text class="struct-title-green" x="634" y="96">struct file_ra_state</text>
+  <text class="code-small" x="920" y="96">include/linux/fs.h:922</text>
+
+  <!-- Rows of file_ra_state -->
+  <line class="row-line" x1="620" y1="140" x2="1152" y2="140"/>
+  <text class="code-type" x="755" y="129">pgoff_t</text>
+  <text class="code-name" x="765" y="129">start</text>
+  <text class="zh-note" x="875" y="129">最近一次預讀視窗的起始頁索引</text>
+
+  <rect class="row-alt" x="621" y="141" width="530" height="30"/>
+  <line class="row-line" x1="620" y1="171" x2="1152" y2="171"/>
+  <text class="code-type" x="755" y="161">unsigned int</text>
+  <text class="code-name" x="765" y="161">size</text>
+  <text class="zh-note" x="875" y="161">本次預讀總頁數（視窗寬度）</text>
+
+  <line class="row-line" x1="620" y1="202" x2="1152" y2="202"/>
+  <text class="code-type" x="755" y="192">unsigned int</text>
+  <text class="code-name" x="765" y="192">async_size</text>
+  <text class="zh-note" x="875" y="192">距尾端幾頁設 PG_readahead 觸發下輪</text>
+
+  <rect class="row-alt" x="621" y="203" width="530" height="32"/>
+  <line class="row-line" x1="620" y1="235" x2="1152" y2="235"/>
+  <text class="code-type" x="755" y="224">unsigned int</text>
+  <text class="code-name" x="765" y="224">ra_pages</text>
+  <text class="zh-note" x="875" y="224">預讀上限（複製自 bdi-&gt;ra_pages，常為 32）</text>
+
+  <line class="row-line" x1="620" y1="270" x2="1152" y2="270"/>
+  <text class="code-type" x="755" y="258">unsigned int</text>
+  <text class="code-name" x="765" y="258">mmap_miss</text>
+  <text class="zh-note" x="875" y="258">Major+1 / Minor-1；&gt;100 放棄預讀</text>
+
+  <rect class="row-alt" x="621" y="271" width="530" height="38"/>
+  <text class="code-type" x="755" y="294">loff_t</text>
+  <text class="code-name" x="765" y="294">prev_pos</text>
+  <text class="zh-note" x="875" y="294">上次 read() 結尾位元組（初值 -1）</text>
+
+  <!-- ==================== BOTTOM LEFT: MMAP READ-AROUND (Fig 9-11) ==================== -->
+  <rect class="panel" x="28" y="330" width="470" height="330"/>
+  <text class="zh-bold" x="46" y="360">mmap 環繞預讀視窗（Figure 9-11）</text>
+  <text class="zh-sub" x="46" y="381">預設模式 Major Fault 時以 vmf-&gt;pgoff 為中心左右預讀</text>
+
+  <!-- Top brace for ra->ra_pages -->
+  <path class="brace" d="M 88 430 L 88 420 L 424 420 L 424 430"/>
+  <text class="code-center" x="256" y="413">ra-&gt;size = ra-&gt;ra_pages (e.g. 8 slots shown)</text>
+
+  <!-- Page boxes for read-around -->
+  <rect class="pg-empty" x="44" y="440" width="36" height="36"/>
+  <rect class="pg-ra" x="88" y="440" width="38" height="36"/>
+  <rect class="pg-ra" x="130" y="440" width="38" height="36"/>
+  <rect class="pg-ra" x="172" y="440" width="38" height="36"/>
+  <rect class="pg-ra" x="214" y="440" width="38" height="36"/>
+  <rect class="pg-fault" x="256" y="440" width="38" height="36"/>
+  <text class="code-white-c" x="275" y="463">F</text>
+  <rect class="pg-ra" x="298" y="440" width="38" height="36"/>
+  <rect class="pg-mark" x="340" y="440" width="38" height="36"/>
+  <text class="code-white-c" x="359" y="463">R</text>
+  <rect class="pg-ra" x="382" y="440" width="38" height="36"/>
+  <rect class="pg-empty" x="428" y="440" width="36" height="36"/>
+
+  <!-- Labels below read-around -->
+  <line class="brace" x1="107" y1="482" x2="107" y2="502"/>
+  <text class="code-center" x="107" y="517">ra-&gt;start</text>
+  <text class="code-center" x="107" y="532">pgoff - ra/2</text>
+
+  <line class="brace" x1="275" y1="482" x2="275" y2="502"/>
+  <text class="code-center" x="275" y="517">vmf-&gt;pgoff</text>
+  <text class="zh-sub" x="242" y="534">缺頁目標頁</text>
+
+  <path class="brace-amber" d="M 340 482 L 340 494 L 420 494 L 420 482"/>
+  <text class="code-center" x="380" y="512">async_size</text>
+  <text class="code-center" x="380" y="527">= ra_pages / 4</text>
+
+  <!-- Legend for bottom panels -->
+  <rect class="pg-fault" x="46" y="566" width="22" height="18"/>
+  <text class="zh-note" x="76" y="580">F：觸發缺頁之頁</text>
+  <rect class="pg-read" x="210" y="566" width="22" height="18"/>
+  <text class="zh-note" x="240" y="580">當前 read() 讀取頁</text>
+
+  <rect class="pg-mark" x="46" y="596" width="22" height="18"/>
+  <text class="zh-note" x="76" y="610">R：標記 PG_readahead（踩中觸發下輪非同步預讀）</text>
+
+  <rect class="pg-ra" x="46" y="626" width="22" height="18"/>
+  <text class="zh-note" x="76" y="640">預讀載入快取頁</text>
+  <rect class="pg-empty" x="210" y="626" width="22" height="18"/>
+  <text class="zh-note" x="240" y="640">尚未載入快取（磁碟）</text>
+
+  <!-- ==================== BOTTOM RIGHT: ON-DEMAND PIPELINE (Fig 9-12) ==================== -->
+  <rect class="panel" x="514" y="330" width="638" height="330"/>
+  <text class="zh-bold" x="532" y="360">On-Demand 循序預讀流水線（Figure 9-12，ra_pages = 32）</text>
+  <text class="zh-sub" x="532" y="381">每次單頁循序 read() 踩到 R 就立刻在背景倍增預讀下一批：4 → 8 → 16 → 32 頁</text>
+
+  <!-- Row 1: Sync RA 4 pages -->
+  <text class="code-small" x="532" y="422">1. Sync RA</text>
+  <text class="zh-note" x="532" y="438">(初始 4 頁)</text>
+  <rect class="pg-read" x="630" y="406" width="26" height="28"/>
+  <rect class="pg-mark" x="660" y="406" width="26" height="28"/>
+  <text class="code-white-c" x="673" y="425">R</text>
+  <rect class="pg-ra" x="690" y="406" width="26" height="28"/>
+  <rect class="pg-ra" x="720" y="406" width="26" height="28"/>
+  <rect class="pg-empty" x="752" y="406" width="380" height="28"/>
+  <text class="zh-sub" x="885" y="425">尚未進入 Page Cache</text>
+
+  <!-- Row 2: Async RA 8 pages -->
+  <text class="code-small" x="532" y="478">2. Async RA</text>
+  <text class="zh-note" x="532" y="494">(倍增 8 頁)</text>
+  <rect class="pg-ra" x="630" y="462" width="26" height="28"/>
+  <rect class="pg-read" x="660" y="462" width="26" height="28"/>
+  <rect class="pg-ra" x="690" y="462" width="26" height="28"/>
+  <rect class="pg-ra" x="720" y="462" width="26" height="28"/>
+  <rect class="pg-mark" x="752" y="462" width="26" height="28"/>
+  <text class="code-white-c" x="765" y="481">R</text>
+  <rect class="pg-ra" x="782" y="462" width="90" height="28"/>
+  <text class="code-center" x="827" y="481">+7 pages</text>
+  <rect class="pg-empty" x="878" y="462" width="254" height="28"/>
+
+  <!-- Trigger arrow 1 -> 2 -->
+  <path class="brace-amber" d="M 673 436 L 673 460" marker-end="url(#arr-amber)"/>
+
+  <!-- Row 3: Async RA 16 pages -->
+  <text class="code-small" x="532" y="534">3. Async RA</text>
+  <text class="zh-note" x="532" y="550">(倍增 16 頁)</text>
+  <rect class="pg-ra" x="630" y="518" width="116" height="28"/>
+  <text class="code-center" x="688" y="537">cached (4)</text>
+  <rect class="pg-read" x="752" y="518" width="26" height="28"/>
+  <rect class="pg-ra" x="782" y="518" width="90" height="28"/>
+  <rect class="pg-mark" x="878" y="518" width="26" height="28"/>
+  <text class="code-white-c" x="891" y="537">R</text>
+  <rect class="pg-ra" x="908" y="518" width="106" height="28"/>
+  <text class="code-center" x="961" y="537">+15 pages</text>
+  <rect class="pg-empty" x="1020" y="518" width="112" height="28"/>
+
+  <!-- Trigger arrow 2 -> 3 -->
+  <path class="brace-amber" d="M 765 492 L 765 516" marker-end="url(#arr-amber)"/>
+
+  <!-- Row 4: Async RA 32 pages -->
+  <text class="code-small" x="532" y="590">4. Async RA</text>
+  <text class="zh-note" x="532" y="606">(封頂 32 頁)</text>
+  <rect class="pg-ra" x="630" y="574" width="242" height="28"/>
+  <text class="code-center" x="751" y="593">cached (12 pages)</text>
+  <rect class="pg-read" x="878" y="574" width="26" height="28"/>
+  <rect class="pg-ra" x="908" y="574" width="106" height="28"/>
+  <rect class="pg-mark" x="1020" y="574" width="26" height="28"/>
+  <text class="code-white-c" x="1033" y="593">R</text>
+  <rect class="pg-ra" x="1050" y="574" width="82" height="28"/>
+  <text class="code-center" x="1091" y="593">+31 pgs</text>
+
+  <!-- Trigger arrow 3 -> 4 -->
+  <path class="brace-amber" d="M 891 548 L 891 572" marker-end="url(#arr-amber)"/>
+
+  <!-- Summary note -->
+  <text class="zh-amber" x="532" y="638">關鍵：每批新預讀皆把 PG_readahead (R) 標在新批次第 1 頁，剛讀到該批就預先啟動下一批，全程零 Major Fault！</text>
+</svg>

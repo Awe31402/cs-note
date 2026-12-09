@@ -1,0 +1,39 @@
+@startuml
+!include common.iuml
+title 10.6 Page Cache 同步的入口與主幹（對應原書 Figure 10-4；省略危險的 sync_file_range）
+left to right direction
+rectangle "fsync() / fdatasync()" as FS #FFF8C5
+rectangle "msync()" as MS #FFF8C5
+rectangle "write() + O_SYNC/O_DSYNC\ngeneric_write_sync()" as GWS #FFF8C5
+rectangle "sync()" as SY #FFF8C5
+rectangle "syncfs()" as SFS #FFF8C5
+rectangle "do_fsync() → vfs_fsync()" as DF
+rectangle "vfs_fsync_range()\n→ f_op->fsync\n(generic_file_fsync)" as VFR
+rectangle "__generic_file_fsync()\n→ file_write_and_wait_range()\n+ sync_mapping_buffers()\n+ sync_inode_metadata()\n+ blkdev_issue_flush()" as GFF
+rectangle "ksys_sync()" as KS
+rectangle "wakeup_flusher_threads()" as WFT #ECFDF5
+rectangle "sync_inodes_one_sb()\n→ sync_inodes_sb()" as SIS #ECFDF5
+rectangle "sync_fs_one_sb()\n→ s_op->sync_fs()" as SFOS
+rectangle "sync_bdevs()\n→ filemap_write_and_wait()\n/ filemap_fdatawrite()" as SB #ECFDF5
+rectangle "sync_filesystem()\n→ writeback_inodes_sb()\n→ sync_inodes_sb()\n→ sync_blockdev()" as SFIL #ECFDF5
+rectangle "核心寫回機制\n(10.10)" as CORE #FFEBE9
+FS --> DF
+DF --> VFR
+GWS --> VFR
+MS --> VFR
+VFR --> GFF
+GFF --> CORE
+SY --> KS
+KS --> WFT
+KS --> SIS
+KS --> SFOS
+KS --> SB
+SFS --> SFIL
+WFT --> CORE
+SIS --> CORE
+SB --> CORE
+SFIL --> CORE
+note bottom of CORE
+  黃底 = 使用者入口；綠底 = 進入 10.10 實際寫回程序的函式
+end note
+@enduml

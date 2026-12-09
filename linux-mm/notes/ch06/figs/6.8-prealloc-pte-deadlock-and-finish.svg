@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; fill: #1f2328; }
+      .code-bold { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #0550ae; }
+      .code-red { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #cf222e; }
+      .zh-red-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #cf222e; }
+      .zh-mid-sm { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-red-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #cf222e; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #0969da; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1a7f37; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.3; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .arrow { stroke: #1f2328; stroke-width: 1.4; fill: none; }
+      .arrow-red { stroke: #cf222e; stroke-width: 1.8; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="600"/>
+  <text class="title" x="24" y="30">6.8 __do_fault() 預配 PTE 避開 memcg 回寫死鎖（commit 63f3655f9501）與 finish_fault() / do_set_pte() 分流</text>
+
+  <!-- ==================== LEFT: Deadlock Scenario ==================== -->
+  <text class="sec-title" x="24" y="64">一、為何 __do_fault() 必須先預配 prealloc_pte？（Listing 6-32）</text>
+  <text class="sub-note" x="24" y="80">若在持有 lock_page(B) 後才呼叫 pte_alloc_one()，將與回寫執行緒形成 AB-BA 死鎖</text>
+
+  <rect class="box-border" x="24" y="92" width="526" height="482"/>
+
+  <!-- Column headers -->
+  <rect class="box-blue" x="40" y="106" width="236" height="32"/>
+  <text class="zh-mid" x="158" y="126">執行緒 T1（缺頁處理器）</text>
+
+  <rect class="box-amber" x="298" y="106" width="236" height="32"/>
+  <text class="zh-mid" x="416" y="126">執行緒 T2（背景回寫 Writeback）</text>
+
+  <!-- T2 step 1 -->
+  <rect class="box-gray" x="298" y="152" width="236" height="58"/>
+  <text class="code-mono" x="310" y="170">1. lock_page(A)</text>
+  <text class="code-bold" x="310" y="186">   SetPageWriteback(A)</text>
+  <text class="code-mono" x="310" y="202">   unlock_page(A)</text>
+
+  <!-- T1 step 2 -->
+  <rect class="box-blue" x="40" y="220" width="236" height="46"/>
+  <text class="code-bold" x="52" y="239">2. lock_page(B)</text>
+  <text class="zh-small" x="52" y="256">（vm_ops-&gt;fault() 鎖住目標頁 B）</text>
+
+  <!-- T2 step 3 (blocked on B) -->
+  <rect class="box-red" x="298" y="276" width="236" height="54"/>
+  <text class="zh-red-bold" x="310" y="295">3. lock_page(B) ← 阻塞等待 T1！</text>
+  <text class="zh-small" x="310" y="312">想順便把同批次的頁 B 也標記回寫</text>
+  <text class="zh-small" x="310" y="324">（還沒送出整批 flush A, B！）</text>
+
+  <!-- T1 step 4 (blocked on A writeback) -->
+  <rect class="box-red" x="40" y="340" width="236" height="74"/>
+  <text class="code-red" x="52" y="359">4. pte_alloc_one()</text>
+  <text class="code-mono" x="52" y="375">   +- shrink_page_list()</text>
+  <text class="code-red" x="52" y="391">      +- wait_on_page_writeback(A)</text>
+  <text class="zh-small" x="52" y="407">memcg 回收等待 A 完成回寫 ← 阻塞！</text>
+
+  <!-- Deadlock arrows (routed cleanly without crossing text) -->
+  <path class="arrow-red" d="M 298 302 L 245 268" marker-end="url(#arr-red)"/>
+  <path class="arrow-red" d="M 276 385 L 288 385 L 288 182 L 296 182" marker-end="url(#arr-red)"/>
+
+  <!-- Deadlock summary banner -->
+  <rect class="box-red" x="40" y="426" width="494" height="44"/>
+  <text class="zh-red-mid" x="287" y="445">死鎖閉環：T1 持 lock_page(B) 等 A 回寫完成；T2 還沒 flush A 卻卡在等 lock_page(B)！</text>
+  <text class="zh-small" x="54" y="462">只有在 T2 取得 lock_page(B) → SetPageWriteback(B) → unlock_page(B) 之後，A 與 B 才會一起送出 flush。</text>
+
+  <!-- Fix box -->
+  <rect class="box-green" x="40" y="482" width="494" height="78"/>
+  <text class="zh-bold" x="54" y="502">解法（__do_fault 第 4167 行）：拿 page lock 之前先預配！</text>
+  <text class="code-bold" x="54" y="521">if (pmd_none(*vmf-&gt;pmd) &amp;&amp; !vmf-&gt;prealloc_pte)</text>
+  <text class="code-mono" x="54" y="537">    vmf-&gt;prealloc_pte = pte_alloc_one(vma-&gt;vm_mm);</text>
+  <text class="zh-small" x="54" y="553">之後 finish_fault() 直接 pmd_install() 消費 prealloc_pte，完全不在持頁鎖狀態下配置記憶體。</text>
+
+  <!-- ==================== RIGHT: finish_fault & do_set_pte ==================== -->
+  <text class="sec-title" x="572" y="64">二、finish_fault() 與 do_set_pte() 安裝與分流（Listings 6-33~35）</text>
+  <text class="sub-note" x="572" y="80">入口前提：目標頁已上鎖（PG_locked），成功後消耗一個頁面參照給新 PTE</text>
+
+  <rect class="box-border" x="572" y="92" width="524" height="482"/>
+
+  <!-- Step 1: pick page -->
+  <rect class="box-amber" x="590" y="108" width="488" height="60"/>
+  <text class="zh-bold" x="602" y="127">1. 挑選待映射頁面與地址空間穩定檢查</text>
+  <text class="zh-small" x="602" y="144">• (FAULT_FLAG_WRITE &amp;&amp; !VM_SHARED) → 選 vmf-&gt;cow_page；其餘選 vmf-&gt;page</text>
+  <text class="zh-small" x="602" y="160">• 非 VM_SHARED 須過 check_stable_address_space()（防 OOM reaper 並發拆走 CoW 頁）</text>
+
+  <!-- Step 2: install pte table & lock -->
+  <rect class="box-blue" x="590" y="182" width="488" height="58"/>
+  <text class="zh-bold" x="602" y="201">2. 安裝 PTE 頁表並鎖住頁表鎖（PTL）</text>
+  <text class="zh-small" x="602" y="218">• pmd_none(*vmf-&gt;pmd) → 優先 pmd_install(&amp;vmf-&gt;prealloc_pte)，否則 pte_alloc()</text>
+  <text class="zh-small" x="602" y="233">• vmf-&gt;pte = pte_offset_map_lock(..., &amp;vmf-&gt;ptl)</text>
+
+  <!-- Step 3: vmf_pte_changed -->
+  <rect class="box-gray" x="590" y="254" width="488" height="68"/>
+  <text class="zh-bold" x="602" y="273">3. 競態二次驗證：vmf_pte_changed(vmf)（Listing 6-34）</text>
+  <text class="zh-small" x="602" y="290">• 有 FAULT_FLAG_ORIG_PTE_VALID → 檢查 !pte_same(*vmf-&gt;pte, vmf-&gt;orig_pte)</text>
+  <text class="zh-small" x="602" y="306">• 否則（剛新建 PTE 頁表）→ 檢查 !pte_none(*vmf-&gt;pte)；若已遭異動則回傳 VM_FAULT_NOPAGE</text>
+
+  <!-- Step 4: do_set_pte -->
+  <rect class="box-border" x="590" y="336" width="488" height="224"/>
+  <rect class="box-blue" x="590" y="336" width="488" height="26"/>
+  <text class="zh-mid" x="834" y="353">4. do_set_pte(vmf, page, addr)（Listing 6-35）</text>
+
+  <text class="zh-small" x="604" y="378">① entry = mk_pte(page, vma-&gt;vm_page_prot)（並依架構設 young / old）</text>
+  <text class="zh-small" x="604" y="395">② 若 write：entry = maybe_mkwrite(pte_mkdirty(entry), vma)（防 GUP 寫入唯讀 VMA）</text>
+  <text class="zh-small" x="604" y="412">③ 若 uffd_wp：entry = pte_mkuffd_wp(pte_wrprotect(entry))</text>
+
+  <!-- Split boxes inside do_set_pte -->
+  <rect class="box-amber" x="604" y="424" width="224" height="88"/>
+  <text class="zh-mid" x="716" y="443">分支 A：私有寫入 CoW 頁</text>
+  <text class="zh-small" x="614" y="460">條件：write &amp;&amp; !VM_SHARED</text>
+  <text class="code-mono" x="614" y="476">inc MM_ANONPAGES</text>
+  <text class="code-mono" x="614" y="491">page_add_new_anon_rmap()</text>
+  <text class="code-mono" x="614" y="506">lru_cache_add_inactive()</text>
+
+  <rect class="box-green" x="840" y="424" width="224" height="88"/>
+  <text class="zh-mid" x="952" y="443">分支 B：檔案映射頁（讀 / 共享寫）</text>
+  <text class="zh-small" x="850" y="460">條件：read 或 VM_SHARED</text>
+  <text class="code-mono" x="850" y="478">inc mm_counter_file(page)</text>
+  <text class="code-mono" x="850" y="496">page_add_file_rmap()</text>
+  <text class="zh-small" x="850" y="509">（Page Cache 本就在檔案 LRU 中）</text>
+
+  <!-- Final set_pte_at -->
+  <rect class="box-gray" x="604" y="522" width="460" height="28"/>
+  <text class="zh-mid-sm" x="834" y="540">⑤ set_pte_at(..., entry) → update_mmu_cache() → pte_unmap_unlock()</text>
+
+  <!-- Connectors on right -->
+  <line class="arrow" x1="834" y1="168" x2="834" y2="180" marker-end="url(#arr)"/>
+  <line class="arrow" x1="834" y1="240" x2="834" y2="252" marker-end="url(#arr)"/>
+  <line class="arrow" x1="834" y1="322" x2="834" y2="334" marker-end="url(#arr)"/>
+</svg>

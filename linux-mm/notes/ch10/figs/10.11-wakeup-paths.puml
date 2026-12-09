@@ -1,0 +1,33 @@
+@startuml
+!include common.iuml
+title 10.11 喚醒 flusher 的所有路徑（對應原書 Figure 10-7；省略 dirty time / cgroup / laptop mode）
+left to right direction
+rectangle "sync()\nksys_sync()" as SYNC #FFF8C5
+rectangle "改寫 vm.dirty_writeback_centisecs\ndirty_writeback_centisecs_handler()" as SYSCTL #FFF8C5
+rectangle "回收\nshrink_inactive_list()" as RECL #FFF8C5
+rectangle "超過 dirty_background 門檻\nbalance_dirty_pages()（10.14）" as BAL #FFF8C5
+rectangle "第一個髒 inode\n__mark_inode_dirty()（10.3）" as MID #FFF8C5
+rectangle "wb_workfn() 做完一輪\n（自我重排）" as WFN #FFF8C5
+rectangle "sync()/syncfs()\nsync_inodes_sb()" as SIS #FFF8C5
+rectangle "syncfs()\nwriteback_inodes_sb()\n→ writeback_inodes_sb_nr()\n→ __writeback_inodes_sb_nr()" as WIS #FFF8C5
+rectangle "wakeup_flusher_threads()\n→ __wakeup_flusher_threads_bdi()" as WFT
+rectangle "wb_start_writeback()\n(WB_start_all 去重)" as WSW
+rectangle "wb_start_background_writeback()" as WSBW
+rectangle "bdi_split_work_to_wbs()" as SPLIT
+rectangle "wb_queue_work()\n工作放進 work_list + 立即喚醒" as WQW #ECFDF5
+rectangle "wb_wakeup()\nmod_delayed_work(…, 0) 立即" as WW #ECFDF5
+rectangle "wb_wakeup_delayed()\nqueue_delayed_work(…, interval) 延遲" as WWD #ECFDF5
+SYNC --> WFT
+SYSCTL --> WFT
+RECL --> WFT
+WFT --> WSW
+WSW --> WW
+BAL --> WSBW
+WSBW --> WW
+WFN --> WW : 還有工作
+WFN --> WWD : 沒有立即工作
+MID --> WWD
+SIS --> SPLIT
+WIS --> SPLIT
+SPLIT --> WQW
+@enduml

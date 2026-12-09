@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+
+title Linux 實體頁面配置器分層架構（對應原書 Figure 2-13 ~ 2-21）
+
+package "第 1 層：公開配置入口 API（匯出給各子系統）" #F1F5F9 {
+  [alloc_pages() / alloc_page()] as api1
+  [folio_alloc() / __folio_alloc()] as api2
+  [__get_free_pages() / get_zeroed_page()] as api3
+  [alloc_slab_page() / kmalloc_order()] as api4
+  [alloc_pages_bulk_array*()] as apibulk
+}
+
+package "第 2 層：核心配置總控（mm/page_alloc.c）" #DBEAFE {
+  [__alloc_pages()\n初始化 alloc_context 與 alloc_flags] as alloc_pages
+  [__alloc_pages_bulk()\n批次多頁配置入口] as alloc_bulk
+}
+
+package "第 3 層：Fast Path — Zone 掃描與水位檢查" #FEF3C7 {
+  [get_page_from_freelist()\n走訪 ac->zonelist 篩選 Zone] as freelist
+  [zone_watermark_fast() /\n__zone_watermark_ok()] as wmark
+}
+
+package "第 4 層：實際取頁（PCP 無鎖快取 vs. Buddy 全域鎖）" #DCFCE7 {
+  [rmqueue()\n依 order 分流] as rmq
+  [rmqueue_pcplist()\n每 CPU 快取（免 zone->lock）\n空時呼叫 rmqueue_bulk() 補貨] as pcp
+  [rmqueue_buddy()\n持 zone->lock 走 Buddy] as buddy
+  [__rmqueue_smallest() + expand()\n找最小可用階並二分拆塊] as smallest
+  [__rmqueue_fallback() + steal_suitable_fallback()\n跨 migratetype 偷頁 + boost_watermark] as fallback
+}
+
+package "第 5 層：出廠準備 / 慢速回收路徑" #FEE2E2 {
+  [prep_new_page()\npost_alloc_hook + prep_compound_page\n+ reserve_highatomic_pageblock()] as prep
+  [__alloc_pages_slowpath()\nDirect Reclaim / Compaction / OOM\n（詳見第 11 章）] as slowpath
+}
+
+api1 --> alloc_pages
+api2 --> alloc_pages
+api3 --> alloc_pages
+api4 --> alloc_pages
+apibulk --> alloc_bulk
+alloc_bulk ..> alloc_pages : 失敗時回退
+
+alloc_pages --> freelist : Fast Path
+alloc_pages --> slowpath : Fast Path 失敗
+freelist --> wmark : 水位與低記憶體保留檢查
+freelist --> rmq : 水位通過
+rmq --> pcp : pcp_allowed_order(order)
+rmq --> buddy : 高階或 PCP 失敗
+buddy --> smallest : 優先同 migratetype
+buddy --> fallback : 找不到時跨類型偷頁
+pcp ..> smallest : 空表時 rmqueue_bulk()
+freelist --> prep : 取頁成功後初始化並回傳
+@enduml

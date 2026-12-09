@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; fill: #1f2328; }
+      .code-bold { font-family: "DejaVu Sans Mono", monospace; font-size: 10.8px; font-weight: 700; fill: #0550ae; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.2px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-red { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.8px; font-weight: 700; fill: #cf222e; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #0969da; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1a7f37; stroke-width: 1.2; }
+      .box-amber { fill: #fff8c5; stroke: #9a6700; stroke-width: 1.2; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .arrow { stroke: #1f2328; stroke-width: 1.4; fill: none; }
+      .arrow-blue { stroke: #0969da; stroke-width: 1.4; fill: none; }
+      .arrow-red { stroke: #cf222e; stroke-width: 1.4; fill: none; stroke-dasharray: 4,3; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="600"/>
+  <text class="title" x="24" y="30">7.0b anon_vma 生命週期：Fork 雙層連結（Figure 7-2）、VMA 分割與兩大重用防線</text>
+
+  <!-- ==================== TOP LEFT: Forked anon_vma (Figure 7-2) ==================== -->
+  <text class="sec-title" x="24" y="64">一、anon_vma_fork() 執行後的父子拓撲（對應原書 Figure 7-2，Listing 7-15）</text>
+  <rect class="box-border" x="24" y="78" width="560" height="310"/>
+
+  <!-- Parent VMA -->
+  <rect class="box-blue" x="48" y="96" width="180" height="52"/>
+  <text class="zh-mid" x="138" y="116">父行程 VMA (pvma)</text>
+  <text class="zh-small" x="62" y="136">.anon_vma -&gt; AV_parent</text>
+
+  <!-- Child VMA -->
+  <rect class="box-green" x="352" y="96" width="210" height="52"/>
+  <text class="zh-mid" x="457" y="116">子行程 VMA (vma)</text>
+  <text class="zh-small" x="366" y="136">.anon_vma -&gt; AV_child（CoW 新頁用）</text>
+
+  <!-- 3 AVCs -->
+  <rect class="box-amber" x="48" y="180" width="146" height="50"/>
+  <text class="zh-mid" x="121" y="200">AVC 1（原有）</text>
+  <text class="zh-small" x="60" y="218">pvma &lt;-&gt; AV_parent</text>
+
+  <rect class="box-amber" x="218" y="180" width="176" height="50"/>
+  <text class="zh-mid" x="306" y="200">AVC 2（anon_vma_clone）</text>
+  <text class="zh-small" x="230" y="218">vma &lt;-&gt; AV_parent（追 CoW）</text>
+
+  <rect class="box-amber" x="416" y="180" width="146" height="50"/>
+  <text class="zh-mid" x="489" y="200">AVC 3（新建）</text>
+  <text class="zh-small" x="428" y="218">vma &lt;-&gt; AV_child</text>
+
+  <!-- Parent anon_vma -->
+  <rect class="box-blue" x="48" y="268" width="224" height="104"/>
+  <text class="zh-mid" x="160" y="288">AV_parent（root 節點）</text>
+  <text class="code-mono" x="60" y="308">root = self, parent = self</text>
+  <text class="code-bold" x="60" y="325">num_children = 2</text>
+  <text class="code-mono" x="60" y="341">num_active_vmas = 1</text>
+  <text class="zh-small" x="60" y="361">rb_root 同時索引 AVC 1 與 AVC 2！</text>
+
+  <!-- Child anon_vma -->
+  <rect class="box-green" x="336" y="268" width="226" height="104"/>
+  <text class="zh-mid" x="449" y="288">AV_child（子專屬節點）</text>
+  <text class="code-bold" x="348" y="308">root = AV_parent (get_anon_vma!)</text>
+  <text class="code-mono" x="348" y="325">parent = AV_parent</text>
+  <text class="code-mono" x="348" y="341">num_children = 0, active = 1</text>
+  <text class="zh-small" x="348" y="361">rb_root 僅索引 AVC 3（隔離父行程）</text>
+
+  <!-- Arrows for Figure 7-2 -->
+  <line class="arrow" x1="121" y1="148" x2="121" y2="178" marker-end="url(#arr)"/>
+  <line class="arrow" x1="410" y1="148" x2="316" y2="178" marker-end="url(#arr)"/>
+  <line class="arrow" x1="489" y1="148" x2="489" y2="178" marker-end="url(#arr)"/>
+  <line class="arrow" x1="121" y1="230" x2="121" y2="266" marker-end="url(#arr)"/>
+  <line class="arrow" x1="296" y1="230" x2="215" y2="266" marker-end="url(#arr)"/>
+  <line class="arrow" x1="489" y1="230" x2="489" y2="266" marker-end="url(#arr)"/>
+  <path class="arrow-red" d="M 336 312 L 274 312" marker-end="url(#arr-r)"/>
+  <text class="zh-red" x="281" y="304">共用鎖</text>
+
+  <!-- ==================== TOP RIGHT: Two Reuse Defenses ==================== -->
+  <text class="sec-title" x="606" y="64">二、防止 anon_vma 膨脹的兩大重用防線</text>
+  <rect class="box-border" x="606" y="78" width="490" height="310"/>
+
+  <!-- Defense 1: __anon_vma_prepare neighbor reuse -->
+  <rect class="box-amber" x="622" y="94" width="458" height="148"/>
+  <text class="zh-bold" x="634" y="114">防線 1：缺頁時鄰居重用（find_mergeable_anon_vma，Listing 7-10~12）</text>
+  <text class="zh-small" x="634" y="131">動機：避免反覆 mprotect() 拆開再缺頁時各配獨立 anon_vma，導致日後永遠無法合併！</text>
+  <text class="zh-small" x="634" y="148">先查 vm_next 再查 vm_prev，須同時滿足 6 條件：</text>
+  <text class="zh-small" x="642" y="164">1. 位址緊鄰（a-&gt;vm_end == b-&gt;vm_start）　2. NUMA policy 相同（mpol_equal）</text>
+  <text class="zh-small" x="642" y="179">3. 同 vm_file（皆匿名或皆同檔 MAP_PRIVATE）</text>
+  <text class="zh-small" x="642" y="194">4. vm_flags 除 VM_ACCESS_FLAGS(R/W/X) 與 VM_SOFTDIRTY 外完全一致</text>
+  <text class="zh-small" x="642" y="209">5. vm_pgoff 連續銜接　6. 鄰居 list_is_singular(&amp;old-&gt;anon_vma_chain)（非 fork 產物！）</text>
+  <text class="zh-small" x="634" y="231">→ 若沒找到鄰居才 anon_vma_alloc()，加鎖 root-&gt;rwsem + mm-&gt;page_table_lock 掛入</text>
+
+  <!-- Defense 2: anon_vma_clone zombie reuse -->
+  <rect class="box-green" x="622" y="254" width="458" height="118"/>
+  <text class="zh-bold" x="634" y="274">防線 2：Fork 時殭屍重用（anon_vma_clone，Listing 7-14）</text>
+  <text class="zh-small" x="634" y="291">動機：行程不斷 fork 並短命結束，會留下「沒有活躍 VMA、只剩單鏈」的殭屍 anon_vma！</text>
+  <text class="code-bold" x="634" y="311">if (!dst-&gt;anon_vma &amp;&amp; src-&gt;anon_vma &amp;&amp;</text>
+  <text class="code-bold" x="634" y="327">    anon_vma-&gt;num_children &lt; 2 &amp;&amp; anon_vma-&gt;num_active_vmas == 0)</text>
+  <text class="zh-small" x="634" y="346">• 直接把 dst-&gt;anon_vma 指向該殭屍物件，免配新 anon_vma！</text>
+  <text class="zh-small" x="634" y="361">• root 因有自指 + 子節點（num_children &gt;= 2），永遠不會被誤重用；多分支節點亦不重用</text>
+
+  <!-- ==================== BOTTOM: VMA Split, Adjust & Merge ==================== -->
+  <text class="sec-title" x="24" y="420">三、VMA 分割、調整與合併時的區間樹不變量維護（7.0.11 節，Listings 7-16~7-19）</text>
+  <rect class="box-border" x="24" y="434" width="1072" height="146"/>
+
+  <!-- Box 1: Split -->
+  <rect class="box-blue" x="42" y="450" width="320" height="114"/>
+  <text class="zh-bold" x="54" y="470">1. 分割（__split_vma → anon_vma_clone）</text>
+  <text class="zh-small" x="54" y="489">• 新切出的 VMA 反向遍歷原 VMA 的 anon_vma_chain</text>
+  <text class="zh-small" x="62" y="504">（因 list_add 採頭插，反向遍歷才保新舊次序！）</text>
+  <text class="zh-small" x="54" y="520">• 複製全部 AVC 連線，使兩半共享同一批 anon_vma</text>
+  <text class="zh-small" x="54" y="536">• dst-&gt;anon_vma 已設 → 直接遞增 num_active_vmas</text>
+  <text class="zh-small" x="54" y="552">• 不需動任何既有實體 Folio 的 mapping 指標</text>
+
+  <line class="arrow" x1="362" y1="507" x2="390" y2="507" marker-end="url(#arr)"/>
+
+  <!-- Box 2: Adjust -->
+  <rect class="box-amber" x="392" y="450" width="336" height="114"/>
+  <text class="zh-bold" x="404" y="470">2. 邊界修改（__vma_adjust，Listing 7-16/17）</text>
+  <text class="zh-small" x="404" y="489">修改 vm_start / vm_end / vm_pgoff 前後必包夾：</text>
+  <text class="code-bold" x="404" y="509">anon_vma_interval_tree_pre_update_vma()</text>
+  <text class="zh-small" x="414" y="525">逐一從所有關聯 anon_vma-&gt;rb_root 暫時摘除 AVC</text>
+  <text class="code-bold" x="404" y="544">anon_vma_interval_tree_post_update_vma()</text>
+  <text class="zh-small" x="414" y="558">改完範圍鍵值後重新插回紅黑區間樹（保排序正確）</text>
+
+  <line class="arrow" x1="728" y1="507" x2="756" y2="507" marker-end="url(#arr)"/>
+
+  <!-- Box 3: Merge -->
+  <rect class="box-green" x="758" y="450" width="320" height="114"/>
+  <text class="zh-bold" x="770" y="470">3. 合併判定（is_mergeable_anon_vma，7-19）</text>
+  <text class="zh-small" x="770" y="489">• 兩者皆有 anon_vma → 必須 anon_vma1 == anon_vma2</text>
+  <text class="zh-small" x="778" y="504">（相異者嚴禁合併，避免掃頁改 mapping！）</text>
+  <text class="zh-small" x="770" y="520">• 任一方為 NULL → 另一方須 list_is_singular（非 fork）</text>
+  <text class="zh-small" x="770" y="536">• 實際合併（anon_vma_merge，Listing 7-18）：</text>
+  <text class="zh-small" x="778" y="552">因兩者 AVC 完全相同，直接 unlink_anon_vmas(next)！</text>
+</svg>

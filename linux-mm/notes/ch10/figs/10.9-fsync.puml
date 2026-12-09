@@ -1,0 +1,29 @@
+@startuml
+!include common.iuml
+title 10.9 fsync(fd) / fdatasync(fd) 的通用實作
+start
+:fsync(fd) → do_fsync(fd, 0)\nfdatasync(fd) → do_fsync(fd, 1);
+:fdget(fd)（拿 struct file 參照）;
+:vfs_fsync(file, datasync)\n→ vfs_fsync_range(file, 0, LLONG_MAX, datasync);
+if (f_op->fsync == NULL ?) then (是)
+  :return -EINVAL;
+  stop
+endif
+:f_op->fsync = generic_file_fsync();
+partition "__generic_file_fsync()" {
+  :① file_write_and_wait_range(file, start, end)\n寫回資料頁並等待（Listing 10-74）;
+  :inode_lock(inode);
+  :② sync_mapping_buffers(inode->i_mapping)\n(相關 buffer I/O，本書不談);
+  if (inode 完全不髒（!I_DIRTY_ALL）?) then (是)
+  elseif (datasync 且沒有 I_DIRTY_DATASYNC ?) then (是)
+    :只同步資料，必要中繼資料也沒變 → 跳過;
+  else (需要)
+    :③ sync_inode_metadata(inode, 1)\n寫回 inode 中繼資料;
+  endif
+  :inode_unlock(inode);
+  :④ file_check_and_advance_wb_err(file)\n回報寫回期間發生的錯誤;
+}
+:⑤ blkdev_issue_flush(sb->s_bdev)\n要求裝置把自身寫入快取刷到媒體（9.10.5）;
+:fdput(f);
+stop
+@enduml

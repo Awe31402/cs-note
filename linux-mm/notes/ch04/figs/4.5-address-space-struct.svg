@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; fill: #0550ae; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #1f2328; stroke-width: 1.1; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-green { fill: #ecfdf5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.1; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .divider { stroke: #1f2328; stroke-width: 1.0; }
+      .arrow-b { stroke: #0969da; stroke-width: 1.5; fill: none; }
+      .arrow-g { stroke: #1a7f37; stroke-width: 1.5; fill: none; }
+      .arrow-r { stroke: #cf222e; stroke-width: 1.4; fill: none; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a7f37"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="620"/>
+  <text class="title" x="24" y="30">4.5 struct address_space 結構布局與檔案映射／Page Cache 雙向關聯（Listing 4-30）</text>
+
+  <!-- ==================== LEFT: struct address_space ==================== -->
+  <text class="sec-title" x="24" y="64">struct address_space（include/linux/fs.h:424）</text>
+  <text class="sub-note" x="24" y="80">可快取檔案／區塊裝置在 Page Cache 的核心仲介（含 __randomize_layout）</text>
+
+  <rect class="box-border" x="24" y="92" width="500" height="500"/>
+
+  <!-- Fields -->
+  <rect class="box-gray" x="24" y="92" width="500" height="32"/>
+  <text class="code-type" x="235" y="112">struct inode *</text><text class="code-name" x="241" y="112">host</text>
+  <text class="zh-small" x="285" y="112">所屬檔案 inode（非檔案物件可為 NULL）</text>
+
+  <rect class="box-green" x="24" y="124" width="500" height="36"/>
+  <text class="code-type" x="235" y="146">struct xarray</text><text class="code-name" x="241" y="146">i_pages</text>
+  <text class="zh-small" x="304" y="146">XArray 稀疏陣列：索引 → 快取 Folio</text>
+
+  <rect class="box-red" x="24" y="160" width="500" height="32"/>
+  <text class="code-type" x="235" y="180">struct rw_semaphore</text><text class="code-name" x="241" y="180">invalidate_lock</text>
+  <text class="zh-small" x="355" y="180">護截斷與讀入快取一致性</text>
+
+  <rect class="box-gray" x="24" y="192" width="500" height="30"/>
+  <text class="code-type" x="235" y="211">gfp_t</text><text class="code-name" x="241" y="211">gfp_mask</text>
+  <text class="zh-small" x="310" y="211">分配 Page Cache Folio 的 GFP 旗標</text>
+
+  <rect class="box-amber" x="24" y="222" width="500" height="34"/>
+  <text class="code-type" x="235" y="243">atomic_t</text><text class="code-name" x="241" y="243">i_mmap_writable</text>
+  <text class="zh-small" x="350" y="243">SHARED 寫數（負=memfd封存）</text>
+
+  <rect class="box-blue" x="24" y="256" width="500" height="36"/>
+  <text class="code-type" x="235" y="278">struct rb_root_cached</text><text class="code-name" x="241" y="278">i_mmap</text>
+  <text class="zh-small" x="298" y="278">映射此檔之 VMA 紅黑區間樹（共享+私有）</text>
+
+  <rect class="box-red" x="24" y="292" width="500" height="32"/>
+  <text class="code-type" x="235" y="312">struct rw_semaphore</text><text class="code-name" x="241" y="312">i_mmap_rwsem</text>
+  <text class="zh-small" x="336" y="312">保護 i_mmap 與 i_mmap_writable</text>
+
+  <rect class="box-green" x="24" y="324" width="500" height="34"/>
+  <text class="code-type" x="235" y="345">unsigned long</text><text class="code-name" x="241" y="345">nrpages</text>
+  <text class="zh-small" x="304" y="345">目前駐留快取頁數（不等於 inode-&gt;i_size）</text>
+
+  <rect class="box-gray" x="24" y="358" width="500" height="32"/>
+  <text class="code-type" x="235" y="378">pgoff_t</text><text class="code-name" x="241" y="378">writeback_index</text>
+  <text class="zh-small" x="355" y="378">髒頁回寫起始頁偏移</text>
+
+  <rect class="box-amber" x="24" y="390" width="500" height="36"/>
+  <text class="code-type" x="235" y="412">address_space_ops *</text><text class="code-name" x="241" y="412">a_ops</text>
+  <text class="zh-small" x="290" y="412">檔案系統讀寫/回寫回呼（如 ext4_set_aops）</text>
+
+  <rect class="box-gray" x="24" y="426" width="500" height="30"/>
+  <text class="code-type" x="235" y="445">unsigned long</text><text class="code-name" x="241" y="445">flags</text>
+  <text class="zh-small" x="290" y="445">AS_* 映射狀態與錯誤旗標</text>
+
+  <rect class="box-gray" x="24" y="456" width="500" height="30"/>
+  <text class="code-type" x="235" y="475">errseq_t</text><text class="code-name" x="241" y="475">wb_err</text>
+  <text class="zh-small" x="298" y="475">最近一次回寫（writeback）錯誤記錄</text>
+
+  <rect class="box-gray" x="24" y="486" width="500" height="34"/>
+  <text class="code-type" x="235" y="507">spinlock_t</text><text class="code-name" x="241" y="507">private_lock</text>
+  <text class="zh-small" x="336" y="507">檔案系統專用鎖</text>
+
+  <rect class="box-gray" x="24" y="520" width="500" height="34"/>
+  <text class="code-type" x="235" y="541">struct list_head</text><text class="code-name" x="241" y="541">private_list</text>
+  <text class="zh-small" x="336" y="541">檔案系統專用鏈表</text>
+
+  <rect class="box-gray" x="24" y="554" width="500" height="38"/>
+  <text class="code-type" x="235" y="577">void *</text><text class="code-name" x="241" y="577">private_data</text>
+  <text class="zh-small" x="336" y="577">檔案系統私有指標</text>
+
+  <!-- ==================== RIGHT: Ecosystem & Relationships ==================== -->
+  <text class="sec-title" x="556" y="64">行程 VMA、VFS 物件與 Page Cache Folio 雙向連結</text>
+  <rect class="box-border" x="556" y="92" width="520" height="500"/>
+
+  <!-- Top: VFS inode & file -->
+  <rect class="box-gray" x="578" y="112" width="215" height="92"/>
+  <text class="code-mono" x="685" y="132">struct inode</text>
+  <line class="divider" x1="578" y1="140" x2="793" y2="140"/>
+  <text class="zh-small" x="588" y="158">• 檔案本體元資料（無路徑）</text>
+  <text class="zh-small" x="588" y="175">• i_size = 檔案實際大小</text>
+  <text class="zh-small" x="588" y="192">• i_mapping 通常 = &amp;i_data</text>
+
+  <rect class="box-blue" x="838" y="112" width="216" height="92"/>
+  <text class="zh-mid" x="946" y="132">struct file（各開啟實例）</text>
+  <line class="divider" x1="838" y1="140" x2="1054" y2="140"/>
+  <text class="zh-small" x="848" y="158">• 對應特定路徑之開啟檔案描述子</text>
+  <text class="zh-small" x="848" y="175">• f_inode → struct inode</text>
+  <text class="zh-small" x="848" y="192">• f_mapping 快取 address_space</text>
+
+  <path class="arrow-b" d="M 838 158 L 793 158" marker-end="url(#arr-b)"/>
+
+  <!-- Middle: Page Cache Folios (XArray) -->
+  <rect class="box-green" x="578" y="232" width="476" height="122"/>
+  <text class="zh-mid" x="816" y="252">i_pages XArray 索引快取頁（Page Cache Folios）</text>
+  <line class="divider" x1="578" y1="260" x2="1054" y2="260"/>
+
+  <rect class="box-border" x="596" y="274" width="136" height="62"/>
+  <text class="code-mono" x="664" y="294">folio (index=0)</text>
+  <text class="zh-small-mid" x="664" y="311">mapping → addr_space</text>
+  <text class="zh-small-mid" x="664" y="326">4 KiB / 多頁快取</text>
+
+  <rect class="box-border" x="748" y="274" width="136" height="62"/>
+  <text class="code-mono" x="816" y="294">folio (index=1)</text>
+  <text class="zh-small-mid" x="816" y="311">mapping → addr_space</text>
+  <text class="zh-small-mid" x="816" y="326">預讀 Readahead 帶入</text>
+
+  <rect class="box-border" x="900" y="274" width="136" height="62"/>
+  <text class="code-mono" x="968" y="294">folio (index=k)</text>
+  <text class="zh-small-mid" x="968" y="311">LRU 佇列待回收</text>
+  <text class="zh-small-mid" x="968" y="326">髒頁由 a_ops 回寫</text>
+
+  <!-- Bottom: i_mmap Interval Tree (VMAs) -->
+  <rect class="box-blue" x="578" y="380" width="476" height="110"/>
+  <text class="zh-mid" x="816" y="400">i_mmap 紅黑區間樹：跨行程反查所有檔案映射 VMA</text>
+  <line class="divider" x1="578" y1="408" x2="1054" y2="408"/>
+
+  <rect class="box-amber" x="596" y="420" width="210" height="58"/>
+  <text class="zh-mid" x="701" y="438">MAP_SHARED VMA（行程 A）</text>
+  <text class="zh-small-mid" x="701" y="454">直接映射 Page Cache Folio</text>
+  <text class="zh-small-mid" x="701" y="469">使 i_mmap_writable +1</text>
+
+  <rect class="box-red" x="826" y="420" width="210" height="58"/>
+  <text class="zh-mid" x="931" y="438">MAP_PRIVATE VMA（行程 B）</text>
+  <text class="zh-small-mid" x="931" y="454">未寫時唯讀指向快取；寫後 CoW 匿名頁</text>
+  <text class="zh-small-mid" x="931" y="469">VMA 仍留在 i_mmap 樹上</text>
+
+  <!-- Bottom summary box -->
+  <rect class="box-gray" x="578" y="506" width="476" height="72"/>
+  <text class="zh-bold" x="590" y="526">缺頁與生命週期（filemap_fault / Reclaim）：</text>
+  <text class="zh-small" x="590" y="546">• 缺頁經 vma-&gt;vm_file-&gt;f_mapping 取 address_space，由 vm_ops-&gt;fault (filemap_fault)</text>
+  <text class="zh-small" x="590" y="564">  呼叫 a_ops 讀檔並 Readahead；用畢保留在快取，待記憶體壓力由 LRU Reclaim 回收</text>
+
+  <!-- Connecting arrows from Left struct address_space to Right panels -->
+  <path class="arrow-b" d="M 524 108 L 540 108 L 540 158 L 578 158" marker-end="url(#arr-b)"/>
+  <path class="arrow-g" d="M 524 142 L 546 142 L 546 294 L 578 294" marker-end="url(#arr-g)"/>
+  <path class="arrow-r" d="M 524 274 L 536 274 L 536 436 L 578 436" marker-end="url(#arr-r)"/>
+</svg>

@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 4.3 struct mm_struct->mmap_lock（讀寫信號量）主要核心使用版圖（整合 Figure 4-2 ~ 4-14）
+
+rectangle "struct mm_struct->mmap_lock\n(struct rw_semaphore，允許多讀並行、寫入獨佔)" as lock #FFEBE9
+
+package "取寫鎖 [W]：修改 VMA 結構或權限" as W #FFF5F5 {
+    rectangle "映射 / 解除 / 重排 (Fig 4-2)\n• mmap() / vm_mmap_pgoff() [W]\n• brk() [W]、mremap() [W]\n• munmap() → __vm_munmap() [W]\n  (__do_munmap 降級為 [R])" as w1 #FFFFFF
+    rectangle "行程建立與銷毀 (Fig 4-3)\n• fork()/clone() → dup_mmap() [W]\n• mmput() → __mmput() → exit_mmap() [W]" as w2 #FFFFFF
+    rectangle "屬性與鎖定 (Fig 4-6, 4-8, 4-12~14)\n• mlock() / mlockall() [W]（隨後降或放鎖再 populate [R]）\n• mprotect() → do_mprotect_pkey() [W]\n• mbind() [W]、prctl(THP_DISABLE / VMA_NAME) [W]\n• coredump: dump_vma_snapshot() [W]\n• procfs: /proc/$pid/clear_refs [W]" as w3 #FFFFFF
+}
+
+package "取讀鎖 [R]：查閱 VMA、缺頁處理或固定頁面" as R #EEF6FF {
+    rectangle "缺頁處理 Page Fault (Fig 4-4, 4-9)\n• do_user_addr_fault() [R]\n• 遇 IO / 鎖頁競爭時可暫時釋放 [R]\n  (lock_folio_maybe_drop_mmap / maybe_unlock_mmap_for_io)\n  並回傳 VM_FAULT_RETRY 重試" as r1 #FFFFFF
+    rectangle "GUP 與跨行程存取 (Fig 4-5)\n• get_user_pages_unlocked() [R]\n• __access_remote_vm() / process_vm_rw [R]" as r2 #FFFFFF
+    rectangle "監控 / 回收 / 策略 (Fig 4-7, 4-10~14)\n• procfs: maps / smaps / smaps_rollup / pagemap [R]\n• madvise() [R/W]（依 madvise_need_mmap_write()）\n• OOM reaper: oom_reap_task_mm() [R]\n• NUMA: migrate_pages / move_pages / task_numa_work [R]\n• swapoff(): unuse_mm() [R]、mincore() [R]" as r3 #FFFFFF
+}
+
+lock -down-> W : mmap_write_lock*()
+lock -down-> R : mmap_read_lock*()
+@enduml

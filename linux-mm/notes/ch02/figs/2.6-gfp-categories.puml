@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+
+title GFP Flags 五大修飾類別、常用組合與執行緒 Memalloc 覆寫（對應 2.6 節）
+
+package "五大基礎修飾旗標（__GFP_*，include/linux/gfp.h）" #F1F5F9 {
+  [① Zone 修飾\n__GFP_DMA / DMA32 / HIGHMEM\n(+ __GFP_MOVABLE)] as g1
+  [② 移動與放置提示\n__GFP_MOVABLE / RECLAIMABLE\nWRITE / HARDWALL / THISNODE / ACCOUNT] as g2
+  [③ 水位與緊急保留\n__GFP_ATOMIC / HIGH\nMEMALLOC / NOMEMALLOC] as g3
+  [④ Reclaim 行為控制\n__GFP_IO / FS / DIRECT_RECLAIM\nKSWAPD_RECLAIM / RETRY_MAYFAIL / NORETRY / NOFAIL] as g4
+  [⑤ 出廠動作修飾\n__GFP_NOWARN / COMP / ZERO\nZEROTAGS / SKIP_ZERO / KASAN / NOLOCKDEP] as g5
+}
+
+package "常用預定義組合（GFP_*）" #DBEAFE {
+  [GFP_KERNEL\nRECLAIM | IO | FS（可睡眠）] as c1
+  [GFP_ATOMIC\nATOMIC | HIGH | KSWAPD（禁睡眠）] as c2
+  [GFP_HIGHUSER_MOVABLE\n使用者空間預設頁（+ __GFP_ZERO）] as c3
+  [GFP_NOFS / GFP_NOIO / GFP_NOWAIT\n避免重入死鎖或零延遲] as c4
+  [GFP_TRANSHUGE / _LIGHT\nTHP 透明大頁配置] as c5
+}
+
+package "執行緒作用域覆寫（current->flags，2.6.7）" #FEE2E2 {
+  [current_gfp_context(gfp)\nPF_MEMALLOC_NOIO → 清 __GFP_IO | __GFP_FS\nPF_MEMALLOC_NOFS → 清 __GFP_FS\nPF_MEMALLOC_PIN  → 清 __GFP_MOVABLE] as scope
+  [PF_MEMALLOC（memalloc_noreclaim_save）\n停用回收並設 ALLOC_NO_WATERMARKS] as pfmem
+}
+
+g1 --> c1
+g2 --> c3
+g3 --> c2
+g4 --> c1
+g4 --> c4
+g5 --> c5
+
+c1 --> scope : 進入 __alloc_pages()
+c2 --> scope
+c3 --> scope
+c4 --> scope
+c5 --> scope
+scope --> [最終 alloc_gfp 送入\nprepare_alloc_pages()]
+pfmem ..> [最終 alloc_gfp 送入\nprepare_alloc_pages()] : 緊急免水位
+@enduml

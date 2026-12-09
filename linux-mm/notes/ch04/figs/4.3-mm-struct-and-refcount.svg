@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 670" width="1120" height="670">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .sec-title { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; }
+      .sub-note { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10.5px; fill: #57606a; }
+      .code-type { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; fill: #0550ae; text-anchor: end; }
+      .code-name { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .code-mono { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-label { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; fill: #24292f; }
+      .zh-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; }
+      .zh-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .zh-small { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; }
+      .zh-small-mid { font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .box-border { fill: #ffffff; stroke: #1f2328; stroke-width: 1.4; }
+      .box-blue { fill: #eef6ff; stroke: #1f2328; stroke-width: 1.1; }
+      .box-amber { fill: #fff8c5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-red { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.2; }
+      .box-green { fill: #ecfdf5; stroke: #1f2328; stroke-width: 1.1; }
+      .box-gray { fill: #f6f8fa; stroke: #1f2328; stroke-width: 1.1; }
+      .divider { stroke: #1f2328; stroke-width: 1.0; }
+      .arrow { stroke: #0969da; stroke-width: 1.5; fill: none; }
+      .arrow-red { stroke: #cf222e; stroke-width: 1.4; fill: none; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0969da"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="670"/>
+  <text class="title" x="24" y="30">4.3 struct mm_struct 核心欄位布局、雙重引用計數（mm_users / mm_count）與 PTI 8 KiB 雙 PGD</text>
+
+  <!-- ==================== LEFT: Simplified struct mm_struct ==================== -->
+  <text class="sec-title" x="24" y="62">struct mm_struct 核心欄位（include/linux/mm_types.h:486）</text>
+  <text class="sub-note" x="24" y="78">含 __randomize_layout（僅繪出原書 Listing 4-6 重點欄位，非固定字節偏移）</text>
+
+  <rect class="box-border" x="24" y="88" width="510" height="556"/>
+
+  <!-- Group 1: VMA & Address Space Bounds (rows 0..4, 28px each) -->
+  <rect class="box-blue" x="24" y="88" width="510" height="28"/>
+  <text class="code-type" x="220" y="106">struct vm_area_struct *</text><text class="code-name" x="226" y="106">mmap</text>
+  <text class="zh-small" x="300" y="106">排序 VMA 鏈表首節點</text>
+
+  <rect class="box-blue" x="24" y="116" width="510" height="28"/>
+  <text class="code-type" x="220" y="134">struct rb_root</text><text class="code-name" x="226" y="134">mm_rb</text>
+  <text class="zh-small" x="300" y="134">VMA 紅黑樹根（以 vm_end 排序）</text>
+
+  <rect class="box-blue" x="24" y="144" width="510" height="28"/>
+  <text class="code-type" x="220" y="162">u64</text><text class="code-name" x="226" y="162">vmacache_seqnum</text>
+  <text class="zh-small" x="348" y="162">每執行緒 VMA cache 版本號</text>
+
+  <rect class="box-gray" x="24" y="172" width="510" height="28"/>
+  <text class="code-type" x="220" y="190">unsigned long (*)(...)</text><text class="code-name" x="226" y="190">get_unmapped_area</text>
+  <text class="zh-small" x="355" y="190">預設空位搜尋函式</text>
+
+  <rect class="box-gray" x="24" y="200" width="510" height="28"/>
+  <text class="code-type" x="155" y="218">ulong</text><text class="code-name" x="161" y="218">mmap_base</text>
+  <line class="divider" x1="255" y1="200" x2="255" y2="228"/>
+  <text class="code-type" x="305" y="218">ulong</text><text class="code-name" x="311" y="218">task_size</text>
+  <line class="divider" x1="395" y1="200" x2="395" y2="228"/>
+  <text class="code-name" x="403" y="218">highest_vm_end</text>
+
+  <!-- PGD -->
+  <rect class="box-green" x="24" y="228" width="510" height="30"/>
+  <text class="code-type" x="220" y="247">pgd_t *</text><text class="code-name" x="226" y="247">pgd</text>
+  <text class="zh-small" x="275" y="247">頂層頁表（PTI 啟用時指向低 4 KiB 核心 PGD）</text>
+
+  <!-- Refcounts -->
+  <rect class="box-amber" x="24" y="258" width="510" height="30"/>
+  <text class="code-type" x="220" y="277">atomic_t</text><text class="code-name" x="226" y="277">mm_users</text>
+  <text class="zh-small" x="302" y="277">使用者空間參照數（mmget / mmput）</text>
+
+  <rect class="box-amber" x="24" y="288" width="510" height="30"/>
+  <text class="code-type" x="220" y="307">atomic_t</text><text class="code-name" x="226" y="307">mm_count</text>
+  <text class="zh-small" x="296" y="307">核心參照（mmgrab/mmdrop；users&gt;0佔1）</text>
+
+  <!-- Counters -->
+  <rect class="box-gray" x="24" y="318" width="510" height="28"/>
+  <text class="code-type" x="155" y="336">atomic_long_t</text><text class="code-name" x="161" y="336">pgtables_bytes</text>
+  <line class="divider" x1="295" y1="318" x2="295" y2="346"/>
+  <text class="code-type" x="342" y="336">int</text><text class="code-name" x="348" y="336">map_count</text>
+  <text class="zh-small" x="424" y="336">(VMA 總數)</text>
+
+  <!-- Locks -->
+  <rect class="box-red" x="24" y="346" width="510" height="32"/>
+  <text class="code-type" x="220" y="366">spinlock_t</text><text class="code-name" x="226" y="366">page_table_lock</text>
+  <text class="zh-small" x="346" y="366">高階頁表 / 堆疊擴張 / anon_vma 鎖</text>
+
+  <rect class="box-red" x="24" y="378" width="510" height="44"/>
+  <text class="code-type" x="220" y="397">struct rw_semaphore</text><text class="code-name" x="226" y="397">mmap_lock</text>
+  <text class="zh-small" x="310" y="397">同步 VMA 與 mm 狀態的核心讀寫鎖</text>
+  <text class="zh-small" x="36" y="415">※ 最佳偏移 0x120：讓 count 與 owner 分處不同 cacheline，避免高競爭 cache bouncing</text>
+
+  <!-- Remaining fields -->
+  <rect class="box-gray" x="24" y="422" width="510" height="28"/>
+  <text class="code-type" x="220" y="440">struct list_head</text><text class="code-name" x="226" y="440">mmlist</text>
+  <text class="zh-small" x="295" y="440">串接至 init_mm.mmlist（供 Swap 走訪）</text>
+
+  <rect class="box-gray" x="24" y="450" width="510" height="28"/>
+  <text class="code-type" x="220" y="468">unsigned long</text><text class="code-name" x="226" y="468">def_flags</text>
+  <text class="zh-small" x="305" y="468">預設 VMA 旗標（如 mlockall(MCL_FUTURE)）</text>
+
+  <rect class="box-gray" x="24" y="478" width="510" height="28"/>
+  <text class="code-type" x="220" y="496">seqcount_t</text><text class="code-name" x="226" y="496">write_protect_seq</text>
+  <text class="zh-small" x="358" y="496">fork CoW 寫保護與無鎖 GUP 同步</text>
+
+  <rect class="box-gray" x="24" y="506" width="510" height="28"/>
+  <text class="code-type" x="220" y="524">unsigned long</text><text class="code-name" x="226" y="524">flags</text>
+  <text class="zh-small" x="295" y="524">MMF_* 位元旗標（coredump / OOM / THP / pinned）</text>
+
+  <rect class="box-gray" x="24" y="534" width="510" height="28"/>
+  <text class="code-type" x="220" y="552">struct task_struct *</text><text class="code-name" x="226" y="552">owner</text>
+  <text class="zh-small" x="295" y="552">CONFIG_MEMCG 歸屬代表行程（RCU 保護）</text>
+
+  <rect class="box-blue" x="24" y="562" width="510" height="44"/>
+  <text class="code-type" x="220" y="581">struct mm_rss_stat</text><text class="code-name" x="226" y="581">rss_stat</text>
+  <text class="zh-small" x="302" y="581">行程層級原子 RSS 統計（詳見 4.6 節）</text>
+  <text class="zh-small" x="36" y="599">（... 其餘架構/統計欄位，皆受 __randomize_layout 保護 ...）</text>
+
+  <rect class="box-green" x="24" y="606" width="510" height="38"/>
+  <text class="code-type" x="220" y="625">unsigned long</text><text class="code-name" x="226" y="625">cpu_bitmap[]</text>
+  <text class="zh-small" x="322" y="625">置於結構最尾端（依 nr_cpu_ids 動態配置）</text>
+  <text class="zh-small" x="36" y="639">供 mm_cpumask() 判斷哪些 CPU 核心需要進行 TLB shootdown</text>
+
+  <!-- ==================== RIGHT TOP: mm_users vs mm_count & Lazy TLB ==================== -->
+  <text class="sec-title" x="560" y="62">雙重引用計數生命週期與 Lazy TLB（4.3.1）</text>
+  <rect class="box-border" x="560" y="74" width="536" height="260"/>
+
+  <!-- mm_users box -->
+  <rect class="box-amber" x="576" y="90" width="235" height="118"/>
+  <text class="zh-mid" x="693" y="110">第一層：mm_users（使用者參照）</text>
+  <line class="divider" x1="576" y1="118" x2="811" y2="118"/>
+  <text class="zh-label" x="586" y="137">• 操作：mmget() / mmput()</text>
+  <text class="zh-label" x="586" y="156">• 來源：行程/執行緒、fork、GUP 等</text>
+  <text class="zh-label" x="586" y="175">• 只要 mm_users &gt; 0，整體合佔</text>
+  <text class="zh-bold" x="596" y="194">mm_count 中的 1 份參照</text>
+
+  <!-- mm_count box -->
+  <rect class="box-blue" x="845" y="90" width="235" height="118"/>
+  <text class="zh-mid" x="962" y="110">第二層：mm_count（結構參照）</text>
+  <line class="divider" x1="845" y1="118" x2="1080" y2="118"/>
+  <text class="zh-label" x="855" y="137">• 操作：mmgrab() / mmdrop()</text>
+  <text class="zh-label" x="855" y="156">• 來源：核心執行緒 Lazy TLB 借用</text>
+  <text class="zh-label" x="855" y="175">  (active_mm) 或 exit_mm() 暫留</text>
+  <text class="zh-bold" x="855" y="194">• 歸 0 → __mmdrop() 釋放 PGD 與 mm</text>
+
+  <path class="arrow-red" d="M 811 148 L 845 148" marker-end="url(#arr-r)"/>
+  <text class="zh-small-mid" x="828" y="139">歸0</text>
+
+  <!-- Step bar at bottom of refcount box -->
+  <rect class="box-gray" x="576" y="220" width="504" height="102"/>
+  <text class="zh-bold" x="588" y="240">兩段式銷毀與 context_switch() Lazy TLB（Listing 4-5）：</text>
+  <text class="zh-small" x="588" y="259">1. mm_users → 0：__mmput() 拆全部使用者 VMA/頁表，保留核心映射與 mm_struct，再 mmdrop()</text>
+  <text class="zh-small" x="588" y="277">2. User → Kernel：核心執行緒 mm=NULL，借用 active_mm 並 mmgrab() 避免刷 TLB</text>
+  <text class="zh-small" x="588" y="295">3. Kernel → User：於 finish_task_switch() 執行 mmdrop()；init_mm 預設 mm_users=2 永不銷毀</text>
+  <text class="zh-small" x="588" y="313">4. mm_count → 0：執行 __mmdrop() 正式釋放 PGD 與 struct mm_struct 本體</text>
+
+  <!-- ==================== RIGHT BOTTOM: PTI Order-1 8 KiB Dual PGD ==================== -->
+  <text class="sec-title" x="560" y="362">x86-64 Page Table Isolation (PTI) Order-1 雙 PGD 佈局（4.3.3）</text>
+  <rect class="box-border" x="560" y="374" width="536" height="270"/>
+
+  <!-- Left 4K: Kernel PGD -->
+  <rect class="box-green" x="580" y="394" width="236" height="144"/>
+  <text class="zh-mid" x="698" y="414">低 4 KiB：核心模式 PGD</text>
+  <text class="zh-small-mid" x="698" y="431">(mm_struct-&gt;pgd 指向此處)</text>
+  <line class="divider" x1="580" y1="440" x2="816" y2="440"/>
+  <rect class="box-blue" x="594" y="450" width="208" height="34"/>
+  <text class="zh-mid" x="698" y="471">完整核心映射（自 swapper_pg_dir 複製）</text>
+  <rect class="box-amber" x="594" y="492" width="208" height="36"/>
+  <text class="zh-mid" x="698" y="508">完整使用者映射（供 syscall 拷貝）</text>
+  <text class="zh-small-mid" x="698" y="523">標記 NX 不可執行以防誤用</text>
+
+  <!-- Right 4K: User PGD -->
+  <rect class="box-red" x="844" y="394" width="236" height="144"/>
+  <text class="zh-mid" x="962" y="414">高 4 KiB：使用者模式 PGD</text>
+  <text class="zh-small-mid" x="962" y="431">(kernel_to_user_pgdp 翻轉 1 bit)</text>
+  <line class="divider" x1="844" y1="440" x2="1080" y2="440"/>
+  <rect class="box-gray" x="858" y="450" width="208" height="34"/>
+  <text class="zh-mid" x="962" y="471">僅保留極小核心跳板映射（進核心用）</text>
+  <rect class="box-blue" x="858" y="492" width="208" height="36"/>
+  <text class="zh-mid" x="962" y="508">完整使用者映射（可正常執行）</text>
+  <text class="zh-small-mid" x="962" y="523">防 Meltdown 推測讀取核心記憶體</text>
+
+  <!-- Double arrow between 4K pages -->
+  <path class="arrow" d="M 816 466 L 844 466" marker-end="url(#arr-b)"/>
+  <path class="arrow" d="M 844 508 L 816 508" marker-end="url(#arr-b)"/>
+
+  <!-- Bottom note inside PTI panel -->
+  <rect class="box-gray" x="580" y="550" width="500" height="82"/>
+  <text class="zh-bold" x="592" y="569">PGD 繼承與切換重點（pgd_alloc / clone_pgd_range / CR3 巨集）：</text>
+  <text class="zh-small" x="592" y="588">• 佔 1 個 order-1 Folio（連續 8 KiB），位址翻轉單一位元即可在核心／使用者 PGD 間切換</text>
+  <text class="zh-small" x="592" y="606">• execve() 經 pgd_ctor() → clone_pgd_range() 複製 swapper_pg_dir 核心區（PTI 連高 4K 一併複製）</text>
+  <text class="zh-small" x="592" y="624">• 進出 syscall／中斷時由 SWITCH_TO_KERNEL_CR3 與 SWITCH_TO_USER_CR3_STACK 切換 CR3</text>
+</svg>

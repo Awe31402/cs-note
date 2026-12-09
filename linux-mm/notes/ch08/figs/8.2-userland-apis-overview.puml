@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 11.5
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 8.2 四大使用者空間記憶體操縱系統呼叫架構總覽（Listings 8-63 ~ 8-75）
+
+package "1. 記憶體鎖定防回收：mlock / mlock2 / munlock / mlockall（mm/mlock.c）" #EEF6FF {
+  rectangle "mlock() → do_mlock(VM_LOCKED)\nmlock2(MLOCK_ONFAULT) → do_mlock(VM_LOCKED | VM_LOCKONFAULT)\n1. can_do_mlock() 檢 RLIMIT_MEMLOCK != 0 或 CAP_IPC_LOCK\n2. 頁對齊範圍 → 拿 mmap_write_lock_killable()\n3. 核算 mm->locked_vm（扣除重疊已鎖頁 count_mm_mlocked_page_nr）\n4. apply_vma_lock_flags() → mlock_fixup()（拆併 VMA + 設 PG_mlocked/PG_unevictable）\n5. 釋放寫鎖 → __mm_populate() 補齊常駐（VM_LOCKONFAULT 自動跳過！）\n※ munlock()：以 flags=0 呼叫 apply_vma_lock_flags() 清旗標並放回 LRU" as mlock #FFFFFF
+}
+
+package "2. 權限修改與 3. 映射伸縮搬移（概念核心）" #DAFBE1 {
+  rectangle "mprotect() → do_mprotect_pkey()\n• 修改 VMA 的 R/W/X 保護權限\n• mprotect_fixup() 拆分/合併 VMA 並更新頁表權限" as mprot #FFFFFF
+  rectangle "mremap()（擴展 / 縮減 / 搬移 VMA）\n• 預設原地伸縮；空間不足即失敗\n• MREMAP_MAYMOVE：允許遷移至新位址（保留原 vm_pgoff！）\n• MREMAP_DONTUNMAP（須配 MAYMOVE，限私有匿名）：保留原映射但清空指向 Zero Page\n• MREMAP_FIXED（須配 MAYMOVE）：搬移至指定頁對齊固定位址" as mrem #FFFFFF
+}
+
+package "4. 記憶體使用建議：madvise / process_madvise → do_madvise()（mm/madvise.c）" #FFF8C5 {
+  rectangle "前置驗證：madvise_behavior_valid() + PAGE_ALIGNED(start) + 溢位檢查\n關鍵鎖分流：madvise_need_mmap_write(behavior)（保守預設寫鎖，僅白名單走讀鎖！）" as madv_pre #FFFFFF
+
+  rectangle "讀鎖白名單（mmap_read_lock，不動 VMA 結構）\n• MADV_DONTNEED / DONTNEED_LOCKED（摧毀匿名頁／棄檔映射）\n• MADV_FREE（匿名延遲回收，不立刻清零）\n• MADV_REMOVE（共享可寫檔打洞 FALLOC_FL_PUNCH_HOLE）\n• MADV_WILLNEED / COLD / PAGEOUT\n• MADV_POPULATE_READ / POPULATE_WRITE" as madv_r #DAFBE1
+
+  rectangle "寫鎖路徑（mmap_write_lock_killable，改 vm_flags）\n• MADV_NORMAL / RANDOM / SEQUENTIAL（設 VM_RAND/SEQ_READ）\n• MADV_DONTFORK / DOFORK（VM_DONTCOPY）\n• MADV_WIPEONFORK / KEEPONFORK（私有匿名）\n• MADV_DONTDUMP / DODUMP / MERGEABLE / HUGEPAGE\n→ madvise_update_vma()：先試 vma_merge()，不成再 __split_vma()" as madv_w #FFEBE9
+
+  rectangle "madvise_walk_vmas() 獨有空隙容錯（Listing 8-73）：\n不同於 mlock 遇空隙立刻中止；madvise 遇到未映射空隙會先記 unmapped_error = -ENOMEM，\n但仍繼續對範圍內所有有效 VMA 執行動作，最後才回傳 -ENOMEM！（且 slab 不足轉 -EAGAIN）" as madv_walk #EEF6FF
+}
+
+mlock -[hidden]down-> mprot
+mprot -[hidden]down-> madv_pre
+madv_pre -down-> madv_r
+madv_pre -down-> madv_w
+madv_r -down-> madv_walk
+madv_w -down-> madv_walk
+@enduml

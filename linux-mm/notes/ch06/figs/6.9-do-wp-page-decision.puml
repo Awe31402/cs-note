@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 11.5
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 6.9 寫保護缺頁決策樹：do_wp_page()（對應原書 Figure 6-4，Listing 6-36）
+
+rectangle "do_wp_page(vmf)\n前提：已持有 PTL（頁表鎖），且 FAULT_FLAG_UNSHARE 與 FAULT_FLAG_WRITE 互斥" as start #DDF4FF
+
+rectangle "vmf->page = vm_normal_page(vma, address, orig_pte)" as norm #EEF6FF
+
+rectangle "vmf->page == NULL？\n（Zero Page 或 PFNMAP / MIXEDMAP 特殊頁）" as q_null #FFF8C5
+
+rectangle "分支 1：無 struct page" as b1 #F6F8FA {
+  rectangle "UNSHARE？ → 直接解鎖 PTL 回傳 0" as b1_un #EEF6FF
+  rectangle "VM_WRITE | VM_SHARED？\n→ wp_pfn_shared()\n（若有 pfn_mkwrite 則解 PTL 呼叫後 finish_mkwrite_fault；\n  否則直接 wp_page_reuse）" as b1_sh #DAFBE1
+  rectangle "其餘（含 Zero Page、私有 PFNMAP）：\n解鎖 PTL → wp_page_copy()" as b1_cp #FFEBE9
+}
+
+rectangle "分支 2：PageAnon(page) 匿名頁極致重用級聯" as b2 #FFF8C5 {
+  rectangle "① PageAnonExclusive(page) 已獨占？" as a1 #EEF6FF
+  rectangle "② PageKsm || page_count > 3？\n（最多容忍 3 個短暫參照：LRU batch + swap cache）" as a2 #F6F8FA
+  rectangle "③ !PageLRU → lru_add_drain() 刷出批次參照" as a3 #F6F8FA
+  rectangle "④ page_count > 1 + PageSwapCache？" as a4 #F6F8FA
+  rectangle "⑤ trylock_page(page) 成功？" as a5 #F6F8FA
+  rectangle "⑥ 若 PageSwapCache → try_to_free_swap(page)\n再檢 PageKsm || page_count != 1？" as a6 #F6F8FA
+  rectangle "⑦ 確認唯一參照！\npage_move_anon_rmap()（設 PG_anon_exclusive）\n→ unlock_page(page)" as a7 #DAFBE1
+}
+
+rectangle "分支 3：非匿名檔案頁" as b3 #DAFBE1 {
+  rectangle "VM_WRITE | VM_SHARED？\n→ wp_page_shared()\n1) get_page(page)\n2) 若有 page_mkwrite：解 PTL → do_page_mkwrite → finish_mkwrite_fault\n   否則：wp_page_reuse → lock_page\n3) fault_dirty_shared_page() → put_page" as b3_sh #DAFBE1
+  rectangle "非共享（MAP_PRIVATE 檔案頁首次被寫）：\nget_page → 解鎖 PTL → wp_page_copy()" as b3_priv #FFEBE9
+}
+
+rectangle "重用出口（reuse:）\n• 若 UNSHARE → 解鎖 PTL 回傳 0\n• 若 WRITE → wp_page_reuse()\n  （清 NUMA cpupid、設 young/dirty/write、\n    ptep_set_access_flags、計 PGREUSE）" as reuse #DAFBE1
+
+rectangle "拷貝出口（copy:）\nget_page(old) → 解鎖 PTL → wp_page_copy()\n（配置新頁、拷貝內容、重鎖 PTL、\n  ptep_clear_flush → set_pte_at → page_remove_rmap）" as copy #FFEBE9
+
+start -down-> norm
+norm -down-> q_null
+q_null -down-> b1 : Yes (NULL)
+q_null -down-> a1 : No (PageAnon)
+q_null -down-> b3 : No (!PageAnon)
+
+a1 -down-> reuse : Yes
+a1 -down-> a2 : No
+a2 -down-> copy : Yes
+a2 -down-> a3 : No
+a3 -down-> a4
+a4 -down-> copy : Yes
+a4 -down-> a5 : No
+a5 -down-> copy : 搶鎖失敗
+a5 -down-> a6 : 搶鎖成功
+a6 -down-> copy : Yes (解鎖後走 copy)
+a6 -down-> a7 : No (唯一參照)
+a7 -down-> reuse
+
+b1_sh -down-> reuse : 無 pfn_mkwrite\n或 finish_mkwrite
+b3_sh -down-> reuse : 無 page_mkwrite\n或 finish_mkwrite
+@enduml

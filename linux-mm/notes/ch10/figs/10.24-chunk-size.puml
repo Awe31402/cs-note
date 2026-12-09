@@ -1,0 +1,14 @@
+@startuml
+!include common.iuml
+title 10.24 writeback_chunk_size()：每個 inode 一次寫多少頁
+start
+if (WB_SYNC_ALL 或 tagged_writepages ?) then (資料完整性)
+  :pages = LONG_MAX\n(一次大迴圈寫完已標記的頁，避免 livelock);
+else (背景/一般)
+  :pages = min(avg_write_bandwidth / 2,  ← 約 0.5 秒的量\n            global dirty_limit / DIRTY_SCOPE(8));
+  :pages = min(pages, work->nr_pages);
+  :pages = round_down(pages + 1024, 1024)\n(MIN_WRITEBACK_PAGES = 4MiB；至少 1024 頁);
+endif
+:回傳給 writeback_sb_inodes() 設 wbc.nr_to_write;
+stop
+@enduml

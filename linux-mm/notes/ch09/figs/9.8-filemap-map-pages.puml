@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  DiamondBackgroundColor #FFFBEB
+  DiamondBorderColor #D97706
+  StartColor #2563EB
+  EndColor #16A34A
+}
+
+title Fault-Around（do_fault_around → filemap_map_pages）無阻塞預映射流程
+
+start
+partition "1. 計算對齊區間 (do_fault_around, mm/memory.c:4463)" #F0F9FF {
+  :取 fault_around_bytes (預設 64 KiB = 16 頁)\n將 address 向下對齊，計算 [start_pgoff, end_pgoff];
+  :夾緊在 VMA 邊界與單張 PTE 頁表邊界內\n(若 PMD 為空則預配 vmf->prealloc_pte);
+}
+
+partition "2. RCU + 單一 PTE 鎖批次掃描 (filemap_map_pages, mm/filemap.c:3322)" #F5F3FF {
+  :rcu_read_lock()\nfolio = first_map_page(mapping, &xas, end_pgoff);
+  if (找到第一張合格 Folio ?) then (否)
+    :rcu_read_unlock() + 寫回 mmap_miss\nreturn 0 (交由 filemap_fault 正常處理);
+    stop
+  else (是)
+    :計算虛擬起點 addr\n<b>一次取得 pte_offset_map_lock(..., &vmf->ptl)</b>;
+  endif
+
+  repeat
+    :取子頁 page = folio_file_page(folio, xas.xa_index)\n遞減 mmap_miss，依索引差推進 addr 與 vmf->pte;
+    if (pte_none(*vmf->pte) ?) then (否: 已有映射或 marker)
+      :folio_unlock(folio)\nfolio_put(folio);
+    else (是: 空白 PTE)
+      if (addr == vmf->address ?) then (命中缺頁目標!)
+        #DCFCE7:ret = VM_FAULT_NOPAGE\n(告知上層免再呼 vm_ops->fault);
+      endif
+      :do_set_pte(vmf, page, addr)\nupdate_mmu_cache(vma, addr, vmf->pte)\nfolio_unlock(folio) (參照權移交給頁表);
+    endif
+    :folio = next_map_page(mapping, &xas, end_pgoff);
+  repeat while (folio != NULL ?) is (繼續下張)
+  ->結束;
+
+  :pte_unmap_unlock(vmf->pte, vmf->ptl)\nrcu_read_unlock()\nWRITE_ONCE(file->f_ra.mmap_miss, mmap_miss);
+}
+
+note right
+  <b>next_uptodate_page() 十道非阻塞濾網：</b>
+  1. 跳過 xa_is_value() 例外值
+  2. 跳過已上鎖 (folio_test_locked)
+  3. folio_try_get_rcu() + xas_reload()
+  4. 跳過 !PG_uptodate 或 <b>PG_readahead</b>
+     (刻意保留 R 頁觸發非同步預讀！)
+  5. folio_trylock() 失敗即跳過 (絕不睡眠)
+  6. 持鎖複查 mapping、uptodate、index < max_idx
+end note
+
+:return ret;
+stop
+@enduml

@@ -1,0 +1,75 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+
+title 3.5 vmalloc() 虛擬區間配置、實體頁配置與五級頁表映射時序
+
+participant "Caller" as caller
+participant "__vmalloc_node_range()" as core
+participant "__get_vm_area_node()\n& alloc_vmap_area()" as va_alloc
+participant "free_vmap_area_root\n& vmap_area_root" as rbt
+participant "__vmalloc_area_node()\n& vm_area_alloc_pages()" as phys
+participant "vmap_pages_range()\n(P4D→PUD→PMD→PTE)" as map
+
+caller -> core : vmalloc(size) → __vmalloc_node()
+activate core
+note right of core
+  檢查 size 與 VM_ALLOW_HUGE_VMAP
+  若符合條件且支援大頁，shift 升至 PMD_SHIFT
+end note
+
+core -> va_alloc : __get_vm_area_node(real_size, align, shift, ...)
+activate va_alloc
+note right of va_alloc
+  1. kzalloc_node() 建 vm_struct
+  2. 非 VM_NO_GUARD 時 size += PAGE_SIZE (預留 Guard Page)
+  3. kmem_cache_alloc_node() 建 vmap_area
+end note
+
+va_alloc -> rbt : __alloc_vmap_area() → find_vmap_lowest_match()
+activate rbt
+note right of rbt
+  以 subtree_max_size 剪枝做 First-Fit 搜尋
+  失敗時觸發 overflow:
+    purge_vmap_area_lazy() → vmap_notify_list shrinker
+end note
+rbt --> va_alloc : 傳回空閒 va，adjust_va_to_fit_type() 裁切空閒樹
+deactivate rbt
+
+va_alloc -> rbt : insert_vmap_area(va) 插入已用紅黑樹 (vmap_area_root)
+va_alloc -> va_alloc : setup_vmalloc_vm(area, va, flags, caller)
+va_alloc --> core : 回傳 struct vm_struct *area
+deactivate va_alloc
+
+core -> phys : __vmalloc_area_node(area, gfp_mask, prot, shift, node)
+activate phys
+note right of phys
+  1. get_vm_area_size() 扣除 Guard Page
+  2. 配置 area->pages[] (≤4K 用 kmalloc_node，否則巢狀 __vmalloc_node)
+  3. order-0: 每批最多 100 頁 bulk allocator，失敗回退單頁
+     high-order: alloc_pages() + split_page() 拆成獨立 4K 頁追蹤
+end note
+
+phys -> map : memalloc_nofs/noio_save() 包裹 vmap_pages_range()
+activate map
+note right of map
+  4K 走 vmap_small_pages_range_noflush():
+  pgd_offset_k() → p4d/pud/pmd_alloc_track()
+  → pte_alloc_kernel_track() + set_pte_at(&init_mm, ...)
+  依 pgtbl_mod_mask 必要時呼叫 arch_sync_kernel_mappings()
+end note
+map --> phys : flush_cache_vmap()，回傳 0
+deactivate map
+phys --> core : 回傳 area->addr
+deactivate phys
+
+note right of core
+  clear_vm_uninitialized_flag(area)
+  若大頁配置失敗，shift 降回 PAGE_SHIFT → goto again
+end note
+core --> caller : 回傳虛擬位址 area->addr
+deactivate core
+@enduml

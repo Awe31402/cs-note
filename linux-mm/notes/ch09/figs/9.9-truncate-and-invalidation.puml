@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+}
+
+title Page Cache 移除、兩輪截斷與 vm.drop_caches 驅逐總覽（Figure 9-13 整合）
+
+package "1. 強制截斷與打洞入口（mm/truncate.c）" #FEF2F2 {
+  rectangle "truncate_setsize()\n[i_size_write + truncate_pagecache]\n前後 2 次 unmap_mapping_range(even_cows=1)" as TS #FEE2E2
+  rectangle "truncate_inode_pages_final()\n[evict_inode 前：AS_EXITING +\n空轉 xa_lock_irq 屏障 → lstart=0]" as TIPF #FEE2E2
+  rectangle "truncate_pagecache_range()\n[打洞：1 次 unmap(even_cows=0)\n保留進程私有 COW 頁]" as TPR #FEE2E2
+}
+
+package "2. 兩輪截斷核心（truncate_inode_pages_range）" #FFFBEB {
+  rectangle "Pass 1（非阻塞快清）\nfind_lock_entries()\n→ truncate_cleanup_folio()\n→ delete_from_page_cache_batch()" as P1 #FEF3C7
+  rectangle "Partial（頭尾非對齊頁）\n__filemap_get_folio(FGP_LOCK)\n→ truncate_inode_partial_folio()\n→ wait_writeback + folio_zero_range()" as PART #FEF3C7
+  rectangle "Pass 2（阻塞徹底收尾）\nfind_get_entries() → folio_lock()\n→ folio_wait_writeback()\n→ truncate_inode_folio()" as P2 #FEF3C7
+}
+
+package "3. 反向解除映射（mm/memory.c）" #F5F3FF {
+  rectangle "unmap_mapping_range() /\nunmap_mapping_folio()\n→ i_mmap_lock_read()\n→ vma_interval_tree_foreach()\n→ zap_page_range_single()\n[tlb_gather_mmu / unmap / finish]" as UNMAP #EDE9FE
+}
+
+package "4. 主動清快取（vm.drop_caches）" #ECFDF5 {
+  rectangle "drop_caches_sysctl_handler()\n→ iterate_supers(drop_pagecache_sb)\n[延遲 iput 防鎖反轉 + cond_resched]" as DC #DCFCE7
+  rectangle "invalidate_mapping_pages()\n→ invalidate_mapping_pagevec()\n→ mapping_evict_folio()\n[!dirty & !wb & 無額外參照 → remove_mapping\n失敗則 deactivate_file_folio()]" as INV #DCFCE7
+}
+
+package "5. 底層 XArray 除名（mm/filemap.c）" #EFF6FF {
+  rectangle "filemap_remove_folio() /\ndelete_from_page_cache_batch()\n→ page_cache_delete[_batch]()\n[xas_store(NULL) + folio->mapping=NULL\n保留 folio->index + nrpages -= nr]" as DEL #DBEAFE
+}
+
+TS --> UNMAP : 前後夾擊解除映射
+TPR --> UNMAP : 打洞區間解除映射
+TS --> P1
+TIPF --> P1
+TPR --> P1
+
+P1 --> PART
+PART --> P2
+P1 --> UNMAP : truncate_cleanup_folio\n(若仍 mapped)
+P1 --> DEL : 批次除名
+P2 --> DEL : 單頁除名
+
+DC --> INV
+INV --> DEL : remove_mapping()
+@enduml

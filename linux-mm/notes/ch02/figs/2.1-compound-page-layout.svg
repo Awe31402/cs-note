@@ -1,0 +1,311 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <style>
+      .title {
+        font-family: "Noto Sans CJK TC", "DejaVu Sans", sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        fill: #1f2328;
+        text-anchor: middle;
+      }
+      .axis-label {
+        font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif;
+        font-size: 13.5px;
+        fill: #1f2328;
+        text-anchor: end;
+      }
+      .col-label {
+        font-family: "Noto Sans CJK TC", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        fill: #1f2328;
+        text-anchor: middle;
+      }
+      .col-sub {
+        font-family: "Noto Sans CJK TC", sans-serif;
+        font-size: 11.5px;
+        fill: #57606a;
+        text-anchor: middle;
+      }
+      .code-type {
+        font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+        font-size: 11.5px;
+        font-weight: 400;
+        fill: #1f2328;
+        text-anchor: end;
+      }
+      .code-name {
+        font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        fill: #1f2328;
+        text-anchor: start;
+      }
+      .code-mid-bold {
+        font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        fill: #1f2328;
+        text-anchor: middle;
+      }
+      .code-mid {
+        font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+        font-size: 11px;
+        font-weight: 400;
+        fill: #1f2328;
+        text-anchor: middle;
+      }
+      .sub-note {
+        font-family: "Noto Sans CJK TC", sans-serif;
+        font-size: 11px;
+        fill: #57606a;
+        text-anchor: middle;
+      }
+      .warn-note {
+        font-family: "Noto Sans CJK TC", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        fill: #b91c1c;
+        text-anchor: middle;
+      }
+      .blue-note {
+        font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        fill: #1d4ed8;
+        text-anchor: middle;
+      }
+      .step-text {
+        font-family: "Noto Sans CJK TC", sans-serif;
+        font-size: 12px;
+        fill: #1f2328;
+        text-anchor: middle;
+      }
+      .caption {
+        font-family: "Noto Sans CJK TC", sans-serif;
+        font-size: 13.5px;
+        font-style: italic;
+        fill: #1f2328;
+        text-anchor: middle;
+      }
+      .border-solid {
+        stroke: #1f2328;
+        stroke-width: 1.2;
+        fill: none;
+      }
+      .divider-inner {
+        stroke: #57606a;
+        stroke-width: 0.9;
+        fill: none;
+      }
+      .tick {
+        stroke: #1f2328;
+        stroke-width: 1;
+      }
+      .ptr-arrow {
+        stroke: #1d4ed8;
+        stroke-width: 1.6;
+        fill: none;
+        marker-end: url(#arrow-blue);
+      }
+    </style>
+  </defs>
+
+  <!-- White background -->
+  <rect width="1120" height="760" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="560" y="32" class="title">Compound Page（Order-N）連續 struct page 陣列與尾頁元資料分散佈局（對應原書 Figure 2-4）</text>
+
+  <!-- Geometry:
+       Scale: 8px / byte -> 0..64 = 512px (y = 115 .. 627)
+       4 contiguous struct page columns (w=240 each, gap=14):
+       page[0] Head:     x =  82..322 (cx=202)
+       page[1] 1st Tail: x = 336..576 (cx=456)
+       page[2] 2nd Tail: x = 590..830 (cx=710)
+       page[3..]:        x = 844..1084 (cx=964)
+  -->
+
+  <!-- Top pointer arrows from tail pages back to page[0] -->
+  <path d="M 456 115 L 456 80 L 202 80 L 202 112" class="ptr-arrow"/>
+  <path d="M 710 115 L 710 80 L 456 80" stroke="#1d4ed8" stroke-width="1.6" fill="none"/>
+  <path d="M 964 115 L 964 80 L 710 80" stroke="#1d4ed8" stroke-width="1.6" fill="none"/>
+  <rect x="442" y="64" width="320" height="22" fill="#ffffff"/>
+  <text x="602" y="79" class="blue-note">compound_head = &amp;page[0] | 1 (PageTail)</text>
+
+  <!-- Y-axis ticks (0..64, 8px/byte) -->
+  <g id="byte-offsets">
+    <line x1="76" y1="115" x2="82" y2="115" class="tick"/><text x="69" y="120" class="axis-label">0</text>
+    <line x1="76" y1="179" x2="82" y2="179" class="tick"/><text x="69" y="184" class="axis-label">8</text>
+    <line x1="76" y1="243" x2="82" y2="243" class="tick"/><text x="69" y="248" class="axis-label">16</text>
+    <line x1="76" y1="275" x2="82" y2="275" class="tick"/><text x="69" y="280" class="axis-label">20</text>
+    <line x1="76" y1="307" x2="82" y2="307" class="tick"/><text x="69" y="312" class="axis-label">24</text>
+    <line x1="76" y1="339" x2="82" y2="339" class="tick"/><text x="69" y="344" class="axis-label">28</text>
+    <line x1="76" y1="371" x2="82" y2="371" class="tick"/><text x="69" y="376" class="axis-label">32</text>
+    <line x1="76" y1="435" x2="82" y2="435" class="tick"/><text x="69" y="440" class="axis-label">40</text>
+    <line x1="76" y1="499" x2="82" y2="499" class="tick"/><text x="69" y="504" class="axis-label">48</text>
+    <line x1="76" y1="531" x2="82" y2="531" class="tick"/><text x="69" y="536" class="axis-label">52</text>
+    <line x1="76" y1="563" x2="82" y2="563" class="tick"/><text x="69" y="568" class="axis-label">56</text>
+    <line x1="76" y1="627" x2="82" y2="627" class="tick"/><text x="69" y="632" class="axis-label">64</text>
+  </g>
+
+  <!-- ==================== Card 1: page[0] Head Page (cx=202) ==================== -->
+  <g id="card-head">
+    <rect x="82" y="115" width="240" height="64"  fill="#dbeafe"/>
+    <rect x="82" y="179" width="240" height="320" fill="#f6f8fa"/>
+    <rect x="82" y="499" width="240" height="128" fill="#ffffff"/>
+
+    <line x1="82" y1="179" x2="322" y2="179" class="border-solid"/>
+    <line x1="82" y1="307" x2="322" y2="307" class="divider-inner"/>
+    <line x1="82" y1="371" x2="322" y2="371" class="divider-inner"/>
+    <line x1="82" y1="435" x2="322" y2="435" class="divider-inner"/>
+    <line x1="82" y1="499" x2="322" y2="499" class="border-solid"/>
+    <line x1="82" y1="531" x2="322" y2="531" class="border-solid"/>
+    <line x1="82" y1="563" x2="322" y2="563" class="border-solid"/>
+    <rect x="82" y="115" width="240" height="512" class="border-solid"/>
+
+    <text x="202" y="143" class="code-mid-bold">flags (PG_head)</text>
+    <text x="202" y="163" class="sub-note">__SetPageHead(page)</text>
+
+    <text x="244" y="238" class="code-type">struct list_head</text>
+    <text x="250" y="238" class="code-name">lru</text>
+    <text x="202" y="258" class="sub-note">整個複合頁掛進 LRU</text>
+
+    <text x="224" y="343" class="code-type">address_space *</text>
+    <text x="230" y="343" class="code-name">mapping</text>
+
+    <text x="205" y="407" class="code-type">pgoff_t</text>
+    <text x="211" y="407" class="code-name">index</text>
+
+    <text x="219" y="471" class="code-type">unsigned long</text>
+    <text x="225" y="471" class="code-name">private</text>
+
+    <text x="197" y="519" class="code-type">atomic_t</text>
+    <text x="203" y="519" class="code-name">_mapcount</text>
+
+    <text x="197" y="551" class="code-type">atomic_t</text>
+    <text x="203" y="551" class="code-name">_refcount</text>
+
+    <text x="209" y="599" class="code-type">unsigned long</text>
+    <text x="215" y="599" class="code-name">memcg_data</text>
+
+    <text x="202" y="652" class="col-label">page[0]：Head Page</text>
+    <text x="202" y="670" class="col-sub">頭頁已塞滿，共享元資料改放 page[1]</text>
+  </g>
+
+  <!-- ==================== Card 2: page[1] 1st Tail Page (cx=456) ==================== -->
+  <g id="card-tail1">
+    <rect x="336" y="115" width="240" height="64"  fill="#ffffff"/>
+    <rect x="336" y="179" width="240" height="64"  fill="#fef2f2"/>
+    <rect x="336" y="243" width="240" height="128" fill="#fffbeb"/>
+    <rect x="336" y="371" width="240" height="128" fill="#e0e2e5"/>
+    <rect x="336" y="499" width="240" height="128" fill="#e0e2e5"/>
+
+    <line x1="336" y1="179" x2="576" y2="179" class="border-solid"/>
+    <line x1="336" y1="243" x2="576" y2="243" class="border-solid"/>
+    <line x1="336" y1="275" x2="576" y2="275" class="divider-inner"/>
+    <line x1="336" y1="307" x2="576" y2="307" class="divider-inner"/>
+    <line x1="336" y1="339" x2="576" y2="339" class="divider-inner"/>
+    <line x1="336" y1="371" x2="576" y2="371" class="border-solid"/>
+    <line x1="336" y1="499" x2="576" y2="499" class="border-solid"/>
+    <rect x="336" y="115" width="240" height="512" class="border-solid"/>
+
+    <text x="480" y="143" class="code-type">unsigned long</text>
+    <text x="486" y="143" class="code-name">flags</text>
+    <text x="456" y="163" class="sub-note">（PF_SECOND 旗標存此處）</text>
+
+    <text x="456" y="206" class="code-mid-bold">compound_head = head + 1</text>
+    <text x="456" y="226" class="warn-note">bit 0 = 1（PageTail() = true）</text>
+
+    <text x="456" y="263" class="code-mid-bold">compound_dtor, compound_order</text>
+    <text x="456" y="295" class="code-mid-bold">compound_mapcount = -1</text>
+    <text x="456" y="327" class="code-mid-bold">compound_pincount = 0</text>
+    <text x="456" y="359" class="code-mid-bold">compound_nr = 1U &lt;&lt; order</text>
+
+    <text x="456" y="438" class="sub-note">（未使用）</text>
+    <text x="456" y="566" class="sub-note">（尾頁不獨立維護 refcount）</text>
+
+    <text x="456" y="652" class="col-label">page[1]：1st Tail Page</text>
+    <text x="456" y="670" class="col-sub">order &gt;= 1 必存在；prep_compound_head 寫此</text>
+  </g>
+
+  <!-- ==================== Card 3: page[2] 2nd Tail Page (cx=710) ==================== -->
+  <g id="card-tail2">
+    <rect x="590" y="115" width="240" height="64"  fill="#ffffff"/>
+    <rect x="590" y="179" width="240" height="64"  fill="#fef2f2"/>
+    <rect x="590" y="243" width="240" height="64"  fill="#e0e2e5"/>
+    <rect x="590" y="307" width="240" height="64"  fill="#f6f8fa"/>
+    <rect x="590" y="371" width="240" height="128" fill="#ecfdf5"/>
+    <rect x="590" y="499" width="240" height="128" fill="#e0e2e5"/>
+
+    <line x1="590" y1="179" x2="830" y2="179" class="border-solid"/>
+    <line x1="590" y1="243" x2="830" y2="243" class="border-solid"/>
+    <line x1="590" y1="307" x2="830" y2="307" class="divider-inner"/>
+    <line x1="590" y1="371" x2="830" y2="371" class="border-solid"/>
+    <line x1="590" y1="499" x2="830" y2="499" class="border-solid"/>
+    <rect x="590" y="115" width="240" height="512" class="border-solid"/>
+
+    <text x="734" y="151" class="code-type">unsigned long</text>
+    <text x="740" y="151" class="code-name">flags</text>
+
+    <text x="710" y="206" class="code-mid-bold">compound_head = head + 1</text>
+    <text x="710" y="226" class="warn-note">bit 0 = 1（PageTail() = true）</text>
+
+    <text x="701" y="279" class="code-type">unsigned long</text>
+    <text x="707" y="279" class="code-name">_compound_pad_2</text>
+
+    <text x="710" y="335" class="code-mid-bold">mapping = TAIL_MAPPING</text>
+    <text x="710" y="355" class="sub-note">（除錯毒值，prep_compound_tail）</text>
+
+    <text x="714" y="424" class="code-type">struct list_head</text>
+    <text x="720" y="424" class="code-name">deferred_list</text>
+    <text x="710" y="447" class="sub-note">THP 延遲拆分串列（global &amp; memcg）</text>
+    <text x="710" y="468" class="sub-note">page_deferred_list() 存取 &amp;page[2]</text>
+
+    <text x="710" y="566" class="sub-note">（未使用）</text>
+
+    <text x="710" y="652" class="col-label">page[2]：2nd Tail Page</text>
+    <text x="710" y="670" class="col-sub">Huge Page（order &gt;= 2）必存在</text>
+  </g>
+
+  <!-- ==================== Card 4: page[3 .. 2^order - 1] (cx=964) ==================== -->
+  <g id="card-tailN">
+    <rect x="844" y="115" width="240" height="64"  fill="#ffffff"/>
+    <rect x="844" y="179" width="240" height="64"  fill="#fef2f2"/>
+    <rect x="844" y="243" width="240" height="64"  fill="#e0e2e5"/>
+    <rect x="844" y="307" width="240" height="64"  fill="#f6f8fa"/>
+    <rect x="844" y="371" width="240" height="256" fill="#e0e2e5"/>
+
+    <line x1="844" y1="179" x2="1084" y2="179" class="border-solid"/>
+    <line x1="844" y1="243" x2="1084" y2="243" class="border-solid"/>
+    <line x1="844" y1="307" x2="1084" y2="307" class="divider-inner"/>
+    <line x1="844" y1="371" x2="1084" y2="371" class="border-solid"/>
+    <rect x="844" y="115" width="240" height="512" class="border-solid"/>
+
+    <text x="988" y="151" class="code-type">unsigned long</text>
+    <text x="994" y="151" class="code-name">flags</text>
+
+    <text x="964" y="206" class="code-mid-bold">compound_head = head + 1</text>
+    <text x="964" y="226" class="warn-note">bit 0 = 1（PageTail() = true）</text>
+
+    <text x="964" y="279" class="sub-note">（未使用）</text>
+
+    <text x="964" y="335" class="code-mid-bold">mapping = TAIL_MAPPING</text>
+    <text x="964" y="355" class="sub-note">（除錯毒值）</text>
+
+    <text x="964" y="504" class="sub-note">（其餘欄位皆未使用）</text>
+
+    <text x="964" y="652" class="col-label">page[3 .. 2^order - 1]</text>
+    <text x="964" y="670" class="col-sub">其餘尾頁僅存指向頭頁與毒值</text>
+  </g>
+
+  <!-- Initialization summary footer box -->
+  <rect x="82" y="690" width="1002" height="36" fill="#f6f8fa" stroke="#1f2328" stroke-width="1"/>
+  <text x="583" y="713" class="step-text">prep_compound_page(page, order)： ① __SetPageHead(page[0]) → ② for i=1..2^order-1: prep_compound_tail() → ③ prep_compound_head() 寫入 page[1]</text>
+
+  <!-- Caption -->
+  <text x="583" y="748" class="caption">所有尾頁皆靠 compound_head（bit 0 = 1）反指頭頁；page[1] 與 page[2] 則被借作複合頁與 THP 的延伸倉庫</text>
+</svg>

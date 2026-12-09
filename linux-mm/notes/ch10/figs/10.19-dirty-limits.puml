@@ -1,0 +1,34 @@
+@startuml
+!include common.iuml
+title 10.19 從 sysctl 到全域門檻、再到每個 bdi_writeback 的門檻
+start
+partition "domain_dirty_limits(dtc)：全域" {
+  :avail = global_dirtyable_memory()（10.14）;
+  if (vm.dirty_bytes ?) then (有設)
+    :thresh = DIV_ROUND_UP(dirty_bytes, PAGE_SIZE);
+  else (用 ratio)
+    :thresh = (vm_dirty_ratio × PAGE_SIZE / 100) × avail / PAGE_SIZE\n(先換成 per-PAGE_SIZE 提高精度);
+  endif
+  if (vm.dirty_background_bytes ?) then (有設)
+    :bg_thresh = DIV_ROUND_UP(bg_bytes, PAGE_SIZE);
+  else (用 ratio)
+    :bg_thresh = bg_ratio × avail;
+  endif
+  if (bg_thresh >= thresh ?) then (設定錯誤)
+    :bg_thresh = thresh / 2;
+  endif
+  if (rt_task(current) ?) then (即時行程)
+    :兩者各加 1/4 + global dirty_limit/32;
+  endif
+}
+partition "wb_dirty_limits(dtc)：每個 wb" {
+  :wb_thresh = __wb_calc_thresh(dtc)\n→ thresh × (100 − bdi_min_ratio)% × wb_completions / completions\n  + thresh × wb_min_ratio%，上限 thresh × wb_max_ratio%;
+  :wb_bg_thresh = wb_thresh × bg_thresh / thresh;
+  if (wb_thresh < 2 × wb_stat_error() ?) then (門檻很低)
+    :wb_dirty = wb_stat_sum(RECLAIMABLE) + wb_stat_sum(WRITEBACK)\n(逐 CPU 精確加總);
+  else
+    :wb_dirty = wb_stat(RECLAIMABLE) + wb_stat(WRITEBACK)\n(批次近似值);
+  endif
+}
+stop
+@enduml

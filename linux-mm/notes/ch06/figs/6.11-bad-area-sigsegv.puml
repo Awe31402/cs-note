@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 6.11 使用者空間非法位址處理：__bad_area_nosemaphore()（Listings 6-49~6-51）
+
+rectangle "所有使用者非法存取入口：\nbad_area() / __bad_area() / bad_area_nosemaphore()\n→ __bad_area_nosemaphore(regs, error_code, address, pkey, si_code)" as entry #FFEBE9
+
+rectangle "1. 邊界安全檢查：!(error_code & X86_PF_USER)？\n（Intel CET Shadow Stack 等核心隱式存取錯誤）\n→ 直接 page_fault_oops()！" as cet #FFEBE9
+
+rectangle "2. local_irq_enable()\n重新開啟本地硬體中斷（後續允許再次缺頁）" as irq #EEF6FF
+
+rectangle "3. 過濾偽缺頁（命中直接 return 重試）：\n• is_prefetch()：CPU 預取指令觸發\n• is_errata100()：舊款 AMD K8 處理器勘誤" as filter #F6F8FA
+
+rectangle "4. sanitize_error_code(address, &error_code)\n若 address >= TASK_SIZE_MAX → 強制設 X86_PF_PROT！\n（隱藏核心頁表映射狀態，防止使用者透過 error_code 側信道探測 KASLR/核心布局）" as san #FFF8C5
+
+rectangle "5. fixup_vdso_exception()\n若為 vDSO 共享頁系統呼叫例外並已修復 → 直接 return" as vdso #EEF6FF
+
+rectangle "6. 記錄日誌與發送 SIGSEGV：\n• show_unhandled_signals → show_signal_msg()\n  輸出「comm[pid]: segfault at addr ip ... sp ... error ...」與指令碼\n• set_signal_archinfo()：將 address / error_code 存入 task->thread\n• si_code == SEGV_PKUERR → force_sig_pkuerr()\n  否則 → force_sig_fault(SIGSEGV, si_code, address)" as sig #DAFBE1
+
+rectangle "7. local_irq_disable()\n返回前恢復中斷關閉狀態以符合外層缺頁框架約定" as endirq #F6F8FA
+
+entry -down-> cet
+cet -down-> irq : 是 X86_PF_USER
+irq -down-> filter
+filter -down-> san : 非預取/勘誤
+san -down-> vdso
+vdso -down-> sig : 非 vDSO 例外
+sig -down-> endirq
+@enduml

@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 6.1 x86-64 硬體缺頁中斷處理與事後處置全景（整合原書 Figure 6-1 & 6-2）
+
+rectangle "CPU MMU 觸發 #PF → exc_page_fault() → handle_page_fault(regs, error_code, address)" as entry #DDF4FF
+
+package "核心位址分支：fault_in_kernel_space(address) == true\n(address >= TASK_SIZE_MAX 且非 vsyscall)" as K #FFEBE9 {
+    rectangle "do_kern_addr_fault()" as dk #FFFFFF
+    rectangle "spurious_kernel_fault()?\n(RO→RW 或 NX→X 權限放大\n導致之陳舊 TLB 假缺頁)" as sp #FFF8C5
+    rectangle "走訪 init_mm 頁表確認合法 → 直接返回忽略" as ign #DAFBE1
+    rectangle "bad_area_nosemaphore()\n→ kernelmode_fixup_or_oops()\n1. fixup_exception() (uaccess 修復)\n2. is_prefetch() (AMD erratum #91)\n3. page_fault_oops()\n   (VMAP_STACK 堆疊溢位 / EFI / KFENCE / __die)" as oops #FFFFFF
+}
+
+package "使用者位址分支：do_user_addr_fault()" as U #EEF6FF {
+    rectangle "前置嚴格防呆：\n• 核心態執行使用者碼 → page_fault_oops()\n• X86_PF_RSVD 保留位 → pgtable_bad()\n• faulthandler_disabled() || !mm → bad_area_nosemaphore()\n• 設 FAULT_FLAG_{USER,WRITE,INSTRUCTION}、開 IRQ、vsyscall 模擬" as pre #FFFFFF
+    rectangle "取 mmap_read_lock(mm)\n(trylock 失敗且核心態非 extable → bad_area 防死鎖)\n→ find_vma(mm, address)" as vma #FFFFFF
+    rectangle "若 address < vma->vm_start：\n僅 VM_GROWSDOWN 可呼叫 expand_stack()\n再驗 access_error(error_code, vma)" as acc #FFF8C5
+    rectangle "呼叫架構無關核心：fault = handle_mm_fault(vma, address, flags, regs)" as hmm #DAFBE1
+    rectangle "事後處置（Figure 6-2）：\n• fault_signal_pending() → 核心態 fixup/oops，使用者態返回\n• VM_FAULT_COMPLETED → 鎖已釋，直接完成\n• VM_FAULT_RETRY → 鎖已釋，設 FAULT_FLAG_TRIED 跳回 retry:\n• 否則 mmap_read_unlock(mm)：\n  - 無 VM_FAULT_ERROR → 成功返回重跑指令\n  - VM_FAULT_OOM → pagefault_out_of_memory() (OOM Killer)\n  - VM_FAULT_SIGBUS / HWPOISON → do_sigbus()\n  - VM_FAULT_SIGSEGV → bad_area_nosemaphore()" as post #FFFFFF
+}
+
+entry -down-> dk : 核心位址
+entry -down-> pre : 使用者位址
+
+dk -down-> sp
+sp -down-> ign : 是（Spurious）
+sp -down-> oops : 否
+
+pre -down-> vma
+vma -down-> acc
+acc -down-> hmm
+hmm -down-> post
+post -right-> vma : VM_FAULT_RETRY\n(+FAULT_FLAG_TRIED)
+@enduml

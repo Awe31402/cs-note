@@ -1,0 +1,26 @@
+@startuml
+!include common.iuml
+title 10.5 write() 的典型標髒路徑（對應原書 Figure 10-3）
+start
+:write() → ksys_write() → vfs_write()\n→ new_sync_write() → call_write_iter();
+:f_op->write_iter = generic_file_write_iter()\n(持 inode->i_rwsem 寫鎖);
+partition "__generic_file_write_iter()" {
+  :current->backing_dev_info = inode_to_bdi(inode)\nfile_remove_privs()（清 suid/capabilities）\nfile_update_time()（mtime/ctime）;
+  partition "generic_perform_write()：逐頁迴圈" {
+    repeat
+      :fault_in_iov_iter_readable()\n先把使用者來源頁讀進來（避免死鎖）;
+      :<b>① a_ops->write_begin</b> = block_write_begin()\n· grab_cache_page_write_begin()\n  FGP_LOCK|WRITE|CREAT|STABLE\n· ~__block_write_begin_int()：建 buffer_head、\n  補讀部分寫入的區塊;
+      :<b>② copy_page_from_iter_atomic()</b>\n使用者緩衝區 → Page Cache 頁;
+      :<b>③ a_ops->write_end</b> = generic_write_end()\n→ block_write_end() → ~__block_commit_write()\n→ mark_buffer_dirty()\n   ├ ~__set_page_dirty() → ~__folio_mark_dirty()（10.2）\n   └ ~__mark_inode_dirty()（10.3）;
+      if (status == 0（短拷貝被拒）?) then (是)
+        :縮小 bytes，goto again;
+      endif
+      :pos += status; written += status;
+      :<b>balance_dirty_pages_ratelimited()</b>（10.14）;
+    repeat while (iov_iter_count(i) > 0 ?)
+  }
+  :current->backing_dev_info = NULL;
+}
+:generic_write_sync()\n若 O_SYNC/O_DSYNC → vfs_fsync_range()（10.6/10.9）;
+stop
+@enduml

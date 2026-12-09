@@ -1,0 +1,68 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+
+title __alloc_pages() Fast Path 完整呼叫時序圖（mm/page_alloc.c）
+
+actor "呼叫端\n(alloc_pages / folio_alloc)" as caller
+participant "__alloc_pages()" as ap
+participant "get_page_from_freelist()" as gpff
+participant "rmqueue()" as rmq
+participant "rmqueue_pcplist()\n[PCP Lock]" as pcp
+participant "rmqueue_buddy()\n[zone->lock]" as buddy
+participant "prep_new_page()" as prep
+
+caller -> ap : __alloc_pages(gfp, order, preferred_nid, nodemask)
+ap -> ap : 1. 檢查 order < MAX_ORDER\n2. current_gfp_context() 套用執行緒 memalloc 限制\n3. prepare_alloc_pages() 建立 struct alloc_context\n4. alloc_flags_nofragment() 預設禁止跨區碎片化
+
+ap -> gpff : get_page_from_freelist(alloc_gfp, order, alloc_flags, &ac)
+
+loop 走訪 ac->zonelist（從 preferred_zoneref 起）
+  gpff -> gpff : 檢查 cpuset / node_dirty_ok()\n若跨 remote node 且帶 ALLOC_NOFRAGMENT → 清旗標 goto retry
+  gpff -> gpff : zone_watermark_fast() / __zone_watermark_ok()\n（考量 lowmem_reserve、ALLOC_HIGH/HARDER/OOM 減免）
+
+  gpff -> rmq : rmqueue(preferred_zone, zone, order, ...)
+
+  alt pcp_allowed_order(order) 為真（order 0 ~ 3）
+    rmq -> pcp : rmqueue_pcplist()（pcp->free_factor >>= 1）
+    opt PCP list 為空
+      pcp -> buddy : rmqueue_bulk()（一次持 zone->lock 批次從 __rmqueue() 補貨）
+      buddy --> pcp : 填入 batch>>order 頁至 pcp->lists
+    end
+    pcp --> rmq : 彈出首頁 struct page *
+  else 高階配置或 PCP 失敗
+    rmq -> buddy : rmqueue_buddy()（spin_lock_irqsave(&zone->lock)）
+    opt order > 0 && ALLOC_HARDER
+      buddy -> buddy : __rmqueue_smallest(..., MIGRATE_HIGHATOMIC)
+    end
+    buddy -> buddy : __rmqueue() → __rmqueue_smallest() + expand()
+    opt 同 migratetype 無頁可用
+      buddy -> buddy : __rmqueue_fallback() → find/steal_suitable_fallback()\n可能呼叫 boost_watermark() 設 ZONE_BOOSTED_WATERMARK
+      buddy -> buddy : goto retry 再跑一次 __rmqueue_smallest()
+    end
+    buddy --> rmq : check_new_pages() 通過後回傳 page
+  end
+
+  opt ZONE_BOOSTED_WATERMARK 被設起
+    rmq -> rmq : clear_bit() 並 wakeup_kswapd() 啟動背景回收
+  end
+  rmq --> gpff : struct page *
+
+  gpff -> prep : prep_new_page(page, order, gfp, alloc_flags)\npost_alloc_hook() + prep_compound_page()
+  opt order > 0 && ALLOC_HARDER
+    gpff -> gpff : reserve_highatomic_pageblock()（保留 1% 給高階原子配置）
+  end
+  gpff --> ap : 回傳就緒的 struct page *
+end
+
+alt Fast Path 全部 Zone 皆失敗
+  ap -> ap : 重設 alloc_gfp / spread_dirty_pages=false / 還原 nodemask\n轉入 __alloc_pages_slowpath()（第 11 章 Direct Reclaim）
+end
+
+ap --> caller : struct page *
+@enduml

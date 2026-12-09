@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 11.5
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 8.1 GUP 完整雙軌架構：無鎖快速路徑（Fast GUP）與持鎖慢速路徑（對應原書 Figure 8-1）
+
+package "軌跡 A：無鎖快速路徑（不拿 mmap_lock，僅支撐部分 FOLL_*）" #DAFBE1 {
+  rectangle "入口 API：\nget_user_pages_fast[_only]() (+FOLL_GET)\npin_user_pages_fast[_only]() (+FOLL_PIN)\n→ internal_get_user_pages_fast()" as f_in #FFFFFF
+
+  rectangle "lockless_pages_from_mm()（Listing 8-53）\n1. FOLL_PIN → 讀 mm->write_protect_seq（若為奇數代表正 fork 寫保護，立刻撤退！）\n2. local_irq_save(flags) 關閉本地中斷（阻擋頁表釋放與 THP 拆分 IPI！）\n3. 四層無鎖查表：gup_pgd → gup_p4d → gup_pud → gup_pmd → gup_pte_range()\n   • ptep_get_lockless() 排除 protnone / !access_permitted / pte_special\n   • try_grab_folio()（內以 folio_ref_try_add_rcu 樂觀加計數並驗未拆 THP）\n   • 雙重驗證：pmd_val / pte_val 未遭修改 且 !gup_must_unshare()，否則 gup_put_folio 撤退\n4. local_irq_restore() → 複驗 read_seqcount_retry(&mm->write_protect_seq, seq)" as f_walk #FFF8C5
+}
+
+package "軌跡 B：持鎖慢速路徑（可補頁、可重試、可遷移、可回傳 vmas）" #EEF6FF {
+  rectangle "入口 API：\n• 需外部持鎖：get/pin_user_pages()、get/pin_user_pages_remote()\n• 自動上解鎖：get/pin_user_pages_unlocked()、__gup_longterm_unlocked()\n• 預熱幫手：__mm_populate() → populate_vma_page_range()" as s_in #FFFFFF
+
+  rectangle "__gup_longterm_locked()（Listing 8-21）\n若帶 FOLL_LONGTERM：\nmemalloc_pin_save()（設 PF_MEMALLOC_PIN）\n迴圈：__get_user_pages_locked() → check_and_migrate_movable_pages()\n（若有頁在 ZONE_MOVABLE → 全 unpin + migrate_pages() 後重跑迴圈）" as s_lt #DDF4FF
+
+  rectangle "__get_user_pages_locked()（Listings 8-30, 8-31）\n• 設 MMF_HAS_PINNED（若 FOLL_PIN）；若 pages 非空且無 PIN 則補 FOLL_GET\n• 若傳入 locked 指標（允許釋放 mmap_lock 做 VM_FAULT_RETRY）：\n  於外層迴圈偵測 !*locked → 檢 fatal_signal → 重拿 mmap_read_lock_killable()\n  → 帶 FOLL_TRIED 單頁重試；返回前若曾放鎖須主動釋鎖並設 *locked=0" as s_lock #DDF4FF
+
+  rectangle "__get_user_pages() 主迴圈（Listings 8-32 ~ 8-47）\n1. find_extend_vma() + check_vma_flags()（拒 VM_IO/PFNMAP；驗 R/W/FORCE/ANON）\n2. follow_page_mask() → follow_{p4d,pud,pmd}_mask() → follow_page_pte()：\n   • 鎖 PTL → vm_normal_page() → can_follow_write_pte()（FOLL_FORCE 邊界）\n   • 若 !pte_write && gup_must_unshare(FOLL_PIN && !WRITE && Anon && !Exclusive)\n     → 回傳 ERR_PTR(-EMLINK)！\n   • 否則 try_grab_page()（+1 或 +1024/pincount）+ FOLL_TOUCH 標 accessed/dirty\n3. 若未映射 (!page) 或需拆獨占 (-EMLINK)：\n   → faultin_page() → handle_mm_fault(FAULT_FLAG_WRITE / REMOTE / UNSHARE / RETRY)\n   → 成功則跳回 retry: 再走一次 follow_page_mask()！" as s_core #FFEBE9
+}
+
+f_in -down-> f_walk
+f_walk -down-> s_in : 未滿 nr_pages 且無 FOLL_FAST_ONLY\n（補跑剩餘頁：__gup_longterm_unlocked）
+s_in -down-> s_lt
+s_lt -down-> s_lock
+s_lock -down-> s_core
+@enduml

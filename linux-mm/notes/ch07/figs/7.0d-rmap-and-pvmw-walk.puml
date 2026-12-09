@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 11.5
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam packageStyle rectangle
+
+title 7.0d 反向映射走訪（rmap_walk）與正向頁表查驗（page_vma_mapped_walk）協作流程
+
+rectangle "rmap_walk(folio, rwc) / rmap_walk_locked(folio, rwc)\n（Listings 7-31 ~ 7-33，呼叫者透過 rmap_walk_control 注入 rmap_one / done / invalid_vma / try_lock）" as entry #DDF4FF
+
+rectangle "匿名分支：rmap_walk_anon()（Listing 7-34）\n1. folio_anon_vma()：遮罩 PAGE_MAPPING_FLAGS == ANON 還原指針\n2. 未持鎖 → rmap_walk_anon_lock()（自訂 anon_lock 或 trylock/lock root->rwsem）\n3. pgoff_start = folio_pgoff(folio)\n4. anon_vma_interval_tree_foreach(avc, &anon_vma->rb_root, start, end)\n   → 逐一取出候選 vma = avc->vma" as wan #FFF8C5
+
+rectangle "檔案分支：rmap_walk_file()（Listing 7-38）\n1. folio_mapping()：排除 slab、處理 swapcache、檢 FLAGS==0\n2. VM_BUG_ON_FOLIO(!folio_test_locked(folio))（頁鎖防 truncate 釋放 mapping！）\n3. 未持鎖 → i_mmap_trylock_read / i_mmap_lock_read(mapping)\n4. vma_interval_tree_foreach(vma, &mapping->i_mmap, start, end)\n   → 逐一取出候選 vma" as wfile #DAFBE1
+
+rectangle "針對每個候選 VMA 執行回呼迴圈：\n• addr = vma_address(&folio->page, vma)（依 vm_start + (pgoff - vm_pgoff)<<12）\n• 若 rwc->invalid_vma(vma, arg) → continue 略過\n• 呼叫 rwc->rmap_one(folio, vma, addr, arg)（回 false 則提前中止）\n• 若 rwc->done(folio) 回 true → 任務完工提前結束！" as loop #EEF6FF
+
+rectangle "在 rmap_one() 內部驗證「正向頁表」：page_vma_mapped_walk(&pvmw)（Listing 7-46）\n（因為 fork 後子 VMA 可能早已 CoW 換頁，rmap 給的只是候選者！）\n1. 以 DEFINE_FOLIO_VMA_WALK 初始化 pfn / nr_pages / pgoff / vma / address / flags\n2. 四層查表：pgd_offset → p4d_offset → pud_offset → pmd_offset\n   （任何一層 !present 則 step_forward() 直接跨過整段範圍！）\n3. map_pte()：若無 PVMW_SYNC 且 !pte_present 提早回 false；否則取並上鎖 pvmw->ptl！\n4. check_pte()：確認 pte_present 且 (pte_pfn(*pte) - pvmw->pfn) < pvmw->nr_pages\n5. 命中 → 保持持有 PTL 回傳 true！呼叫者可安全改 PTE（unmap / mkclean / referenced）\n6. 無更多項目 → 自動解鎖 PTL 回 false（提前跳出須手動呼叫 page_vma_mapped_walk_done()）" as pvmw #FFEBE9
+
+entry -down-> wan : folio_test_anon()
+entry -down-> wfile : 檔案頁 (!anon && !ksm)
+wan -down-> loop
+wfile -down-> loop
+loop -down-> pvmw : 常見呼叫者：\nfolio_referenced / try_to_unmap /\nfolio_mkclean / try_to_migrate
+@enduml
