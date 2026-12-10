@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="680" viewBox="0 0 1220 680">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .sub-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #334155; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .mono-l { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .yes { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #047857; text-anchor: middle; }
+      .no { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #9a3412; text-anchor: start; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect width="1220" height="680" fill="#ffffff"/>
+  <text x="610" y="32" class="title">Linux 5.0 記憶體統計觀測體系全景與 shmem 頁面跨界統計矩陣（卷1 p.605–625）</text>
+
+  <!-- LEFT PANEL: Kernel stats -> /proc & logs -->
+  <text x="28" y="64" class="sec">① 核心統計計數層 → 使用者態 /proc 介面與核心日誌映射</text>
+  <rect x="28" y="76" width="590" height="580" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+
+  <!-- Layer 1: Core Data Structures -->
+  <text x="46" y="102" class="lbl-l" style="fill:#1e40af;">核心計數陣列與結構體（mm/vmstat.c、mmzone.h、mm_types.h）</text>
+
+  <rect x="46" y="114" width="266" height="72" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="179" y="135" class="mono">vm_zone_stat[] &amp; zone-&gt;vm_stat[]</text>
+  <text x="179" y="154" class="sub">NR_FREE_PAGES / NR_MLOCK / NR_PAGETABLE</text>
+  <text x="179" y="172" class="sub">NR_KERNEL_STACK_KB / NR_FREE_CMA_PAGES</text>
+
+  <rect x="332" y="114" width="268" height="72" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.3"/>
+  <text x="466" y="135" class="mono">vm_node_stat[] &amp; pgdat-&gt;vm_stat[]</text>
+  <text x="466" y="154" class="sub">NR_ACTIVE/INACTIVE_{ANON,FILE}</text>
+  <text x="466" y="172" class="sub">NR_ANON_MAPPED / NR_FILE_MAPPED / NR_SHMEM</text>
+
+  <rect x="46" y="200" width="266" height="62" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <text x="179" y="221" class="mono">vm_numa_stat[] (6 項 NUMA)</text>
+  <text x="179" y="240" class="sub">NUMA_HIT / MISS / FOREIGN / LOCAL / OTHER</text>
+  <text x="179" y="255" class="sub">NUMA_INTERLEAVE_HIT</text>
+
+  <rect x="332" y="200" width="268" height="62" rx="5" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="466" y="221" class="mono">mm_struct-&gt;rss_stat (4 項進程計數)</text>
+  <text x="466" y="240" class="sub">MM_FILEPAGES / MM_ANONPAGES</text>
+  <text x="466" y="255" class="sub">MM_SWAPENTS / MM_SHMEMPAGES</text>
+
+  <!-- Layer 2: Kernel APIs -->
+  <line x1="179" y1="262" x2="179" y2="294" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <line x1="466" y1="262" x2="466" y2="294" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arr-p)"/>
+
+  <rect x="46" y="296" width="554" height="58" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="323" y="317" class="lbl">核心讀取／更新 API（同步更新局部 zone/node 與全域陣列）</text>
+  <text x="323" y="337" class="mono">global_{zone,node}_page_state() | {zone,node}_page_state_add() | get_mm_counter()</text>
+
+  <!-- Arrows down to /proc & logs -->
+  <text x="323" y="374" class="lbl" style="fill:#0f766e;">使用者態 /proc 觀測節點與 OOM 核心日誌</text>
+  <line x1="133" y1="354" x2="133" y2="390" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-b)"/>
+  <line x1="513" y1="354" x2="513" y2="390" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr-p)"/>
+
+  <!-- Layer 3: Observability interfaces -->
+
+  <rect x="46" y="392" width="174" height="92" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="133" y="412" class="mono">/proc/meminfo</text>
+  <text x="133" y="430" class="sub">fs/proc/meminfo.c</text>
+  <text x="133" y="448" class="sub">系統全域物理頁視圖</text>
+  <text x="133" y="466" class="sub">MemAvailable / Cached</text>
+
+  <rect x="236" y="392" width="174" height="92" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="1.3"/>
+  <text x="323" y="412" class="mono">/proc/zoneinfo</text>
+  <text x="323" y="430" class="sub">zoneinfo_show_print()</text>
+  <text x="323" y="448" class="sub">per-node + 三大水位</text>
+  <text x="323" y="466" class="sub">protection + PCP 快取</text>
+
+  <rect x="426" y="392" width="174" height="92" rx="5" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="513" y="412" class="mono">/proc/PID/status</text>
+  <text x="513" y="430" class="sub">單一進程記憶體明細</text>
+  <text x="513" y="448" class="sub">VmRSS = Anon+File+Shm</text>
+  <text x="513" y="466" class="sub">VmSwap (不含 shmem!)</text>
+
+  <rect x="46" y="500" width="266" height="72" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>
+  <text x="179" y="520" class="mono">/proc/buddyinfo &amp; /proc/pagetypeinfo</text>
+  <text x="179" y="539" class="sub">夥伴系統各 order(0..10) 與遷移類型空閒塊</text>
+  <text x="179" y="557" class="sub">頁塊最小單位 = 2^pageblock_order (通常 2MB)</text>
+
+  <rect x="332" y="500" width="268" height="72" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+  <text x="466" y="520" class="mono">OOM Killer 日誌 (show_free_areas)</text>
+  <text x="466" y="539" class="sub">Mem-Info + Node/Zone 水位 + (UME) 鏈表</text>
+  <text x="466" y="557" class="sub">dump_tasks() 挑選最大 RSS 進程／執行緒</text>
+
+  <!-- Key formula callout at bottom left -->
+  <rect x="46" y="582" width="554" height="64" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="60" y="601" class="lbl-l" style="fill:#0369a1;">核心推算公式（fs/proc/meminfo.c &amp; mm/page_alloc.c）</text>
+  <text x="60" y="620" class="mono-l">Cached = NR_FILE_PAGES - swap_cache - Buffers</text>
+  <text x="60" y="638" class="mono-l">MemAvailable ≈ MemFree + PageCache + Reclaimable - totalreserve_pages</text>
+
+  <!-- RIGHT PANEL: shmem cross-cutting accounting matrix -->
+  <text x="642" y="64" class="sec">② 為什麼四組 meminfo/swap 等式都不成立？元兇：shmem（tmpfs）</text>
+  <rect x="642" y="76" width="550" height="580" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1.3"/>
+
+  <rect x="660" y="94" width="514" height="64" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1.3"/>
+  <text x="917" y="116" class="lbl" style="fill:#9a3412;">shmem 的雙重身分（卷1 p.616–618, 625）</text>
+  <text x="917" y="135" class="sub">① 分配時設 PG_SwapBacked → page_is_file_cache() 為假 → 進【匿名 LRU 鏈表】</text>
+  <text x="917" y="151" class="sub">② page-&gt;mapping 指 inode-&gt;i_mapping → PageAnon() 為假 → 歸【文件計數】</text>
+
+  <!-- Matrix Table -->
+  <rect x="660" y="174" width="514" height="34" fill="#1e293b"/>
+  <text x="765" y="196" class="lbl" style="fill:#ffffff;">統計項目（/proc/meminfo 等）</text>
+  <text x="920" y="196" class="lbl" style="fill:#ffffff;">普通匿名頁</text>
+  <text x="1020" y="196" class="lbl" style="fill:#ffffff;">普通文件頁</text>
+  <text x="1120" y="196" class="lbl" style="fill:#fde047;">shmem 頁</text>
+
+  <!-- Row 1 -->
+  <rect x="660" y="208" width="514" height="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="672" y="231" class="mono-l">Active(anon) + Inactive(anon)</text>
+  <text x="920" y="231" class="yes">✓ 計入</text>
+  <text x="1020" y="231" class="no">× 不計</text>
+  <text x="1120" y="231" class="yes">✓ 計入</text>
+
+  <!-- Row 2 -->
+  <rect x="660" y="244" width="514" height="36" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="672" y="267" class="mono-l">AnonPages (NR_ANON_MAPPED)</text>
+  <text x="920" y="267" class="yes">✓ 計入</text>
+  <text x="1020" y="267" class="no">× 不計</text>
+  <text x="1120" y="267" class="no">× 不計</text>
+
+  <!-- Row 3 -->
+  <rect x="660" y="280" width="514" height="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="672" y="303" class="mono-l">Active(file) + Inactive(file)</text>
+  <text x="920" y="303" class="no">× 不計</text>
+  <text x="1020" y="303" class="yes">✓ 計入</text>
+  <text x="1120" y="303" class="no">× 不計</text>
+
+  <!-- Row 4 -->
+  <rect x="660" y="316" width="514" height="36" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="672" y="339" class="mono-l">Mapped (NR_FILE_MAPPED)</text>
+  <text x="920" y="339" class="no">× 不計</text>
+  <text x="1020" y="339" class="yes">✓ 若映射</text>
+  <text x="1120" y="339" class="yes">✓ 若映射</text>
+
+  <!-- Row 5 -->
+  <rect x="660" y="352" width="514" height="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="672" y="375" class="mono-l">Cached (含 NR_FILE_PAGES)</text>
+  <text x="920" y="375" class="no">× 不計</text>
+  <text x="1020" y="375" class="yes">✓ 計入</text>
+  <text x="1120" y="375" class="yes">✓ 計入</text>
+
+  <!-- Row 6 -->
+  <rect x="660" y="388" width="514" height="36" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="672" y="411" class="mono-l">S_swap (SwapTotal - SwapFree)</text>
+  <text x="920" y="411" class="yes">✓ 換出計</text>
+  <text x="1020" y="411" class="no">× 不計</text>
+  <text x="1120" y="411" class="yes">✓ 換出計</text>
+
+  <!-- Row 7 -->
+  <rect x="660" y="424" width="514" height="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="672" y="447" class="mono-l">P_swap (Σ /proc/PID/status VmSwap)</text>
+  <text x="920" y="447" class="yes">✓ 換出計</text>
+  <text x="1020" y="447" class="no">× 不計</text>
+  <text x="1120" y="447" class="no">× 不計</text>
+
+  <!-- Vertical dividers in table -->
+  <line x1="870" y1="174" x2="870" y2="460" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="970" y1="174" x2="970" y2="460" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="1070" y1="174" x2="1070" y2="460" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Four Interview Conclusions -->
+  <rect x="660" y="476" width="514" height="166" rx="6" fill="#ffffff" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="674" y="498" class="lbl-l" style="fill:#9a3412;">一表秒殺章首高頻面試題 #5、#6、#7、#9：</text>
+  <text x="674" y="522" class="sub-l">• 題 #5：Active(anon)+Inactive(anon) ≠ AnonPages → 前者含 shmem，後者只算匿名 RMAP</text>
+  <text x="674" y="546" class="sub-l">• 題 #6：Active(file)+Inactive(file) ≠ Mapped → Mapped 含被映射的 shmem 且不含未映射頁</text>
+  <text x="674" y="570" class="sub-l">• 題 #7：Active(file)+Inactive(file) ≠ Cached → shmem 進 NR_FILE_PAGES 卻不在 file LRU</text>
+  <text x="674" y="594" class="sub-l">• 題 #9：S_swap ≠ P_swap → try_to_unmap_one() 靠 PageAnon() 計 VmSwap，漏換出 shmem</text>
+  <text x="674" y="622" class="warn">核心口訣：shmem 掛匿名 LRU、算文件頁計數、換出佔系統 Swap 卻不進進程 VmSwap！</text>
+</svg>

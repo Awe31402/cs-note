@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.8 eBPF 核心程式碼注入架構與 BCC Python 封裝流程
+
+package "使用者空間（User Space：BCC Python / bpfcc-tools）" as User #EFF6FF {
+  rectangle PyApp #DBEAFE [
+    開發者腳本或現成工具
+    • /usr/sbin/*-bpfcc（如 cpudist-bpfcc）
+    • 自寫腳本（hello_fields.py / task_switch.py + .c）
+  ]
+  rectangle BCC #BFDBFE [
+    BCC Python 函式庫（from bcc import BPF）
+    自動呼叫 LLVM 將 C 程式碼編譯為 BPF 目標碼、
+    解析 ELF、呼叫 bpf() 系統呼叫並建立 Map
+  ]
+  rectangle Output #93C5FD [
+    讀取與彙總輸出
+    • b.trace_fields() 讀取列印欄位
+    • b["stats"].items() 遍歷雜湊 Map
+  ]
+}
+
+package "核心空間（Kernel Space：Linux 3.15+ eBPF 引擎）" as Kernel #F0FDF4 {
+  rectangle JIT #DCFCE7 [
+    1. eBPF 虛擬機 + JIT 編譯器
+    將注入的 BPF 目標碼即時編譯為本地機器指令
+  ]
+  rectangle Hook #BBF7D0 [
+    2. 核心探測鉤子（Hooks）
+    attach_kprobe() 掛載至目標函式
+    例：sys_clone()、finish_task_switch()
+  ]
+  rectangle Map #A7F3D0 [
+    3. 核心態 ↔ 使用者態通訊
+    • BPF Map（如 BPF_HASH 雜湊表 stats）
+    • bpf_trace_printk() 追蹤輸出
+  ]
+}
+
+note bottom of Kernel
+  與 SystemTap 關鍵差異：
+  • SystemTap：翻譯成 C → 編譯並 insmod 核心模組（.ko）
+  • eBPF/BCC：LLVM 編譯為 BPF 位元碼 → bpf() 注入核心 VM 並 JIT 執行（無需載入 .ko）
+end note
+
+PyApp -down-> BCC : 傳入 C 程式碼 (text / src_file)
+BCC -down-> JIT : bpf() 系統呼叫注入 BPF 目標碼
+JIT -right-> Hook : 掛載本地機器碼回呼
+Hook -right-> Map : 觸發時更新計數／輸出訊息
+Map -up-> Output : 使用者態讀取 Map 或追蹤欄位
+
+@enduml

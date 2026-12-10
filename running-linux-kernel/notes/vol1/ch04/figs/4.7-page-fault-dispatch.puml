@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontColor #0F172A
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+}
+
+title Linux 5.0 ARM64 缺頁異常完整分派鏈（對應原書圖 4.34、4.35、4.37、4.38）
+
+start
+:ARM64 異常向量表 vectors → el1_sync / el0_sync\n讀 ESR_EL1 解析 EC → el1_da / el0_da 讀 FAR_EL1;
+:do_mem_abort(addr, esr, regs)\nesr_to_fault_info(esr) 依 DFSC[5:0] 查 fault_info[];
+:do_page_fault(addr, esr, regs)\n1. faulthandler_disabled() / !mm → <U+005F><U+005F>do_kernel_fault()\n2. 依 WnR / CM / IABT_LOW 設 FAULT_FLAG_WRITE 與 vm_flags\n3. 取得讀鎖 down_read_trylock(&mm->mmap_sem);
+:<U+005F><U+005F>do_page_fault()：find_vma() 查 VMA（必要時擴展堆疊）並驗權限\n→ handle_mm_fault() → <U+005F><U+005F>handle_mm_fault() 逐級建 PGD→P4D→PUD→PMD;
+:handle_pte_fault(vmf)\n先以 pmd_devmap_trans_unstable() 確認安全，再讀 orig_pte;
+
+if (1) pte_none(orig_pte)？（PTE 為空或被清零）) then (是)
+  if (vma_is_anonymous(vma)？（vm_ops == NULL）) then (是：匿名頁)
+    #DBEAFE:do_anonymous_page(vmf)\n• 只讀 → 映射系統零頁 empty_zero_page (PTE_SPECIAL)\n• 可寫 → alloc_zeroed_user_highpage_movable() + RMAP + LRU;
+  else (否：檔案映射)
+    #FEF3C7:do_fault(vmf)\n• 讀 → do_read_fault()（do_fault_around 預映 64KB + <U+005F><U+005F>do_fault）\n• 私有寫 → do_cow_fault()（分配 cow_page 複製並掛匿名 RMAP）\n• 共享寫 → do_shared_fault()（<U+005F><U+005F>do_fault + page_mkwrite + 標髒）;
+  endif
+  :回傳 vm_fault_t（統計 maj_flt / min_flt）並釋放 mmap_sem;
+  stop
+else (否：PTE 非空)
+endif
+
+if (2) !pte_present(orig_pte)？（頁不在實體記憶體）) then (是)
+  #FCE7F3:do_swap_page(vmf)\n從交換分區讀回頁面（觸發主缺頁 Major Fault）;
+  :回傳 vm_fault_t 並釋放 mmap_sem;
+  stop
+else (否：頁在實體記憶體)
+endif
+
+if (3) pte_protnone(orig_pte)？（NUMA 遷移標記）) then (是)
+  #E0E7FF:do_numa_page(vmf)\n處理 NUMA 跨節點遷移與統計;
+  :回傳 vm_fault_t 並釋放 mmap_sem;
+  stop
+else (否)
+endif
+
+if (4) FAULT_FLAG_WRITE 且 !pte_write(orig_pte)？（寫保護）) then (是)
+  #DCFCE7:do_wp_page(vmf)（寫時複製 COW）\n• 單身匿名頁 / 可寫共享頁 → wp_page_reuse() 原地清 PTE_RDONLY 複用\n• 非單身匿名頁 / 零頁 / KSM / 私有檔案頁 → wp_page_copy()\n  （嚴格順序：ptep_clear_flush_notify → set_pte_at_notify → page_remove_rmap）;
+  :回傳 vm_fault_t 並釋放 mmap_sem;
+  stop
+else (否：已可寫，僅補標誌)
+  #F1F5F9:pte_mkdirty() + pte_mkyoung() + ptep_set_access_flags()\n（ARM64 啟用硬體 DBM 時以 cmpxchg_relaxed + PTE_RDONLY 反轉防競爭）;
+  :回傳 vm_fault_t 並釋放 mmap_sem;
+  stop
+endif
+@enduml

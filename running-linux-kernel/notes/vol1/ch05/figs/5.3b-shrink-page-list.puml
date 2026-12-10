@@ -1,0 +1,73 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ArrowColor #1E40AF
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+
+title shrink_page_list()：逐頁決定回收、留下或送回活躍鏈表（卷1 p.497–502，對應原書圖 5.11）
+
+start
+while (page_list 還有頁面?) is (是)
+  :page = lru_to_page(page_list);
+  if (trylock_page() 失敗?) then (是)
+    #FEF3C7:keep：留在不活躍鏈表;
+    detach
+  endif
+  if (不可回收頁?) then (是)
+    #DCFCE7:activate_locked：送回活躍鏈表;
+    detach
+  endif
+  if (PageWriteback()：正在回寫?) then (是)
+    if (kswapd 且 PageReclaim 且 PGDAT_WRITEBACK?) then (是)
+      :nr_immediate++;
+      #DCFCE7:activate_locked（kswapd 不等 I/O）;
+      detach
+    else (直接回收者)
+      :wait_on_page_writeback() 睡等回寫完成;
+    endif
+  endif
+  :page_check_references()（見 5.3a）;
+  if (結果?) then (ACTIVATE)
+    #DCFCE7:activate_locked;
+    detach
+  elseif (KEEP)
+    #FEF3C7:keep;
+    detach
+  else (RECLAIM)
+  endif
+  if (匿名頁且還沒有交換空間?) then (是)
+    :add_to_swap()：分配交換空間、設 PG_swapcache
+    page->mapping 改指向 swapper_spaces;
+  endif
+  if (page_mapped()：還有 PTE 映射?) then (是)
+    :try_to_unmap()（見 5.2 RMAP）;
+    if (解除失敗?) then (是)
+      :nr_unmap_fail++;
+      #DCFCE7:activate_locked;
+      detach
+    endif
+  endif
+  if (PageDirty()?) then (是)
+    if (檔案頁，且（不是 kswapd 或未設 PG_reclaim 或無 PGDAT_DIRTY）?) then (是)
+      :SetPageReclaim()：先不回寫;
+      #DCFCE7:activate_locked;
+      detach
+    else (匿名頁等)
+      :pageout()：寫入交換分區／回寫
+      KEEP／ACTIVATE／SUCCESS／CLEAN;
+    endif
+  endif
+  if (有 buffer_head?) then (是)
+    :try_to_release_page();
+  endif
+  :__remove_mapping()：凍結 _refcount、分離 mapping
+  （匿名→<U+005F><U+005F>delete_from_swap_cache；檔案→<U+005F><U+005F>delete_from_page_cache）;
+  #FECACA:free_it：nr_reclaimed++，加入 free_pages;
+endwhile (否)
+:更新 reclaim_stat，返回 nr_reclaimed;
+stop
+@enduml

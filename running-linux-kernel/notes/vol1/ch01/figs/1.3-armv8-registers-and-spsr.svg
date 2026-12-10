@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="750" viewBox="0 0 1160 750">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl-bold { font-family: "Noto Sans CJK TC", "Noto Sans Mono CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: middle; }
+      .lbl-sm { font-family: "Noto Sans CJK TC", "Noto Sans Mono CJK TC", sans-serif; font-size: 10px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 11px; fill: #1f2328; text-anchor: middle; }
+      .bit-num { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; fill: #475569; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-bold { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="750" fill="#ffffff"/>
+  <text x="580" y="32" class="title">ARMv8-A (AArch64) 通用暫存器組、特殊暫存器分層與 SPSR 位元佈局（對應原書圖 1.27–1.30）</text>
+
+  <!-- ==================== Section 1: X0-X30 & Xn/Wn ==================== -->
+  <text x="36" y="64" class="sec-title">① 31 個 64-bit 通用暫存器（X0–X30）呼叫規範分工與 Xn / Wn 位寬視圖</text>
+
+  <!-- Xn vs Wn view bar -->
+  <rect x="36" y="78" width="520" height="58" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="106" y="102" class="lbl-bold">Xn / Wn 視圖</text>
+  <text x="106" y="120" class="lbl">同實體暫存器</text>
+  <rect x="176" y="88" width="180" height="24" fill="#e2e8f0" stroke="#1f2328" stroke-width="1.1"/>
+  <text x="266" y="104" class="mono">Bit[63:32] 高 32 位</text>
+  <rect x="356" y="88" width="184" height="24" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="448" y="104" class="mono">Bit[31:0] = Wn（低 32 位）</text>
+  <line x1="176" y1="120" x2="540" y2="120" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="358" y="132" class="lbl-sm" fill="#1d4ed8">完整 64 位 = Xn（X0..X30；W0..W30）</text>
+
+  <!-- Zero & PC quick box -->
+  <rect x="576" y="78" width="548" height="58" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <rect x="590" y="88" width="248" height="38" rx="4" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.2"/>
+  <text x="714" y="104" class="lbl-bold">零暫存器 XZR (64b) / WZR (32b)</text>
+  <text x="714" y="120" class="lbl">恆為 0；可當源（讀 0）或目的（丟棄結果）</text>
+  <rect x="854" y="88" width="256" height="38" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="982" y="104" class="lbl-bold">程式計數器 PC（獨立非通用）</text>
+  <text x="982" y="120" class="warn">軟體不可用普通指令直接讀寫</text>
+
+  <!-- 6 AAPCS64 Register Groups across x=36..1124 (width=1088) -->
+  <rect x="36" y="148" width="190" height="76" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="131" y="169" class="lbl-bold">X0 – X7 (8 個)</text>
+  <text x="131" y="188" class="lbl">參數傳遞與回傳值</text>
+  <text x="131" y="206" class="bit-num">Caller-saved（易失）</text>
+
+  <rect x="236" y="148" width="134" height="76" rx="4" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.2"/>
+  <text x="303" y="169" class="lbl-bold">X8 (XR)</text>
+  <text x="303" y="188" class="lbl">間接結果暫存器</text>
+  <text x="303" y="206" class="bit-num">大結構回傳指標</text>
+
+  <rect x="380" y="148" width="182" height="76" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="471" y="169" class="lbl-bold">X9 – X15 (7 個)</text>
+  <text x="471" y="188" class="lbl">臨時暫存器</text>
+  <text x="471" y="206" class="bit-num">呼叫函式需自行保存</text>
+
+  <rect x="572" y="148" width="178" height="76" rx="4" fill="#fce7f3" stroke="#be185d" stroke-width="1.2"/>
+  <text x="661" y="169" class="lbl-bold">X16–X17 / X18</text>
+  <text x="661" y="188" class="lbl">IP0/IP1（內部過程呼叫）</text>
+  <text x="661" y="206" class="bit-num">X18 = 平台暫存器 (PR)</text>
+
+  <rect x="760" y="148" width="186" height="76" rx="4" fill="#ecfdf5" stroke="#15803d" stroke-width="1.2"/>
+  <text x="853" y="169" class="lbl-bold">X19 – X28 (10 個)</text>
+  <text x="853" y="188" class="lbl">被呼叫函式保存</text>
+  <text x="853" y="206" class="bit-num">Callee-saved（非易失）</text>
+
+  <rect x="956" y="148" width="168" height="76" rx="4" fill="#fed7aa" stroke="#c2410c" stroke-width="1.4"/>
+  <text x="1040" y="169" class="lbl-bold">X29 (FP) / X30 (LR)</text>
+  <text x="1040" y="188" class="lbl">X29：棧幀指標 FP</text>
+  <text x="1040" y="206" class="lbl">X30：函式連結位址 LR</text>
+
+  <!-- Divider -->
+  <line x1="36" y1="242" x2="1124" y2="242" stroke="#cbd5e1" stroke-width="1.3"/>
+
+  <!-- ==================== Section 2: Banked Special Registers per EL ==================== -->
+  <text x="36" y="270" class="sec-title">② 按異常等級獨立備份（Banked）的特殊暫存器與 PSTATE 欄位視圖暫存器（對應原書圖 1.29）</text>
+
+  <!-- Left: Banked per EL table -->
+  <rect x="36" y="284" width="600" height="160" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <!-- Header row -->
+  <rect x="36" y="284" width="144" height="30" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="108" y="304" class="lbl-bold">特殊暫存器</text>
+  <rect x="180" y="284" width="114" height="30" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="237" y="304" class="lbl-bold">EL0</text>
+  <rect x="294" y="284" width="114" height="30" fill="#dbeafe" stroke="#94a3b8"/>
+  <text x="351" y="304" class="lbl-bold">EL1 (OS)</text>
+  <rect x="408" y="284" width="114" height="30" fill="#e0e7ff" stroke="#94a3b8"/>
+  <text x="465" y="304" class="lbl-bold">EL2 (Hyp)</text>
+  <rect x="522" y="284" width="114" height="30" fill="#fef3c7" stroke="#94a3b8"/>
+  <text x="579" y="304" class="lbl-bold">EL3 (Mon)</text>
+
+  <!-- SP row -->
+  <rect x="36" y="314" width="144" height="44" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="108" y="333" class="lbl-bold">棧指標 SP</text>
+  <text x="108" y="349" class="bit-num">各級獨立</text>
+  <rect x="180" y="314" width="114" height="44" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <text x="237" y="333" class="mono">SP_EL0</text>
+  <text x="237" y="349" class="bit-num">Linux 存 current</text>
+  <rect x="294" y="314" width="114" height="44" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="351" y="340" class="mono">SP_EL1</text>
+  <rect x="408" y="314" width="114" height="44" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="465" y="340" class="mono">SP_EL2</text>
+  <rect x="522" y="314" width="114" height="44" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="579" y="340" class="mono">SP_EL3</text>
+
+  <!-- SPSR row -->
+  <rect x="36" y="358" width="144" height="42" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="108" y="376" class="lbl-bold">保存狀態 SPSR</text>
+  <text x="108" y="392" class="bit-num">進異常存 PSTATE</text>
+  <rect x="180" y="358" width="114" height="42" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="237" y="384" class="bit-num">（EL0 無）</text>
+  <rect x="294" y="358" width="114" height="42" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="351" y="384" class="mono">SPSR_EL1</text>
+  <rect x="408" y="358" width="114" height="42" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="465" y="384" class="mono">SPSR_EL2</text>
+  <rect x="522" y="358" width="114" height="42" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="579" y="384" class="mono">SPSR_EL3</text>
+
+  <!-- ELR row -->
+  <rect x="36" y="400" width="144" height="44" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="108" y="418" class="lbl-bold">異常連結 ELR</text>
+  <text x="108" y="434" class="bit-num">存異常返回位址</text>
+  <rect x="180" y="400" width="114" height="44" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="237" y="426" class="bit-num">（EL0 無）</text>
+  <rect x="294" y="400" width="114" height="44" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="351" y="426" class="mono">ELR_EL1</text>
+  <rect x="408" y="400" width="114" height="44" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="465" y="426" class="mono">ELR_EL2</text>
+  <rect x="522" y="400" width="114" height="44" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="579" y="426" class="mono">ELR_EL3</text>
+
+  <!-- Right: PSTATE view registers + MSR/MRS -->
+  <rect x="656" y="284" width="468" height="160" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <rect x="656" y="284" width="468" height="30" rx="6" fill="#ecfdf5" stroke="#15803d" stroke-width="1"/>
+  <text x="890" y="304" class="lbl-bold">PSTATE 欄位視圖暫存器（以 MRS / MSR 存取）</text>
+
+  <rect x="672" y="324" width="138" height="34" rx="4" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="741" y="346" class="mono">NZCV（條件旗標）</text>
+  <rect x="821" y="324" width="138" height="34" rx="4" fill="#fecaca" stroke="#dc2626"/>
+  <text x="890" y="346" class="mono">DAIF（異常遮罩）</text>
+  <rect x="970" y="324" width="138" height="34" rx="4" fill="#fef3c7" stroke="#d97706"/>
+  <text x="1039" y="346" class="mono">CurrentEL（等級）</text>
+
+  <rect x="672" y="368" width="138" height="34" rx="4" fill="#e0e7ff" stroke="#4338ca"/>
+  <text x="741" y="390" class="mono">SPSel（SP選擇）</text>
+  <rect x="821" y="368" width="138" height="34" rx="4" fill="#fce7f3" stroke="#be185d"/>
+  <text x="890" y="390" class="mono">PAN（v8.1權限）</text>
+  <rect x="970" y="368" width="138" height="34" rx="4" fill="#fce7f3" stroke="#be185d"/>
+  <text x="1039" y="390" class="mono">UAO（v8.2覆蓋）</text>
+
+  <text x="890" y="428" class="mono">讀系統暫存器：mrs X0, TTBR0_EL1 ｜ 寫系統暫存器：msr TTBR0_EL1, X0</text>
+
+  <!-- Divider -->
+  <line x1="36" y1="462" x2="1124" y2="462" stroke="#cbd5e1" stroke-width="1.3"/>
+
+  <!-- ==================== Section 3: SPSR_ELx 32-bit Exact Bitfield ==================== -->
+  <text x="36" y="490" class="sec-title">③ 保存處理狀態暫存器 SPSR_ELx 精確位元佈局（對應原書圖 1.30、表 1.6；異常進入保存 PSTATE，ERET 恢復）</text>
+
+  <!-- 32-bit exact bar: x=36..1124, total width = 1088, exactly 34px per bit! 32 * 34 = 1088! -->
+  <!-- Bit numbers above bar -->
+  <text x="53" y="514" class="bit-num">31</text>
+  <text x="87" y="514" class="bit-num">30</text>
+  <text x="121" y="514" class="bit-num">29</text>
+  <text x="155" y="514" class="bit-num">28</text>
+  <text x="189" y="514" class="bit-num">27</text>
+  <text x="257" y="514" class="bit-num">25</text>
+  <text x="291" y="514" class="bit-num">24</text>
+  <text x="325" y="514" class="bit-num">23</text>
+  <text x="359" y="514" class="bit-num">22</text>
+  <text x="393" y="514" class="bit-num">21</text>
+  <text x="427" y="514" class="bit-num">20</text>
+  <text x="461" y="514" class="bit-num">19</text>
+  <text x="767" y="514" class="bit-num">10</text>
+  <text x="801" y="514" class="bit-num">9</text>
+  <text x="835" y="514" class="bit-num">8</text>
+  <text x="869" y="514" class="bit-num">7</text>
+  <text x="903" y="514" class="bit-num">6</text>
+  <text x="937" y="514" class="bit-num">5</text>
+  <text x="971" y="514" class="bit-num">4</text>
+  <text x="1005" y="514" class="bit-num">3</text>
+  <text x="1107" y="514" class="bit-num">0</text>
+
+  <!-- Bit 31: N -->
+  <rect x="36" y="522" width="34" height="48" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="53" y="551" class="lbl-bold">N</text>
+  <!-- Bit 30: Z -->
+  <rect x="70" y="522" width="34" height="48" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="87" y="551" class="lbl-bold">Z</text>
+  <!-- Bit 29: C -->
+  <rect x="104" y="522" width="34" height="48" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="121" y="551" class="lbl-bold">C</text>
+  <!-- Bit 28: V -->
+  <rect x="138" y="522" width="34" height="48" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="155" y="551" class="lbl-bold">V</text>
+
+  <!-- Bit 27:25 Reserved (3 bits = 102px) -->
+  <rect x="172" y="522" width="102" height="48" fill="#e2e8f0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="223" y="551" class="lbl">保留</text>
+
+  <!-- Bit 24: DIT -->
+  <rect x="274" y="522" width="34" height="48" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.2"/>
+  <text x="291" y="551" class="lbl-sm">DIT</text>
+
+  <!-- Bit 23: UAO -->
+  <rect x="308" y="522" width="34" height="48" fill="#fce7f3" stroke="#be185d" stroke-width="1.2"/>
+  <text x="325" y="551" class="lbl-sm">UAO</text>
+
+  <!-- Bit 22: PAN -->
+  <rect x="342" y="522" width="34" height="48" fill="#fce7f3" stroke="#be185d" stroke-width="1.2"/>
+  <text x="359" y="551" class="lbl-sm">PAN</text>
+
+  <!-- Bit 21: SS -->
+  <rect x="376" y="522" width="34" height="48" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="393" y="551" class="lbl-sm">SS</text>
+
+  <!-- Bit 20: IL -->
+  <rect x="410" y="522" width="34" height="48" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="427" y="551" class="lbl-sm">IL</text>
+
+  <!-- Bit 19:10 Reserved (10 bits = 340px) -->
+  <rect x="444" y="522" width="340" height="48" fill="#e2e8f0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="614" y="551" class="lbl">保留（Bit[19:10]）</text>
+
+  <!-- Bit 9: D -->
+  <rect x="784" y="522" width="34" height="48" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="801" y="551" class="lbl-bold">D</text>
+  <!-- Bit 8: A -->
+  <rect x="818" y="522" width="34" height="48" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="835" y="551" class="lbl-bold">A</text>
+  <!-- Bit 7: I -->
+  <rect x="852" y="522" width="34" height="48" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="869" y="551" class="lbl-bold">I</text>
+  <!-- Bit 6: F -->
+  <rect x="886" y="522" width="34" height="48" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="903" y="551" class="lbl-bold">F</text>
+
+  <!-- Bit 5: Reserved -->
+  <rect x="920" y="522" width="34" height="48" fill="#e2e8f0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="937" y="551" class="bit-num">0</text>
+
+  <!-- Bit 4: M[4] -->
+  <rect x="954" y="522" width="34" height="48" fill="#bbf7d0" stroke="#15803d" stroke-width="1.3"/>
+  <text x="971" y="544" class="lbl-sm">M[4]</text>
+  <text x="971" y="560" class="bit-num">0</text>
+
+  <!-- Bit 3:0: M[3:0] (4 bits = 136px) -->
+  <rect x="988" y="522" width="136" height="48" fill="#ecfdf5" stroke="#15803d" stroke-width="1.3"/>
+  <text x="1056" y="544" class="lbl-bold">M[3:0]</text>
+  <text x="1056" y="560" class="bit-num">異常等級與 SP 模式</text>
+
+  <!-- Bracket callouts below SPSR bar -->
+  <line x1="36" y1="578" x2="172" y2="578" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="104" y="594" class="lbl-sm" fill="#1d4ed8">條件旗標位 (NZCV)</text>
+
+  <line x1="274" y1="578" x2="444" y2="578" stroke="#7e22ce" stroke-width="1.4"/>
+  <text x="359" y="594" class="lbl-sm" fill="#7e22ce">擴展權限與除錯控制 (DIT/UAO/PAN/SS/IL)</text>
+
+  <line x1="784" y1="578" x2="920" y2="578" stroke="#dc2626" stroke-width="1.4"/>
+  <text x="852" y="594" class="lbl-sm" fill="#dc2626">異常遮罩 (DAIF)</text>
+
+  <line x1="954" y1="578" x2="1124" y2="578" stroke="#15803d" stroke-width="1.4"/>
+  <text x="1039" y="594" class="lbl-sm" fill="#15803d">執行狀態 M[4]=0(A64) + 模式</text>
+
+  <!-- Bottom Reference Legend -->
+  <rect x="36" y="612" width="1088" height="118" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="54" y="635" class="note-bold">SPSR / PSTATE 關鍵位元速查（卷1 p.79–84）：</text>
+  <text x="54" y="657" class="note">• NZCV（Bit[31:28]）：N=負數、Z=零、C=無號進位、V=有號溢位；條件分支與算術運算更新。</text>
+  <text x="54" y="679" class="note">• 擴展與狀態位：DIT（Bit[24]，v8.4 資料無關時序）、UAO（Bit[23]，v8.2 用戶權限覆蓋）、PAN（Bit[22]，v8.1 特權禁止存取用戶頁）、SS（軟體單步）、IL（非法異常狀態）。</text>
+  <text x="54" y="701" class="note">• DAIF（Bit[9:6]）：分別遮罩 Debug、SError、IRQ、FIQ（異常進入時硬體自動全設為 1 關閉中斷，ERET 時自 SPSR 恢復）；M[4]=0 表 AArch64，M[3:0] 表異常模式。</text>
+  <text x="54" y="721" class="note">• 系統暫存器分 7 大類（通用控制、除錯、效能監控、活動監控、統計擴展、RAS、通用計時器），廢除 ARMv7 CP15 協處理器，改以 MRS/MSR 直接讀寫 Reg_ELn。</text>
+</svg>

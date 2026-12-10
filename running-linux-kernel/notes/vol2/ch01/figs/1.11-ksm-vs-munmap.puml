@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title KSM 掃描 VMA 與 munmap 銷毀 VMA 的爭用（卷2 p.83–84，對應原書圖 1.24／1.25）
+
+participant "CPU0\nksmd 核心執行緒" as K
+participant "mm->mmap_sem" as S
+participant "VMA" as V
+participant "CPU1\n行程（munmap）" as P
+
+K -> S : T0 down_read(&mm->mmap_sem)\n只讀 VMA，讀者鎖就夠
+K -> V : 掃描 VMA，follow_page() 找匿名頁
+P -> S : T1 do_munmap() 要銷毀這個 VMA\n先 down_write(&mm->mmap_sem)
+note right of P #FECACA : 讀者鎖已被 ksmd 持有\n→ 寫者只能在佇列中等待
+K -> V : 繼續安全地掃描（VMA 不會被釋放）
+K -> S : up_read()
+S -> P : 寫者取得鎖
+P -> V : 銷毀 VMA
+P -> S : up_write()
+note over K, P
+凡是 VMA 的掃描、插入、刪除都用 mmap_sem 保護：
+只讀用 down_read()，修改用 down_write()，兩者自然互斥。
+end note
+@enduml

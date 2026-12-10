@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #57606a; text-anchor: middle; }
+      .row { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .cell { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #1f2328; text-anchor: middle; }
+      .big { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 15px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1e40af"/></marker>
+  </defs>
+  <rect width="1100" height="500" fill="#ffffff"/>
+  <text x="550" y="28" class="title">一個只被父行程映射的匿名頁，從產生到換出釋放的狀態變化（卷1 p.516–520，對應原書圖 5.15）</text>
+
+  <!-- column x: label col 30-150; 5 stage cols width 180 starting 150 -->
+  <!-- headers -->
+  <rect x="150" y="48" width="180" height="56" fill="#dcfce7" stroke="#334155"/>
+  <text x="240" y="70" class="hdr">① 產生</text>
+  <text x="240" y="90" class="sub">do_anonymous_page()</text>
+  <rect x="330" y="48" width="180" height="56" fill="#fef3c7" stroke="#334155"/>
+  <text x="420" y="70" class="hdr">② 分配交換空間</text>
+  <text x="420" y="90" class="sub">分離 + add_to_swap()</text>
+  <rect x="510" y="48" width="180" height="56" fill="#fef3c7" stroke="#334155"/>
+  <text x="600" y="70" class="hdr">③ 解除映射</text>
+  <text x="600" y="90" class="sub">try_to_unmap()</text>
+  <rect x="690" y="48" width="180" height="56" fill="#fde68a" stroke="#334155"/>
+  <text x="780" y="70" class="hdr">④ 寫入交換分區</text>
+  <text x="780" y="90" class="sub">pageout()（非同步）</text>
+  <rect x="870" y="48" width="200" height="56" fill="#fecaca" stroke="#334155"/>
+  <text x="970" y="70" class="hdr">⑤ 寫完並釋放</text>
+  <text x="970" y="90" class="sub">__remove_mapping()</text>
+
+  <!-- arrows between headers -->
+  <line x1="318" y1="116" x2="342" y2="116" stroke="#1e40af" stroke-width="2" marker-end="url(#b)"/>
+  <line x1="498" y1="116" x2="522" y2="116" stroke="#1e40af" stroke-width="2" marker-end="url(#b)"/>
+  <line x1="678" y1="116" x2="702" y2="116" stroke="#1e40af" stroke-width="2" marker-end="url(#b)"/>
+  <line x1="858" y1="116" x2="882" y2="116" stroke="#1e40af" stroke-width="2" marker-end="url(#b)"/>
+
+  <!-- rows: _refcount y=128, _mapcount y=178, flags y=228 (h=110), LRU y=338 -->
+  <rect x="30" y="128" width="120" height="50" fill="#f1f5f9" stroke="#94a3b8"/><text x="40" y="158" class="row">_refcount</text>
+  <rect x="150" y="128" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="240" y="158" class="big">1</text>
+  <rect x="330" y="128" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="420" y="152" class="big">3</text><text x="420" y="170" class="sub">分配 + 分離 + add_to_swap</text>
+  <rect x="510" y="128" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="600" y="152" class="big">2</text><text x="600" y="170" class="sub">PTE 解除 -1</text>
+  <rect x="690" y="128" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="780" y="158" class="big">2</text>
+  <rect x="870" y="128" width="200" height="50" fill="#fff" stroke="#94a3b8"/><text x="970" y="152" class="big">0</text><text x="970" y="170" class="sub">page_freeze_refs(page, 2)</text>
+
+  <rect x="30" y="178" width="120" height="50" fill="#f1f5f9" stroke="#94a3b8"/><text x="40" y="208" class="row">_mapcount</text>
+  <rect x="150" y="178" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="240" y="208" class="big">0</text>
+  <rect x="330" y="178" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="420" y="208" class="big">0</text>
+  <rect x="510" y="178" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="600" y="208" class="big">-1</text>
+  <rect x="690" y="178" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="780" y="208" class="big">-1</text>
+  <rect x="870" y="178" width="200" height="50" fill="#fff" stroke="#94a3b8"/><text x="970" y="208" class="big">-1</text>
+
+  <rect x="30" y="228" width="120" height="110" fill="#f1f5f9" stroke="#94a3b8"/><text x="40" y="288" class="row">flags</text>
+  <rect x="150" y="228" width="180" height="110" fill="#fff" stroke="#94a3b8"/>
+  <text x="240" y="268" class="cell">PG_swapbacked</text><text x="240" y="286" class="cell">PG_lru</text>
+  <rect x="330" y="228" width="180" height="110" fill="#fff" stroke="#94a3b8"/>
+  <text x="420" y="250" class="cell">PG_lru</text><text x="420" y="266" class="cell">PG_swapbacked</text><text x="420" y="282" class="cell">+PG_swapcache</text><text x="420" y="298" class="cell">+PG_dirty</text><text x="420" y="314" class="cell">PG_uptodate</text><text x="420" y="330" class="cell">PG_locked</text>
+  <rect x="510" y="228" width="180" height="110" fill="#fff" stroke="#94a3b8"/>
+  <text x="600" y="288" class="cell">（同左）</text>
+  <rect x="690" y="228" width="180" height="110" fill="#fff" stroke="#94a3b8"/>
+  <text x="780" y="250" class="cell">PG_lru</text><text x="780" y="266" class="cell">PG_swapbacked</text><text x="780" y="282" class="cell">PG_swapcache</text><text x="780" y="298" class="cell">PG_uptodate</text><text x="780" y="314" class="cell">+PG_reclaim</text><text x="780" y="330" class="cell">+PG_writeback（-dirty,-locked）</text>
+  <rect x="870" y="228" width="200" height="110" fill="#fff" stroke="#94a3b8"/>
+  <text x="970" y="278" class="cell">PG_uptodate</text><text x="970" y="296" class="cell">PG_swapbacked</text>
+
+  <rect x="30" y="338" width="120" height="50" fill="#f1f5f9" stroke="#94a3b8"/><text x="40" y="368" class="row">所在位置</text>
+  <rect x="150" y="338" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="240" y="368" class="cell">活躍匿名 LRU 頭</text>
+  <rect x="330" y="338" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="420" y="360" class="cell">已降到不活躍匿名 LRU</text><text x="420" y="378" class="cell">（第一次被掃到）</text>
+  <rect x="510" y="338" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="600" y="368" class="cell">PTE 已改成 swap entry</text>
+  <rect x="690" y="338" width="180" height="50" fill="#fff" stroke="#94a3b8"/><text x="780" y="360" class="cell">放回不活躍 LRU 頭</text><text x="780" y="378" class="cell">kswapd 不等 I/O</text>
+  <rect x="870" y="338" width="200" height="50" fill="#fff" stroke="#94a3b8"/><text x="970" y="360" class="cell">第二次被掃到時已寫完</text><text x="970" y="378" class="cell">→ free_page 鏈表</text>
+
+  <text x="30" y="420" class="note">寫完時塊層回呼 end_swap_bio_write() → end_page_writeback() 清 PG_writeback 並喚醒等待者；之後 __remove_mapping() 清 PG_swapcache、PG_locked。</text>
+  <text x="30" y="442" class="note">換入：行程再存取時 PTE 的 present 位為 0 但 PTE 不為空（存著交換位置）→ 缺頁 → do_swap_page() 重新分配匿名頁並讀回內容。</text>
+  <text x="30" y="464" class="note">銷毀：行程退出時清掉所有 VMA 的映射，只被這個行程映射的匿名頁也隨之釋放。</text>
+</svg>

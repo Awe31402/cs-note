@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="540" viewBox="0 0 1120 540">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl-sm { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #334155; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 11px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; }
+      .mono-sm { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; fill: #334155; text-anchor: middle; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="540" fill="#ffffff"/>
+  <text x="560" y="32" class="title">TLB 未命中時的硬體頁表遍歷：3.1.4 二級模型（圖 3.2）vs ARM64 四級實作對照</text>
+
+  <!-- ==================== Top Panel: 3.1.4 Two-level 32-bit walk (Book Fig 3.2) ==================== -->
+  <rect x="24" y="52" width="1072" height="248" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="42" y="76" class="sec-hdr">A. 原書 3.1.4 概念示意（32-bit 二級頁表，卷1 p.222–223 圖 3.2）</text>
+
+  <!-- 32-bit Virtual Address -->
+  <text x="125" y="108" class="lbl">32-bit 虛擬位址 VA</text>
+  <rect x="44" y="116" width="170" height="36" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="129" y="132" class="mono">Bit[31:20] (12b)</text>
+  <text x="129" y="146" class="lbl-sm">一級索引 (0..4095)</text>
+  <rect x="214" y="116" width="146" height="36" fill="#dcfce7" stroke="#15803d" stroke-width="1.3"/>
+  <text x="287" y="132" class="mono" style="fill:#166534;">Bit[19:12] (8b)</text>
+  <text x="287" y="146" class="lbl-sm">二級索引 (0..255)</text>
+  <rect x="360" y="116" width="136" height="36" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+  <text x="428" y="132" class="mono" style="fill:#92400e;">Bit[11:0] (12b)</text>
+  <text x="428" y="146" class="lbl-sm">4KB 頁內偏移</text>
+
+  <!-- TTBR0 / TTBR1 box -->
+  <rect x="44" y="198" width="148" height="58" rx="6" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.4"/>
+  <text x="118" y="220" class="lbl">TTBR0 / TTBR1</text>
+  <text x="118" y="238" class="lbl-sm">一級頁表實體基底</text>
+
+  <!-- L1 Page Table -->
+  <rect x="236" y="182" width="176" height="96" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="324" y="200" class="lbl">一級頁表 (4096 項)</text>
+  <rect x="248" y="218" width="152" height="28" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="324" y="236" class="mono-sm">L1 PTE → L2 實體基底</text>
+  <text x="324" y="266" class="lbl-sm">索引 = VA[31:20]</text>
+
+  <!-- L2 Page Table -->
+  <rect x="466" y="182" width="176" height="96" rx="4" fill="#ffffff" stroke="#15803d" stroke-width="1.4"/>
+  <text x="554" y="200" class="lbl">二級頁表 (256 項)</text>
+  <rect x="478" y="218" width="152" height="28" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="554" y="236" class="mono-sm">L2 PTE → 4KB 頁基底</text>
+  <text x="554" y="266" class="lbl-sm">索引 = VA[19:12]</text>
+
+  <!-- Physical Page -->
+  <rect x="700" y="182" width="156" height="96" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+  <text x="778" y="202" class="lbl">4KB 實體頁面</text>
+  <rect x="712" y="224" width="132" height="24" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+  <text x="778" y="240" class="mono-sm">目標實體位址 PA</text>
+  <text x="778" y="266" class="lbl-sm">+ VA[11:0] 頁內偏移</text>
+
+  <!-- Final PA summary -->
+  <rect x="888" y="182" width="184" height="96" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="980" y="206" class="lbl">最終實體位址合成</text>
+  <text x="980" y="230" class="mono">PA = L2_Base</text>
+  <text x="980" y="248" class="mono">     | VA[11:0]</text>
+  <text x="980" y="268" class="lbl-sm">結果回填至 TLB 快取</text>
+
+  <!-- Arrows in Top Panel -->
+  <line x1="192" y1="228" x2="232" y2="228" stroke="#4338ca" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <path d="M 129 152 L 129 168 L 324 168 L 324 178" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-b)"/>
+  <path d="M 287 152 L 287 162 L 554 162 L 554 178" fill="none" stroke="#15803d" stroke-width="1.5" marker-end="url(#arr-g)"/>
+  <path d="M 428 152 L 428 156 L 778 156 L 778 178" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arr-k)"/>
+  <line x1="400" y1="232" x2="462" y2="232" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+  <line x1="630" y1="232" x2="696" y2="232" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr-g)"/>
+  <line x1="856" y1="232" x2="884" y2="232" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-k)"/>
+
+  <!-- ==================== Bottom Panel: ARM64 4-level comparison (Ch2 Linux 5.0) ==================== -->
+  <rect x="24" y="316" width="1072" height="202" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4"/>
+  <text x="42" y="340" class="sec-hdr" style="fill:#1e3a8a;">B. 對照本書主線：ARM64 Linux 5.0 四級長描述符頁表（4KB 頁、48-bit VA，見 2.1 節）</text>
+
+  <!-- 64-bit VA breakdown bar -->
+  <rect x="44" y="356" width="166" height="44" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+  <text x="127" y="375" class="mono-sm">Bit[63:48] (16b)</text>
+  <text x="127" y="392" class="lbl-sm">VA[63]: 0→TTBR0 / 1→TTBR1</text>
+
+  <rect x="210" y="356" width="164" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="292" y="375" class="mono">Bit[47:39] (9b)</text>
+  <text x="292" y="392" class="lbl-sm">L0 / PGD (512 項)</text>
+
+  <rect x="374" y="356" width="164" height="44" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.2"/>
+  <text x="456" y="375" class="mono">Bit[38:30] (9b)</text>
+  <text x="456" y="392" class="lbl-sm">L1 / PUD (512 項, 可1G塊)</text>
+
+  <rect x="538" y="356" width="164" height="44" fill="#dcfce7" stroke="#15803d" stroke-width="1.2"/>
+  <text x="620" y="375" class="mono" style="fill:#166534;">Bit[29:21] (9b)</text>
+  <text x="620" y="392" class="lbl-sm">L2 / PMD (512 項, 可2M塊)</text>
+
+  <rect x="702" y="356" width="164" height="44" fill="#fce7f3" stroke="#be185d" stroke-width="1.2"/>
+  <text x="784" y="375" class="mono" style="fill:#9d174d;">Bit[20:12] (9b)</text>
+  <text x="784" y="392" class="lbl-sm">L3 / PTE (512 項, 4KB頁)</text>
+
+  <rect x="866" y="356" width="206" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+  <text x="969" y="375" class="mono" style="fill:#92400e;">Bit[11:0] (12b)</text>
+  <text x="969" y="392" class="lbl-sm">4KB 頁內偏移量</text>
+
+  <!-- Key takeaway callout -->
+  <rect x="44" y="416" width="1028" height="86" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.1"/>
+  <text x="60" y="438" class="lbl" style="text-anchor:start; fill:#1e3a8a;">關鍵差異與讀書提示：</text>
+  <text x="60" y="459" class="lbl-l">1. 3.1.4 節（圖 3.2）採用 32-bit ARMv7 經典二級頁表（12-8-12，每頁表項 4B）作為入門示意；ARM64 實戰為 48-bit 四級長描述符（9-9-9-9-12，每項 8B）。</text>
+  <text x="60" y="479" class="lbl-l">2. 兩者共通本質：TTBR0/TTBR1 硬體分流用戶／核心空間、頁表項儲存下一級實體基底位址、TLB 未命中才由 Table Walk Unit 逐級查表。</text>
+  <text x="60" y="496" class="lbl-l" style="fill:#475569;">3. 細部 ARM64 PTE 屬性位（DBM/AF/PXN/UXN）與 Linux 5.0 建表流程詳見 2.1 節；通用多級頁表與 Linux 6.x 演進見 ../linux-mm ch03/3.1。</text>
+</svg>

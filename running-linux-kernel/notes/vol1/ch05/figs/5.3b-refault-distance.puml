@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Refault Distance：用 inactive_age 推算「被踢出去後多久又被讀回來」（卷1 p.508–514，對應原書圖 5.13）
+
+participant "檔案快取頁 P" as P
+participant "page cache\n(radix tree slot)" as R
+participant "lruvec->inactive_age\n（激活或移出時 +1）" as A
+participant "不活躍檔案 LRU" as I
+participant "活躍檔案 LRU" as AC
+
+== T0：第一次讀（fault） ==
+P -> R : add_to_page_cache_lru()：slot 沒有 shadow
+P -> I : lru_cache_add()：進不活躍鏈表頭
+note over A : 其他頁面被激活或被移出時，inactive_age 不斷 +1
+
+== T1：P 從不活躍鏈表尾被回收（eviction） ==
+I -> A : workingset_eviction()：eviction = ++inactive_age
+A -> R : pack_shadow(memcgid, node, eviction, workingset)\n把 eviction 編碼存進 slot（shadow entry）
+note over R : 頁面本身被釋放，\nslot 只留下這個小小的「影子」
+
+== T2：第二次讀（refault） ==
+P -> R : add_to_page_cache_lru() 發現 shadow
+R -> A : workingset_refault()：unpack_shadow() 取回 eviction
+A -> A : refault_distance = (目前 inactive_age - eviction) & EVICTION_MASK
+alt refault_distance <= 活躍檔案鏈表長度（active_file）
+  P -> AC : SetPageActive()：直接放進活躍鏈表
+  note right of AC : 若不保護，它在下次讀之前\n很可能又被踢掉 → 防止顛簸
+else refault_distance > active_file
+  P -> I : 照常進不活躍鏈表
+  note right of I : 兩次讀的間隔比整個記憶體還大，\n保護它也沒用
+end
+@enduml

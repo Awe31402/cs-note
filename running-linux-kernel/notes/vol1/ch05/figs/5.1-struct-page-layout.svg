@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .bit { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .fld { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+    </style>
+  </defs>
+  <rect width="1100" height="640" fill="#ffffff"/>
+  <text x="550" y="30" class="title">Linux 5.0 的 struct page（ARM64）：4 個部分、flags 高位編碼、mapping 低 2 位（對應原書圖 5.1／5.2）</text>
+
+  <!-- ① four parts: 8 + 40 + 4 + 4 = 56 bytes ; scale 16px/byte from x=60 -->
+  <text x="40" y="66" class="sec">① 四個部分（64 位元：8 + 40 + 4 + 4 位元組）</text>
+  <text x="60" y="90" class="bit">0</text>
+  <text x="188" y="90" class="bit">8</text>
+  <text x="760" y="90" class="bit">48</text>
+  <text x="860" y="90" class="bit">52</text>
+  <text x="960" y="90" class="bit">56</text>
+  <rect x="60" y="96" width="128" height="70" fill="#fde68a" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="124" y="124" class="fld">flags</text>
+  <text x="124" y="144" class="sub">標誌位 + 高位編號</text>
+  <rect x="188" y="96" width="572" height="70" fill="#dbeafe" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="474" y="120" class="fld">5 個字的聯合體（40 位元組）</text>
+  <text x="474" y="140" class="code">匿名/檔案頁：lru, mapping, index, private ｜ slab：slab_list, slab_cache…</text>
+  <text x="474" y="158" class="code">頁表：pmd_huge_pte, pt_mm, ptl ｜ ZONE_DEVICE：pgmap, hmm_data ｜ rcu_head</text>
+  <rect x="760" y="96" width="100" height="70" fill="#dcfce7" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="810" y="122" class="fld">_mapcount</text>
+  <text x="810" y="142" class="sub">/page_type</text>
+  <text x="810" y="158" class="sub">/active</text>
+  <rect x="860" y="96" width="100" height="70" fill="#fecaca" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="910" y="124" class="fld">_refcount</text>
+  <text x="910" y="144" class="sub">4 B</text>
+  <text x="972" y="124" class="note">（示意比例）</text>
+  <text x="972" y="142" class="note"></text>
+
+  <!-- ② flags layout: 64 bits, 14px/bit from x=60 => 896 wide -->
+  <text x="40" y="206" class="sec">② page-&gt;flags 在原書 QEMU 虛擬機上的佈局</text>
+  <text x="67" y="230" class="bit">63</text>
+  <text x="81" y="230" class="bit">62</text>
+  <text x="95" y="230" class="bit">61</text>
+  <text x="109" y="230" class="bit">60</text>
+  <text x="123" y="230" class="bit">59</text>
+  <text x="333" y="230" class="bit">44</text>
+  <text x="347" y="230" class="bit">43</text>
+  <text x="949" y="230" class="bit">0</text>
+  <rect x="60" y="236" width="28" height="56" fill="#ede9fe" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="74" y="262" class="fld">N</text>
+  <text x="74" y="280" class="sub">node</text>
+  <rect x="88" y="236" width="28" height="56" fill="#fde68a" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="102" y="262" class="fld">Z</text>
+  <text x="102" y="280" class="sub">zone</text>
+  <rect x="116" y="236" width="224" height="56" fill="#dbeafe" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="228" y="260" class="fld">LAST_CPUPID</text>
+  <text x="228" y="280" class="sub">NUMA 平衡用（16 bits）</text>
+  <rect x="340" y="236" width="616" height="56" fill="#f1f5f9" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="648" y="260" class="fld">頁面標誌位（PG_locked、PG_dirty、PG_lru、PG_active …）</text>
+  <text x="648" y="280" class="sub">Bit[43:0]；用 PageXXX()／SetPageXXX()／ClearPageXXX() 存取</text>
+  <text x="60" y="318" class="note">page_zone(page) = &amp;NODE_DATA(page_to_nid(page))-&gt;node_zones[page_zonenum(page)]：從 flags 高位取出 node 與 zone 編號，不必另外存指標。</text>
+  <text x="60" y="338" class="note">高位要放哪些欄位、各幾位，取決於 CONFIG_SPARSEMEM、CONFIG_NUMA_BALANCING 等設定。</text>
+
+  <!-- ③ mapping low bits -->
+  <text x="40" y="380" class="sec">③ page-&gt;mapping 的低 2 位（address_space 以 sizeof(long) 對齊，低位必為 0，可借來當旗標）</text>
+  <rect x="60" y="396" width="700" height="50" fill="#dbeafe" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="410" y="418" class="fld">指標高位：anon_vma／swapper_spaces／檔案的 address_space</text>
+  <text x="410" y="436" class="sub">page_rmapping()：mapping &amp; ~PAGE_MAPPING_FLAGS 取回指標</text>
+  <rect x="760" y="396" width="100" height="50" fill="#fde68a" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="810" y="418" class="fld">Bit 1</text>
+  <text x="810" y="436" class="sub">MOVABLE 0x2</text>
+  <rect x="860" y="396" width="100" height="50" fill="#dcfce7" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="910" y="418" class="fld">Bit 0</text>
+  <text x="910" y="436" class="sub">ANON 0x1</text>
+
+  <rect x="60" y="466" width="300" height="30" fill="#f1f5f9" stroke="#94a3b8"/><text x="210" y="486" class="fld">低 2 位</text>
+  <rect x="360" y="466" width="600" height="30" fill="#f1f5f9" stroke="#94a3b8"/><text x="660" y="486" class="fld">意義（原書 5.1.5，Linux 5.0 page-flags.h）</text>
+  <rect x="60" y="496" width="300" height="28" fill="#fff" stroke="#94a3b8"/><text x="210" y="515" class="code">00</text>
+  <rect x="360" y="496" width="600" height="28" fill="#fff" stroke="#94a3b8"/><text x="372" y="515" class="note">檔案映射頁（或 NULL）</text>
+  <rect x="60" y="524" width="300" height="28" fill="#fff" stroke="#94a3b8"/><text x="210" y="543" class="code">01  PAGE_MAPPING_ANON</text>
+  <rect x="360" y="524" width="600" height="28" fill="#fff" stroke="#94a3b8"/><text x="372" y="543" class="note">匿名頁：指標部分是 anon_vma（PageAnon()）</text>
+  <rect x="60" y="552" width="300" height="28" fill="#fff" stroke="#94a3b8"/><text x="210" y="571" class="code">10  PAGE_MAPPING_MOVABLE</text>
+  <rect x="360" y="552" width="600" height="28" fill="#fff" stroke="#94a3b8"/><text x="372" y="571" class="note">非 LRU 的可遷移頁（__PageMovable()）</text>
+  <rect x="60" y="580" width="300" height="28" fill="#fff" stroke="#94a3b8"/><text x="210" y="599" class="code">11  PAGE_MAPPING_KSM</text>
+  <rect x="360" y="580" width="600" height="28" fill="#fff" stroke="#94a3b8"/><text x="372" y="599" class="note">KSM 頁（PageKsm()）</text>
+</svg>

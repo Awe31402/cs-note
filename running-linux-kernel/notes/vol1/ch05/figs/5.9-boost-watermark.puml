@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title Linux 5.0 的反碎片優化：發生「挪用」時臨時提高水位、提早喚醒 kswapd 與 kcompactd（卷1 p.597–602，對應原書圖 5.37）
+
+participant "分配者\n(order 4, UNMOVABLE)" as A
+participant "rmqueue()\n__rmqueue()" as R
+participant "__rmqueue_fallback()\nsteal_suitable_fallback()" as F
+participant "zone" as Z
+participant "kswapd\nbalance_pgdat()" as K
+participant "kcompactd" as C
+
+A -> R : 水位在低水位之上（__zone_watermark_ok() 只要任一\n不可移動／可移動／可回收鏈表有夠大頁塊就算 OK）
+R -> R : __rmqueue_smallest()：UNMOVABLE 鏈表沒有 order ≥ 4 的頁塊 → 失敗
+R -> F : 依 fallbacks[UNMOVABLE] = {RECLAIMABLE, MOVABLE} 從大到小找
+F -> F : find_suitable_fallback() 找到 → do_steal
+F -> Z : boost_watermark()：臨時提高水位（watermark_boost）
+F -> Z : 有 ALLOC_KSWAPD → 設 ZONE_BOOSTED_WATERMARK
+F -> F : move_freepages_block()：把頁塊挪成 UNMOVABLE\ntrace_mm_page_alloc_extfrag()：記一次外碎片化事件
+F --> R : 分配成功
+R -> Z : out：看到 ZONE_BOOSTED_WATERMARK → 清除
+R -> K : wakeup_kswapd()：比平常更早喚醒
+note over A, C #FEF3C7 : 分配本身成功了，但「挪用」代表外碎片化已經發生，要趁早補救
+K -> K : 依優先級掃描 LRU、回收頁面（boost reclaim）
+K -> Z : zone 平衡或掃完一輪 → watermark_boost 扣回，恢復正常水位
+K -> C : wakeup_kcompactd(pgdat, pageblock_order, …)
+C -> Z : 以頁塊大小為目標做記憶體規整
+@enduml

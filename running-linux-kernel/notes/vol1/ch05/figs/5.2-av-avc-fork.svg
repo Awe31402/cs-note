@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="610" viewBox="0 0 1100 610">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #1f2328; text-anchor: middle; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #1e40af; text-anchor: middle; }
+      .lblr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #b91c1c; text-anchor: middle; }
+      .lblg { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #15803d; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1e40af"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b91c1c"/></marker>
+    <marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#15803d"/></marker>
+  </defs>
+  <rect width="1100" height="610" fill="#ffffff"/>
+  <text x="550" y="28" class="title">Linux 5.0 RMAP：父行程 fork 子行程、子行程寫時複製後的 VMA／AVC／AV／page 關係（對應原書圖 5.4／5.5／5.8）</text>
+  <text x="250" y="58" class="sec">父行程</text>
+  <text x="840" y="58" class="sec">子行程</text>
+  <line x1="545" y1="45" x2="545" y2="140" stroke="#cbd5e1" stroke-dasharray="6,4"/>
+
+  <!-- VMAs -->
+  <rect x="150" y="72" width="200" height="50" rx="6" fill="#fde68a" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="250" y="94" class="box">VMAp</text>
+  <text x="250" y="112" class="code">anon_vma = AVp</text>
+  <rect x="740" y="72" width="200" height="50" rx="6" fill="#fde68a" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="840" y="94" class="box">VMAc</text>
+  <text x="840" y="112" class="code">anon_vma = AVc</text>
+
+  <!-- AVCs -->
+  <rect x="100" y="200" width="200" height="58" rx="6" fill="#dbeafe" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="200" y="222" class="box">AVC（父）</text>
+  <text x="200" y="242" class="code">vma=VMAp, anon_vma=AVp</text>
+  <rect x="440" y="200" width="220" height="58" rx="6" fill="#ede9fe" stroke="#1f2328" stroke-width="1.6"/>
+  <text x="550" y="222" class="box">AVC 樞紐（anon_vma_clone）</text>
+  <text x="550" y="242" class="code">vma=VMAc, anon_vma=AVp</text>
+  <rect x="800" y="200" width="200" height="58" rx="6" fill="#dbeafe" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="900" y="222" class="box">AVC（子）</text>
+  <text x="900" y="242" class="code">vma=VMAc, anon_vma=AVc</text>
+
+  <!-- AVs -->
+  <rect x="120" y="340" width="260" height="66" rx="6" fill="#dcfce7" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="250" y="362" class="box">AVp（anon_vma）</text>
+  <text x="250" y="380" class="code">root = parent = 自己, refcount</text>
+  <text x="250" y="397" class="code">rb_root：AVC（父）、AVC 樞紐</text>
+  <rect x="710" y="340" width="260" height="66" rx="6" fill="#dcfce7" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="840" y="362" class="box">AVc（anon_vma）</text>
+  <text x="840" y="380" class="code">root = AVp->root, parent = AVp</text>
+  <text x="840" y="397" class="code">rb_root：AVC（子）</text>
+
+  <!-- pages -->
+  <rect x="150" y="480" width="200" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
+  <text x="250" y="502" class="box">父行程產生的匿名頁</text>
+  <text x="250" y="520" class="code">mapping = AVp | ANON</text>
+  <rect x="740" y="480" width="200" height="50" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
+  <text x="840" y="502" class="box">子行程 COW 的新頁</text>
+  <text x="840" y="520" class="code">mapping = AVc | ANON</text>
+
+  <!-- same_vma list (VMA -> AVC) blue -->
+  <line x1="220" y1="124" x2="205" y2="198" stroke="#1e40af" stroke-width="1.8" marker-end="url(#b)"/>
+  <text x="135" y="164" class="lbl">anon_vma_chain 鏈表</text>
+  <line x1="790" y1="124" x2="600" y2="198" stroke="#1e40af" stroke-width="1.8" marker-end="url(#b)"/>
+  <line x1="870" y1="124" x2="895" y2="198" stroke="#1e40af" stroke-width="1.8" marker-end="url(#b)"/>
+  <text x="950" y="164" class="lbl">anon_vma_chain 鏈表</text>
+  <text x="640" y="142" class="lbl">same_vma</text>
+
+  <!-- rb tree (AVC -> AV) green -->
+  <line x1="200" y1="260" x2="220" y2="338" stroke="#15803d" stroke-width="1.8" marker-end="url(#g)"/>
+  <line x1="520" y1="260" x2="330" y2="338" stroke="#15803d" stroke-width="2.2" marker-end="url(#g)"/>
+  <text x="610" y="304" class="lblg">掛進「父行程」的 AV 紅黑樹</text>
+  <line x1="900" y1="260" x2="870" y2="338" stroke="#15803d" stroke-width="1.8" marker-end="url(#g)"/>
+  <text x="935" y="300" class="lblg">rb 節點</text>
+
+  <!-- AVc -> AVp parent/root -->
+  <line x1="708" y1="373" x2="384" y2="373" stroke="#57606a" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#b)"/>
+  <text x="545" y="366" class="lbl">parent / root</text>
+
+  <!-- page mapping red -->
+  <line x1="250" y1="478" x2="250" y2="408" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#r)"/>
+  <text x="300" y="448" class="lblr">page-&gt;mapping</text>
+  <line x1="840" y1="478" x2="840" y2="408" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#r)"/>
+  <text x="890" y="448" class="lblr">page-&gt;mapping</text>
+
+  <text x="40" y="566" class="note">反查父行程的頁：page → AVp → 走 AVp 紅黑樹 → AVC（父）找到 VMAp、AVC 樞紐找到 VMAc：父子兩邊都可能映射它。</text>
+  <text x="40" y="588" class="note">反查 COW 新頁：page → AVc → 只有 AVC（子）→ 只找到 VMAc；不必像 Linux 2.6 舊模型那樣把所有子行程的 VMA 都掃一遍。</text>
+</svg>

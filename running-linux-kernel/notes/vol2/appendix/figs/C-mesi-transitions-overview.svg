@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="650" viewBox="0 0 1140 650">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .st { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; text-anchor: middle; }
+      .cell-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .cell { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; fill: #334155; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 9.8px; font-weight: 700; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+  </defs>
+
+  <rect width="1140" height="650" fill="#ffffff"/>
+  <text x="570" y="30" class="title">MESI 快取一致性協定完整狀態轉換總覽矩陣（對應原書圖 C.1–C.13，卷2 p.313–319）</text>
+
+  <text x="32" y="60" class="sec">① 四種初始狀態 × 四類事件（本地 PrRd / 本地 PrWr / 匯流排 BusRd / 匯流排 BusRdX·BusUpgr）</text>
+
+  <!-- Table Header -->
+  <rect x="32" y="72" width="136" height="38" fill="#1e293b"/>
+  <rect x="168" y="72" width="235" height="38" fill="#1d4ed8"/>
+  <rect x="403" y="72" width="235" height="38" fill="#b45309"/>
+  <rect x="638" y="72" width="235" height="38" fill="#047857"/>
+  <rect x="873" y="72" width="235" height="38" fill="#b91c1c"/>
+
+  <text x="100" y="95" class="hdr">本地初始狀態</text>
+  <text x="285" y="95" class="hdr">本地讀（PrRd）</text>
+  <text x="520" y="95" class="hdr">本地寫（PrWr）</text>
+  <text x="755" y="95" class="hdr">收到匯流排讀（BusRd）</text>
+  <text x="990" y="95" class="hdr">收到匯流排寫（BusRdX/Upgr）</text>
+
+  <!-- Row I -->
+  <rect x="32" y="110" width="136" height="104" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="100" y="154" class="st" style="fill:#475569;">I（無效）</text>
+  <text x="100" y="176" class="cell">本地無副本</text>
+  <text x="100" y="194" class="cell">（圖 C.1–C.6）</text>
+
+  <rect x="168" y="110" width="235" height="104" fill="#eff6ff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="285" y="132" class="mono" style="fill:#1d4ed8;">發 BusRd 廣播偵聽</text>
+  <text x="285" y="152" class="cell">• 他核為 S/E → FlushOpt → 轉 S</text>
+  <text x="285" y="170" class="cell">• 他核為 M → 寫回主存 → 皆轉 S</text>
+  <text x="285" y="188" class="cell-b" style="fill:#047857;">• 他核皆 I → 讀主存 → 轉 E！</text>
+  <text x="285" y="204" class="cell">（圖 C.1–C.3）</text>
+
+  <rect x="403" y="110" width="235" height="104" fill="#fffbeb" stroke="#94a3b8" stroke-width="1"/>
+  <text x="520" y="132" class="mono" style="fill:#b45309;">發 BusRdX（升級匯流排寫）</text>
+  <text x="520" y="152" class="cell">• 他核 S/E → FlushOpt 並自置 I</text>
+  <text x="520" y="170" class="cell">• 他核 M → 寫回主存並自置 I</text>
+  <text x="520" y="188" class="cell-b" style="fill:#b91c1c;">• 收齊應答讀資料修改 → 轉 M！</text>
+  <text x="520" y="204" class="cell">（圖 C.4–C.6）</text>
+
+  <rect x="638" y="110" width="235" height="104" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="755" y="152" class="cell-b">維持 I 不變</text>
+  <text x="755" y="174" class="cell">向匯流排回覆廣播應答</text>
+  <text x="755" y="192" class="cell">（告知本地無副本）</text>
+
+  <rect x="873" y="110" width="235" height="104" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="990" y="152" class="cell-b">維持 I 不變</text>
+  <text x="990" y="174" class="cell">向匯流排回覆廣播應答</text>
+  <text x="990" y="192" class="cell">（告知本地無副本）</text>
+
+  <!-- Row M -->
+  <rect x="32" y="214" width="136" height="94" fill="#fee2e2" stroke="#94a3b8" stroke-width="1"/>
+  <text x="100" y="252" class="st" style="fill:#991b1b;">M（已修改）</text>
+  <text x="100" y="274" class="cell">獨占且為髒資料</text>
+  <text x="100" y="292" class="cell">（圖 C.7–C.9）</text>
+
+  <rect x="168" y="214" width="235" height="94" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="285" y="252" class="cell-b" style="fill:#047857;">維持 M 不變</text>
+  <text x="285" y="272" class="cell">無需匯流排操作（最速命中）</text>
+  <text x="285" y="290" class="cell">（圖 C.7）</text>
+
+  <rect x="403" y="214" width="235" height="94" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="520" y="252" class="cell-b" style="fill:#047857;">維持 M 不變</text>
+  <text x="520" y="272" class="cell">直接改寫本地快取行</text>
+  <text x="520" y="290" class="cell">（圖 C.7）</text>
+
+  <rect x="638" y="214" width="235" height="94" fill="#ecfdf5" stroke="#94a3b8" stroke-width="1"/>
+  <text x="755" y="238" class="mono" style="fill:#047857;">M → S（發 Flush＋寫回主存）</text>
+  <text x="755" y="258" class="cell">把髒資料同時送匯流排給對方</text>
+  <text x="755" y="276" class="cell">並寫入主記憶體控制器，雙方變 S</text>
+  <text x="755" y="294" class="cell">（圖 C.8）</text>
+
+  <rect x="873" y="214" width="235" height="94" fill="#fef2f2" stroke="#94a3b8" stroke-width="1"/>
+  <text x="990" y="238" class="mono" style="fill:#b91c1c;">M → I（寫回主存並作廢）</text>
+  <text x="990" y="258" class="cell">把髒資料送主記憶體控制器寫回，</text>
+  <text x="990" y="276" class="cell">自身變 I；請求者取回修改變 M</text>
+  <text x="990" y="294" class="cell">（圖 C.9）</text>
+
+  <!-- Row S -->
+  <rect x="32" y="308" width="136" height="94" fill="#dbeafe" stroke="#94a3b8" stroke-width="1"/>
+  <text x="100" y="346" class="st" style="fill:#1e40af;">S（共享）</text>
+  <text x="100" y="368" class="cell">乾淨、多核共有</text>
+  <text x="100" y="386" class="cell">（圖 C.10–C.11）</text>
+
+  <rect x="168" y="308" width="235" height="94" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="285" y="348" class="cell-b" style="fill:#047857;">維持 S 不變</text>
+  <text x="285" y="368" class="cell">直接本地命中讀取</text>
+  <text x="285" y="386" class="cell">（圖 C.10）</text>
+
+  <rect x="403" y="308" width="235" height="94" fill="#fffbeb" stroke="#94a3b8" stroke-width="1"/>
+  <text x="520" y="332" class="mono" style="fill:#b45309;">S → M（發 BusUpgr 通知作廢）</text>
+  <text x="520" y="352" class="cell">通知其他持 S 副本的核心全置 I，</text>
+  <text x="520" y="370" class="cell">收齊應答後修改本地資料變 M</text>
+  <text x="520" y="388" class="cell">（圖 C.11）</text>
+
+  <rect x="638" y="308" width="235" height="94" fill="#ecfdf5" stroke="#94a3b8" stroke-width="1"/>
+  <text x="755" y="342" class="mono" style="fill:#047857;">維持 S ＋ 回覆 FlushOpt</text>
+  <text x="755" y="362" class="cell">將快取行資料送上匯流排供對方讀取</text>
+  <text x="755" y="382" class="cell">（圖 C.10）</text>
+
+  <rect x="873" y="308" width="235" height="94" fill="#fef2f2" stroke="#94a3b8" stroke-width="1"/>
+  <text x="990" y="338" class="mono" style="fill:#b91c1c;">S → I（置無效＋回覆應答）</text>
+  <text x="990" y="358" class="cell">收 BusRdX 時可附 FlushOpt 傳資料；</text>
+  <text x="990" y="376" class="cell">收 BusUpgr 僅作廢並回傳應答</text>
+  <text x="990" y="392" class="cell">（圖 C.4 / C.11）</text>
+
+  <!-- Row E -->
+  <rect x="32" y="402" width="136" height="94" fill="#ecfdf5" stroke="#94a3b8" stroke-width="1"/>
+  <text x="100" y="440" class="st" style="fill:#065f46;">E（獨占）</text>
+  <text x="100" y="462" class="cell">乾淨、僅本核有</text>
+  <text x="100" y="480" class="cell">（圖 C.12–C.13）</text>
+
+  <rect x="168" y="402" width="235" height="94" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="285" y="442" class="cell-b" style="fill:#047857;">維持 E 不變</text>
+  <text x="285" y="462" class="cell">直接本地命中讀取</text>
+  <text x="285" y="480" class="cell">（圖 C.12）</text>
+
+  <rect x="403" y="402" width="235" height="94" fill="#ecfdf5" stroke="#94a3b8" stroke-width="1"/>
+  <text x="520" y="436" class="mono" style="fill:#047857;">E → M（靜默升級！免廣播）</text>
+  <text x="520" y="456" class="cell">他核保證無副本，直接寫入變 M，</text>
+  <text x="520" y="474" class="cell">省下 BusUpgr 匯流排開銷！</text>
+  <text x="520" y="490" class="cell">（圖 C.12）</text>
+
+  <rect x="638" y="402" width="235" height="94" fill="#ecfdf5" stroke="#94a3b8" stroke-width="1"/>
+  <text x="755" y="436" class="mono" style="fill:#1d4ed8;">E → S ＋ 回覆 FlushOpt</text>
+  <text x="755" y="456" class="cell">把乾淨資料送上匯流排，</text>
+  <text x="755" y="474" class="cell">本核與發起者皆轉為 S（免寫主存）</text>
+  <text x="755" y="490" class="cell">（圖 C.13）</text>
+
+  <rect x="873" y="402" width="235" height="94" fill="#fef2f2" stroke="#94a3b8" stroke-width="1"/>
+  <text x="990" y="436" class="mono" style="fill:#b91c1c;">E → I ＋ 回覆 FlushOpt</text>
+  <text x="990" y="456" class="cell">把資料送上匯流排並作廢自身，</text>
+  <text x="990" y="474" class="cell">發起者取得資料修改後變 M</text>
+  <text x="990" y="490" class="cell">（圖 C.5 / C.13）</text>
+
+  <!-- Bottom Key Insight -->
+  <rect x="32" y="516" width="1076" height="114" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="50" y="540" class="note-b">看懂 MESI 狀態機的三條黃金心法（卷2 p.313–319）：</text>
+  <text x="50" y="564" class="note">1. 為什麼要有 E 狀態（MSI → MESI）？當資料只被單核先讀後寫時，I→E 再由 E→M「靜默升級」完全不必發匯流排廣播，大幅省下多核匯流排頻寬。</text>
+  <text x="50" y="588" class="note">2. 寫操作一定要「先收齊他核應答、確保全場唯一」才能寫入（I 發 BusRdX、S 發 BusUpgr）；這正是附錄 D 引入 Store Buffer 與 Invalidate Queue 的導火線！</text>
+  <text x="50" y="612" class="note">3. 唯獨「M 狀態」握有未寫回的髒資料，因此收到任何 BusRd / BusRdX 時都必須將最新內容寫回主記憶體（或經匯流排交接），S/E 則只須傳 FlushOpt。</text>
+</svg>

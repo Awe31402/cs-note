@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <defs>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="540" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="480" y="34" font-family="Noto Sans CJK TC, sans-serif" font-size="20" font-weight="bold" fill="#0F172A" text-anchor="middle">Kdump + Crash 工作原理全景（對應原書圖 4.1）</text>
+  <text x="480" y="56" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#64748B" text-anchor="middle">透過 Kexec 跳過 BIOS/Bootloader 熱切換至捕獲核心，完整保留並轉儲生產核心記憶體現場</text>
+
+  <!-- Physical Memory Bar -->
+  <rect x="36" y="76" width="888" height="106" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="52" y="98" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#1E293B">實體記憶體佈局（開機時由 crashkernel=... 預先劃分）</text>
+
+  <!-- Production Kernel RAM -->
+  <rect x="52" y="110" width="590" height="56" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="347" y="134" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#1E40AF" text-anchor="middle">生產核心（Production Kernel）使用區域</text>
+  <text x="347" y="155" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#1D4ED8" text-anchor="middle">線上系統運行區：核心程式碼、頁表、進程堆疊、CPU 暫存器與故障當下記憶體資料</text>
+
+  <!-- Capture Kernel Reserved RAM -->
+  <rect x="652" y="110" width="256" height="56" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="780" y="134" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#92400E" text-anchor="middle">預留記憶體（crashkernel）</text>
+  <text x="780" y="155" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#B45309" text-anchor="middle">專供捕獲核心（Capture Kernel）獨享</text>
+
+  <!-- Flow Steps Row -->
+  <!-- Step 1 -->
+  <rect x="36" y="218" width="196" height="132" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <rect x="36" y="218" width="196" height="30" rx="8" fill="#DC2626"/>
+  <rect x="36" y="236" width="196" height="12" fill="#DC2626"/>
+  <text x="134" y="238" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1. 生產核心崩潰</text>
+  <text x="134" y="272" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#7F1D1D" text-anchor="middle">Panic / Oops / SysRq</text>
+  <text x="134" y="294" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#991B1B" text-anchor="middle">觸發 crash_kexec()</text>
+  <text x="134" y="316" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#991B1B" text-anchor="middle">停止其餘 CPU 並保存</text>
+  <text x="134" y="335" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#991B1B" text-anchor="middle">當下暫存器上下文</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="232" y1="284" x2="264" y2="284" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Step 2 -->
+  <rect x="268" y="218" width="206" height="132" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <rect x="268" y="218" width="206" height="30" rx="8" fill="#D97706"/>
+  <rect x="268" y="236" width="206" height="12" fill="#D97706"/>
+  <text x="371" y="238" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2. Kexec 快速熱切換</text>
+  <text x="371" y="272" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#92400E" text-anchor="middle">跳過 BIOS 與 Bootloader</text>
+  <text x="371" y="294" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#78350F" text-anchor="middle">直接於預留記憶體中啟動</text>
+  <text x="371" y="314" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#78350F" text-anchor="middle">「捕獲核心」</text>
+  <text x="371" y="335" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#B45309" text-anchor="middle">免除記憶體清空，現場完整保留</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="474" y1="284" x2="506" y2="284" stroke="#334155" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- Step 3 -->
+  <rect x="510" y="218" width="196" height="132" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <rect x="510" y="218" width="196" height="30" rx="8" fill="#2563EB"/>
+  <rect x="510" y="236" width="196" height="12" fill="#2563EB"/>
+  <text x="608" y="238" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3. 捕獲核心轉儲現場</text>
+  <text x="608" y="272" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#1E3A8A" text-anchor="middle">讀取生產核心記憶體映像</text>
+  <text x="608" y="294" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#1D4ED8" text-anchor="middle">/var/crash/.../vmcore</text>
+  <text x="608" y="314" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1D4ED8" text-anchor="middle">vmcore-dmesg.txt</text>
+  <text x="608" y="335" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E40AF" text-anchor="middle">轉儲完畢自動重啟回生產核心</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="706" y1="284" x2="738" y2="284" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Step 4 -->
+  <rect x="742" y="218" width="182" height="132" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <rect x="742" y="218" width="182" height="30" rx="8" fill="#059669"/>
+  <rect x="742" y="236" width="182" height="12" fill="#059669"/>
+  <text x="833" y="238" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4. Crash 離線剖析</text>
+  <text x="833" y="272" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#065F46" text-anchor="middle">crash vmcore vmlinux</text>
+  <text x="833" y="294" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#047857" text-anchor="middle">搭配帶除錯符號 vmlinux</text>
+  <text x="833" y="314" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#047857" text-anchor="middle">檢視 bt / dis / rd / struct</text>
+  <text x="833" y="335" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#065F46" text-anchor="middle">快速鎖定宕機根因</text>
+
+  <!-- Connecting lines from RAM to Steps -->
+  <line x1="134" y1="166" x2="134" y2="214" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-blue)"/>
+  <line x1="780" y1="166" x2="780" y2="196" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="780" y1="196" x2="371" y2="196" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <line x1="371" y1="196" x2="371" y2="214" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dark)"/>
+  <text x="580" y="191" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#B45309" text-anchor="middle">從預留區啟動捕獲核心，絕不覆寫生產核心資料</text>
+
+  <!-- Bottom Applicability Panel -->
+  <rect x="36" y="378" width="434" height="136" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="54" y="404" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#166534">適用場景（系統仍可熱重啟）</text>
+  <text x="54" y="428" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#15803D">• 對象：Linux 實體機、Linux 虛擬機（伺服器運維／嵌入式開發）</text>
+  <text x="54" y="452" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#15803D">• 軟體層核心崩潰：空指標、鏈表損壞、驅動 Oops、Panic</text>
+  <text x="54" y="476" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#15803D">• 系統黑屏或無回應：SSH、序列埠、鍵鼠無回應（搭配 NMI/SysRq）</text>
+  <text x="54" y="500" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#15803D">• 核心前提：崩潰時可透過 Kexec 熱切換且記憶體內容不遺失</text>
+
+  <rect x="490" y="378" width="434" height="136" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="508" y="404" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#991B1B">× 不適用場景（Kdump 無能為力）</text>
+  <text x="508" y="432" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#B91C1C">• 硬體故障導致 CPU 徹底鎖死或直接斷電當機</text>
+  <text x="508" y="458" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#B91C1C">• 無法正常熱重啟，只能透過關閉並重新開啟電源（冷啟動）復原</text>
+  <text x="508" y="484" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#B91C1C">• 原因：冷啟動會重新初始化記憶體與硬體，生產核心資料遺失，</text>
+  <text x="520" y="503" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#B91C1C">捕獲核心無從啟動與轉儲</text>
+</svg>

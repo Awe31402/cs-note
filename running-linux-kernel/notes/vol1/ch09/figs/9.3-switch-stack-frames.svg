@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="630" viewBox="0 0 1120 630">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: 700; fill: #1a202c; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #4a5568; }
+      .sec-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: 700; fill: #1e3a5f; }
+      .box-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1a202c; }
+      .text { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #2d3748; }
+      .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #4a5568; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 12px; fill: #1a202c; }
+      .mono-sm { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 11px; fill: #2d3748; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+    </style>
+    <marker id="arrow-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b6cb0" />
+    </marker>
+    <marker id="arrow-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2f855a" />
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dd6b20" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="630" fill="#ffffff" />
+
+  <!-- Title -->
+  <text x="560" y="34" text-anchor="middle" class="title">時鐘中斷驅動行程切換：雙核心棧壓棧／出棧幀與兩種上下文歸宿</text>
+  <text x="560" y="54" text-anchor="middle" class="subtitle">對應原書圖 9.19、圖 9.20（卷1 p.942–945，使用者行程 A 切換至核心執行緒 B）</text>
+
+  <!-- LEFT STACK: User Process A (Push down) -->
+  <rect x="34" y="76" width="380" height="440" rx="10" fill="#f7fafc" stroke="#2b6cb0" stroke-width="1.8" />
+  <rect x="34" y="76" width="380" height="34" rx="10" fill="#2b6cb0" />
+  <text x="224" y="98" text-anchor="middle" class="badge">使用者行程 A 核心棧（prev：壓棧方向 ↓）</text>
+
+  <text x="48" y="128" class="small" fill="#2b6cb0">高地址（棧底）</text>
+  <text x="400" y="128" text-anchor="end" class="small" fill="#9b2c2c">T0：使用者態遇時鐘中斷</text>
+
+  <!-- Stack frames for A -->
+  <rect x="54" y="138" width="290" height="52" rx="5" fill="#fed7d7" stroke="#c53030" stroke-width="1.5" />
+  <text x="199" y="160" text-anchor="middle" class="box-title" fill="#9b2c2c">pt_regs 棧框（中斷上下文）</text>
+  <text x="199" y="179" text-anchor="middle" class="small">保存行程 A 使用者態暫存器與斷點 PC</text>
+
+  <rect x="54" y="196" width="290" height="42" rx="5" fill="#ebf8ff" stroke="#3182ce" stroke-width="1.2" />
+  <text x="199" y="222" text-anchor="middle" class="mono">el0_irq 彙編棧幀（處理時鐘滴答）</text>
+
+  <rect x="54" y="244" width="290" height="42" rx="5" fill="#ebf8ff" stroke="#3182ce" stroke-width="1.2" />
+  <text x="199" y="270" text-anchor="middle" class="mono">ret_to_user（查 TIF_NEED_RESCHED）</text>
+
+  <rect x="54" y="292" width="290" height="42" rx="5" fill="#ebf8ff" stroke="#3182ce" stroke-width="1.2" />
+  <text x="199" y="318" text-anchor="middle" class="mono">__schedule() 棧幀（選中執行緒 B）</text>
+
+  <rect x="54" y="340" width="290" height="42" rx="5" fill="#ebf8ff" stroke="#3182ce" stroke-width="1.2" />
+  <text x="199" y="366" text-anchor="middle" class="mono">context_switch() 棧幀</text>
+
+  <rect x="54" y="388" width="290" height="54" rx="5" fill="#fffaf0" stroke="#dd6b20" stroke-width="2" />
+  <text x="199" y="411" text-anchor="middle" class="mono" font-weight="700">switch_to() 棧幀 ← 切換前 SP</text>
+  <text x="199" y="431" text-anchor="middle" class="small">保存 A 的 cpu_context 至 task_struct</text>
+
+  <!-- Push down arrow inside Left box -->
+  <line x1="376" y1="150" x2="376" y2="430" stroke="#2b6cb0" stroke-width="3" marker-end="url(#arrow-down)" />
+  <text x="394" y="295" text-anchor="middle" class="box-title" fill="#2b6cb0">壓</text>
+  <text x="394" y="315" text-anchor="middle" class="box-title" fill="#2b6cb0">棧</text>
+
+  <text x="48" y="468" class="small" fill="#2b6cb0">低地址（棧頂）</text>
+  <text x="48" y="494" class="small">• 行程 A 的棧蹤跡原地保留，待下次切回才出棧</text>
+
+  <!-- CENTER: switch_to Bridge -->
+  <rect x="444" y="352" width="232" height="122" rx="8" fill="#fffaf0" stroke="#dd6b20" stroke-width="2" />
+  <text x="560" y="378" text-anchor="middle" class="box-title" fill="#9c4221">T1：核心切換場所</text>
+  <text x="560" y="400" text-anchor="middle" class="mono" font-weight="700">switch_to(A, B)</text>
+  <text x="560" y="422" text-anchor="middle" class="small">① 保存 A 之 X19~X28/FP/SP/PC</text>
+  <text x="560" y="440" text-anchor="middle" class="small">   至 A-&gt;thread.cpu_context</text>
+  <text x="560" y="458" text-anchor="middle" class="small">② 載入 B-&gt;thread.cpu_context</text>
+
+  <!-- Center Top Note: Two Contexts -->
+  <rect x="444" y="138" width="232" height="186" rx="8" fill="#ffffff" stroke="#718096" stroke-width="1.5" />
+  <rect x="444" y="138" width="232" height="28" rx="8" fill="#4a5568" />
+  <text x="560" y="157" text-anchor="middle" class="badge">兩種上下文歸宿（卷1 p.945）</text>
+  <text x="456" y="186" class="box-title" fill="#9b2c2c">1. 中斷上下文</text>
+  <text x="456" y="204" class="small">保存於被中斷行程的</text>
+  <text x="456" y="220" class="mono-sm">核心棧 pt_regs 棧框</text>
+  <line x1="456" y1="234" x2="664" y2="234" stroke="#e2e8f0" stroke-width="1" />
+  <text x="456" y="256" class="box-title" fill="#1e40af">2. 行程上下文（硬體）</text>
+  <text x="456" y="274" class="small">保存於行程描述符的</text>
+  <text x="456" y="290" class="mono-sm">task_struct-&gt;thread</text>
+  <text x="456" y="306" class="mono-sm">  .cpu_context</text>
+
+  <!-- RIGHT STACK: Kernel Thread B (Pop up) -->
+  <rect x="706" y="76" width="380" height="440" rx="10" fill="#f7fafc" stroke="#2f855a" stroke-width="1.8" />
+  <rect x="706" y="76" width="380" height="34" rx="10" fill="#2f855a" />
+  <text x="896" y="98" text-anchor="middle" class="badge">核心執行緒 B 核心棧（next：出棧回溯 ↑）</text>
+
+  <text x="720" y="128" class="small" fill="#2f855a">高地址（棧底）</text>
+  <text x="1072" y="128" text-anchor="end" class="small" fill="#22543d">恢復上次中斷處繼續執行 B</text>
+
+  <!-- Pop up arrow inside Right box -->
+  <line x1="738" y1="430" x2="738" y2="150" stroke="#2f855a" stroke-width="3" marker-end="url(#arrow-up)" />
+  <text x="722" y="295" text-anchor="middle" class="box-title" fill="#2f855a">出</text>
+  <text x="722" y="315" text-anchor="middle" class="box-title" fill="#2f855a">棧</text>
+
+  <!-- Stack frames for B -->
+  <rect x="776" y="138" width="290" height="52" rx="5" fill="#fed7d7" stroke="#c53030" stroke-width="1.5" />
+  <text x="921" y="160" text-anchor="middle" class="box-title" fill="#9b2c2c">pt_regs 棧框（B 上次中斷現場）</text>
+  <text x="921" y="179" text-anchor="middle" class="small">由 el1_irq 恢復並跳回 B 上次被中斷指令</text>
+
+  <rect x="776" y="196" width="290" height="42" rx="5" fill="#f0fff4" stroke="#2f855a" stroke-width="1.2" />
+  <text x="921" y="222" text-anchor="middle" class="mono">el1_irq 彙編棧幀（恢復現場返回）</text>
+
+  <rect x="776" y="244" width="290" height="42" rx="5" fill="#f0fff4" stroke="#2f855a" stroke-width="1.2" />
+  <text x="921" y="270" text-anchor="middle" class="mono">el1_preempt() 棧幀</text>
+
+  <rect x="776" y="292" width="290" height="42" rx="5" fill="#f0fff4" stroke="#2f855a" stroke-width="1.2" />
+  <text x="921" y="318" text-anchor="middle" class="mono">__schedule() 棧幀</text>
+
+  <rect x="776" y="340" width="290" height="42" rx="5" fill="#c6f6d5" stroke="#22543d" stroke-width="1.5" />
+  <text x="921" y="366" text-anchor="middle" class="mono">finish_task_switch(A) ← 解鎖開中斷！</text>
+
+  <rect x="776" y="388" width="290" height="54" rx="5" fill="#fffaf0" stroke="#dd6b20" stroke-width="2" />
+  <text x="921" y="411" text-anchor="middle" class="mono" font-weight="700">switch_to() 棧幀 ← 切換後 SP</text>
+  <text x="921" y="431" text-anchor="middle" class="small">T1：switch_to 返回即開始執行 B 路徑</text>
+
+  <text x="720" y="468" class="small" fill="#2f855a">低地址（棧頂）</text>
+  <text x="720" y="494" class="small">• B 幫 A 執行 raw_spin_unlock_irq() 開本地中斷</text>
+
+  <!-- Orange switch_to arrows rendered on top -->
+  <line x1="344" y1="415" x2="440" y2="415" stroke="#dd6b20" stroke-width="3" marker-end="url(#arrow-orange)" />
+  <line x1="676" y1="415" x2="772" y2="415" stroke="#dd6b20" stroke-width="3" marker-end="url(#arrow-orange)" />
+
+  <!-- BOTTOM KEY INSIGHT BAR -->
+  <rect x="34" y="534" width="1052" height="76" rx="8" fill="#edf2f7" stroke="#718096" stroke-width="1.5" />
+  <text x="52" y="558" class="box-title" fill="#1e3a5f">核心結論（破解常見誤區：為何 raw_local_irq_disable(); schedule(); 不會導致系統癱瘓？）</text>
+  <text x="52" y="579" class="text">① 無論使用者行程還是核心執行緒，都必須在 switch_to() 完成切換；next（B）被喚醒後不會直接跳回使用者斷點，而是沿自己棧幀出棧回溯。</text>
+  <text x="52" y="598" class="text">② B 在 finish_task_switch()（或新進程的 schedule_tail()）中會替 prev（A）收尾並呼叫 raw_spin_unlock_irq() 主動打開本地中斷，因此系統絕不會失聯。</text>
+</svg>

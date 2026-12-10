@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="650" viewBox="0 0 1220 650">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .sub-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #334155; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .mono-l { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .bit { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; fill: #475569; text-anchor: middle; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1220" height="650" fill="#ffffff"/>
+  <text x="610" y="32" class="title">OOM Killer 日誌六段結構與 ARM64 缺頁宕機 ESR_EL1 解碼流程（對應原書圖 6.3–6.4，卷1 p.625–641）</text>
+
+  <!-- TOP SECTION: OOM Killer 6-segment log anatomy -->
+  <text x="28" y="64" class="sec">① OOM Killer 日誌六段剖析（out_of_memory → oom_kill_process → dump_header）</text>
+  <rect x="28" y="76" width="1164" height="176" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.3"/>
+
+  <!-- 6 boxes across -->
+  <rect x="44" y="96" width="174" height="136" rx="5" fill="#ffffff" stroke="#dc2626" stroke-width="1.3"/>
+  <rect x="44" y="96" width="174" height="28" rx="5" fill="#dc2626"/>
+  <text x="131" y="115" class="lbl" style="fill:#ffffff;">片段 1：觸發與呼叫棧</text>
+  <text x="131" y="143" class="mono">dump_stack()</text>
+  <text x="131" y="163" class="sub">記錄觸發進程、gfp_mask</text>
+  <text x="131" y="181" class="sub">order 與 oom_score_adj</text>
+  <text x="131" y="201" class="sub">還原缺頁→alloc 路徑</text>
+
+  <line x1="218" y1="164" x2="236" y2="164" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arr-r)"/>
+
+  <rect x="238" y="96" width="174" height="136" rx="5" fill="#ffffff" stroke="#ea580c" stroke-width="1.3"/>
+  <rect x="238" y="96" width="174" height="28" rx="5" fill="#ea580c"/>
+  <text x="325" y="115" class="lbl" style="fill:#ffffff;">片段 2：Mem-Info</text>
+  <text x="325" y="143" class="mono">show_free_areas()</text>
+  <text x="325" y="163" class="sub">全域 vm_node_stat[]</text>
+  <text x="325" y="181" class="sub">anon/file/slab/shmem</text>
+  <text x="325" y="201" class="sub">free / free_pcp / cma</text>
+
+  <line x1="412" y1="164" x2="430" y2="164" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arr-r)"/>
+
+  <rect x="432" y="96" width="174" height="136" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.3"/>
+  <rect x="432" y="96" width="174" height="28" rx="5" fill="#d97706"/>
+  <text x="519" y="115" class="lbl" style="fill:#ffffff;">片段 3：Node 明細</text>
+  <text x="519" y="143" class="mono">for_each_online_pgdat</text>
+  <text x="519" y="163" class="sub">逐 NUMA 節點輸出 KB</text>
+  <text x="519" y="181" class="sub">含 THP 與 writeback</text>
+  <text x="519" y="201" class="sub">all_unreclaimable? y/n</text>
+
+  <line x1="606" y1="164" x2="624" y2="164" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arr-r)"/>
+
+  <rect x="626" y="96" width="174" height="136" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+  <rect x="626" y="96" width="174" height="28" rx="5" fill="#0284c7"/>
+  <text x="713" y="115" class="lbl" style="fill:#ffffff;">片段 4：Zone 與夥伴</text>
+  <text x="713" y="143" class="mono">free vs min/low/high</text>
+  <text x="713" y="163" class="sub">lowmem_reserve[] 保護值</text>
+  <text x="713" y="181" class="sub">order 0..10 空閒塊清單</text>
+  <text x="713" y="201" class="sub">遷移類型 (U/M/E/C/H/I)</text>
+
+  <line x1="800" y1="164" x2="818" y2="164" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arr-r)"/>
+
+  <rect x="820" y="96" width="174" height="136" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <rect x="820" y="96" width="174" height="28" rx="5" fill="#059669"/>
+  <text x="907" y="115" class="lbl" style="fill:#ffffff;">片段 5：總體記憶體</text>
+  <text x="907" y="143" class="mono">pagecache &amp; swap</text>
+  <text x="907" y="163" class="sub">total pagecache pages</text>
+  <text x="907" y="181" class="sub">Free/Total swap 狀態</text>
+  <text x="907" y="201" class="sub">RAM 總頁數與 reserved</text>
+
+  <line x1="994" y1="164" x2="1012" y2="164" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arr-r)"/>
+
+  <rect x="1014" y="96" width="162" height="136" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/>
+  <rect x="1014" y="96" width="162" height="28" rx="5" fill="#7c3aed"/>
+  <text x="1095" y="115" class="lbl" style="fill:#ffffff;">片段 6：斬殺候選</text>
+  <text x="1095" y="143" class="mono">dump_tasks()</text>
+  <text x="1095" y="163" class="sub">列 pid/rss(頁)/Swapents</text>
+  <text x="1095" y="181" class="sub">按 score 選目標進程</text>
+  <text x="1095" y="201" class="sub">再挑同組最高記憶體執行緒</text>
+
+  <!-- BOTTOM SECTION: ARM64 Page Fault Oops & ESR_EL1 bitfield -->
+  <text x="28" y="282" class="sec">② ARM64 缺頁宕機四段解讀與 ESR_EL1（0x9600004f）位元格式（arch/arm64/mm/fault.c）</text>
+  <rect x="28" y="294" width="1164" height="334" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+
+  <!-- ESR_EL1 32-bit bitfield -->
+  <text x="48" y="320" class="lbl-l" style="fill:#1e40af;">ARM64 ESR_EL1 位元佈局（以案例 DABT ESR = 0x9600004f 為例；ISS 另參原書圖 6.4）</text>
+
+  <!-- Bit scale labels -->
+  <text x="64" y="338" class="bit">31</text>
+  <text x="230" y="338" class="bit">26</text>
+  <text x="268" y="338" class="bit">25</text>
+  <text x="304" y="338" class="bit">24</text>
+  <text x="720" y="338" class="bit">10</text>
+  <text x="802" y="338" class="bit">9</text>
+  <text x="862" y="338" class="bit">7</text>
+  <text x="908" y="338" class="bit">6</text>
+  <text x="954" y="338" class="bit">5</text>
+  <text x="1156" y="338" class="bit">0</text>
+
+  <!-- Bit blocks -->
+  <rect x="48" y="344" width="198" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="147" y="364" class="mono">EC [31:26] = 0x25</text>
+  <text x="147" y="380" class="sub">DABT (current EL1)</text>
+
+  <rect x="246" y="344" width="44" height="44" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <text x="268" y="364" class="mono">IL</text>
+  <text x="268" y="380" class="sub">1=32b</text>
+
+  <rect x="290" y="344" width="454" height="44" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+  <text x="517" y="364" class="mono">ISS [24:10]：ISV / SAS / SSE / SRT / SF / AR / VNCR / SET / FnV</text>
+  <text x="517" y="380" class="sub">指令異常（IABT）亦含 SET[12:11]、FnV[10]（對應原書圖 6.4）</text>
+
+  <rect x="744" y="344" width="90" height="44" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.3"/>
+  <text x="789" y="364" class="mono">EA[9] CM[8]</text>
+  <text x="789" y="380" class="sub">0 / 0</text>
+
+  <rect x="834" y="344" width="54" height="44" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.3"/>
+  <text x="861" y="364" class="mono">S1PTW</text>
+  <text x="861" y="380" class="sub">[7]=0</text>
+
+  <rect x="888" y="344" width="52" height="44" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="914" y="364" class="mono" style="fill:#991b1b;">WnR</text>
+  <text x="914" y="380" class="sub" style="fill:#991b1b;">[6]=1 寫</text>
+
+  <rect x="940" y="344" width="232" height="44" fill="#dcfce7" stroke="#047857" stroke-width="1.5"/>
+  <text x="1056" y="364" class="mono" style="fill:#065f46;">FSC [5:0] = 0x0f (0b001111)</text>
+  <text x="1056" y="380" class="sub" style="fill:#065f46;">L3 頁表權限異常 (0b001101~11=L1~L3)</text>
+
+  <!-- Bottom 4-step fault output pipeline -->
+  <text x="48" y="420" class="lbl-l" style="fill:#0f172a;">__do_kernel_fault() → die_kernel_fault() 四部分輸出與判別邏輯（對應原書表 6.4）</text>
+
+  <rect x="48" y="434" width="332" height="176" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.3"/>
+  <text x="214" y="454" class="lbl" style="fill:#991b1b;">第 1 部分：__do_kernel_fault() 錯誤類型</text>
+  <text x="62" y="478" class="mono-l">if (is_el1_permission_fault(addr, esr))</text>
+  <text x="74" y="498" class="sub-l">• WnR=1 → "write to read-only memory"</text>
+  <text x="74" y="518" class="sub-l">• WnR=0 → "read from unreadable memory"</text>
+  <text x="62" y="542" class="mono-l">else if (addr &lt; PAGE_SIZE)</text>
+  <text x="74" y="562" class="sub-l">• "NULL pointer dereference"</text>
+  <text x="62" y="586" class="mono-l">else → "paging request" (MMU 無法索引)</text>
+
+  <line x1="380" y1="522" x2="404" y2="522" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="406" y="434" width="234" height="176" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="523" y="454" class="lbl" style="fill:#1d4ed8;">第 2 部分：ESR 解碼</text>
+  <text x="523" y="476" class="mono">mem_abort_decode(esr)</text>
+  <text x="420" y="502" class="sub-l">• 印 ESR 原始值與 EC 字串</text>
+  <text x="420" y="524" class="sub-l">• 解析 IL (32/16-bit 指令)</text>
+  <text x="420" y="546" class="sub-l">• 印 SET/FnV/EA/S1PTW</text>
+  <text x="420" y="568" class="sub-l">• Data abort info: ISV/ISS</text>
+  <text x="420" y="590" class="sub-l">• 印 CM 與 WnR (讀=0/寫=1)</text>
+
+  <line x1="640" y1="522" x2="664" y2="522" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="666" y="434" width="242" height="176" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+  <text x="787" y="454" class="lbl" style="fill:#047857;">第 3 部分：走訪四級頁表</text>
+  <text x="787" y="476" class="mono">show_pte(addr)</text>
+  <text x="680" y="502" class="sub-l">• swapper pgtable (核心態)</text>
+  <text x="680" y="524" class="sub-l">  或 user pgtable (使用者態)</text>
+  <text x="680" y="546" class="sub-l">• 4k pages / 48-bit VAs</text>
+  <text x="680" y="568" class="sub-l">• 印 pgd / pud / pmd / pte</text>
+  <text x="680" y="590" class="sub-l">  皆為頁表項「內容」非指標</text>
+
+  <line x1="908" y1="522" x2="932" y2="522" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="934" y="434" width="238" height="176" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="1053" y="454" class="lbl" style="fill:#6d28d9;">第 4 部分：暫存器與堆疊</text>
+  <text x="1053" y="476" class="mono">__die() 組合輸出</text>
+  <text x="948" y="502" class="sub-l">• Oops: ESR [#次數] SMP</text>
+  <text x="948" y="524" class="sub-l">• print_modules() 模組清單</text>
+  <text x="948" y="546" class="sub-l">• __show_regs() pc/lr/sp/x0~29</text>
+  <text x="948" y="568" class="sub-l">• dump_backtrace() 呼叫棧</text>
+  <text x="948" y="590" class="sub-l">• __dump_instr() PC 前 4 指令</text>
+</svg>

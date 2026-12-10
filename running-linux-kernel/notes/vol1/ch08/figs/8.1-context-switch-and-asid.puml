@@ -1,0 +1,64 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam sequence {
+  ArrowColor #334155
+  ActorBorderColor #334155
+  LifeLineBorderColor #64748b
+  ParticipantBackgroundColor #eff6ff
+  ParticipantBorderColor #2563eb
+  ParticipantFontColor #0f172a
+  GroupBackgroundColor #f8fafc
+  GroupBorderColor #94a3b8
+  NoteBackgroundColor #fffbeb
+  NoteBorderColor #d97706
+}
+
+title __schedule() 與 context_switch() 切換點與 switch_to(prev, next, last) 時序（對應原書圖 8.5、圖 8.7）
+
+participant "行程 A（prev）\nCPU0 核心棧 A" as A
+participant "__schedule() /\ncontext_switch()" as SW
+participant "ARM64 MMU /\nASID & TTBR" as MMU
+participant "行程 B（next）\nCPU0 核心棧 B" as B
+
+A -> SW : 1. 進入 __schedule(preempt)\n   schedule_debug() / 關中斷 / rq_lock()
+note right of SW
+  非搶佔且 prev->state != TASK_RUNNING
+  → deactivate_task() 移出就緒佇列
+end note
+
+SW -> SW : 2. pick_next_task() 依調度類優先順序\n   stop → dl → rt → fair → idle 選出 B
+SW -> SW : 3. prepare_task_switch()\n   設 next->on_cpu = 1
+
+alt B 為普通使用者行程 (next->mm != NULL)
+  SW -> MMU : 4. switch_mm_irqs_off() → check_and_switch_context()
+  alt asid_generation 批次未溢位（快速路徑）
+    MMU -> MMU : 跳至 switch_mm_fastpath（免刷 TLB）
+  else ASID 硬體溢位（慢速路徑）
+    MMU -> MMU : new_context() 提升 generation\nflush_context() 全核刷 TLB 並清 asid_map
+  end
+  MMU -> MMU : cpu_do_switch_mm():\nBFI 寫 ASID 至 TTBR1_EL1[63:48]\n寫 PGD 至 TTBR0_EL1 ＋ ISB
+else B 為核心執行緒 (next->mm == NULL)
+  SW -> SW : 借用 prev->active_mm\nmmgrab() 遞增 mm_count
+end
+
+SW -> B : 5. switch_to(A, B, A)\n   cpu_switch_to():\n   存 A 的 X19..X28, FP, SP, LR(PC)\n   載入 B 的 cpu_context 與 SP_EL0=B
+note over A
+  行程 A 暫停於 switch_to() 內部
+  「程式碼 A1」尚未執行！
+end note
+
+activate B
+B -> B : 6. 以 B 的核心棧從 switch_to() 返回\n   X0 攜帶返回值 last = A\n   執行 finish_task_switch(last=A)：\n   釋放 prev_mm / 設 A->on_cpu=0 / 解鎖 rq
+note right of B
+  新建立行程例外：
+  首度排程直接從 ret_from_fork 開始執行
+end note
+deactivate B
+
+... 經過一段時間，某行程 X 在 CPUn 呼叫 switch_to(X, A, last) ...
+
+SW -> A : 7. 行程 A 恢復執行「程式碼 A1」\n   X0 帶入 last = X\n   由 A 替 X 收尾：finish_task_switch(X)
+@enduml

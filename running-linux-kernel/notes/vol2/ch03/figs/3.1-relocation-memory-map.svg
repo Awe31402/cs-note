@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+  <defs>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="520" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="480" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="bold" fill="#0F172A">ARM64 核心啟動重定位與 head.S 物理／虛擬位址對應（對應原書圖 3.15、3.16）</text>
+  <text x="480" y="56" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#475569">MMU 開啟前：CPU 執行於 DDR 物理運行位址，但 vmlinux 符號表為虛擬連結位址 → 必須用 add-symbol-file 重新映射各段</text>
+
+  <!-- Left column: Physical DDR (Pre-MMU Run Address) -->
+  <rect x="40" y="78" width="320" height="365" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="200" y="102" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#166534">DDR 物理記憶體（開啟 MMU 前運行位址）</text>
+  <text x="200" y="120" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#15803D">QEMU virt DDR 起始：0x4000_0000</text>
+
+  <!-- DDR segments -->
+  <!-- Base 0x4000_0000 -->
+  <rect x="60" y="134" width="280" height="36" rx="4" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1"/>
+  <text x="72" y="156" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#166534">0x4000_0000</text>
+  <text x="330" y="156" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#166534">DDR 基底（偏移 +0x0）</text>
+
+  <!-- .head.text -->
+  <rect x="60" y="178" width="280" height="46" rx="4" fill="#BBF7D0" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="72" y="198" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#14532D">0x4008_0000</text>
+  <text x="330" y="198" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#14532D">.head.text</text>
+  <text x="72" y="216" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#166534">TEXT_OFFSET = +0x8_0000</text>
+
+  <!-- .text -->
+  <rect x="60" y="232" width="280" height="46" rx="4" fill="#A7F3D0" stroke="#059669" stroke-width="1.2"/>
+  <text x="72" y="252" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#064E3B">0x4008_1000</text>
+  <text x="330" y="252" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#064E3B">.text</text>
+  <text x="72" y="270" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#065F46">偏移 +0x8_1000（add-symbol-file 主位址）</text>
+
+  <!-- .rodata -->
+  <rect x="60" y="286" width="280" height="46" rx="4" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="72" y="306" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#064E3B">0x4173_0000</text>
+  <text x="330" y="306" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#064E3B">.rodata</text>
+  <text x="72" y="324" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#065F46">偏移 +0x173_0000（唯讀資料段）</text>
+
+  <!-- .init.text -->
+  <rect x="60" y="340" width="280" height="58" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="72" y="360" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#92400E">0x41A6_0000</text>
+  <text x="330" y="360" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#92400E">.init.text (__INIT)</text>
+  <text x="72" y="378" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#92400E">入口 stext 所在段（偏移 +0x1A6_0000）</text>
+  <text x="72" y="392" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#B45309">執行位置無關指令：bl / b / mov / adrp</text>
+
+  <text x="200" y="426" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#166534">此階段：運行位址 ≠ 連結位址</text>
+
+  <!-- Middle column: Relocation Transition -->
+  <rect x="376" y="138" width="208" height="236" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="480" y="162" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#991B1B">__primary_switch 重定位</text>
+  <text x="480" y="180" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#B91C1C">(arch/arm64/kernel/head.S)</text>
+
+  <rect x="388" y="196" width="184" height="44" rx="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="480" y="214" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" font-weight="bold" fill="#7F1D1D">bl __enable_mmu</text>
+  <text x="480" y="231" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#991B1B">開啟 MMU（啟用恆等/線性頁表）</text>
+
+  <line x1="480" y1="240" x2="480" y2="258" stroke="#DC2626" stroke-width="1.5" marker-end="url(#arrowRed)"/>
+
+  <rect x="388" y="262" width="184" height="46" rx="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="480" y="280" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#7F1D1D">ldr x8, =__primary_switched</text>
+  <text x="480" y="298" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#991B1B">載入虛擬連結位址至 x8</text>
+
+  <line x1="480" y1="308" x2="480" y2="324" stroke="#DC2626" stroke-width="1.5" marker-end="url(#arrowRed)"/>
+
+  <rect x="388" y="328" width="184" height="36" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="480" y="351" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#991B1B">br x8 （絕對跳轉）</text>
+
+  <!-- Right column: Virtual Kernel Space (Link Address) -->
+  <rect x="600" y="78" width="320" height="365" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="760" y="102" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#1E40AF">核心虛擬空間（vmlinux 連結位址）</text>
+  <text x="760" y="120" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#1D4ED8">KIMAGE_VADDR = 0xFFFF_0000_1000_0000</text>
+
+  <rect x="620" y="134" width="280" height="36" rx="4" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+  <text x="632" y="156" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#1E3A8A">0xFFFF_0000_1000_0000</text>
+  <text x="890" y="156" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#1E3A8A">KIMAGE_VADDR</text>
+
+  <rect x="620" y="178" width="280" height="46" rx="4" fill="#BFDBFE" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="632" y="198" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1E3A8A">0xFFFF_0000_1008_0000</text>
+  <text x="890" y="198" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1E3A8A">.head.text</text>
+  <text x="632" y="216" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#1D4ED8">vmlinux.lds.S: KIMAGE_VADDR + TEXT_OFFSET</text>
+
+  <rect x="620" y="232" width="280" height="46" rx="4" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="632" y="252" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1E3A8A">0xFFFF_0000_1008_1000</text>
+  <text x="890" y="252" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1E3A8A">.text</text>
+  <text x="632" y="270" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#1D4ED8">核心主程式碼段</text>
+
+  <rect x="620" y="286" width="280" height="46" rx="4" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.2"/>
+  <text x="632" y="306" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#312E81">0xFFFF_0000_1173_0000</text>
+  <text x="890" y="306" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#312E81">.rodata</text>
+  <text x="632" y="324" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#3730A3">唯讀資料段</text>
+
+  <rect x="620" y="340" width="280" height="58" rx="4" fill="#C7D2FE" stroke="#4338CA" stroke-width="1.8"/>
+  <text x="632" y="360" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1E1B4B">0xFFFF_0000_11A6_0000</text>
+  <text x="890" y="360" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1E1B4B">stext</text>
+  <text x="632" y="378" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#312E81">0xFFFF_0000_11A6_0324  __primary_switched</text>
+  <text x="632" y="392" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#3730A3">直接 b stext 無法命中，預設只在斷點 8 停住</text>
+
+  <text x="760" y="426" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#1E40AF">重定位後：運行位址 == 連結位址（GDB 正常命中）</text>
+
+  <!-- Arrows connecting left -> middle -> right -->
+  <path d="M 340 368 L 385 368" stroke="#D97706" stroke-width="2" fill="none" marker-end="url(#arrowRed)"/>
+  <path d="M 575 346 L 620 374" stroke="#DC2626" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+
+  <!-- Bottom GDB command box -->
+  <rect x="40" y="456" width="880" height="50" rx="6" fill="#0F172A"/>
+  <text x="58" y="477" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#38BDF8">(gdb) add-symbol-file vmlinux 0x40081000 -s .head.text 0x40080000 -s .init.text 0x41a60000 -s .rodata 0x41730000</text>
+  <text x="58" y="496" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#A7F3D0">(gdb) set $pc=0x41a60000   # 校正 PC 並以物理位址重新載入符號表 → b stext 即可在 MMU 開啟前單步除錯</text>
+</svg>

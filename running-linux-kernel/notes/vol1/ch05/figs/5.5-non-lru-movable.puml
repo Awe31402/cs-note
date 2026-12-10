@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam ArrowColor #1E40AF
+
+title 非 LRU 頁面的遷移介面（卷1 p.528–531，以 zsmalloc 為例）
+
+rectangle "**頁面遷移機制**（mm/migrate.c、mm/compaction.c）\nisolate_movable_page()\nmove_to_new_page()\n遷移失敗時 putback" as MM #EFF6FF
+
+rectangle "**驅動實作的 address_space_operations**\n.isolate_page  = zs_page_isolate\n.migratepage   = zs_page_migrate\n.putback_page  = zs_page_putback" as DRV #FEF3C7
+
+rectangle "**頁面標記**\nPG_movable：其實是 page->mapping 低位的 PAGE_MAPPING_MOVABLE\n　　→ __SetPageMovable() / __PageMovable() / __ClearPageMovable()\nPG_isolated：page->flags 中的位，防止多個 CPU 同時分離同一頁" as FLG #DCFCE7
+
+MM --> DRV : ① isolate_page：分離成功後設 PG_isolated，\n　　遷移機制可借用 page->lru，驅動不得再碰
+MM --> DRV : ② migratepage：複製內容與屬性，\n　　成功後驅動須呼叫 __ClearPageMovable()；\n　　回 -EAGAIN 會重試一次，其他錯誤就放棄
+MM --> DRV : ③ putback_page：遷移失敗時放回原處
+DRV ..> FLG : 用核心介面設定，不直接改位元
+@enduml

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="680" viewBox="0 0 1140 680">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .cell { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #1f2328; text-anchor: middle; }
+      .cell-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #1f2328; text-anchor: start; }
+      .hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+    </style>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="680" fill="#ffffff"/>
+  <text x="570" y="30" class="title">ARM64 獨占存取（ldxr / stxr）：三層獨占監控器與多核鎖競爭 MESI 時序（卷2 圖 B.1–B.3，p.307–311）</text>
+
+  <!-- Top Left: Monitor State Machine -->
+  <text x="32" y="62" class="sec">① 獨占監控器雙狀態轉換（對應圖 B.1）</text>
+  <rect x="32" y="74" width="490" height="210" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+
+  <!-- Open Access State -->
+  <rect x="54" y="138" width="166" height="68" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="137" y="166" class="lbl" style="fill:#1e40af;">開放訪問狀態</text>
+  <text x="137" y="186" class="sub">Open Access State</text>
+
+  <!-- Exclusive Access State -->
+  <rect x="330" y="138" width="166" height="68" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+  <text x="413" y="166" class="lbl" style="fill:#065f46;">獨占訪問狀態</text>
+  <text x="413" y="186" class="sub">Exclusive Access State</text>
+
+  <!-- Arrow Open -> Exclusive -->
+  <path d="M 220 156 Q 275 110 330 154" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-g)"/>
+  <text x="275" y="114" class="mono" style="fill:#047857;">ldxr 標記位址</text>
+
+  <!-- Arrow Exclusive -> Open -->
+  <path d="M 330 190 Q 275 234 220 190" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-b)"/>
+  <text x="275" y="230" class="mono" style="fill:#1d4ed8;">stxr 成功 (回傳 0)</text>
+  <text x="275" y="246" class="sub" style="fill:#b91c1c;">或他核寫入觸發全域同步清除！</text>
+
+  <!-- Self loop on Open -->
+  <path d="M 110 206 C 86 254, 188 254, 164 206" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#arr-r)"/>
+  <text x="137" y="264" class="mono" style="fill:#b91c1c;">stxr 失敗 (回傳 1，不變)</text>
+
+  <!-- Top Right: 3-Tier Exclusive Monitors -->
+  <text x="548" y="62" class="sec">② Cortex-A72 三層獨占監控器架構（對應圖 B.2）</text>
+  <rect x="548" y="74" width="560" height="210" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+
+  <rect x="566" y="88" width="524" height="54" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="1.3"/>
+  <text x="828" y="108" class="lbl" style="fill:#065f46;">1. 本地獨占監控器（Local Monitor，位於各核 L1 記憶體子系統）</text>
+  <text x="828" y="128" class="sub">監控非共享（Non-shareable）記憶體，支援 ldxr / stxr / clrex</text>
+
+  <rect x="566" y="152" width="524" height="54" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="828" y="172" class="lbl" style="fill:#1e40af;">2. 內部快取一致性全域監控器（Internal Coherent Global Monitor，L1/L2）</text>
+  <text x="828" y="192" class="sub">配合 MESI 監控 Shareable Write-Back Normal 記憶體（須開 MMU＋快取！）</text>
+
+  <rect x="566" y="216" width="524" height="56" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+  <text x="828" y="236" class="lbl" style="fill:#92400e;">3. 外部全域獨占監控器（External Global Monitor，位於 AXI 互連匯流排）</text>
+  <text x="828" y="256" class="sub" style="fill:#991b1b;">監控 Device / Non-cacheable；樹莓派 4B (BCM2711) 未實作 → 未開 MMU 用 ldxr 必出錯！</text>
+
+  <!-- Bottom: T0-T5 Timeline Table -->
+  <text x="32" y="316" class="sec">③ CPU0 與 CPU1 同時競爭 get_lock(lock) 時序：MESI 與獨占監控器雙線聯動（對應圖 B.3，卷2 p.309–311）</text>
+
+  <!-- Table Header -->
+  <rect x="32" y="330" width="60" height="32" fill="#1e293b"/>
+  <rect x="92" y="330" width="220" height="32" fill="#1e293b"/>
+  <rect x="312" y="330" width="160" height="32" fill="#1d4ed8"/>
+  <rect x="472" y="330" width="160" height="32" fill="#047857"/>
+  <rect x="632" y="330" width="476" height="32" fill="#334155"/>
+  <text x="62" y="350" class="hdr">時刻</text>
+  <text x="202" y="350" class="hdr">動作 / 指令</text>
+  <text x="392" y="350" class="hdr">CPU0（MESI ｜ 監控器）</text>
+  <text x="552" y="350" class="hdr">CPU1（MESI ｜ 監控器）</text>
+  <text x="870" y="350" class="hdr">匯流排事件與硬體機制解析</text>
+
+  <!-- Row T0 -->
+  <rect x="32" y="362" width="1076" height="44" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="62" y="388" class="mono">T0</text>
+  <text x="202" y="388" class="cell">初始狀態（無人持鎖）</text>
+  <text x="392" y="388" class="mono">I ｜ Open</text>
+  <text x="552" y="388" class="mono">I ｜ Open</text>
+  <text x="644" y="388" class="cell-l">兩核皆未快取 lock，本地獨占監控器均為開放訪問狀態</text>
+
+  <!-- Row T1-T2 -->
+  <rect x="32" y="406" width="1076" height="48" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="62" y="434" class="mono">T1–T2</text>
+  <text x="202" y="434" class="mono" style="fill:#1d4ed8;">CPU0：ldxr w1, [x0]</text>
+  <text x="392" y="434" class="mono" style="fill:#047857;">E ｜ Exclusive</text>
+  <text x="552" y="434" class="mono">I ｜ Open</text>
+  <text x="644" y="426" class="cell-l">CPU0 從記憶體載入 lock=0，獨占快取行進 E 態；</text>
+  <text x="644" y="444" class="cell-l">同時標記該位址，CPU0 本地監控器轉為獨占訪問狀態</text>
+
+  <!-- Row T3 -->
+  <rect x="32" y="454" width="1076" height="48" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="62" y="482" class="mono">T3</text>
+  <text x="202" y="482" class="mono" style="fill:#047857;">CPU1：ldxr w1, [x0]</text>
+  <text x="392" y="482" class="mono" style="fill:#b45309;">S ｜ Exclusive</text>
+  <text x="552" y="482" class="mono" style="fill:#047857;">S ｜ Exclusive</text>
+  <text x="644" y="474" class="cell-l">CPU1 發 BusRd → CPU0 快取行由 E 降為 S 並送出資料，CPU1 由 I→S；</text>
+  <text x="644" y="492" class="cell-l">兩核的本地監控器此時都處於 Exclusive 狀態！</text>
+
+  <!-- Row T4 -->
+  <rect x="32" y="502" width="1076" height="62" fill="#ecfdf5" stroke="#047857" stroke-width="1.2"/>
+  <text x="62" y="538" class="mono" style="fill:#065f46;">T4</text>
+  <text x="202" y="528" class="mono" style="fill:#065f46;">CPU0：stxr w2, w1, [x0]</text>
+  <text x="202" y="548" class="sub" style="fill:#065f46;">寫 1 成功（w2 = 0，搶鎖勝出！）</text>
+  <text x="392" y="538" class="mono" style="fill:#065f46;">M ｜ Open</text>
+  <text x="552" y="538" class="mono" style="fill:#b91c1c;">I ｜ Open (被清除!)</text>
+  <text x="644" y="522" class="cell-l">1) 監控器：CPU0 轉 Open，內部全域監控器同步把 CPU1 本地監控器改為 Open！</text>
+  <text x="644" y="542" class="cell-l">2) MESI：CPU0 快取行 S→M 並發 BusUpgr → CPU1 收到後將快取行改為 I</text>
+  <text x="644" y="558" class="sub" style="text-anchor:start; fill:#065f46;">★ 關鍵勝負手：就在 T4，CPU1 的獨占資格已被硬體悄悄撤銷！</text>
+
+  <!-- Row T5 -->
+  <rect x="32" y="564" width="1076" height="64" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+  <text x="62" y="600" class="mono" style="fill:#991b1b;">T5</text>
+  <text x="202" y="590" class="mono" style="fill:#991b1b;">CPU1：stxr w2, w1, [x0]</text>
+  <text x="202" y="610" class="sub" style="fill:#991b1b;">寫入失敗（w2 = 1，跳 retry！）</text>
+  <text x="392" y="600" class="mono">I ｜ Open</text>
+  <text x="552" y="600" class="mono" style="fill:#b91c1c;">失敗 ｜ 維持 Open</text>
+  <text x="644" y="584" class="cell-l">CPU1 快取行為 I 發出 BusRdX，CPU0(M) 寫回主存並轉 I；</text>
+  <text x="644" y="604" class="cell-l">但檢查 CPU1 本地監控器已在 T4 變為 Open → stxr 回傳 w2=1 失敗，</text>
+  <text x="644" y="620" class="cell-l">CPU1 經 cbnz w2, retry 跳回重頭輪詢，完美保證原子互斥！</text>
+
+  <!-- Footer Note -->
+  <text x="32" y="656" class="sub" style="text-anchor:start;">註：ldxr 與 stxr 之間是一個不可分割的原子對，連硬體仿真器也無法在兩條指令中間單步中斷（卷2 p.307）。</text>
+</svg>

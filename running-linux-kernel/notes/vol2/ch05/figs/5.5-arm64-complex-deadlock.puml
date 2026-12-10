@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #37474F
+skinparam nodesep 26
+skinparam ranksep 56
+
+title 5.5 ARM64 (Linux 5.0, -O2) 複雜死鎖全景（對應原書圖 5.12）
+
+package "UN (D) 狀態阻塞進程" #FAFAFA {
+  agent "ps (PID 716)\n__access_remote_vm()" as ps #E8F5E9
+  agent "test (PID 715)\nopen → ioctl → malloc/brk" as test #E3F2FD
+  agent "lock_test1 (PID 711)\nlock_test2 (PID 712)" as t12 #FFF3E0
+}
+
+package "兩把死鎖的核心鎖" #FFFFFF {
+  rectangle "鎖 1：test 的 mm->mmap_sem\n(0xffff80005f733120，偏移 0x60)" as rwsem #FFEBEE {
+    card "counter = 0xffffffff00000001\nowner = 0x1（活躍讀者鎖）" as rwstate #FFFFFF
+    card "wait_list 等待佇列\n1. test (715): WAITING_FOR_WRITE\n2. ps (716): WAITING_FOR_READ" as rwwait #FFF8E1
+  }
+
+  rectangle "鎖 2：mydev_priv->lock\n(struct mutex 互斥鎖)" as mtx #E8EAF6
+}
+
+test -[#2E7D32,thickness=2]-> rwsem : ① open() → demodrv_open()\n持 down_read() 不釋放
+test -[#D32F2F,dashed,thickness=2]-> rwsem : ③ malloc()/brk() → __arm64_sys_brk()\n等 down_write_killable() 自死鎖
+ps -[#D32F2F,dashed,thickness=2]-> rwsem : ④ ps -aux → proc_pid_cmdline_read()\n→ __access_remote_vm() 等 down_read()
+
+test -[#1565C0,thickness=2]-> mtx : ② ioctl(GET_BUFSIZE)\n持 mutex_lock() 不釋放
+t12 -[#D32F2F,dashed,thickness=2]-> mtx : ⑤ 爭搶 mutex_lock()\n超時觸發 khungtaskd (PID 55)
+
+caption 對照 4.11 (x86_64/3.10)：Linux 5.0 中 mmap_sem 偏移改為 0x60、ps 經 ""__access_remote_vm()""、test 阻塞於 ""__arm64_sys_brk()""！
+@enduml

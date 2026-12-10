@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="500" viewBox="0 0 1120 500">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="500" fill="#ffffff"/>
+  <text x="560" y="32" class="title">高速緩存計時側信道攻擊（Flush+Reload）五步流程（對應原書圖 6.1，卷2 p.270–272）</text>
+
+  <!-- 5 steps horizontally -->
+  <rect x="34" y="66" width="184" height="176" rx="6" fill="#e0e7ff" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="126" y="92" class="lbl">1. 註冊信號與清快取</text>
+  <text x="126" y="116" class="mono">sigaction(SIGSEGV)</text>
+  <text x="126" y="138" class="sub">攔截段錯誤防進程退出</text>
+  <text x="126" y="166" class="mono">clflush user_probe[]</text>
+  <text x="126" y="188" class="sub">把探測陣列從快取</text>
+  <text x="126" y="206" class="sub">全數沖刷回主記憶體</text>
+
+  <line x1="218" y1="154" x2="246" y2="154" stroke="#1f2328" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <rect x="248" y="66" width="194" height="176" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="345" y="92" class="lbl" style="fill:#991b1b;">2. 越權讀取目標位址</text>
+  <text x="345" y="118" class="mono">value = *attacked</text>
+  <text x="345" y="144" class="sub">用戶態存取核心位址</text>
+  <text x="345" y="164" class="sub">將觸發權限異常</text>
+  <text x="345" y="190" class="sub" style="fill:#991b1b;">但亂序執行在異常</text>
+  <text x="345" y="210" class="sub" style="fill:#991b1b;">提交前已先偷讀到值！</text>
+
+  <line x1="442" y1="154" x2="470" y2="154" stroke="#1f2328" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <rect x="472" y="66" width="196" height="176" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="570" y="92" class="lbl" style="fill:#92400e;">3. 把秘密位元轉為索引</text>
+  <text x="570" y="118" class="mono">idx = (value&amp;1)*0x100</text>
+  <text x="570" y="144" class="mono">data = user_probe[idx]</text>
+  <text x="570" y="172" class="sub">乘 0x100 (256B) 刻意</text>
+  <text x="570" y="190" class="sub">錯開不同快取行：</text>
+  <text x="570" y="210" class="mono">bit0=0→[0] ｜ 1→[0x100]</text>
+
+  <line x1="668" y1="154" x2="696" y2="154" stroke="#1f2328" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <rect x="698" y="66" width="184" height="176" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="790" y="92" class="lbl" style="fill:#1e40af;">4. 異常丟棄但快取留痕</text>
+  <text x="790" y="120" class="sub">保留站偵測異常，</text>
+  <text x="790" y="140" class="sub">丟棄亂序暫存器結果</text>
+  <text x="790" y="164" class="sub">sigsegv() 接住異常</text>
+  <text x="790" y="192" class="lbl" style="fill:#b91c1c;">但 user_probe[idx]</text>
+  <text x="790" y="212" class="lbl" style="fill:#b91c1c;">已載入 L1 Cache！</text>
+
+  <line x1="882" y1="154" x2="910" y2="154" stroke="#1f2328" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <rect x="912" y="66" width="174" height="176" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+  <text x="999" y="92" class="lbl" style="fill:#065f46;">5. 逐行量測反推秘密</text>
+  <text x="999" y="120" class="sub">遍歷 user_probe[]</text>
+  <text x="999" y="140" class="sub">量測每行存取時間：</text>
+  <text x="999" y="168" class="mono" style="fill:#047857;">L1 命中：極短</text>
+  <text x="999" y="190" class="mono" style="fill:#b91c1c;">DRAM 未中：+300 週期</text>
+  <text x="999" y="216" class="lbl">→ 還原完整位元！</text>
+
+  <!-- Timing bar comparison -->
+  <rect x="34" y="268" width="1052" height="202" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="54" y="294" class="note-b">計時側信道的物理基礎：Cache 命中 vs 主存存取的巨大延遲鴻溝（＞300 時脈週期，卷2 p.270–271）</text>
+
+  <text x="54" y="330" class="note-b">user_probe[0]（未命中 DRAM）：</text>
+  <rect x="290" y="314" width="660" height="24" rx="3" fill="#fecaca" stroke="#b91c1c" stroke-width="1.1"/>
+  <text x="620" y="331" class="mono" style="fill:#991b1b;">慢（須存取 DDR 主記憶體，延遲高出 300+ 個時脈週期）</text>
+
+  <text x="54" y="374" class="note-b">user_probe[0x100]（命中 L1）：</text>
+  <rect x="290" y="358" width="110" height="24" rx="3" fill="#bbf7d0" stroke="#047857" stroke-width="1.2"/>
+  <text x="345" y="375" class="mono" style="fill:#065f46;">極快（L1 命中）</text>
+  <text x="418" y="375" class="note-b" style="fill:#065f46;">← 立即反推出 attacked_mem_addr 的 bit 0 == 1！依序逐位破解整段秘密</text>
+
+  <text x="54" y="420" class="note-b">如何避免越權觸發段錯誤把攻擊進程直接殺掉？（面試題 #2，卷2 p.271–272）：</text>
+  <text x="54" y="446" class="note">預先呼叫 sigaction(SIGSEGV, &amp;act, NULL) 註冊自訂信號處理函式 sigsegv()，接管異常後從安全處繼續執行側信道量測而不退出進程。</text>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="580" viewBox="0 0 980 580">
+  <rect width="980" height="580" fill="#FFFFFF"/>
+  <text x="490" y="30" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="bold" fill="#1A237E" text-anchor="middle">4.10 x86_64 init_module() 棧幀佈局與參數反推路徑（對應原書圖 4.6–4.7）</text>
+
+  <!-- Growth direction arrow -->
+  <text x="58" y="64" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#546E7A" text-anchor="middle">高地址</text>
+  <line x1="58" y1="74" x2="58" y2="155" stroke="#546E7A" stroke-width="2"/>
+  <polygon points="58,162 53,150 63,150" fill="#546E7A"/>
+  <text x="58" y="182" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#546E7A" text-anchor="middle">棧生長方向</text>
+  <text x="58" y="198" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#546E7A" text-anchor="middle">低地址</text>
+
+  <!-- Stack column X=250..530 -->
+  <!-- Frame #7: do_one_initcall -->
+  <rect x="250" y="54" width="280" height="80" fill="#ECEFF1" stroke="#455A64" stroke-width="1.5"/>
+  <line x1="250" y1="78" x2="530" y2="78" stroke="#78909C" stroke-dasharray="4,3"/>
+  <line x1="250" y1="102" x2="530" y2="102" stroke="#78909C" stroke-dasharray="4,3"/>
+  <text x="390" y="71" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#37474F" text-anchor="middle">返回地址（回到 load_module）</text>
+  <text x="390" y="95" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#37474F" text-anchor="middle">上一棧幀 RBP（#7 RBP = 0x...fd60）</text>
+  <text x="390" y="122" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#546E7A" text-anchor="middle">do_one_initcall() 棧幀（0x30 B）</text>
+  <text x="242" y="60" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#455A64" text-anchor="end">0xffff8c4bc4aefd70</text>
+  <text x="242" y="138" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1565C0" font-weight="bold" text-anchor="end">0xffff8c4bc4aefd40</text>
+
+  <!-- Frame #6: init_module (0xa0 bytes: 0xca0 .. 0xd40) -->
+  <rect x="250" y="134" width="280" height="320" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+
+  <!-- Return addr: 0xd38..0xd40 -->
+  <rect x="250" y="134" width="280" height="32" fill="#BBDEFB" stroke="#1565C0" stroke-width="1"/>
+  <text x="390" y="154" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#0D47A1" text-anchor="middle">返回地址（+8(%rbp) → do_one_initcall）</text>
+  <text x="242" y="164" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#0D47A1" font-weight="bold" text-anchor="end">0xffff8c4bc4aefd38</text>
+
+  <!-- Saved RBP: 0xd30..0xd38 -->
+  <rect x="250" y="166" width="280" height="32" fill="#90CAF9" stroke="#1565C0" stroke-width="1"/>
+  <text x="390" y="186" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#0D47A1" text-anchor="middle">舊 RBP（0(%rbp) 存 0xffff8c4bc4aefd60）</text>
+  <text x="242" y="196" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#0D47A1" font-weight="bold" text-anchor="end">RBP = 0xffff8c4bc4aefd30</text>
+
+  <!-- Local vars region: 0xca0 .. 0xd30 (0x90 bytes) -->
+  <text x="390" y="232" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#37474F" text-anchor="middle">其他局部變數區域</text>
+  <text x="390" y="249" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#546E7A" text-anchor="middle">（RBP 至 RSP 實為 0x90 位元組，原書誤植 0x98）</text>
+
+  <!-- -0x68(%rbp): struct mydev_priv priv (entity on stack!) -->
+  <rect x="250" y="268" width="280" height="72" fill="#FFF8E1" stroke="#F57F17" stroke-width="2"/>
+  <text x="390" y="290" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#E65100" text-anchor="middle">struct mydev_priv priv（結構實體）</text>
+  <text x="390" y="310" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#4E342E" text-anchor="middle">lea -0x68(%rbp), %rcx → mov %rcx, %rsi</text>
+  <text x="390" y="328" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#BF360C" text-anchor="middle">地址 = 返回地址 - 0x8 - 0x68 = 0x...fcc8</text>
+  <text x="242" y="338" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#E65100" font-weight="bold" text-anchor="end">-0x68(%rbp): 0xffff8c4bc4aefcc8</text>
+
+  <!-- -0x80(%rbp): struct mm_struct *mm (pointer on stack!) -->
+  <rect x="250" y="366" width="280" height="58" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="390" y="388" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#1B5E20" text-anchor="middle">struct mm_struct *mm（指標變數）</text>
+  <text x="390" y="408" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1B5E20" text-anchor="middle">mov -0x80(%rbp), %rax → lea 0x78(%rax), %rdx</text>
+  <text x="242" y="420" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#2E7D32" font-weight="bold" text-anchor="end">-0x80(%rbp): 0xffff8c4bc4aefcb0</text>
+
+  <!-- RSP bottom of frame #6 -->
+  <text x="242" y="458" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1565C0" font-weight="bold" text-anchor="end">RSP = 0xffff8c4bc4aefca0</text>
+
+  <!-- Frame #5: create_oops -->
+  <rect x="250" y="454" width="280" height="96" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="1.5"/>
+  <line x1="250" y1="484" x2="530" y2="484" stroke="#AB47BC" stroke-dasharray="4,3"/>
+  <text x="390" y="474" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#4A148C" text-anchor="middle">返回地址（0x...fc98 → 識別上層 init_module）</text>
+  <text x="390" y="516" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#4A148C" text-anchor="middle">create_oops() 棧幀（#5，阻塞於 down_read）</text>
+  <text x="242" y="486" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#6A1B9A" text-anchor="end">0xffff8c4bc4aefc98</text>
+  <text x="242" y="550" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#6A1B9A" text-anchor="end">0xffff8c4bc4aefc68</text>
+
+  <!-- Right side: Deduced objects -->
+  <!-- Box 1: struct mydev_priv (directly at 0x...fcc8) -->
+  <rect x="615" y="138" width="335" height="142" rx="8" fill="#FFFDE7" stroke="#F57F17" stroke-width="2"/>
+  <text x="782" y="162" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#E65100" text-anchor="middle">參數 2（RSI）：struct mydev_priv</text>
+  <text x="630" y="184" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#4E342E">棧中直接存結構實體（lea 取址，無需解引用）：</text>
+  <text x="630" y="206" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">crash&gt; struct mydev_priv ffff8c4bc4aefcc8</text>
+  <text x="630" y="226" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1B5E20">name = "benshushu",  i = 10</text>
+  <text x="630" y="246" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1565C0">mm   = 0xffff8c4b45b06400</text>
+  <text x="630" y="266" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#C62828">sem  = 0xffff8c4b45b06478</text>
+
+  <!-- Arrow from -0x68(%rbp) to Box 1 -->
+  <path d="M 530 304 L 575 304 L 575 210 L 607 210" fill="none" stroke="#F57F17" stroke-width="2"/>
+  <polygon points="615,210 604,205 604,215" fill="#F57F17"/>
+  <rect x="545" y="244" width="60" height="20" rx="3" fill="#FFFFFF"/>
+  <text x="575" y="258" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#E65100" text-anchor="middle">直接定位</text>
+
+  <!-- Box 2: struct mm_struct & embedded mmap_sem -->
+  <rect x="615" y="316" width="335" height="226" rx="8" fill="#F1F8E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="782" y="340" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#1B5E20" text-anchor="middle">參數 3（RDX）：&amp;mm-&gt;mmap_sem</text>
+  <text x="630" y="362" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">棧中存指標，先 rd 讀出 mm_struct 基址：</text>
+  <text x="630" y="382" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1B5E20">*(0x...fcb0) = 0xffff8c4b45b06400 (mm)</text>
+
+  <!-- Inner mm_struct layout -->
+  <rect x="635" y="396" width="295" height="130" fill="#FFFFFF" stroke="#388E3C" stroke-width="1.5"/>
+  <text x="645" y="416" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#37474F">[+0x00] struct mm_struct (0x...6400)</text>
+  <text x="645" y="434" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#546E7A">        owner = 0xffff8c4b459b5140 (insmod)</text>
+  <rect x="635" y="446" width="295" height="80" fill="#FFEBEE" stroke="#C62828" stroke-width="1.5"/>
+  <text x="645" y="466" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#C62828">[+0x78] struct rw_semaphore mmap_sem</text>
+  <text x="645" y="484" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">        位址 = 0xffff8c4b45b06478</text>
+  <text x="645" y="502" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">        count = -8589934591 (寫鎖持有+等待)</text>
+  <text x="645" y="518" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">        owner = 0xffff8c4b459b5140 (insmod)</text>
+
+  <!-- Arrow from -0x80(%rbp) to Box 2 -->
+  <path d="M 530 395 L 575 395 L 575 415 L 607 415" fill="none" stroke="#2E7D32" stroke-width="2"/>
+  <polygon points="615,415 604,410 604,420" fill="#2E7D32"/>
+  <text x="575" y="388" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#2E7D32" text-anchor="middle">rd 解引用</text>
+</svg>

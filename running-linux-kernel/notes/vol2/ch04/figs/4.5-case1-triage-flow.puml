@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontColor #0F172A
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+}
+skinparam ArrowColor #334155
+
+title 案例 1：空指標解參考（NULL Pointer Dereference）標準排查決策流程
+
+start
+
+:1. 啟動 ""crash vmcore vmlinux""
+檢視開頭摘要 ""PANIC"" / ""PID"" / ""COMMAND""
+→ 確認為 ""NULL pointer dereference at 0x50""（insmod）;
+
+:2. 執行 ""bt"" 檢視呼叫棧與異常暫存器
+→ 鎖定 ""[exception RIP: create_oops+25]""
+→ 讀取 ""RIP=ffffffffc0730019""、""RDI=0x0""、""RSI=ffff946bd63bbce4"";
+
+if (崩潰函式是否屬於外部核心模組（.ko）？) then (是，[oops])
+  :3. 執行 ""mod -s oops /path/to/oops.ko""
+  載入模組除錯符號（編譯時須加 ""KBUILD_CFLAGS += -g""）;
+else (否，vmlinux 內建)
+endif
+
+:4. 執行 ""dis -l ffffffffc0730019"" 與 ""dis create_oops""
+→ 對應 ""oops_test.c:16""：""mov 0x50(%rax), %rax""
+→ 往回追來源：""%rdi → -0x10(%rbp) → %rax""，確認 ""%rax == 0x0"";
+
+:5. 偏移與結構體交叉驗證
+• ""hex"" 後執行 ""struct -o vm_area_struct"" → ""[0x50] vm_flags""
+• ""struct vm_area_struct 0x0"" → 確認空指標非法
+• ""rd"" 與 ""struct mydev_priv ffff946bd63bbce4"" → 驗證第 2 參數正常;
+
+#DCFCE7:6. 根因閉環確認
+""my_oops_init()"" 將 ""vma"" 釋放並置 ""NULL"" 後傳入 ""create_oops(vma, &priv)""，
+""create_oops()"" 未判空即讀取 ""vma->vm_flags""（0x0 + 0x50）觸發缺頁宕機;
+
+stop
+@enduml

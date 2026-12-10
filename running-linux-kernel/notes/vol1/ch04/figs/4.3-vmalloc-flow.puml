@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  LifeLineBackgroundColor #f8fafc
+  ParticipantBorderColor #1f2328
+  ParticipantBackgroundColor #dbeafe
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+}
+
+title vmalloc() 完整分配與頁表建立流程（對應原書圖 4.18，卷1 p.319–324）
+
+participant "vmalloc()\n/__vmalloc_node_range()" as VM #dbeafe
+participant "__get_vm_area_node()\n/ alloc_vmap_area()" as AREA #fef3c7
+participant "vmap_area_root\n(紅黑樹)" as RB #e0e7ff
+participant "__vmalloc_area_node()" as ALLOC #dcfce7
+participant "伙伴系統\n(alloc_page)" as BUDDY #fee2e2
+participant "map_vm_area()\n核心頁表" as PT #f3e8ff
+
+VM -> VM : size = PAGE_ALIGN(size)\n檢查 size != 0 且不超過總實體頁數
+
+VM -> AREA : __get_vm_area_node(size, align, VM_ALLOC, ...)
+activate AREA
+AREA -> AREA : BUG_ON(in_interrupt())（禁止中斷上下文）\n分配 vm_struct；若無 VM_NO_GUARD 則加 1 保護頁
+AREA -> RB : alloc_vmap_area(size, align, VMALLOC_START, VMALLOC_END)\n從最左節點掃描縫隙（hole）並 __insert_vmap_area()
+RB --> AREA : 返回 vmap_area
+AREA -> AREA : setup_vmalloc_vm() 關聯 vm_struct 與 vmap_area
+AREA --> VM : 返回 struct vm_struct *area
+deactivate AREA
+
+VM -> ALLOC : __vmalloc_area_node(area, gfp_mask, prot, node)
+activate ALLOC
+ALLOC -> ALLOC : 若未限定 DMA 區，自動加上 __GFP_HIGHMEM\n計算 nr_pages 並配置 area->pages[] 指標陣列
+
+loop i = 0 .. nr_pages - 1（逐頁分配，實體頁可不連續）
+  ALLOC -> BUDDY : alloc_page(gfp_mask)
+  BUDDY --> ALLOC : 返回 1 個 4KB struct page*，存入 area->pages[i]
+end
+
+ALLOC -> PT : map_vm_area(area, prot, pages)\n→ vmap_page_range_noflush()
+activate PT
+PT -> PT : 逐級配置與遍歷頁表：\nPGD → vmap_p4d_range() → vmap_pud_range()\n→ vmap_pmd_range() → vmap_pte_range()
+PT -> PT : mk_pte(page, prot) + set_pte_at() 寫入硬體 PTE
+PT --> ALLOC : 映射完成
+deactivate PT
+
+ALLOC --> VM : 返回 area->addr（虛擬連續區間起始位址）
+deactivate ALLOC
+@enduml

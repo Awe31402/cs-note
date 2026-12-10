@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam ArrowColor #1E40AF
+
+title 記憶體管理的鎖順序（mm/rmap.c 開頭註解，卷2 p.82–83）：箭頭方向 = 先拿上面、再拿下面
+
+rectangle "inode->i_mutex\n（寫入或截斷檔案時）" as A #EDE9FE
+rectangle "mm->mmap_sem\n讀寫信號量：保護行程位址空間（VMA）\n1.11.1" as B #FEF3C7
+rectangle "page->flags PG_locked（lock_page）\n頁面鎖\n1.11.3" as C #DCFCE7
+rectangle "mapping->i_mmap_rwsem\n讀寫信號量：檔案頁的反向映射" as D #FEF3C7
+rectangle "anon_vma->rwsem\n讀寫信號量：匿名頁的 AV 紅黑樹與 AVC 鏈表\n1.11.4" as E #FEF3C7
+rectangle "mm->page_table_lock 或 pte_lock\n自旋鎖：保護頁表\n1.11.2" as F #FEE2E2
+rectangle "zone->lru_lock\n自旋鎖：LRU 鏈表\n1.11.5" as G #FEE2E2
+rectangle "swap_lock" as H #FEE2E2
+rectangle "mmlist_lock ・ mapping->private_lock\ninode->i_lock ・ bdi.wb->list_lock" as I #F1F5F9
+rectangle "sb_lock ・ mapping->tree_lock" as J #F1F5F9
+
+A --> B
+B --> C
+C --> D
+D --> E
+E --> F
+F --> G
+F --> H
+H --> I
+I --> J
+
+legend right
+  黃：可睡眠的讀寫信號量
+  綠：頁面鎖（可睡眠等待）
+  紅：自旋鎖（不可睡眠）
+  ——
+  規則：越上面越「粗」、可睡；
+  越下面越「細」、只能自旋。
+  持有下層自旋鎖時不能再去拿上層會睡的鎖。
+  （此歸納為筆者整理）
+endlegend
+@enduml

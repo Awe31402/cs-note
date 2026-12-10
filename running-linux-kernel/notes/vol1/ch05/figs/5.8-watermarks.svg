@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .wm { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; font-weight: 700; fill: #1f2328; text-anchor: end; }
+      .zone { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+      .bar { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+    </style>
+  </defs>
+  <rect width="1100" height="500" fill="#ffffff"/>
+  <text x="550" y="28" class="title">zone 水位與「最低警戒水位以下的預留記憶體」各優先級能用多少（對應原書表 5.12、圖 5.32）</text>
+
+  <!-- left: zone free memory column x=170..330, y 60..420 (top = full) -->
+  <rect x="120" y="60" width="160" height="360" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
+  <rect x="120" y="60" width="160" height="120" fill="#dcfce7"/>
+  <rect x="120" y="180" width="160" height="80" fill="#fef9c3"/>
+  <rect x="120" y="260" width="160" height="80" fill="#fed7aa"/>
+  <rect x="120" y="340" width="160" height="80" fill="#fecaca"/>
+  <rect x="120" y="60" width="160" height="360" fill="none" stroke="#334155" stroke-width="1.4"/>
+  <line x1="100" y1="180" x2="300" y2="180" stroke="#15803d" stroke-width="2"/>
+  <line x1="100" y1="260" x2="300" y2="260" stroke="#ca8a04" stroke-width="2"/>
+  <line x1="100" y1="340" x2="300" y2="340" stroke="#b91c1c" stroke-width="2"/>
+  <text x="96" y="184" class="wm">WMARK_HIGH</text>
+  <text x="96" y="264" class="wm">WMARK_LOW</text>
+  <text x="96" y="344" class="wm">WMARK_MIN</text>
+  <text x="200" y="115" class="bar">空閒充足</text>
+  <text x="200" y="135" class="sub">快速路徑</text>
+  <text x="200" y="215" class="bar">kswapd 回收到這裡才停</text>
+  <text x="200" y="295" class="bar">低水位分配失敗</text>
+  <text x="200" y="313" class="sub">→ 慢速路徑、喚醒 kswapd</text>
+  <text x="200" y="375" class="bar">系統預留記憶體</text>
+  <text x="200" y="393" class="sub">一般請求不能動</text>
+  <text x="200" y="440" class="sub">（zone 空閒頁數，越往上越多）</text>
+
+  <!-- right: reserve access bars, reserve width 480 from x=520 -->
+  <text x="650" y="76" class="zone" style="font-weight:700">WMARK_MIN 以下的預留記憶體，每種優先級能用到多少：</text>
+  <!-- rows -->
+  <text x="640" y="118" class="wm">正常（GFP_KERNEL、GFP_USER）</text>
+  <rect x="650" y="102" width="400" height="24" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="850" y="119" class="sub">0：不能用</text>
+
+  <text x="640" y="168" class="wm">高（__GFP_HIGH → ALLOC_HIGH）</text>
+  <rect x="650" y="152" width="400" height="24" fill="#f1f5f9" stroke="#94a3b8"/>
+  <rect x="650" y="152" width="200" height="24" fill="#fde68a" stroke="#94a3b8"/>
+  <text x="750" y="169" class="bar">1/2</text>
+
+  <text x="640" y="218" class="wm">艱難（__GFP_ATOMIC／即時行程 → ALLOC_HARDER）</text>
+  <rect x="650" y="202" width="400" height="24" fill="#f1f5f9" stroke="#94a3b8"/>
+  <rect x="650" y="202" width="250" height="24" fill="#fdba74" stroke="#94a3b8"/>
+  <text x="775" y="219" class="bar">5/8</text>
+
+  <text x="640" y="268" class="wm">OOM 補償（ALLOC_OOM）</text>
+  <rect x="650" y="252" width="400" height="24" fill="#f1f5f9" stroke="#94a3b8"/>
+  <rect x="650" y="252" width="300" height="24" fill="#fb923c" stroke="#94a3b8"/>
+  <text x="800" y="269" class="bar">3/4</text>
+
+  <text x="640" y="318" class="wm">緊急（__GFP_MEMALLOC／PF_MEMALLOC）</text>
+  <rect x="650" y="302" width="400" height="24" fill="#ef4444" stroke="#94a3b8"/>
+  <text x="850" y="319" class="bar" style="fill:#ffffff">全部（ALLOC_NO_WATERMARKS，忽略水位）</text>
+
+  <text x="320" y="372" class="note">• 快速／慢速路徑的分界：能不能在低水位之上分配成功。</text>
+  <text x="320" y="394" class="note">• 慢速路徑改以最低警戒水位判斷；更高的優先級可再往下挖預留記憶體。</text>
+  <text x="320" y="416" class="note">• PF_MEMALLOC 給 kswapd、直接回收、直接規整用：回收記憶體的人自己也要能拿到記憶體。</text>
+  <text x="320" y="438" class="note">• kswapd 一直回收到空閒頁回到高水位之上，zone 才算平衡，kswapd 再去睡。</text>
+</svg>

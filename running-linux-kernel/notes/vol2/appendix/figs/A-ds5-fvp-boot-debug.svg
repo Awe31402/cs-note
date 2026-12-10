@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="580" viewBox="0 0 1140 580">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="580" fill="#ffffff"/>
+  <text x="570" y="32" class="title">DS-5 社群版＋FVP 單步除錯 ARM64 Linux 核心全階段流程（EL3 → EL2 → EL1 → C 入口，卷2 p.295–305）</text>
+
+  <!-- Stage 1: EL3 -->
+  <rect x="28" y="64" width="194" height="236" rx="6" fill="#eef2ff" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="125" y="88" class="lbl">① 復位入口（EL3h）</text>
+  <text x="125" y="108" class="mono" style="fill:#1d4ed8;">PC = 0x0 (PA)</text>
+  <text x="125" y="128" class="sub">MMU：關閉</text>
+  <text x="125" y="150" class="sub">檔案：boot-wrapper-aarch64</text>
+  <text x="125" y="168" class="mono">arch/aarch64/boot.S</text>
+  <text x="125" y="190" class="sub">停在 _start 符號</text>
+  <rect x="42" y="210" width="166" height="74" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="125" y="230" class="lbl" style="fill:#1e40af;">DS-5 操作</text>
+  <text x="125" y="250" class="mono">b el2:0x80080000</text>
+  <text x="125" y="270" class="sub">按 F8 Continue 放行</text>
+
+  <line x1="222" y1="182" x2="246" y2="182" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: EL2 -->
+  <rect x="250" y="64" width="204" height="236" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="352" y="88" class="lbl" style="fill:#92400e;">② 核心彙編入口（EL2）</text>
+  <text x="352" y="108" class="mono" style="fill:#b45309;">PC = 0x80080000 (PA)</text>
+  <text x="352" y="128" class="sub">MMU：關閉（DRAM+0x80000）</text>
+  <text x="352" y="150" class="sub">檔案：arch/arm64/kernel/</text>
+  <text x="352" y="168" class="mono">head.S（el2_setup）</text>
+  <text x="352" y="190" class="sub">vmlinux 連結在 VA 須偏移！</text>
+  <rect x="262" y="210" width="180" height="74" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="1"/>
+  <text x="352" y="229" class="lbl" style="fill:#92400e;">第 1 次載入符號（EL2 PA）</text>
+  <text x="352" y="247" class="mono">add-symbol-file vmlinux</text>
+  <text x="352" y="263" class="mono" style="fill:#b91c1c;">-0xfffeffff90000000</text>
+  <text x="352" y="278" class="sub">在 head.S:646 設斷點 → eret</text>
+
+  <line x1="454" y1="182" x2="478" y2="182" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Stage 3: EL1 PA -->
+  <rect x="482" y="64" width="204" height="236" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="584" y="88" class="lbl" style="fill:#991b1b;">③ 切換 EL1（仍為 PA）</text>
+  <text x="584" y="108" class="mono" style="fill:#b91c1c;">eret 後進 EL1 (PA)</text>
+  <text x="584" y="128" class="sub">MMU：仍關閉！</text>
+  <text x="584" y="150" class="sub">EL2 符號表在 EL1 失效</text>
+  <text x="584" y="168" class="mono">須於 EL1 重新載入！</text>
+  <text x="584" y="190" class="sub">預備開 MMU 與重定位</text>
+  <rect x="494" y="210" width="180" height="74" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1"/>
+  <text x="584" y="229" class="lbl" style="fill:#991b1b;">第 2＋3 次載入符號（EL1）</text>
+  <text x="584" y="247" class="mono">1) 帶 -0xfffeffff90000000</text>
+  <text x="584" y="263" class="mono">2) 不帶偏移（預載 VA）</text>
+  <text x="584" y="278" class="sub">在 __primary_switch 設斷點</text>
+
+  <line x1="686" y1="182" x2="710" y2="182" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Stage 4: Enable MMU -->
+  <rect x="714" y="64" width="194" height="236" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="811" y="88" class="lbl" style="fill:#1e40af;">④ 開 MMU 與重定位</text>
+  <text x="811" y="108" class="mono" style="fill:#1d4ed8;">__enable_mmu()</text>
+  <text x="811" y="128" class="sub">觀察 Registers 視窗：</text>
+  <text x="811" y="148" class="mono" style="fill:#1e40af;">SCTLR_EL1.M：0 → 1</text>
+  <text x="811" y="170" class="sub">head.S:871 仍在 PA</text>
+  <text x="811" y="190" class="sub">執行 line 872 blr 後：</text>
+  <rect x="728" y="210" width="166" height="74" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+  <text x="811" y="230" class="lbl" style="fill:#1e40af;">跳進核心虛擬位址！</text>
+  <text x="811" y="250" class="mono">0xffff00001008xxxx</text>
+  <text x="811" y="270" class="sub">Disassembly 改顯 VA</text>
+
+  <line x1="908" y1="182" x2="932" y2="182" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Stage 5: C code -->
+  <rect x="936" y="64" width="176" height="236" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+  <text x="1024" y="88" class="lbl" style="fill:#065f46;">⑤ C 語言核心除錯</text>
+  <text x="1024" y="108" class="mono" style="fill:#047857;">start_kernel()</text>
+  <text x="1024" y="128" class="sub">MMU：已開啟（VA）</text>
+  <text x="1024" y="150" class="sub">直接依函式名設斷點：</text>
+  <text x="1024" y="170" class="mono">b start_kernel</text>
+  <text x="1024" y="190" class="mono">b _do_fork</text>
+  <rect x="950" y="210" width="148" height="74" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1"/>
+  <text x="1024" y="232" class="lbl" style="fill:#065f46;">DS-5 核心優勢</text>
+  <text x="1024" y="252" class="sub">系統暫存器逐欄解析</text>
+  <text x="1024" y="270" class="sub">內建 ARMv8 晶片手冊</text>
+
+  <!-- Bottom Calculation & Pitfalls Box -->
+  <rect x="28" y="324" width="1084" height="228" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="48" y="350" class="sec">關鍵技巧：DS-5 社群版為何必須算負偏移量（-0xfffeffff90000000）？（卷2 p.300–303）</text>
+
+  <!-- Formula box -->
+  <rect x="48" y="366" width="510" height="166" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <text x="64" y="388" class="note-b">偏移量公式（物理位址 − 連結虛擬位址）：</text>
+  <text x="64" y="412" class="mono" style="text-anchor:start; fill:#b91c1c;">offset = 0x80080000 − 0xffff000010080000 = -0xfffeffff90000000</text>
+  <text x="64" y="438" class="note">• vmlinux 依 .head.text 連結於 0xffff000010080000（虛擬位址）。</text>
+  <text x="64" y="460" class="note">• FVP 實體記憶體起點 0x80000000 ＋ TEXT_OFFSET 0x80000 ＝ 0x80080000。</text>
+  <text x="64" y="482" class="note">• 終極版可用 set os physical-address 0x80080000，社群版刪除此功能！</text>
+  <text x="64" y="504" class="note">• 改用 DS-5 add-symbol-file 的 offset 參數（不同於 GDB 的 textaddress）。</text>
+
+  <!-- Pitfalls box -->
+  <rect x="578" y="366" width="516" height="166" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <text x="594" y="388" class="note-b">DS-5 vs QEMU+Eclipse 定位與實作陷阱：</text>
+  <text x="594" y="414" class="note">1. 必須打包引導層：FVP 不直接吃 Image，須用 build_ds5_arm64.sh 產出</text>
+  <text x="610" y="434" class="mono" style="text-anchor:start;">boot-wrapper-aarch64/linux-system.axf</text>
+  <text x="594" y="458" class="note">2. 異常等級隔離符號表：EL2 載入的符號在 eret 進 EL1 後不會自動生效，</text>
+  <text x="610" y="478" class="note">須於 EL1 下先載入帶負偏移的 PA 符號，再補載不帶偏移的 VA 符號！</text>
+  <text x="594" y="502" class="note">3. Registers 視窗按 Core / SIMD / System / GIC 分類，直接解析 PSTATE、</text>
+  <text x="610" y="520" class="note">SCTLR_EL1 等每個位元欄位並內嵌 ARMv8 手冊說明，遠勝純 GDB。</text>
+</svg>

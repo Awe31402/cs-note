@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="650" viewBox="0 0 1180 650">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .sub-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #334155; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .mono-l { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; fill: #1e293b; text-anchor: start; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="1180" height="650" fill="#ffffff"/>
+  <text x="590" y="30" class="title">Linux 核心 5 大排程類、優先級／權重對映與三代排程演算法演進（卷1 p.730–741）</text>
+
+  <!-- TOP HALF: 5 sched_class chain + priority/weight mapping -->
+  <text x="30" y="60" class="sec">① 5 種排程類（sched_class->next 優先級鏈）與內核優先級數軸（對應原書圖 7.14、表 7.4）</text>
+  <rect x="30" y="72" width="1120" height="256" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- 5 sched_class boxes connected by next -->
+  <rect x="48" y="92" width="188" height="106" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="142" y="112" class="lbl" style="fill:#991b1b;">1. stop_sched_class</text>
+  <text x="142" y="130" class="mono">最高優先級（無策略）</text>
+  <text x="142" y="148" class="sub">可搶占系統任意進程</text>
+  <text x="142" y="164" class="sub">每 CPU migration/N 線程</text>
+  <text x="142" y="180" class="sub">熱插拔／負載均衡／RCU</text>
+
+  <line x1="236" y1="145" x2="266" y2="145" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
+  <text x="251" y="136" class="sub">next</text>
+
+  <rect x="268" y="92" width="188" height="106" rx="5" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="362" y="112" class="lbl" style="fill:#9a3412;">2. dl_sched_class</text>
+  <text x="362" y="130" class="mono">優先級 = -1</text>
+  <text x="362" y="148" class="sub">SCHED_DEADLINE</text>
+  <text x="362" y="164" class="sub">嚴格時限的即時任務</text>
+  <text x="362" y="180" class="sub">例：視訊編譯碼／工控</text>
+
+  <line x1="456" y1="145" x2="486" y2="145" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
+  <text x="471" y="136" class="sub">next</text>
+
+  <rect x="488" y="92" width="188" height="106" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="582" y="112" class="lbl" style="fill:#92400e;">3. rt_sched_class</text>
+  <text x="582" y="130" class="mono">優先級 = 0 ～ 99</text>
+  <text x="582" y="148" class="sub">SCHED_FIFO / SCHED_RR</text>
+  <text x="582" y="164" class="sub">普通即時進程</text>
+  <text x="582" y="180" class="sub">例：IRQ 執行緒化</text>
+
+  <line x1="676" y1="145" x2="706" y2="145" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
+  <text x="691" y="136" class="sub">next</text>
+
+  <rect x="708" y="92" width="212" height="106" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="814" y="112" class="lbl" style="fill:#1e40af;">4. fair_sched_class (CFS)</text>
+  <text x="814" y="130" class="mono">優先級 = 100 ～ 139</text>
+  <text x="814" y="148" class="sub">NORMAL / BATCH / IDLE</text>
+  <text x="814" y="164" class="sub">對應 nice 值 -20 ～ +19</text>
+  <text x="814" y="180" class="sub">權重 88761 ～ 15（基準 1024）</text>
+
+  <line x1="920" y1="145" x2="950" y2="145" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
+  <text x="935" y="136" class="sub">next</text>
+
+  <rect x="952" y="92" width="180" height="106" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="1042" y="112" class="lbl" style="fill:#334155;">5. idle_sched_class</text>
+  <text x="1042" y="130" class="mono">最低優先級（無策略）</text>
+  <text x="1042" y="148" class="sub">就緒佇列全空時運行</text>
+  <text x="1042" y="164" class="sub">swapper / 進程 0</text>
+  <text x="1042" y="180" class="sub">讓 CPU 進入低功耗模式</text>
+
+  <!-- Priority / Nice / Weight Ruler bar -->
+  <rect x="48" y="216" width="1084" height="98" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="64" y="238" class="sub-l" style="font-weight:700;">內核優先級數值越小、優先級越高（0～139 + deadline -1）｜ CFS 權重查表 sched_prio_to_weight[40]：</text>
+
+  <!-- Gradient-like segmented bar -->
+  <rect x="64" y="250" width="90" height="28" fill="#ffedd5" stroke="#c2410c"/>
+  <text x="109" y="268" class="mono">prio = -1</text>
+
+  <rect x="154" y="250" width="310" height="28" fill="#fef3c7" stroke="#b45309"/>
+  <text x="309" y="268" class="mono">即時進程：prio 0 ～ 99（SCHED_FIFO / RR）</text>
+
+  <rect x="464" y="250" width="652" height="28" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="790" y="268" class="mono">普通進程：prio 100（nice -20, w=88761） ──▶ prio 120（nice 0, w=1024） ──▶ prio 139（nice +19, w=15）</text>
+
+  <text x="64" y="298" class="sub-l">task_struct 四優先級：prio（動態，排程類依據）｜ static_prio（靜態，存 NICE_TO_PRIO 結果）｜ normal_prio（啟動繼承）｜ rt_priority（即時值）</text>
+
+  <!-- BOTTOM HALF: Evolution of Linux Schedulers (O(n) -> O(1) -> CFS) -->
+  <text x="30" y="356" class="sec">② Linux 內核三代排程演算法對比（呼應章首面試題 #13，卷1 p.739–741）</text>
+  <rect x="30" y="368" width="1120" height="256" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- O(n) -->
+  <rect x="48" y="386" width="340" height="220" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.4"/>
+  <rect x="48" y="386" width="340" height="28" rx="4" fill="#fee2e2"/>
+  <text x="218" y="405" class="lbl" style="fill:#991b1b;">第一代：O(n) 排程器（Linux 2.4 及更早）</text>
+  <text x="64" y="434" class="sub-l" style="font-weight:700;">資料結構：全域單一就緒鏈表</text>
+  <text x="64" y="456" class="sub-l">• 每次選下一個進程須遍歷整條就緒佇列</text>
+  <text x="64" y="476" class="sub-l">• 挑選耗時與進程數 n 成正比 → O(n)</text>
+  <text x="64" y="496" class="sub-l">• 進程建立時分配固定時間片</text>
+  <text x="64" y="516" class="sub-l">• 等全部進程時間片耗盡後再統一重配</text>
+  <rect x="64" y="536" width="308" height="54" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="218" y="556" class="sub" style="fill:#991b1b;font-weight:700;">痛點（為何被淘汰）：</text>
+  <text x="218" y="575" class="sub" style="fill:#991b1b;">就緒進程一多選程極慢，且多核爭搶全域鎖</text>
+
+  <line x1="388" y1="496" x2="424" y2="496" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- O(1) -->
+  <rect x="426" y="386" width="344" height="220" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+  <rect x="426" y="386" width="344" height="28" rx="4" fill="#fef3c7"/>
+  <text x="598" y="405" class="lbl" style="fill:#92400e;">第二代：O(1) 排程器（Linux 2.6，Ingo Molnar）</text>
+  <text x="442" y="434" class="sub-l" style="font-weight:700;">思想：MLFQ 變種 + 每 CPU 獨立就緒佇列</text>
+  <text x="442" y="456" class="sub-l">• 維護 active（活躍）與 expired（過期）雙陣列</text>
+  <text x="442" y="476" class="sub-l">• 各含 MAX_PRIO (140) 個優先級佇列（0~99 / 100~139）</text>
+  <text x="442" y="496" class="sub-l">• 搭配位圖直接查最高非空佇列 → O(1) 選程</text>
+  <text x="442" y="516" class="sub-l">• active 全耗盡後與 expired 指標互換</text>
+  <rect x="442" y="536" width="312" height="54" rx="4" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="598" y="556" class="sub" style="fill:#92400e;font-weight:700;">痛點（為何被取代）：</text>
+  <text x="598" y="575" class="sub" style="fill:#92400e;">互動啟發式補丁過於複雜難維護（2.6.23 退出）</text>
+
+  <line x1="770" y1="496" x2="806" y2="496" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-b)"/>
+
+  <!-- CFS -->
+  <rect x="808" y="386" width="324" height="220" rx="5" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+  <rect x="808" y="386" width="324" height="28" rx="4" fill="#d1fae5"/>
+  <text x="970" y="405" class="lbl" style="fill:#065f46;">第三代：CFS 排程器（Linux 2.6.23 至今）</text>
+  <text x="824" y="434" class="sub-l" style="font-weight:700;">核心：拋棄固定時間片，改以權重占比分配 CPU</text>
+  <text x="824" y="456" class="sub-l">• 引入虛擬運行時間 vruntime（對標 nice=0 權重 1024）</text>
+  <text x="824" y="476" class="sub-l">• nice 小（權重高）→ vruntime 走得慢 → 運行更久</text>
+  <text x="824" y="496" class="sub-l">• nice 大（權重低）→ vruntime 走得快 → 運行較少</text>
+  <text x="824" y="516" class="sub-l">• 永遠挑選 vruntime 最小的進程執行</text>
+  <rect x="824" y="536" width="292" height="54" rx="4" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="970" y="556" class="sub" style="fill:#065f46;font-weight:700;">比喻：多級變速箱（nice=0 為基準齒輪）</text>
+  <text x="970" y="575" class="sub" style="fill:#065f46;">各進程按不同變速比相互追趕，達成完全公平</text>
+</svg>

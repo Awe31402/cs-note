@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="620" viewBox="0 0 1140 620">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .sub-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #334155; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .mono-l { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <marker id="arr-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="620" fill="#ffffff"/>
+  <text x="570" y="32" class="title">A64 Load/Store 三種定址模式（Offset / Pre-Index / Post-Index）與 LDP/STP、PC 相對定址（卷1 p.95–99）</text>
+
+  <!-- Section 1: Three LDR addressing modes -->
+  <text x="36" y="64" class="sec">① 基底暫存器定址三兄弟比較（設執行前 X1 = 0x1000，記憶體 [0x1000]=A、[0x1008]=B）</text>
+
+  <!-- Card 1: Offset -->
+  <rect x="36" y="80" width="340" height="218" rx="7" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <rect x="52" y="92" width="118" height="22" rx="4" fill="#1d4ed8"/>
+  <text x="111" y="107" class="badge">地址偏移量模式</text>
+  <text x="275" y="107" class="sub">Offset（不回寫基底）</text>
+  <rect x="52" y="122" width="308" height="30" rx="4" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="206" y="142" class="mono" style="fill:#1e3a8a;">LDR X0, [X1, #8]</text>
+  <text x="54" y="176" class="sub-l">1. 計算有效位址：EA = X1 + 8 = 0x1008</text>
+  <text x="54" y="198" class="sub-l">2. 讀取 [0x1008] → X0 = B</text>
+  <text x="54" y="220" class="sub-l">3. X1 保持不變（無驚嘆號 !）</text>
+  <rect x="52" y="236" width="308" height="46" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="1"/>
+  <text x="206" y="255" class="mono" style="fill:#1e40af;">結果：X0 = B ，X1 = 0x1000（不變）</text>
+  <text x="206" y="274" class="sub">另支援暫存器位移：[X1, X2, LSL #3] / SXTW</text>
+
+  <!-- Card 2: Pre-Index -->
+  <rect x="400" y="80" width="340" height="218" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+  <rect x="416" y="92" width="118" height="22" rx="4" fill="#b45309"/>
+  <text x="475" y="107" class="badge">前變基（Pre-Index）</text>
+  <text x="640" y="107" class="sub">先改指標，再訪存</text>
+  <rect x="416" y="122" width="308" height="30" rx="4" fill="#ffffff" stroke="#fcd34d" stroke-width="1.2"/>
+  <text x="570" y="142" class="mono" style="fill:#92400e;">LDR X0, [X1, #8]!</text>
+  <text x="418" y="176" class="sub-l">1. 先回寫基底：X1 = X1 + 8 = 0x1008</text>
+  <text x="418" y="198" class="sub-l">2. 以新 X1 為位址讀取 [0x1008] → X0 = B</text>
+  <text x="418" y="220" class="sub-l">3. 驚嘆號 ! 代表強制更新基底暫存器</text>
+  <rect x="416" y="236" width="308" height="46" rx="4" fill="#fde68a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="570" y="255" class="mono" style="fill:#92400e;">結果：X0 = B ，X1 = 0x1008（已更新）</text>
+  <text x="570" y="274" class="sub">典型用途：壓棧 STP X0, X1, [SP, #-16]!</text>
+
+  <!-- Card 3: Post-Index -->
+  <rect x="764" y="80" width="340" height="218" rx="7" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+  <rect x="780" y="92" width="118" height="22" rx="4" fill="#047857"/>
+  <text x="839" y="107" class="badge">後變基（Post-Index）</text>
+  <text x="1004" y="107" class="sub">先訪存，再改指標</text>
+  <rect x="780" y="122" width="308" height="30" rx="4" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="934" y="142" class="mono" style="fill:#065f46;">LDR X0, [X1], #8</text>
+  <text x="782" y="176" class="sub-l">1. 先以舊 X1 為位址讀取 [0x1000] → X0 = A</text>
+  <text x="782" y="198" class="sub-l">2. 再回寫基底：X1 = X1 + 8 = 0x1008</text>
+  <text x="782" y="220" class="sub-l">3. 偏移量置於方括號 [ ] 之外</text>
+  <rect x="780" y="236" width="308" height="46" rx="4" fill="#d1fae5" stroke="#10b981" stroke-width="1"/>
+  <text x="934" y="255" class="mono" style="fill:#065f46;">結果：X0 = A ，X1 = 0x1008（已更新）</text>
+  <text x="934" y="274" class="sub">典型用途：彈棧 LDP X0, X1, [SP], #16</text>
+
+  <!-- Divider -->
+  <line x1="36" y1="318" x2="1104" y2="318" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- Section 2 Left: LDP / STP Stack Push & Pop -->
+  <text x="36" y="346" class="sec">② 成對載入／儲存（LDP / STP 取代 A32 的 LDM / STM）</text>
+
+  <rect x="36" y="362" width="520" height="232" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+  <!-- Stack diagram inside -->
+  <text x="142" y="386" class="lbl">向下生長堆疊（16B 對齊）</text>
+  <rect x="56" y="398" width="172" height="38" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+  <text x="142" y="422" class="mono">高地址：既有棧內容</text>
+
+  <rect x="56" y="436" width="172" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="142" y="456" class="mono" style="fill:#92400e;">[SP + 8] ← X1</text>
+  <text x="142" y="473" class="sub">高 8 bytes</text>
+
+  <rect x="56" y="480" width="172" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="142" y="500" class="mono" style="fill:#1e40af;">[SP + 0] ← X0</text>
+  <text x="142" y="517" class="sub">低 8 bytes（新 SP）</text>
+
+  <text x="142" y="544" class="sub">↓ 低地址方向生長</text>
+
+  <!-- SP arrows -->
+  <line x1="234" y1="436" x2="262" y2="436" stroke="#475569" stroke-width="1.5"/>
+  <text x="268" y="440" class="mono-l">舊 SP</text>
+
+  <line x1="234" y1="524" x2="262" y2="524" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="268" y="520" class="mono-l" style="fill:#1d4ed8;">新 SP</text>
+  <text x="268" y="536" class="sub-l" style="fill:#1d4ed8;">(SP - 16)</text>
+
+  <!-- Push / Pop instructions -->
+  <rect x="364" y="382" width="178" height="82" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/>
+  <text x="453" y="402" class="lbl" style="fill:#92400e;">壓棧（Pre-Index）</text>
+  <text x="453" y="424" class="mono">STP X0, X1,</text>
+  <text x="453" y="440" class="mono">[SP, #-16]!</text>
+  <text x="453" y="456" class="sub">先 SP-=16，再存 X0/X1</text>
+
+  <rect x="364" y="480" width="178" height="82" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="1.2"/>
+  <text x="453" y="500" class="lbl" style="fill:#065f46;">彈棧（Post-Index）</text>
+  <text x="453" y="522" class="mono">LDP X0, X1,</text>
+  <text x="453" y="538" class="mono">[SP], #16</text>
+  <text x="453" y="554" class="sub">先讀 X0/X1，再 SP+=16</text>
+
+  <text x="296" y="582" class="sub">註：ARM64 強制 SP 在存取記憶體時必須 16 位元組對齊，故 LDP/STP 成對最自然</text>
+
+  <!-- Section 2 Right: PC-Relative Addressing & Relocation -->
+  <text x="584" y="346" class="sec">③ PC 相對位址與絕對連結位址重定位（head.S 實例）</text>
+
+  <rect x="584" y="362" width="520" height="232" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+
+  <rect x="602" y="378" width="234" height="92" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="719" y="398" class="lbl" style="fill:#1e40af;">ADRP（PC 相對頁定址）</text>
+  <text x="719" y="420" class="mono">adrp x1, init_pg_dir</text>
+  <text x="719" y="440" class="sub">依「目前 PC」算 4KB 頁偏移（±4GB）</text>
+  <text x="719" y="458" class="sub">開 MMU 前取得執行期實體頁基底</text>
+
+  <rect x="852" y="378" width="234" height="92" rx="5" fill="#fae8ff" stroke="#7e22ce" stroke-width="1.3"/>
+  <text x="969" y="398" class="lbl" style="fill:#6b21a8;">LDR 偽指令（文字池載入）</text>
+  <text x="969" y="420" class="mono">ldr x8, =__primary_switched</text>
+  <text x="969" y="440" class="sub">從文字池載入 64-bit 符號常數</text>
+  <text x="969" y="458" class="sub">取得連結期核心虛擬位址（VA）</text>
+
+  <!-- Flow arrow showing head.S relocation -->
+  <rect x="602" y="486" width="484" height="94" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="844" y="506" class="lbl">head.S __primary_switch 開啟 MMU 後的位址切換（卷1 p.98）</text>
+  <text x="618" y="528" class="mono-l">1. bl  __enable_mmu              → 啟用 MMU（此時 PC 仍在低位實體位址）</text>
+  <text x="618" y="548" class="mono-l">2. ldr x8, =__primary_switched   → 載入 64-bit 核心空間連結虛擬位址</text>
+  <text x="618" y="568" class="mono-l">3. br  x8                        → 正式跳入高位虛擬空間，完成位址重定位</text>
+</svg>

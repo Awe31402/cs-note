@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="630" viewBox="0 0 1020 630">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="1020" height="630" fill="#FFFFFF"/>
+
+  <!-- Main Title -->
+  <text x="510" y="34" font-family="Noto Sans CJK TC, sans-serif" font-size="20" font-weight="bold" fill="#0F172A" text-anchor="middle">案例 2：訪問被刪除的鏈表與 LIST_POISON1 觸發 General Protection Fault</text>
+  <text x="510" y="55" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#64748B" text-anchor="middle">對應原書 4.6 節（卷2 p.224–227）：未受鎖保護的 list_empty() 競態 → 毒化鏈表指標 → 非規範位址解參考</text>
+
+  <!-- TOP PANEL: 3-Thread Race Condition -->
+  <rect x="24" y="72" width="972" height="234" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="24" y="72" width="972" height="30" rx="8" fill="#1E293B"/>
+  <rect x="24" y="90" width="972" height="12" fill="#1E293B"/>
+  <text x="510" y="92" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">一、三執行緒併發競態（TOCTOU 窗口：判空在 spin_lock 之外！）</text>
+
+  <!-- Thread 1 -->
+  <rect x="42" y="114" width="236" height="176" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="160" y="136" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#1E40AF" text-anchor="middle">執行緒 1：list_add_thread</text>
+  <text x="54" y="160" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">spin_lock(&amp;lock);</text>
+  <text x="54" y="180" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">for (i=0; i&lt;1000; i++)</text>
+  <text x="54" y="198" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1D4ED8">  list_add_tail(&amp;new-&gt;list,</text>
+  <text x="54" y="214" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1D4ED8">                &amp;g_test_list);</text>
+  <text x="54" y="234" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">spin_unlock(&amp;lock);</text>
+  <text x="54" y="254" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#64748B">msleep(20);</text>
+  <text x="160" y="278" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#15803D" text-anchor="middle">全程持鎖插入（安全）</text>
+
+  <!-- Thread 2 -->
+  <rect x="296" y="114" width="280" height="176" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="436" y="136" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#92400E" text-anchor="middle">執行緒 2：list_remove_thread</text>
+  <text x="308" y="160" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">spin_lock(&amp;lock);</text>
+  <text x="308" y="180" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#B45309">while (!list_empty(&amp;g_test_list)) {</text>
+  <text x="308" y="198" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">  entry = list_entry(next, ...);</text>
+  <text x="308" y="216" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">  list_del(&amp;entry-&gt;list); kfree(entry);</text>
+  <text x="308" y="234" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#B45309">}</text>
+  <text x="308" y="254" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">spin_unlock(&amp;lock); mdelay(10);</text>
+  <text x="436" y="278" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#B45309" text-anchor="middle">步驟 B：持鎖清空整條鏈表！</text>
+
+  <!-- Thread 3 (Buggy!) -->
+  <rect x="594" y="114" width="384" height="176" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <text x="786" y="136" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#991B1B" text-anchor="middle">執行緒 3：list_del_thread（× 事故元兇）</text>
+  <rect x="604" y="144" width="364" height="24" rx="4" fill="#FEE2E2"/>
+  <text x="610" y="160" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#B91C1C">if (!list_empty(&amp;g_test_list)) {  // ← 步驟 A：鎖外判空!</text>
+  <text x="610" y="182" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">    spin_lock(&amp;lock);             // ← 等待執行緒 2 清空</text>
+  <text x="610" y="202" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#991B1B">    entry = list_entry(g_test_list.next, ...);</text>
+  <text x="610" y="222" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#B91C1C">    list_del(&amp;entry-&gt;list);       // ← 步驟 C：誤刪已空鏈表頭</text>
+  <text x="610" y="242" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">    kfree(entry); spin_unlock(&amp;lock);</text>
+  <text x="610" y="260" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1E293B">}</text>
+  <text x="786" y="280" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#B91C1C" text-anchor="middle">拿鎖後未重檢 list_empty → 誤刪 g_test_list 或毒化節點！</text>
+
+  <!-- BOTTOM LEFT: Poisoned Pointer Memory Diagram -->
+  <rect x="24" y="324" width="496" height="284" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="24" y="324" width="496" height="30" rx="8" fill="#D97706"/>
+  <rect x="24" y="342" width="496" height="12" fill="#D97706"/>
+  <text x="272" y="344" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">二、list_del() 毒化機制與 LIST_POISON1/2 編碼（poison.h）</text>
+
+  <!-- Struct list_head box -->
+  <rect x="44" y="370" width="212" height="100" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="150" y="391" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#92400E" text-anchor="middle">被刪除後之 struct list_head</text>
+  <rect x="54" y="402" width="192" height="28" fill="#FEE2E2" stroke="#DC2626"/>
+  <text x="150" y="420" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#B91C1C" text-anchor="middle">[+0x0] next = LIST_POISON1</text>
+  <rect x="54" y="430" width="192" height="28" fill="#FEF3C7" stroke="#D97706"/>
+  <text x="150" y="448" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#92400E" text-anchor="middle">[+0x8] prev = LIST_POISON2</text>
+
+  <!-- Arrow to Poison constants -->
+  <line x1="256" y1="416" x2="288" y2="416" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <!-- Poison values box -->
+  <rect x="292" y="370" width="210" height="100" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="397" y="391" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#991B1B" text-anchor="middle">x86_64 毒化魔術值</text>
+  <text x="302" y="413" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#B91C1C">LIST_POISON1:</text>
+  <text x="302" y="429" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#B91C1C">0xdead000000000100</text>
+  <text x="302" y="448" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#92400E">LIST_POISON2:</text>
+  <text x="302" y="463" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#92400E">0xdead000000000200</text>
+
+  <!-- Config explanation box -->
+  <rect x="44" y="486" width="458" height="108" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="56" y="507" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#92400E">為什麼是 0xdead000000000100？（/boot/config-*）</text>
+  <text x="56" y="527" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#78350F">CONFIG_ILLEGAL_POINTER_VALUE = 0xdead000000000000</text>
+  <text x="56" y="546" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#78350F">LIST_POISON1 = 0x100 + POISON_POINTER_DELTA</text>
+  <text x="56" y="566" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#92400E">高 16 位元 0xdead 既非全 0 也非全 1 → 屬於 x86_64 非規範位址</text>
+  <text x="56" y="584" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#B45309">（Non-canonical Address），一經解參考立即觸發硬體 #GP 異常！</text>
+
+  <!-- BOTTOM RIGHT: Crash Forensics & Disassembly -->
+  <rect x="538" y="324" width="458" height="284" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+  <rect x="538" y="324" width="458" height="30" rx="8" fill="#DC2626"/>
+  <rect x="538" y="342" width="458" height="12" fill="#DC2626"/>
+  <text x="767" y="344" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">三、Crash 現場還原：__list_del_entry+1 觸發 GPF</text>
+
+  <!-- Call stack trace -->
+  <rect x="554" y="368" width="426" height="84" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="566" y="388" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#991B1B">bt 呼叫鏈（PID 3695 list_del_thread, CPU 1）</text>
+  <text x="566" y="408" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">#8 list_del_thread → #7 list_del → #6 general_protection</text>
+  <text x="566" y="426" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#B91C1C">[exception RIP: __list_del_entry+1] (ffffffff8a794c31)</text>
+  <text x="566" y="444" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#B91C1C">RDI (參數 1 entry) = dead000000000100   RBX = dead000000000100</text>
+
+  <!-- Faulting instruction -->
+  <rect x="554" y="464" width="426" height="72" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="566" y="484" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#7F1D1D">dis -l ffffffff8a794c31  →  lib/list_debug.c: 49</text>
+  <text x="566" y="504" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#B91C1C">&lt;__list_del_entry+1&gt;:  mov (%rdi), %rdx</text>
+  <text x="566" y="524" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#991B1B">C 對應：next = entry-&gt;next;（讀取 *(0xdead000000000100) → GPF!）</text>
+
+  <!-- Fix box -->
+  <rect x="554" y="546" width="426" height="48" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <text x="566" y="565" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#065F46">根因修復要點</text>
+  <text x="566" y="584" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#047857">將 list_del_thread() 的 if (!list_empty(&amp;g_test_list)) 移入 spin_lock() 內</text>
+</svg>

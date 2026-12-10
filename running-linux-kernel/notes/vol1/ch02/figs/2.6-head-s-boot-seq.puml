@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  ParticipantBorderColor #1f2328
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+}
+
+title ARM64 Linux 5.0 彙編啟動全景：從 U-Boot 到 start_kernel()（對應原書圖 2.18，卷1 p.183–208）
+
+participant "BootLoader\n(U-Boot)" as BL #e2e8f0
+participant "head.S\nstext (PA 執行)" as ST #dbeafe
+participant "__create_page_tables\n/ __cpu_setup" as PT #fef3c7
+participant "__primary_switch\n/ __enable_mmu\n(.idmap.text)" as EN #ecfdf5
+participant "__primary_switched\n(核心 VA 執行)" as SW #fee2e2
+participant "start_kernel()\n(C 語言入口)" as SK #f3e8ff
+
+BL -> ST : 跳轉至 stext（約定：MMU=off, D-Cache=off,\nI-Cache=on/off, x0=DTB PA, 關中斷, EL2/NS-EL1）
+note right of ST : 【物理位址階段】MMU 關閉
+
+ST -> ST : preserve_boot_args\n存 x0~x3 至 boot_args[] + dmb sy + __inval_dcache_area
+ST -> ST : el2_setup\n切至 EL1（設 SPsel=1、SCTLR_EL1 大小端 + isb）
+ST -> ST : set_cpu_boot_mode_flag\n記錄開機異常等級至 __boot_cpu_mode[] + dc ivac
+
+ST -> PT : __create_page_tables()
+PT -> PT : 清空 init_pg_dir；用 map_memory 建兩組 2MB 塊頁表：\n1) idmap_pg_dir（.idmap.text 恆等映射）\n2) init_pg_dir（KIMAGE_VADDR+TEXT_OFFSET 核心映像）\n並對兩頁表呼叫 __inval_dcache_area
+
+ST -> PT : __cpu_setup()（proc.S）
+PT -> PT : tlbi vmalle1；開 FP/SIMD 與 Debug；寫 mair_el1（6組屬性）；\n寫 tcr_el1（VA_BITS/IPS/HA）；將 SCTLR_EL1_SET 放入 x0 回傳
+
+ST -> EN : b __primary_switch
+EN -> EN : __enable_mmu(x0=SCTLR_EL1_SET, x1=init_pg_dir)\n檢查粒度 → ttbr0_el1=idmap_pg_dir, ttbr1_el1=init_pg_dir\nisb → msr sctlr_el1, x0（開啟 MMU！）→ isb → ic iallu → dsb nsh → isb
+note over EN : 【關鍵切換點】MMU 開啟！\n靠 TTBR0 恆等映射平順取指
+
+EN -> SW : ldr x8, =__primary_switched ; br x8\n（跳至核心連結虛擬位址 0xFFFF_0000_1008_xxxx）
+note right of SW : 【虛擬位址階段】TTBR1 接管
+
+SW -> SW : 設核心棧 sp = init_thread_union + THREAD_SIZE\n設 sp_el0 = init_task（Linux 5.0 存 current 指標）\n設 vbar_el1 = vectors + isb\n存 __fdt_pointer；計算並寫入 kimage_voffset\n呼叫 __pi_memset 清零 .bss 段
+
+SW -> SK : b start_kernel（正式進入 C 語言核心初始化！）
+@enduml

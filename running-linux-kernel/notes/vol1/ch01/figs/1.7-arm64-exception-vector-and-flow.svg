@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="650" viewBox="0 0 1140 650">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; fill: #475569; text-anchor: middle; }
+      .sub-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #334155; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .mono-l { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.2px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="650" fill="#ffffff"/>
+  <text x="570" y="30" class="title">ARM64 異常處理機制：硬體 6 步進場 / ERET 返回 與 VBAR_EL1 2KB 異常向量表（卷1 p.115–120）</text>
+
+  <!-- LEFT PANEL: Hardware Entry & ERET Return Flow -->
+  <text x="34" y="60" class="sec">① 異常觸發 → CPU 硬體自動處理（6 步驟）→ 軟體處理 → ERET 返回</text>
+
+  <!-- Hardware 6 steps box -->
+  <rect x="34" y="74" width="496" height="292" rx="7" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+  <rect x="34" y="74" width="496" height="28" rx="7" fill="#b91c1c"/>
+  <text x="282" y="93" class="badge">CPU 硬體自動完成（無需軟體介入，卷1 p.117–118）</text>
+
+  <rect x="48" y="112" width="468" height="36" rx="4" fill="#ffffff" stroke="#fca5a5" stroke-width="1"/>
+  <text x="60" y="134" class="mono-l">1. 保存現場狀態：PSTATE → SPSR_ELx（留存原 DAIF 與模式）</text>
+
+  <rect x="48" y="154" width="468" height="36" rx="4" fill="#ffffff" stroke="#fca5a5" stroke-width="1"/>
+  <text x="60" y="176" class="mono-l">2. 保存返回位址：PC（或下條指令）→ ELR_ELx</text>
+
+  <rect x="48" y="196" width="468" height="36" rx="4" fill="#fff7ed" stroke="#fb923c" stroke-width="1.2"/>
+  <text x="60" y="218" class="mono-l" style="fill:#9a3412;">3. 關閉本地異常：PSTATE.{D,A,I,F} 全部設為 1（屏蔽中斷）</text>
+
+  <rect x="48" y="238" width="468" height="36" rx="4" fill="#ffffff" stroke="#fca5a5" stroke-width="1"/>
+  <text x="60" y="260" class="mono-l">4. 同步異常記錄：寫入 ESR_ELx（原因碼）與 FAR_ELx（故障 VA）</text>
+
+  <rect x="48" y="280" width="468" height="36" rx="4" fill="#ffffff" stroke="#fca5a5" stroke-width="1"/>
+  <text x="60" y="302" class="mono-l">5. 切換堆疊指標：SP 自動切換至目標等級的 SP_ELx</text>
+
+  <rect x="48" y="322" width="468" height="34" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+  <text x="60" y="343" class="mono-l" style="fill:#991b1b;">6. 切換至目標 ELx，依來源與類型跳轉至 VBAR_ELx + Offset</text>
+
+  <!-- Arrow down to OS handler -->
+  <line x1="282" y1="366" x2="282" y2="394" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <!-- OS Software Handling -->
+  <rect x="34" y="398" width="496" height="84" rx="7" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <rect x="34" y="398" width="496" height="26" rx="7" fill="#1d4ed8"/>
+  <text x="282" y="415" class="badge">作業系統異常處理常式（Linux 核心軟體）</text>
+  <text x="50" y="445" class="sub-l">• 向量表條目（128B / 32 條指令）執行跳轉函式，將 X0–X30 保存至 pt_regs</text>
+  <text x="50" y="467" class="sub-l">• 依 ESR_EL1 / GIC 中斷號分派至系統呼叫、缺頁異常或 IRQ 驅動常式</text>
+
+  <!-- Arrow down to ERET -->
+  <line x1="282" y1="482" x2="282" y2="510" stroke="#047857" stroke-width="2" marker-end="url(#arr-g)"/>
+
+  <!-- ERET Box -->
+  <rect x="34" y="514" width="496" height="114" rx="7" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+  <rect x="34" y="514" width="496" height="26" rx="7" fill="#047857"/>
+  <text x="282" y="531" class="badge">執行 ERET 指令返回（硬體原子恢復現場，卷1 p.118）</text>
+  <text x="50" y="562" class="mono-l" style="fill:#065f46;">1. ELR_ELx  → 恢復 PC（回到被中斷或下一條指令）</text>
+  <text x="50" y="584" class="mono-l" style="fill:#065f46;">2. SPSR_ELx → 恢復 PSTATE（自動還原原本的 DAIF，自然重開中斷！）</text>
+  <text x="50" y="610" class="sub-l">回答經典疑問：中斷過程關中斷，正是靠 ERET 還原 SPSR_ELx 把中斷重新打開</text>
+
+  <!-- RIGHT PANEL: VBAR_EL1 2KB Vector Table -->
+  <text x="556" y="60" class="sec">② VBAR_EL1 異常向量表佈局（4 組 × 4 項 × 128B = 2048B / 2KB）</text>
+
+  <!-- Header bar -->
+  <rect x="556" y="74" width="550" height="28" rx="4" fill="#334155"/>
+  <text x="632" y="92" class="badge">偏移量（VBAR+）</text>
+  <text x="774" y="92" class="badge">異常來源分組</text>
+  <text x="980" y="92" class="badge">4 類異常條目（每項 128B = 32 指令）</text>
+
+  <!-- Group 1: 0x000 - 0x1FF -->
+  <rect x="556" y="106" width="550" height="116" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="564" y="114" width="120" height="100" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="624" y="140" class="mono">0x000</text>
+  <text x="624" y="160" class="mono">0x080</text>
+  <text x="624" y="180" class="mono">0x100</text>
+  <text x="624" y="200" class="mono">0x180</text>
+
+  <text x="768" y="152" class="lbl">組 1：當前 EL</text>
+  <text x="768" y="172" class="mono">使用 SP_EL0</text>
+  <text x="768" y="192" class="sub">（SPSel = 0）</text>
+
+  <rect x="852" y="114" width="246" height="22" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="975" y="129" class="mono">Synchronous（同步異常）</text>
+  <rect x="852" y="140" width="246" height="22" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="975" y="155" class="mono">IRQ / vIRQ（一般中斷）</text>
+  <rect x="852" y="166" width="246" height="22" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1"/>
+  <text x="975" y="181" class="mono">FIQ / vFIQ（快速中斷）</text>
+  <rect x="852" y="192" width="246" height="22" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1"/>
+  <text x="975" y="207" class="mono">SError / vSError（系統錯誤）</text>
+
+  <!-- Group 2: 0x200 - 0x3FF -->
+  <rect x="556" y="230" width="550" height="116" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <rect x="564" y="238" width="120" height="100" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="1"/>
+  <text x="624" y="264" class="mono" style="fill:#1e40af;">0x200</text>
+  <text x="624" y="284" class="mono" style="fill:#1e40af;">0x280</text>
+  <text x="624" y="304" class="mono" style="fill:#1e40af;">0x300</text>
+  <text x="624" y="324" class="mono" style="fill:#1e40af;">0x380</text>
+
+  <text x="768" y="274" class="lbl" style="fill:#1e40af;">組 2：當前 EL</text>
+  <text x="768" y="294" class="mono" style="fill:#1e40af;">使用 SP_ELx</text>
+  <text x="768" y="314" class="sub">（Linux 核心態異常）</text>
+
+  <rect x="852" y="238" width="246" height="22" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="975" y="253" class="mono">Synchronous（el1_sync）</text>
+  <rect x="852" y="264" width="246" height="22" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="975" y="279" class="mono">IRQ / vIRQ（el1_irq）</text>
+  <rect x="852" y="290" width="246" height="22" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1"/>
+  <text x="975" y="305" class="mono">FIQ / vFIQ（el1_fiq_invalid）</text>
+  <rect x="852" y="316" width="246" height="22" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1"/>
+  <text x="975" y="331" class="mono">SError（el1_error）</text>
+
+  <!-- Group 3: 0x400 - 0x5FF -->
+  <rect x="556" y="354" width="550" height="116" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+  <rect x="564" y="362" width="120" height="100" rx="4" fill="#d1fae5" stroke="#34d399" stroke-width="1"/>
+  <text x="624" y="388" class="mono" style="fill:#065f46;">0x400</text>
+  <text x="624" y="408" class="mono" style="fill:#065f46;">0x480</text>
+  <text x="624" y="428" class="mono" style="fill:#065f46;">0x500</text>
+  <text x="624" y="448" class="mono" style="fill:#065f46;">0x580</text>
+
+  <text x="768" y="398" class="lbl" style="fill:#065f46;">組 3：較低 EL</text>
+  <text x="768" y="418" class="mono" style="fill:#065f46;">AArch64 模式</text>
+  <text x="768" y="438" class="sub">（64b 使用者態→EL1）</text>
+
+  <rect x="852" y="362" width="246" height="22" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="975" y="377" class="mono">Synchronous（SVC/缺頁）</text>
+  <rect x="852" y="388" width="246" height="22" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="975" y="403" class="mono">IRQ / vIRQ（el0_irq）</text>
+  <rect x="852" y="414" width="246" height="22" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1"/>
+  <text x="975" y="429" class="mono">FIQ / vFIQ（el0_fiq_invalid）</text>
+  <rect x="852" y="440" width="246" height="22" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1"/>
+  <text x="975" y="455" class="mono">SError（el0_error）</text>
+
+  <!-- Group 4: 0x600 - 0x7FF -->
+  <rect x="556" y="478" width="550" height="116" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="564" y="486" width="120" height="100" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="624" y="512" class="mono">0x600</text>
+  <text x="624" y="532" class="mono">0x680</text>
+  <text x="624" y="552" class="mono">0x700</text>
+  <text x="624" y="572" class="mono">0x780</text>
+
+  <text x="768" y="522" class="lbl">組 4：較低 EL</text>
+  <text x="768" y="542" class="mono">AArch32 模式</text>
+  <text x="768" y="562" class="sub">（32b 相容使用者態）</text>
+
+  <rect x="852" y="486" width="246" height="22" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="975" y="501" class="mono">Synchronous（el0_sync_compat）</text>
+  <rect x="852" y="512" width="246" height="22" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="975" y="527" class="mono">IRQ / vIRQ（el0_irq_compat）</text>
+  <rect x="852" y="538" width="246" height="22" rx="3" fill="#ffedd5" stroke="#c2410c" stroke-width="1"/>
+  <text x="975" y="553" class="mono">FIQ / vFIQ</text>
+  <rect x="852" y="564" width="246" height="22" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1"/>
+  <text x="975" y="579" class="mono">SError（el0_error_compat）</text>
+
+  <!-- Footer note under right panel -->
+  <text x="831" y="618" class="sub">每條向量入口佔 0x80（128 bytes，可放 32 條 32-bit 指令），整張表須 2KB（Bit[10:0]=0）對齊於 VBAR_EL1</text>
+
+  <!-- Connector arrow from Step 6 to Vector Table -->
+  <line x1="530" y1="339" x2="554" y2="339" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arr-r)"/>
+</svg>

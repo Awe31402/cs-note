@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ArrowColor #1E40AF
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+
+title __alloc_pages_slowpath()：低水位分配失敗後的層層退路（卷1 p.584–590，對應原書圖 5.31，行號為 mm/page_alloc.c）
+
+start
+:快速路徑以低水位（ALLOC_WMARK_LOW）分配失敗;
+:gfp_to_alloc_flags()（:4250）
+改用最低警戒水位 ALLOC_WMARK_MIN | ALLOC_CPUSET
+<U+005F><U+005F>GFP_HIGH → ALLOC_HIGH；<U+005F><U+005F>GFP_ATOMIC 或即時行程 → ALLOC_HARDER;
+:wake_all_kswapds()（:4263）喚醒 kswapd 非同步回收;
+if (以最低警戒水位 get_page_from_freelist() 成功?（:4270）) then (是)
+  #DCFCE7:返回 page;
+  stop
+endif
+if (可直接回收 且 (costly_order 或不可遷移的 order>0) 且 不能用預留記憶體?（:4283）) then (是)
+  :__alloc_pages_direct_compact(COMPACT_PRIO_ASYNC)：先試一輪非同步規整;
+  if (成功?) then (是)
+    #DCFCE7:返回 page;
+    stop
+  endif
+endif
+repeat :retry（:4319）\n再喚醒 kswapd（:4321）;
+  :__gfp_pfmemalloc_flags()（:4324）
+  <U+005F><U+005F>GFP_MEMALLOC 或 PF_MEMALLOC → ALLOC_NO_WATERMARKS
+  曾被 OOM → ALLOC_OOM;
+  if (get_page_from_freelist() 成功?（:4340）) then (是)
+    #DCFCE7:返回 page;
+    stop
+  endif
+  if (不能直接回收?（:4345）或 PF_MEMALLOC（:4349）) then (是)
+    #FECACA:nopage;
+    stop
+  endif
+  :__alloc_pages_direct_reclaim()（:4353）直接回收後再分配;
+  :__alloc_pages_direct_compact()（:4359）直接規整後再分配;
+  if (不允許重試，或大 order 且無 <U+005F><U+005F>GFP_RETRY_MAYFAIL?（:4365／:4372）) then (是)
+    #FECACA:nopage;
+    stop
+  endif
+  if (should_reclaim_retry() 或 should_compact_retry() 或 check_retry_cpuset()?) then (是)
+  else (否)
+    :__alloc_pages_may_oom()（:4397）：OOM Killer 殺掉吃記憶體的行程;
+    if (被殺的是自己且 ALLOC_OOM，或 <U+005F><U+005F>GFP_NOMEMALLOC?（:4402）) then (是)
+      #FECACA:nopage;
+      stop
+    endif
+  endif
+repeat while (有進展？（回收到頁面或殺了行程）) is (是，回到 retry)
+:nopage（:4413）
+<U+005F><U+005F>GFP_NOFAIL → <U+005F><U+005F>alloc_pages_cpuset_fallback() 後繼續重試
+否則 warn_alloc()（:4458）：印行程名、gfp_mask、order、呼叫棧、記憶體資訊;
+#FECACA:返回 NULL;
+stop
+@enduml

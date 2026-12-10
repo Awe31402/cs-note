@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #f8fafc
+  BorderColor #1f2328
+  FontColor #1f2328
+  FontStyle bold
+  ArrowColor #1f2328
+  ArrowFontSize 11
+}
+
+title MESI 高速緩存一致性協議狀態機（對應原書圖 1.19、表 1.2–1.4）
+
+state "I (Invalid / 失效)\n快取行無有效資料\n（初始狀態）" as I #f1f5f9
+state "E (Exclusive / 獨占)\n僅本核有副本\n資料乾淨（與主存一致）" as E #ecfdf5
+state "S (Shared / 共享)\n多核皆可能有副本\n資料乾淨（與主存一致）" as S #dbeafe
+state "M (Modified / 修改)\n僅本核有副本\n資料已髒（與主存不一致）" as M #fef2f2
+
+' Local CPU requests (solid arrows)
+I -[#1d4ed8]-> E : <b>PrRd / BusRd（他核無副本）</b>\n從主記憶體讀取並獨占
+I -[#1d4ed8]-> S : <b>PrRd / BusRd（他核有副本）</b>\n從匯流排接收他核副本
+I -[#b91c1c]-> M : <b>PrWr / BusRdX</b>\n使他核副本全數失效後修改
+
+E -[#b91c1c]-> M : <b>PrWr（無須發匯流排事務）</b>\n靜默升級為獨占修改
+E -[#1d4ed8]-> E : <b>PrRd</b>（命中，狀態不變）
+
+S -[#b91c1c]-> M : <b>PrWr / BusUpgr</b>\n廣播使他核副本失效後修改
+S -[#1d4ed8]-> S : <b>PrRd</b>（命中不變）\n<i>或監聽 BusRd / FlushOpt</i>
+
+M -[#1d4ed8]-> M : <b>PrRd / PrWr</b>（命中不變）
+
+' Bus snooping responses (dashed arrows)
+E -[#d97706,dashed]-> S : <i>監聽 BusRd / FlushOpt</i>\n送副本到匯流排並降為共享
+E -[#dc2626,dashed]-> I : <i>監聽 BusRdX / FlushOpt</i>\n他核要寫，本地行失效
+
+S -[#dc2626,dashed]-> I : <i>監聽 BusRdX 或 BusUpgr</i>\n他核要寫，本地行失效
+
+M -[#d97706,dashed]-> S : <i>監聽 BusRd / Flush+FlushOpt</i>\n寫回主記憶體並供他核讀取
+M -[#dc2626,dashed]-> I : <i>監聽 BusRdX / Flush</i>\n髒資料寫回主記憶體後失效
+
+note bottom of M
+  <b>圖例：</b>實線 = 本地 CPU 請求（PrRd / PrWr）；虛線 = 匯流排監聽遠端請求（BusRd / BusRdX / BusUpgr）
+  <b>MOESI 變種（部分 ARMv7-A / ARMv8-A）：</b>新增 <b>O (Owned)</b> 狀態——持有最新髒資料的核可維持 O 狀態直接把副本
+  分享給他核（他核為 S），不必立即寫回主記憶體，進一步節省匯流排與 DRAM 頻寬（卷1 p.61）。
+end note
+@enduml

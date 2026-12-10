@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="670" viewBox="0 0 1220 670">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .sub-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #334155; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .mono-l { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .fail { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #b91c1c; text-anchor: start; }
+    </style>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="1220" height="670" fill="#ffffff"/>
+  <text x="610" y="32" class="title">案例三（看似空閒充裕卻 OOM 算式）與案例四（ARM64 動態替換 sys_call_table 四次宕機演進）（卷1 p.662–681）</text>
+
+  <!-- LEFT PANEL: Case 3 OOM Calculations -->
+  <text x="28" y="64" class="sec">① 案例三（6.3.3）：為什麼 free 遠大於 min 卻分配不出 1 頁？</text>
+  <rect x="28" y="76" width="568" height="572" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+
+  <!-- Scenario 3A: ARM64 CMA -->
+  <rect x="46" y="94" width="532" height="226" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+  <rect x="46" y="94" width="532" height="30" rx="6" fill="#fef3c7"/>
+  <text x="60" y="114" class="lbl-l" style="fill:#92400e;">場景 A（ARM64 單區 DMA32）：insmod 申請 GFP_KERNEL (order=0) 觸發 OOM</text>
+
+  <!-- Stacked bar for Scenario A -->
+  <text x="60" y="144" class="sub-l">帳面 free = 86,048 KB（遠大於 high = 33,792 KB），但 GFP_KERNEL 屬 UNMOVABLE：</text>
+  <rect x="60" y="154" width="126" height="36" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="123" y="170" class="mono">真正可用 21,768KB</text>
+  <text x="123" y="184" class="sub">free - free_cma</text>
+
+  <rect x="186" y="154" width="374" height="36" fill="#fed7aa" stroke="#ea580c" stroke-width="1.3"/>
+  <text x="373" y="170" class="mono" style="fill:#9a3412;">free_cma = 64,280 KB（僅限 MOVABLE，未設 ALLOC_CMA！）</text>
+  <text x="373" y="184" class="sub">GFP_KERNEL 不可動用 CMA 預留頁</text>
+
+  <!-- Min watermark marker -->
+  <line x1="194" y1="148" x2="194" y2="202" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,2"/>
+  <text x="200" y="210" class="fail">WMARK_MIN = 22,528 KB（21,768 KB &lt; 22,528 KB → 判定失敗！）</text>
+
+  <rect x="60" y="224" width="500" height="82" rx="4" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/>
+  <text x="72" y="244" class="mono-l">gfp_to_alloc_flags(): 僅 MIGRATE_MOVABLE 才置位 ALLOC_CMA</text>
+  <text x="72" y="264" class="mono-l">zone_watermark_fast(): (free_pages - cma_pages) &gt; mark + lowmem_reserve</text>
+  <text x="72" y="286" class="sub-l">代入數值：86,048 - 64,280 = 21,768 KB &lt; 22,528 KB → 無法分配 → OOM Killer</text>
+
+  <!-- Scenario 3B: x86_64 3 zones + lowmem_reserve -->
+  <rect x="46" y="336" width="532" height="296" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.4"/>
+  <rect x="46" y="336" width="532" height="30" rx="6" fill="#fee2e2"/>
+  <text x="60" y="356" class="lbl-l" style="fill:#991b1b;">場景 B（x86_64 三管理區）：cupsd GFP_HIGHUSER_MOVABLE（首選 Normal）全軍覆沒</text>
+
+  <!-- 3 Zone rows -->
+  <!-- ZONE_DMA -->
+  <rect x="60" y="378" width="504" height="68" rx="4" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="72" y="398" class="mono-l" style="fill:#991b1b;">① ZONE_DMA：free = 15,884 KB | min = 140 KB | lowmem_reserve[Normal] = 7,610 頁</text>
+  <text x="72" y="418" class="mono-l">門檻 = 140 KB + 7,610 × 4 KB = 30,580 KB</text>
+  <text x="72" y="436" class="fail">× 15,884 KB &lt; 30,580 KB → 受 lowmem_reserve 保護，拒絕分配！</text>
+
+  <!-- ZONE_DMA32 -->
+  <rect x="60" y="456" width="504" height="68" rx="4" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="72" y="476" class="mono-l" style="fill:#991b1b;">② ZONE_DMA32：free = 44,104 KB | min = 26,400 KB | lowmem_reserve[Normal] = 4,435 頁</text>
+  <text x="72" y="496" class="mono-l">門檻 = 26,400 KB + 4,435 × 4 KB = 44,140 KB</text>
+  <text x="72" y="514" class="fail">× 44,104 KB &lt; 44,140 KB（僅差 36 KB！）→ 受 lowmem_reserve 保護，拒絕！</text>
+
+  <!-- ZONE_NORMAL -->
+  <rect x="60" y="534" width="504" height="84" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="72" y="554" class="mono-l" style="fill:#991b1b;">③ ZONE_NORMAL：free = 41,024 KB | min = 41,036 KB | lowmem_reserve = 0</text>
+  <text x="72" y="574" class="mono-l">門檻 = 41,036 KB（普通優先級不得動用最低警戒水位以下預留頁）</text>
+  <text x="72" y="592" class="fail">× 41,024 KB &lt; 41,036 KB（僅差 12 KB！）→ 三區全敗，觸發 panic_on_oom！</text>
+  <text x="72" y="610" class="sub-l">注意單位陷阱：日誌 free/min 是 KB，但 lowmem_reserve[] 是頁數（須 × 4 KB）</text>
+
+  <!-- RIGHT PANEL: Case 4 Four Crashes -->
+  <text x="616" y="64" class="sec">② 案例四（6.3.4）：動態修改 ARM64 sys_call_table 的 4 次宕機演進</text>
+  <rect x="616" y="76" width="576" height="572" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+
+  <!-- Crash 1 -->
+  <rect x="634" y="92" width="540" height="118" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.3"/>
+  <rect x="634" y="92" width="124" height="118" rx="6" fill="#fee2e2"/>
+  <text x="696" y="138" class="lbl" style="fill:#991b1b;">第 1 次宕機</text>
+  <text x="696" y="158" class="mono" style="fill:#991b1b;">ESR=0x9600004f</text>
+  <text x="696" y="176" class="sub">寫唯讀記憶體</text>
+  <text x="772" y="114" class="lbl-l">根因：PMD 類型位元遮罩寫錯，把 PMD 當 PTE 改寫（圖 6.9）</text>
+  <text x="772" y="136" class="mono-l">錯：if (pmd_val(*pmd) &amp; PMD_TYPE_SECT)  // Table=0b11 也中！</text>
+  <text x="772" y="156" class="sub-l">誤將 PMD(0x7bffc003) 改寫成 0x800007bffc403，真正 L3 PTE 仍為唯讀</text>
+  <text x="772" y="178" class="mono-l" style="fill:#047857;">修：if ((pmd_val(*pmd) &amp; PMD_TYPE_MASK) == PMD_TYPE_SECT)</text>
+  <text x="772" y="198" class="sub-l">（ARM64 頁表項 Bit[1:0]：0b11=Table 指向下一級，0b01=Block/Sect）</text>
+
+  <line x1="904" y1="210" x2="904" y2="226" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <!-- Crash 2 -->
+  <rect x="634" y="228" width="540" height="118" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="1.3"/>
+  <rect x="634" y="228" width="124" height="118" rx="6" fill="#ffedd5"/>
+  <text x="696" y="274" class="lbl" style="fill:#9a3412;">第 2 次宕機</text>
+  <text x="696" y="294" class="mono" style="fill:#9a3412;">ESR=0x96000004</text>
+  <text x="696" y="312" class="sub">paging request</text>
+  <text x="772" y="250" class="lbl-l">根因：Linux 5.0 ARM64 系統呼叫包裝原型錯誤（圖 6.10）</text>
+  <text x="772" y="272" class="mono-l">錯：my_new_ioctl(unsigned int fd, unsigned int cmd, ...)</text>
+  <text x="772" y="292" class="sub-l">sys_call_table[] 存放 __arm64_sys_ioctl(const struct pt_regs *regs)</text>
+  <text x="772" y="312" class="sub-l">將 32-bit fd/cmd 當 pt_regs 指標傳入 → 讀 0x34877ec0 (pgd=0) 崩潰</text>
+  <text x="772" y="332" class="mono-l" style="fill:#047857;">修：改用 typedef long (*syscall_fn_t)(const struct pt_regs *regs)</text>
+
+  <line x1="904" y1="346" x2="904" y2="362" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <!-- Crash 3 -->
+  <rect x="634" y="364" width="540" height="126" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.3"/>
+  <rect x="634" y="364" width="124" height="126" rx="6" fill="#fef3c7"/>
+  <text x="696" y="414" class="lbl" style="fill:#92400e;">第 3 次宕機</text>
+  <text x="696" y="434" class="mono" style="fill:#92400e;">ESR=0x9600004f</text>
+  <text x="696" y="452" class="sub">寫唯讀記憶體</text>
+  <text x="772" y="384" class="lbl-l">根因：換測 __NR_clone(220)，表未頁對齊橫跨兩頁（圖 6.11）</text>
+  <!-- Mini page crossing diagram -->
+  <rect x="772" y="392" width="190" height="38" fill="#dcfce7" stroke="#059669" stroke-width="1"/>
+  <text x="867" y="408" class="mono">Page 0 (已改可寫)</text>
+  <text x="867" y="424" class="sub">起始 0x..11771970 | ioctl[29]</text>
+  <rect x="962" y="392" width="198" height="38" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text x="1061" y="408" class="mono" style="fill:#991b1b;">Page 1 (仍是唯讀!)</text>
+  <text x="1061" y="424" class="sub">0x..11772000～ | clone[220]=..2050</text>
+  <text x="772" y="449" class="sub-l">每項 8B：1970 + 220×8(0x6e0) = 0x11772050 跨進 Page 1</text>
+  <text x="772" y="470" class="mono-l" style="fill:#047857;">修：walk_pagetable((ulong)syscall_table + 8 * syscall_nr) 或兩頁全改</text>
+
+  <line x1="904" y1="490" x2="904" y2="506" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+  <!-- Crash 4 -->
+  <rect x="634" y="508" width="540" height="124" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/>
+  <rect x="634" y="508" width="124" height="124" rx="6" fill="#f3e8ff"/>
+  <text x="696" y="556" class="lbl" style="fill:#6d28d9;">第 4 次宕機</text>
+  <text x="696" y="576" class="mono" style="fill:#6d28d9;">ESR=0x86000007</text>
+  <text x="696" y="594" class="sub">IABT + pte=0</text>
+  <text x="772" y="528" class="lbl-l">現象（讀寫 __NR_read 壓測 insmod/rmmod，書末思考題）</text>
+  <text x="772" y="548" class="mono-l">pc=lr=0xffff00000977002c | pte=0 | Code: bad PC value</text>
+  <text x="772" y="568" class="sub-l">模組已卸載 ([last unloaded: testsyscall_issue])，頁表映射已清空</text>
+  <text x="772" y="588" class="sub-l">但其他進程（in:imklog）正阻塞於 orig_sys_read() 或剛讀取新指標，</text>
+  <text x="772" y="608" class="sub-l">返回／跳轉回模組函式位址時取指失敗（UAF 卸載競態）！</text>
+</svg>

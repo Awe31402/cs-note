@@ -1,0 +1,64 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ArrowColor #1E40AF
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+
+title osq_lock() 申請 MCS 鎖的三條通道（卷2 p.38–42，對應原書圖 1.2）
+
+start
+:node = this_cpu_ptr(&osq_node)
+node->locked = 0; node->next = NULL
+node->cpu = curr = encode_cpu(本 CPU)（CPU 編號 + 1）;
+:old = atomic_xchg(&lock->tail, curr)
+把自己換成隊尾;
+if (old == OSQ_UNLOCKED_VAL（0）?) then (是：沒人持有)
+  #DCFCE7:**快速通道**：直接持有鎖;
+  stop
+else (否：有人持有)
+endif
+partition "中速通道（1.4.2）" {
+  :prev = decode_cpu(old)
+  node->prev = prev; prev->next = node
+  掛到前驅後面;
+  while (node->locked == 0 ?) is (是)
+    if (need_resched() ?) then (是：該讓出 CPU)
+      #FECACA:goto unqueue;
+      break
+    else (否)
+      :cpu_relax_lowlatency()
+      只在自己的節點上自旋;
+    endif
+  endwhile (否：前驅把 locked 設成 1)
+}
+if (是從 unqueue 跳出?) then (否)
+  #DCFCE7:取得 MCS 鎖，return true;
+  stop
+else (是)
+endif
+partition "慢速通道 unqueue（1.4.3）：只用 cmpxchg 的無鎖離隊" {
+  :步驟 1：cmpxchg(&prev->next, node, NULL)
+  解除前驅指向自己;
+  note right
+    cmpxchg 失敗時先檢查
+    smp_load_acquire(&node->locked)：
+    前驅剛好把鎖交過來 → return true
+  end note
+  :步驟 2：next = osq_wait_next(lock, node, prev)
+  自己是隊尾 → 把 tail 改回 prev->cpu，next = NULL
+  否則 xchg(&node->next, NULL) 取出後繼;
+  if (next == NULL ?) then (是)
+    #FEF3C7:return false;
+    stop
+  else (否)
+    :步驟 3：next->prev = prev; prev->next = next
+    讓前驅和後繼直接相連;
+    #FEF3C7:return false（沒拿到鎖）;
+    stop
+  endif
+}
+@enduml

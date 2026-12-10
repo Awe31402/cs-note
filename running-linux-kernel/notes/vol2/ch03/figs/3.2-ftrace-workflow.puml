@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.2 ftrace 場景選型與追蹤操作流程
+
+start
+:掛載 debugfs\nmount -t debugfs debugfs /sys/kernel/debug\ncd /sys/kernel/debug/tracing;
+
+if (排查目標類型？) then (中斷延遲過長)
+  :echo 0 > options/function-trace;
+  :echo irqsoff > current_tracer;
+  :echo 1 > tracing_on → 執行 → echo 0 > tracing_on;
+  :cat trace 檢查最大 latency 與 <stack trace>;
+elseif (觀察函式執行與呼叫圖) then (函式追蹤)
+  :選用 function 或 function_graph;
+  :以 set_ftrace_pid 鎖定行程\n或用 set_ftrace_filter / set_ftrace_notrace\n配合萬用字元 (*match*) 動態過濾;
+  :開啟 tracing_on 採樣並 cat trace;
+elseif (追蹤子系統事件參數) then (事件追蹤點)
+  :查 available_events 確認事件名\n(或以 TRACE_EVENT 自行新增追蹤點);
+  :寫入 set_event 並依 format 欄位\n於 events/<subsys>/<ev>/filter 設條件;
+  :可搭配 trace-cmd record + KernelShark 視覺化;
+else (串聯使用者態與核心事件)
+  :echo nop > current_tracer\necho 1 > tracing_on;
+  :使用者程式 open/write trace_marker\n(如 Android atrace / 偶發 OOM 腳本監控);
+  :cat trace 比對 tracing_mark_write 時間戳;
+endif
+
+stop
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title try_to_unmap()：從 page 反查並解除所有使用者 PTE（卷1 p.459–462，匿名頁路徑）
+
+participant "kswapd／頁面遷移" as C
+participant "try_to_unmap()" as T
+participant "rmap_walk()\nrmap_walk_anon()" as W
+participant "anon_vma\n(rb_root)" as AV
+participant "try_to_unmap_one()" as O
+
+C -> T : try_to_unmap(page, flags)
+T -> T : 填 rmap_walk_control：\nrmap_one = try_to_unmap_one\ndone = page_mapcount_is_zero\nanon_lock = page_lock_anon_vma_read
+T -> W : rmap_walk(page, &rwc)
+W -> AV : 未加鎖 → rmap_walk_anon_lock()\n取 anon_vma（清 mapping 低位）並 anon_vma_lock_read()
+W -> W : pgoff_start = page_to_pgoff(page)\npgoff_end = pgoff_start + hpage_nr_pages(page) - 1
+loop anon_vma_interval_tree_foreach(avc, &anon_vma->rb_root, pgoff_start, pgoff_end)
+  W -> W : vma = avc->vma\naddress = vma_address(page, vma)
+  W -> W : invalid_vma(vma)？→ 跳過
+  W -> O : rmap_one(page, vma, address)：解除這個 VMA 的 PTE
+  W -> W : done(page)：_mapcount 已歸零？→ 提早結束
+end
+W -> AV : anon_vma_unlock_read()
+T --> C : page_mapcount(page) == 0 ? true : false
+@enduml

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="580" viewBox="0 0 1140 580">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="580" fill="#ffffff"/>
+  <text x="570" y="32" class="title">__create_page_tables() 雙開機頁表架構：恆等映射（TTBR0）與核心映像映射（TTBR1）（對應原書圖 2.16–2.17）</text>
+
+  <!-- Left: Virtual Address Space -->
+  <text x="190" y="68" class="lbl">64-bit 虛擬位址空間</text>
+
+  <!-- Kernel VA (High) -->
+  <rect x="44" y="84" width="292" height="148" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="190" y="108" class="lbl" style="fill:#991b1b;">高位核心空間（VA[63]=1 → TTBR1_EL1）</text>
+  <rect x="64" y="122" width="252" height="72" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+  <text x="190" y="144" class="lbl">核心映像連結虛擬區間</text>
+  <text x="190" y="164" class="mono">KIMAGE_VADDR + TEXT_OFFSET (+x23)</text>
+  <text x="190" y="182" class="sub">0xFFFF_0000_1008_0000 起（2MB 塊映射）</text>
+  <text x="190" y="216" class="sub">br x8（__primary_switched）後正式跳入此區！</text>
+
+  <!-- Gap -->
+  <rect x="44" y="242" width="292" height="32" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="190" y="263" class="sub">非規範空洞</text>
+
+  <!-- Low VA (Identity Mapping) -->
+  <rect x="44" y="284" width="292" height="144" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="190" y="308" class="lbl" style="fill:#1e40af;">低位空間（VA[63]=0 → TTBR0_EL1）</text>
+  <rect x="56" y="322" width="268" height="76" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="190" y="344" class="lbl">.idmap.text 恆等映射（VA == PA）</text>
+  <text x="190" y="364" class="mono">__idmap_text_start ～ __idmap_text_end</text>
+  <text x="190" y="384" class="sub">含 __enable_mmu / __primary_switch 等</text>
+  <text x="190" y="416" class="sub">開 MMU 前後流水線連續取指不崩潰的關鍵</text>
+
+  <!-- Middle: Two Page Tables -->
+  <text x="570" y="68" class="lbl">兩組靜態開機頁表（vmlinux.lds.S）</text>
+
+  <!-- init_pg_dir -->
+  <rect x="434" y="102" width="272" height="108" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="570" y="126" class="lbl" style="fill:#92400e;">init_pg_dir（載入 TTBR1_EL1）</text>
+  <text x="570" y="148" class="mono">大小：INIT_DIR_SIZE（相鄰 PGD/PUD/PMD）</text>
+  <text x="570" y="168" class="sub">由 map_memory 建 2MB 塊映射</text>
+  <text x="570" y="188" class="sub">屬性：SWAPPER_MM_MMUFLAGS (MT_NORMAL)</text>
+
+  <!-- idmap_pg_dir -->
+  <rect x="434" y="304" width="272" height="108" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+  <text x="570" y="328" class="lbl" style="fill:#065f46;">idmap_pg_dir（載入 TTBR0_EL1）</text>
+  <text x="570" y="350" class="mono">大小：IDMAP_DIR_SIZE（3 頁 4KB）</text>
+  <text x="570" y="370" class="sub">對應 PGD / PUD / PMD，採 2MB 塊映射</text>
+  <text x="570" y="390" class="sub">建完後需 __inval_dcache_area 清舊快取</text>
+
+  <!-- Right: Physical DRAM -->
+  <text x="950" y="68" class="lbl">實體記憶體 DRAM（QEMU 起於 0x4000_0000）</text>
+
+  <rect x="804" y="84" width="292" height="344" rx="6" fill="#f8fafc" stroke="#1f2328" stroke-width="1.5"/>
+  <text x="950" y="112" class="lbl">U-Boot 載入的核心映像實體位址</text>
+  <text x="950" y="132" class="mono">__PHYS_OFFSET = KERNEL_START - TEXT_OFFSET</text>
+
+  <!-- Kernel Image in DRAM -->
+  <rect x="826" y="152" width="248" height="236" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="950" y="176" class="lbl" style="fill:#991b1b;">核心映像（_text ～ _end）</text>
+  <text x="950" y="196" class="sub">.head.text / .text / .rodata / .init / .data / .bss</text>
+
+  <!-- .idmap.text sub-region inside Kernel Image -->
+  <rect x="844" y="294" width="212" height="72" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="950" y="318" class="lbl" style="fill:#1e40af;">.idmap.text 段（實體位置）</text>
+  <text x="950" y="338" class="mono">__enable_mmu / __primary_switch</text>
+  <text x="950" y="356" class="sub">VA 數值 == PA 數值</text>
+
+  <text x="950" y="412" class="sub">同一份實體核心映像同時透過 TTBR0 與 TTBR1 映射</text>
+
+  <!-- Arrows -->
+  <line x1="336" y1="156" x2="432" y2="156" stroke="#b91c1c" stroke-width="2" marker-end="url(#arr-r)"/>
+  <line x1="706" y1="156" x2="824" y2="210" stroke="#b91c1c" stroke-width="2" marker-end="url(#arr-r)"/>
+
+  <line x1="336" y1="358" x2="432" y2="358" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-b)"/>
+  <line x1="706" y1="358" x2="842" y2="334" stroke="#047857" stroke-width="2" marker-end="url(#arr-g)"/>
+
+  <!-- Bottom Explanation Box -->
+  <rect x="44" y="448" width="1052" height="112" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="62" y="472" class="note-b">為什麼開機啟動必須建立「恆等映射」＋「兩張頁表」？（對應章首面試題 #21，卷1 p.189、199）：</text>
+  <text x="62" y="496" class="note">1. 開啟 MMU 瞬間（msr sctlr_el1, x0），多級流水線早已依「實體位址」預取了接下來數條指令；MMU 一生效，這些位址立刻被當成「虛擬位址」送去查表——</text>
+  <text x="78" y="514" class="note">唯有讓這段程式碼的 VA == PA（恆等映射），處理器才能在開 MMU 前後無縫連續取指，不會瞬間跑飛。</text>
+  <text x="62" y="538" class="note">2. SoC 的實體位址低位起算（Bit[63]=0），所以恆等映射放進 TTBR0_EL1（idmap_pg_dir）；核心連結位址在高位（Bit[63]=1），所以核心映像放進 TTBR1_EL1（init_pg_dir）。</text>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .bit { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .fld { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12px; fill: #1f2328; text-anchor: start; }
+      .codec { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11.5px; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+      .blue { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1e40af; text-anchor: start; }
+    </style>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1e40af"/></marker>
+  </defs>
+  <rect width="1100" height="470" fill="#ffffff"/>
+  <text x="550" y="30" class="title">struct mutex（Linux 5.0）：owner 同時存「持有者 task_struct 指標」與 3 個旗標位（卷2 p.57–58）</text>
+
+  <!-- struct box -->
+  <text x="40" y="66" class="sec">① 結構成員</text>
+  <rect x="40" y="80" width="400" height="160" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
+  <text x="56" y="106" class="code">struct mutex {</text>
+  <text x="76" y="130" class="code">atomic_long_t  owner;</text>
+  <text x="76" y="152" class="code">spinlock_t     wait_lock;</text>
+  <text x="76" y="174" class="code">struct optimistic_spin_queue osq;</text>
+  <text x="76" y="196" class="code">struct list_head wait_list;</text>
+  <text x="56" y="220" class="code">};</text>
+
+  <text x="470" y="130" class="note">← 持有者 + 旗標（Linux 4.10 起把舊的 count 併進 owner）</text>
+  <text x="470" y="152" class="note">← 保護 wait_list 的自旋鎖</text>
+  <text x="470" y="174" class="note">← MCS 鎖：保證同一時間只有一個等待者在樂觀自旋（CONFIG_MUTEX_SPIN_ON_OWNER）</text>
+  <text x="470" y="196" class="note">← 睡眠等待者（mutex_waiter）鏈表</text>
+
+  <!-- owner layout -->
+  <text x="40" y="282" class="sec">② owner 的位元意義（最低 3 位有特殊含義；能借用是因為 task_struct 指標對齊，此為筆者補充）</text>
+  <text x="62" y="306" class="bit">63</text>
+  <text x="798" y="306" class="bit">3</text>
+  <text x="850" y="306" class="bit">2</text>
+  <text x="930" y="306" class="bit">1</text>
+  <text x="1010" y="306" class="bit">0</text>
+  <rect x="50" y="312" width="760" height="56" fill="#dbeafe" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="430" y="336" class="fld">持有者的 task_struct 指標（高位）</text>
+  <text x="430" y="356" class="sub">0 = 沒有人持有；快速通道 try_cmpxchg(owner, 0 → current)</text>
+  <rect x="810" y="312" width="80" height="56" fill="#fde68a" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="850" y="336" class="fld">PICKUP</text>
+  <text x="850" y="356" class="sub">0x04</text>
+  <rect x="890" y="312" width="80" height="56" fill="#fecaca" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="930" y="336" class="fld">HANDOFF</text>
+  <text x="930" y="356" class="sub">0x02</text>
+  <rect x="970" y="312" width="80" height="56" fill="#bbf7d0" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="1010" y="336" class="fld">WAITERS</text>
+  <text x="1010" y="356" class="sub">0x01</text>
+
+  <text x="50" y="398" class="note">WAITERS：等待鏈表裡有人，解鎖時必須去喚醒（不能只走快速解鎖）</text>
+  <text x="50" y="420" class="note">HANDOFF：等待鏈表的第一個等待者設的，要求持有者解鎖時把鎖直接交給它，而不是先放開讓大家搶</text>
+  <text x="50" y="442" class="note">PICKUP：表示鎖的傳遞已經完成</text>
+</svg>

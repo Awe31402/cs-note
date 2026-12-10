@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 1.5.5 為什麼要 clear_pending()：CPU3 在代碼段 A 與 B 之間被中斷（卷2 p.51–53，對應原書圖 1.11）
+
+participant "CPU0" as C0
+participant "CPU1" as C1
+participant "lock->val" as L
+participant "CPU2" as C2
+participant "CPU3" as C3
+
+C0 -> L : T0 快速通道取得鎖
+note over L : {0, 0, 1}
+C3 -> L : T1 代碼段 A：pending、tail 皆 0，不跳 queue
+C3 -> C3 : T2 發生中斷，跑中斷處理程序
+C1 -> L : T3 代碼段 B：設 pending，成為第一順位繼承者
+note over L : {0, 1, 1}（舊值 {0, 0, 1}）
+C2 -> L : T4 代碼段 A：pending 已是 1 → goto queue，進 MCS 佇列
+note over L : {3, 1, 1}
+C1 -> L : T5 自旋等 CPU0 釋放
+C0 -> L : T6 釋放鎖
+note over L : {3, 1, 0}
+C1 -> L : T7 clear_pending_set_locked()，取得鎖
+note over L : {3, 0, 1}
+C3 -> C3 : T8 中斷返回，繼續申請鎖
+C3 -> L : T9 代碼段 B：queued_fetch_set_pending_acquire()
+note over L : {3, 1, 1}（回傳舊值 {3, 0, 1}）
+C3 -> L : T10 代碼段 C：舊值 tail ≠ 0 → 有人在排隊\n代碼段 D：舊值 pending = 0，表示 pending 是「自己剛設的」\n→ clear_pending() 撤回，再 goto queue
+note over L : {3, 0, 1}　回到正確狀態，CPU3 排到 CPU2 後面
+note right of C3 : 若不撤回：pending 被錯誤地佔住，\nCPU2（佇列頭）會一直等 pending 清零
+@enduml

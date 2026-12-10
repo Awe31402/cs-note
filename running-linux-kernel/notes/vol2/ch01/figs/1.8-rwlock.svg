@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .ok { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #15803d; text-anchor: middle; }
+      .no { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12px; fill: #1f2328; text-anchor: start; }
+      .bit { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .fld { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+    </style>
+  </defs>
+  <rect width="1100" height="430" fill="#ffffff"/>
+  <text x="550" y="30" class="title">讀寫鎖：讀者共享、寫者獨占（卷2 p.66–67）</text>
+
+  <!-- ① matrix -->
+  <text x="40" y="66" class="sec">① 相容矩陣：已在臨界區的人 × 想進來的人</text>
+  <rect x="60" y="80" width="170" height="40" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="145" y="105" class="sub">已在內 ＼ 想進來</text>
+  <rect x="230" y="80" width="140" height="40" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="300" y="105" class="hdr">讀者</text>
+  <rect x="370" y="80" width="140" height="40" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="440" y="105" class="hdr">寫者</text>
+
+  <rect x="60" y="120" width="170" height="44" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="145" y="147" class="hdr">沒有人</text>
+  <rect x="230" y="120" width="140" height="44" fill="#dcfce7" stroke="#94a3b8"/>
+  <text x="300" y="147" class="ok">可以</text>
+  <rect x="370" y="120" width="140" height="44" fill="#dcfce7" stroke="#94a3b8"/>
+  <text x="440" y="147" class="ok">可以</text>
+
+  <rect x="60" y="164" width="170" height="44" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="145" y="191" class="hdr">讀者（一個或多個）</text>
+  <rect x="230" y="164" width="140" height="44" fill="#dcfce7" stroke="#94a3b8"/>
+  <text x="300" y="191" class="ok">可以（並發讀）</text>
+  <rect x="370" y="164" width="140" height="44" fill="#fee2e2" stroke="#94a3b8"/>
+  <text x="440" y="191" class="no">等待</text>
+
+  <rect x="60" y="208" width="170" height="44" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="145" y="235" class="hdr">寫者（只會有一個）</text>
+  <rect x="230" y="208" width="140" height="44" fill="#fee2e2" stroke="#94a3b8"/>
+  <text x="300" y="235" class="no">等待</text>
+  <rect x="370" y="208" width="140" height="44" fill="#fee2e2" stroke="#94a3b8"/>
+  <text x="440" y="235" class="no">等待</text>
+
+  <!-- ② struct -->
+  <text x="570" y="66" class="sec">② 自旋型讀寫鎖的資料結構（Linux 5.0）</text>
+  <rect x="570" y="80" width="490" height="172" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+  <text x="586" y="104" class="code">typedef struct { arch_rwlock_t raw_lock; } rwlock_t;</text>
+  <text x="586" y="134" class="code">typedef struct qrwlock {</text>
+  <text x="606" y="156" class="code">union {</text>
+  <text x="626" y="178" class="code">atomic_t cnts;</text>
+  <text x="626" y="200" class="code">struct { u8 wlocked; u8 __lstate[3]; };</text>
+  <text x="606" y="222" class="code">};</text>
+  <text x="606" y="244" class="code">arch_spinlock_t wait_lock;   } arch_rwlock_t;</text>
+
+  <!-- ③ cnts layout -->
+  <text x="40" y="294" class="sec">③ cnts 的位元組拆法（union 的兩個視角；__lstate 各位的用法原書未說明）</text>
+  <text x="72" y="318" class="bit">31</text>
+  <text x="788" y="318" class="bit">8</text>
+  <text x="812" y="318" class="bit">7</text>
+  <text x="1048" y="318" class="bit">0</text>
+  <rect x="60" y="324" width="740" height="50" fill="#dbeafe" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="430" y="346" class="fld">__lstate[3]（3 bytes）</text>
+  <text x="430" y="364" class="sub">其餘鎖狀態</text>
+  <rect x="800" y="324" width="260" height="50" fill="#fecaca" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="930" y="346" class="fld">wlocked（u8）</text>
+  <text x="930" y="364" class="sub">寫者鎖位元組</text>
+  <text x="60" y="404" class="note">另有一把 wait_lock：型別 arch_spinlock_t，在 Linux 5.0 中就是 1.5 節的 qspinlock（卷2 p.43 的 typedef）。</text>
+</svg>

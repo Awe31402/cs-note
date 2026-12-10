@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="740" viewBox="0 0 1160 740">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .row-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: end; }
+      .row-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #57606a; text-anchor: end; }
+      .lbl-bold { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .bit-num { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .bit-num-zh { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; fill: #57606a; text-anchor: middle; }
+      .small-lbl { font-family: "Noto Sans CJK TC", "DejaVu Sans Mono", sans-serif; font-size: 9.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-bold { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="740" fill="#ffffff"/>
+  <text x="580" y="32" class="title">ARM64（4KB 粒度、48-bit VA）四級頁表拆解與 64-bit 描述符位元佈局（對應原書圖 2.3–2.7）</text>
+
+  <!-- ==================== Top Half: 64-bit VA Partition ==================== -->
+  <text x="36" y="66" class="sec-title">① 64-bit 虛擬位址索引分段（VA[63] 選 TTBR0/TTBR1；每級 9 bits = 512 項，每項 8 bytes）</text>
+
+  <!-- Row 1: 4-Level 4KB Page (x=185..1125, w=940) -->
+  <text x="173" y="108" class="row-hdr">4KB 標準頁</text>
+  <text x="173" y="124" class="row-sub">4 級映射（L0→L3）</text>
+
+  <rect x="185" y="86" width="80" height="46" fill="#fde68a" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="225" y="106" class="lbl-bold">TTBR 選擇</text>
+  <text x="225" y="123" class="bit-num">Bit[63]</text>
+
+  <rect x="265" y="86" width="120" height="46" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="325" y="106" class="lbl-bold">保留（全0/全1）</text>
+  <text x="325" y="123" class="bit-num">Bit[62:48]</text>
+
+  <rect x="385" y="86" width="140" height="46" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="455" y="106" class="lbl-bold">L0 / PGD (9b)</text>
+  <text x="455" y="123" class="bit-num">47..39 (SHIFT=39)</text>
+
+  <rect x="525" y="86" width="140" height="46" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="595" y="106" class="lbl-bold">L1 / PUD (9b)</text>
+  <text x="595" y="123" class="bit-num">38..30 (SHIFT=30)</text>
+
+  <rect x="665" y="86" width="140" height="46" fill="#fffbeb" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="735" y="106" class="lbl-bold">L2 / PMD (9b)</text>
+  <text x="735" y="123" class="bit-num">29..21 (SHIFT=21)</text>
+
+  <rect x="805" y="86" width="140" height="46" fill="#fef2f2" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="875" y="106" class="lbl-bold">L3 / PTE (9b)</text>
+  <text x="875" y="123" class="bit-num">20..12 (SHIFT=12)</text>
+
+  <rect x="945" y="86" width="180" height="46" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1035" y="106" class="lbl-bold">頁內偏移 (12b)</text>
+  <text x="1035" y="123" class="bit-num">11..0（4 KB）</text>
+
+  <!-- Row 2: 2MB Block (L2 Block) -->
+  <text x="173" y="170" class="row-hdr">2MB 塊映射</text>
+  <text x="173" y="186" class="row-sub">L2 Bit[1:0]=01</text>
+
+  <rect x="185" y="148" width="200" height="44" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="285" y="175" class="lbl-bold">TTBR 選擇 + 保留 (63..48)</text>
+
+  <rect x="385" y="148" width="140" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="455" y="175" class="lbl-bold">L0 / PGD</text>
+
+  <rect x="525" y="148" width="140" height="44" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="595" y="175" class="lbl-bold">L1 / PUD</text>
+
+  <rect x="665" y="148" width="140" height="44" fill="#fffbeb" stroke="#b91c1c" stroke-width="1.6"/>
+  <text x="735" y="167" class="lbl-bold">L2 Block (Bit[1]=0)</text>
+  <text x="735" y="183" class="warn">終止查表 → 2MB</text>
+
+  <rect x="805" y="148" width="320" height="44" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="965" y="167" class="lbl-bold">2MB 塊內偏移 (21 bits)</text>
+  <text x="965" y="183" class="bit-num">Bit[20:0]（直連 L2 輸出位址 Bit[47:21]）</text>
+
+  <!-- Row 3: 1GB Block (L1 Block) -->
+  <text x="173" y="230" class="row-hdr">1GB 塊映射</text>
+  <text x="173" y="246" class="row-sub">L1 Bit[1:0]=01</text>
+
+  <rect x="185" y="208" width="200" height="44" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="285" y="235" class="lbl-bold">TTBR 選擇 + 保留 (63..48)</text>
+
+  <rect x="385" y="208" width="140" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="455" y="235" class="lbl-bold">L0 / PGD</text>
+
+  <rect x="525" y="208" width="140" height="44" fill="#ecfdf5" stroke="#b91c1c" stroke-width="1.6"/>
+  <text x="595" y="227" class="lbl-bold">L1 Block (Bit[1]=0)</text>
+  <text x="595" y="243" class="warn">終止查表 → 1GB</text>
+
+  <rect x="665" y="208" width="460" height="44" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="895" y="227" class="lbl-bold">1GB 塊內偏移 (30 bits)</text>
+  <text x="895" y="243" class="bit-num">Bit[29:0]（直連 L1 輸出位址 Bit[47:30]）</text>
+
+  <!-- TTBR callout -->
+  <rect x="185" y="264" width="940" height="28" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="198" y="282" class="note-bold">TTBR 選擇規則：</text>
+  <text x="310" y="282" class="note">VA[63]=0 → TTBR0_EL1（低位用戶空間 0x0000_0000_0000_0000～0x0000_FFFF_FFFF_FFFF，256TB） ｜ VA[63]=1 → TTBR1_EL1（高位核心空間，256TB）</text>
+
+  <!-- ==================== Bottom Half: 64-bit Descriptors ==================== -->
+  <line x1="36" y1="312" x2="1125" y2="312" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="340" class="sec-title">② 64-bit 頁表項描述符格式（每項 8 bytes；Bit[1:0] 決定描述符類別）</text>
+
+  <!-- Descriptor Type A: L0-L2 Table Descriptor -->
+  <text x="173" y="380" class="row-hdr">L0–L2 頁表項</text>
+  <text x="173" y="396" class="row-sub">Table（Bit[1:0]=11）</text>
+
+  <rect x="185" y="358" width="185" height="44" fill="#e0e7ff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="277" y="377" class="lbl-bold">次級表屬性 / 保留</text>
+  <text x="277" y="393" class="bit-num">Bit[63:48]</text>
+
+  <rect x="370" y="358" width="490" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="615" y="377" class="lbl-bold">下一級頁表實體基底位址 Next-level Table PA（4KB 粒度：m=12）</text>
+  <text x="615" y="393" class="bit-num">Bit[47:12]（16KB 時 47:14；64KB 時 47:16）</text>
+
+  <rect x="860" y="358" width="175" height="44" fill="#e0e2e5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="947" y="377" class="lbl-bold">忽略 / 保留</text>
+  <text x="947" y="393" class="bit-num">Bit[11:2]</text>
+
+  <rect x="1035" y="358" width="45" height="44" fill="#bbf7d0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1057" y="377" class="small-lbl">1</text>
+  <text x="1057" y="393" class="bit-num">[1]</text>
+
+  <rect x="1080" y="358" width="45" height="44" fill="#bbf7d0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1102" y="377" class="small-lbl">1</text>
+  <text x="1102" y="393" class="bit-num">[0]</text>
+
+  <!-- Descriptor Type B: L1-L2 Block Descriptor -->
+  <text x="173" y="440" class="row-hdr">L1–L2 塊表項</text>
+  <text x="173" y="456" class="row-sub">Block（Bit[1:0]=01）</text>
+
+  <rect x="185" y="418" width="185" height="44" fill="#fce7f3" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="277" y="437" class="lbl-bold">高位屬性 Upper Attr</text>
+  <text x="277" y="453" class="bit-num">Bit[63:52]（+ Bit[51] DBM）</text>
+
+  <rect x="370" y="418" width="490" height="44" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="615" y="437" class="lbl-bold">大記憶體塊輸出實體位址 Output PA（L1: 47:30=1GB；L2: 47:21=2MB）</text>
+  <text x="615" y="453" class="bit-num">Bit[47:n]（低位 n-1..12 為 0 / nT）</text>
+
+  <rect x="860" y="418" width="175" height="44" fill="#fef3c7" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="947" y="437" class="lbl-bold">低位屬性 Lower Attr</text>
+  <text x="947" y="453" class="bit-num">Bit[11:2]</text>
+
+  <rect x="1035" y="418" width="45" height="44" fill="#fecaca" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1057" y="437" class="small-lbl">0</text>
+  <text x="1057" y="453" class="bit-num">[1]</text>
+
+  <rect x="1080" y="418" width="45" height="44" fill="#bbf7d0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1102" y="437" class="small-lbl">1</text>
+  <text x="1102" y="453" class="bit-num">[0]</text>
+
+  <!-- Descriptor Type C: L3 Page Descriptor (Detailed Bitfield!) -->
+  <text x="173" y="512" class="row-hdr">L3 頁表項（詳解）</text>
+  <text x="173" y="528" class="row-sub">Page（Bit[1:0]=11）</text>
+
+  <!-- Detailed L3 bar: x=185..1125 (w=940) -->
+  <!-- 63(20) | 62:59 PBHA(48) | 58:55 SW(76) | 54 UXN(44) | 53 PXN(44) | 52 CONT(44) | 51 DBM(44) | 50:48 Res(30) | 47:12 Output PA(220) | 11 nG(36) | 10 AF(36) | 9:8 SH(48) | 7:6 AP(56) | 5 NS(34) | 4:2 AttrIdx(76) | 1(42) | 0(42) -> sum=940 -->
+  <!-- Wait let's verify sum: 20+48+76+44+44+44+44+30+220+36+36+48+56+34+76+42+42 = 940! Exact! -->
+
+  <!-- Bit 63 -->
+  <rect x="185" y="486" width="20" height="54" fill="#e0e2e5" stroke="#1f2328" stroke-width="1"/>
+  <text x="195" y="510" class="small-lbl">-</text>
+  <text x="195" y="532" class="bit-num">63</text>
+
+  <!-- Bit 62:59 PBHA -->
+  <rect x="205" y="486" width="48" height="54" fill="#f3e8ff" stroke="#1f2328" stroke-width="1"/>
+  <text x="229" y="508" class="small-lbl">PBHA</text>
+  <text x="229" y="532" class="bit-num">62:59</text>
+
+  <!-- Bit 58:55 SW -->
+  <rect x="253" y="486" width="76" height="54" fill="#fde68a" stroke="#b45309" stroke-width="1.4"/>
+  <text x="291" y="504" class="small-lbl">SW 預留</text>
+  <text x="291" y="518" class="bit-num">DIRTY/SPEC</text>
+  <text x="291" y="534" class="bit-num">58:55</text>
+
+  <!-- Bit 54 UXN -->
+  <rect x="329" y="486" width="44" height="54" fill="#fce7f3" stroke="#1f2328" stroke-width="1"/>
+  <text x="351" y="508" class="small-lbl">UXN</text>
+  <text x="351" y="532" class="bit-num">54</text>
+
+  <!-- Bit 53 PXN -->
+  <rect x="373" y="486" width="44" height="54" fill="#fce7f3" stroke="#1f2328" stroke-width="1"/>
+  <text x="395" y="508" class="small-lbl">PXN</text>
+  <text x="395" y="532" class="bit-num">53</text>
+
+  <!-- Bit 52 CONT -->
+  <rect x="417" y="486" width="44" height="54" fill="#fce7f3" stroke="#1f2328" stroke-width="1"/>
+  <text x="439" y="508" class="small-lbl">CONT</text>
+  <text x="439" y="532" class="bit-num">52</text>
+
+  <!-- Bit 51 DBM -->
+  <rect x="461" y="486" width="44" height="54" fill="#fecaca" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="483" y="508" class="small-lbl">DBM</text>
+  <text x="483" y="532" class="bit-num">51</text>
+
+  <!-- Bit 50:48 Res -->
+  <rect x="505" y="486" width="36" height="54" fill="#e0e2e5" stroke="#1f2328" stroke-width="1"/>
+  <text x="523" y="508" class="small-lbl">0</text>
+  <text x="523" y="532" class="bit-num">50:48</text>
+
+  <!-- Bit 47:12 Output PA -->
+  <rect x="541" y="486" width="214" height="54" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="648" y="508" class="lbl-bold">輸出實體頁框位址 (PA)</text>
+  <text x="648" y="530" class="bit-num">Bit[47:12]（4KB 頁）</text>
+
+  <!-- Bit 11 nG -->
+  <rect x="755" y="486" width="36" height="54" fill="#fef3c7" stroke="#1f2328" stroke-width="1"/>
+  <text x="773" y="508" class="small-lbl">nG</text>
+  <text x="773" y="532" class="bit-num">11</text>
+
+  <!-- Bit 10 AF -->
+  <rect x="791" y="486" width="36" height="54" fill="#fef3c7" stroke="#1f2328" stroke-width="1"/>
+  <text x="809" y="508" class="small-lbl">AF</text>
+  <text x="809" y="532" class="bit-num">10</text>
+
+  <!-- Bit 9:8 SH -->
+  <rect x="827" y="486" width="48" height="54" fill="#fef3c7" stroke="#1f2328" stroke-width="1"/>
+  <text x="851" y="508" class="small-lbl">SH[1:0]</text>
+  <text x="851" y="532" class="bit-num">9:8</text>
+
+  <!-- Bit 7:6 AP -->
+  <rect x="875" y="486" width="56" height="54" fill="#fed7aa" stroke="#1f2328" stroke-width="1"/>
+  <text x="903" y="508" class="small-lbl">AP[2:1]</text>
+  <text x="903" y="532" class="bit-num">7:6</text>
+
+  <!-- Bit 5 NS -->
+  <rect x="931" y="486" width="34" height="54" fill="#fef3c7" stroke="#1f2328" stroke-width="1"/>
+  <text x="948" y="508" class="small-lbl">NS</text>
+  <text x="948" y="532" class="bit-num">5</text>
+
+  <!-- Bit 4:2 AttrIndex -->
+  <rect x="965" y="486" width="76" height="54" fill="#fef3c7" stroke="#1f2328" stroke-width="1"/>
+  <text x="1003" y="508" class="small-lbl">AttrIdx[2:0]</text>
+  <text x="1003" y="532" class="bit-num">4:2</text>
+
+  <!-- Bit 1 & 0 -->
+  <rect x="1041" y="486" width="42" height="54" fill="#bbf7d0" stroke="#1f2328" stroke-width="1"/>
+  <text x="1062" y="508" class="small-lbl">1</text>
+  <text x="1062" y="532" class="bit-num">[1]</text>
+
+  <rect x="1083" y="486" width="42" height="54" fill="#bbf7d0" stroke="#1f2328" stroke-width="1"/>
+  <text x="1104" y="508" class="small-lbl">1</text>
+  <text x="1104" y="532" class="bit-num">[0]</text>
+
+  <!-- Legend / Linux 5.0 Mapping Box -->
+  <rect x="36" y="566" width="1089" height="148" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="54" y="590" class="note-bold">Linux 5.0 ARM64 硬體位元 ↔ 軟體巨集對照（pgtable-hwdef.h / pgtable-prot.h）：</text>
+
+  <text x="54" y="614" class="note">• <tspan font-weight="700">Bit[1:0] 類別判別</tspan>：Bit[0]=0 → 無效（Fault）；L0–L2 中 Bit[1]=0 → 塊（Block），Bit[1]=1 → 頁表（Table）；L3 中 Bit[1]=0 → 保留，Bit[1:0]=11 → 有效頁（PTE_TYPE_PAGE）。</text>
+  <text x="54" y="638" class="note">• <tspan font-weight="700">Bit[7:6] AP[2:1]</tspan>：Bit[6]=PTE_USER（1=EL0/EL1 皆可訪，0=僅 EL1）；Bit[7]=PTE_RDONLY（1=唯讀，0=可讀寫）。</text>
+  <text x="54" y="662" class="note">• <tspan font-weight="700">Bit[51] DBM（PTE_WRITE / PTE_DBM）</tspan>：ARMv8.1 硬體髒頁管理位；Linux 5.0 同時將 <tspan font-weight="700">PTE_WRITE 定義為 PTE_DBM</tspan>，並以軟體位補齊跨架構語意。</text>
+  <text x="54" y="686" class="note">• <tspan font-weight="700">Bit[58:55] 軟體預留位</tspan>：Bit[55]=PTE_DIRTY（軟體髒頁）、Bit[56]=PTE_SPECIAL（特殊頁）、Bit[58]=PTE_PROT_NONE（搭配 Bit[0]=0 實現 PROT_NONE）。</text>
+  <text x="54" y="706" class="note">• <tspan font-weight="700">Bit[54:52] 執行與連續頁</tspan>：Bit[54]=PTE_UXN（用戶不可執行）、Bit[53]=PTE_PXN（核心不可執行）、Bit[52]=PTE_CONT（連續頁共享單一 TLB 項）。</text>
+</svg>

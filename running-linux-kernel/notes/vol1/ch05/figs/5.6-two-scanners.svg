@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1e40af"/></marker>
+    <marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#15803d"/></marker>
+  </defs>
+  <rect width="1100" height="430" fill="#ffffff"/>
+  <text x="550" y="28" class="title">記憶體規整：兩個掃描者從 zone 的兩端相向而行（對應原書圖 5.17）</text>
+
+  <!-- legend -->
+  <rect x="60" y="48" width="18" height="18" fill="#fca5a5" stroke="#334155"/><text x="86" y="62" class="note">已用、可移動（MOVABLE 的使用者頁）</text>
+  <rect x="340" y="48" width="18" height="18" fill="#e5e7eb" stroke="#334155"/><text x="366" y="62" class="note">空閒頁</text>
+  <rect x="470" y="48" width="18" height="18" fill="#475569" stroke="#334155"/><text x="496" y="62" class="note">不可移動（核心自己用的頁）</text>
+
+  <text x="40" y="100" class="sec">規整前</text>
+  <!-- 32 cells of 30px from x=60 -->
+  <g stroke="#334155" stroke-width="1">
+    <rect x="60" y="110" width="30" height="40" fill="#fca5a5"/><rect x="90" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="120" y="110" width="30" height="40" fill="#fca5a5"/><rect x="150" y="110" width="30" height="40" fill="#e5e7eb"/>
+    <rect x="180" y="110" width="30" height="40" fill="#fca5a5"/><rect x="210" y="110" width="30" height="40" fill="#fca5a5"/><rect x="240" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="270" y="110" width="30" height="40" fill="#475569"/>
+    <rect x="300" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="330" y="110" width="30" height="40" fill="#fca5a5"/><rect x="360" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="390" y="110" width="30" height="40" fill="#fca5a5"/>
+    <rect x="420" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="450" y="110" width="30" height="40" fill="#fca5a5"/><rect x="480" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="510" y="110" width="30" height="40" fill="#e5e7eb"/>
+    <rect x="540" y="110" width="30" height="40" fill="#fca5a5"/><rect x="570" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="600" y="110" width="30" height="40" fill="#fca5a5"/><rect x="630" y="110" width="30" height="40" fill="#e5e7eb"/>
+    <rect x="660" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="690" y="110" width="30" height="40" fill="#fca5a5"/><rect x="720" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="750" y="110" width="30" height="40" fill="#fca5a5"/>
+    <rect x="780" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="810" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="840" y="110" width="30" height="40" fill="#fca5a5"/><rect x="870" y="110" width="30" height="40" fill="#e5e7eb"/>
+    <rect x="900" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="930" y="110" width="30" height="40" fill="#fca5a5"/><rect x="960" y="110" width="30" height="40" fill="#e5e7eb"/><rect x="990" y="110" width="30" height="40" fill="#e5e7eb"/>
+  </g>
+  <text x="60" y="168" class="note">zone 頭（start_pfn）</text>
+  <text x="900" y="168" class="note">zone 尾（end_pfn）</text>
+
+  <!-- scanners -->
+  <line x1="70" y1="200" x2="430" y2="200" stroke="#b91c1c" stroke-width="2.4" marker-end="url(#b)"/>
+  <text x="250" y="192" class="lbl" fill="#b91c1c">遷移掃描者 migrate_pfn →</text>
+  <text x="250" y="222" class="sub">isolate_migratepages()：找可遷移頁，放進 cc-&gt;migratepages</text>
+  <line x1="1010" y1="200" x2="650" y2="200" stroke="#15803d" stroke-width="2.4" marker-end="url(#g)"/>
+  <text x="830" y="192" class="lbl" fill="#15803d">← 空閒掃描者 free_pfn</text>
+  <text x="830" y="222" class="sub">compaction_alloc()：找空閒頁，放進 cc-&gt;freepages</text>
+  <text x="540" y="252" class="lbl" fill="#1e40af">兩者相遇（compact_scanners_met()）或已能分配 2^order 頁 → 結束</text>
+
+  <text x="40" y="294" class="sec">規整後（migrate_pages() 把前段的可移動頁搬到後段的空閒頁）</text>
+  <g stroke="#334155" stroke-width="1">
+    <rect x="60" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="90" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="120" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="150" y="304" width="30" height="40" fill="#e5e7eb"/>
+    <rect x="180" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="210" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="240" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="270" y="304" width="30" height="40" fill="#475569"/>
+    <rect x="300" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="330" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="360" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="390" y="304" width="30" height="40" fill="#e5e7eb"/>
+    <rect x="420" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="450" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="480" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="510" y="304" width="30" height="40" fill="#e5e7eb"/>
+    <rect x="540" y="304" width="30" height="40" fill="#fca5a5"/><rect x="570" y="304" width="30" height="40" fill="#fca5a5"/><rect x="600" y="304" width="30" height="40" fill="#fca5a5"/><rect x="630" y="304" width="30" height="40" fill="#fca5a5"/>
+    <rect x="660" y="304" width="30" height="40" fill="#fca5a5"/><rect x="690" y="304" width="30" height="40" fill="#fca5a5"/><rect x="720" y="304" width="30" height="40" fill="#fca5a5"/><rect x="750" y="304" width="30" height="40" fill="#fca5a5"/>
+    <rect x="780" y="304" width="30" height="40" fill="#fca5a5"/><rect x="810" y="304" width="30" height="40" fill="#fca5a5"/><rect x="840" y="304" width="30" height="40" fill="#fca5a5"/><rect x="870" y="304" width="30" height="40" fill="#fca5a5"/>
+    <rect x="900" y="304" width="30" height="40" fill="#fca5a5"/><rect x="930" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="960" y="304" width="30" height="40" fill="#e5e7eb"/><rect x="990" y="304" width="30" height="40" fill="#e5e7eb"/>
+  </g>
+  <line x1="60" y1="360" x2="270" y2="360" stroke="#1e40af" stroke-width="2"/>
+  <text x="165" y="378" class="sub">連續空閒</text>
+  <line x1="300" y1="360" x2="540" y2="360" stroke="#1e40af" stroke-width="2"/>
+  <text x="420" y="378" class="sub">連續空閒的大塊</text>
+  <text x="60" y="408" class="note">不可移動頁搬不走，所以「把頁面依可移動性分組」（反碎片化）才是讓規整有效的前提，見 5.9。圖為示意，實際以頁塊（pageblock）為步長掃描。</text>
+</svg>

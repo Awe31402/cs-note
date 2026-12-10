@@ -1,0 +1,66 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  LifeLineBackgroundColor #f8fafc
+  ParticipantBorderColor #1f2328
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+  GroupBorderColor #b91c1c
+  GroupBackgroundColor #fef2f2
+}
+
+title 高速緩存偽共享（False Sharing）MESI 狀態乒乓爭用時序（對應原書圖 1.20、卷1 p.61–63）
+
+participant "CPU0（執行緒 0）\n只讀寫 data.x" as C0 #dbeafe
+participant "一致性匯流排\n(Snoop Bus)" as BUS #fef3c7
+participant "CPU1（執行緒 1）\n只讀寫 data.y" as C1 #ecfdf5
+participant "主記憶體\n(DRAM)" as MEM #f1f5f9
+
+note over C0, MEM
+  前提：data.x 與 data.y 邏輯上毫不相干，但因位址相鄰而落入同一個 64B Cache Line。
+  初始狀態：CPU0 = I，CPU1 = I。
+end note
+
+== 步驟 (1) CPU0 首次讀取 data.x ==
+C0 -> BUS : 本地讀 PrRd(x) 未命中 → 發 BusRd
+BUS -> MEM : 兩核皆無副本，自 DRAM 載入整條 64B Cache Line（含 x 與 y）
+MEM --> C0 : 返回 Cache Line → <b>CPU0 狀態 = E</b>（CPU1 = I）
+
+== 步驟 (2) CPU1 首次讀取 data.y ==
+C1 -> BUS : 本地讀 PrRd(y) 未命中 → 發 BusRd
+BUS -> C0 : 監聽命中（E 狀態）
+C0 --> BUS : FlushOpt 送出副本，<b>CPU0 降級為 S</b>
+BUS --> C1 : 接收副本 → <b>CPU1 狀態 = S</b>（雙核皆為 S）
+
+== 步驟 (3) CPU0 更新 data.x ==
+C0 -> BUS : 本地寫 PrWr(x) → 發 <b>BusUpgr</b>
+BUS -> C1 : 監聽 BusUpgr → <b>CPU1 整條行失效（I）</b>
+note over C0 : CPU0 修改 x → <b>CPU0 狀態 = M</b>
+
+group 乒乓效應：雙核反覆修改各自變數，不斷互踢 Cache Line 並刷回 DRAM
+  == 步驟 (4) CPU1 更新 data.y ==
+  C1 -> BUS : 本地寫 PrWr(y)（狀態 I）→ 發 <b>BusRdX</b>
+  BUS -> C0 : 監聽 BusRdX（持有髒副本 M）
+  C0 -> MEM : <b>強制將髒行寫回主記憶體</b>，<b>CPU0 狀態 = I</b>
+  C0 --> BUS : 廣播應答 ACK
+  BUS --> C1 : 收齊應答後修改 y → <b>CPU1 狀態 = M</b>
+
+  == 步驟 (5) CPU0 再次更新 data.x ==
+  C0 -> BUS : 本地寫 PrWr(x)（狀態 I）→ 發 <b>BusRdX</b>
+  BUS -> C1 : 監聽 BusRdX（持有髒副本 M）
+  C1 -> MEM : <b>強制將髒行寫回主記憶體</b>，<b>CPU1 狀態 = I</b>
+  C1 --> BUS : 廣播應答 ACK
+  BUS --> C0 : 收齊應答後修改 x → <b>CPU0 狀態 = M</b>
+end
+
+note over C0, MEM
+  <b>軟體解法（卷1 p.63–65）：</b>以 <b>Cache Line 填充（padding）與對齊（align）</b>拆開熱變數，
+  如 Linux 核心的 ____cacheline_aligned_in_smp、SLAB_HWCACHE_ALIGN，或將 zone->lock 與 zone->lru_lock 分置不同快取行。
+end note
+@enduml

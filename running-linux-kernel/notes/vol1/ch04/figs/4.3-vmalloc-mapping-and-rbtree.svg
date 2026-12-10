@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="600" viewBox="0 0 1140 600">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl-sm { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; fill: #334155; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #1f2328; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; }
+      .mono-r { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 9.8px; fill: #334155; text-anchor: end; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="600" fill="#ffffff"/>
+  <text x="570" y="30" class="title">ARM64 Linux 5.0 vmalloc() 虛擬連續→實體離散映射機制與 vmap_area_root 紅黑樹（卷1 p.320–324）</text>
+
+  <!-- ==================== Left: ARM64 vmalloc VA Region ==================== -->
+  <rect x="24" y="48" width="374" height="528" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="40" y="70" class="sec-hdr">A. ARM64 核心 vmalloc 虛擬空間</text>
+
+  <text x="172" y="96" class="mono-r">0xFFFF_7DFF_BFFF_0000</text>
+  <text x="172" y="109" class="mono-r" style="fill:#1d4ed8; font-weight:700;">(VMALLOC_END)</text>
+
+  <rect x="180" y="88" width="198" height="404" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+
+  <!-- Unused top -->
+  <rect x="180" y="88" width="198" height="46" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="279" y="115" class="lbl-sm">未使用空間（共 129,022 GB）</text>
+
+  <!-- Existing vmap_area 2 -->
+  <rect x="180" y="134" width="198" height="44" fill="#e2e8f0" stroke="#475569"/>
+  <text x="279" y="154" class="lbl-sm" style="font-weight:700;">已佔用 vmap_area #2</text>
+  <text x="279" y="170" class="lbl-sm">（已登記於 vmap_area_root）</text>
+
+  <!-- Newly allocated hole (3 pages + 1 guard page) -->
+  <rect x="180" y="178" width="198" height="32" fill="#fee2e2" stroke="#b91c1c" stroke-dasharray="3,2"/>
+  <text x="279" y="198" class="lbl-sm" style="font-size:9.2px; fill:#991b1b; font-weight:700;">Guard Page (+4KB，預設啟用)</text>
+
+  <rect x="180" y="210" width="198" height="36" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="279" y="232" class="lbl" style="fill:#166534;">新配虛擬頁 #2 (4KB)</text>
+  <rect x="180" y="246" width="198" height="36" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="279" y="268" class="lbl" style="fill:#166534;">新配虛擬頁 #1 (4KB)</text>
+  <rect x="180" y="282" width="198" height="36" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="279" y="304" class="lbl" style="fill:#166534;">新配虛擬頁 #0 (4KB)</text>
+
+  <!-- Existing vmap_area 1 -->
+  <rect x="180" y="318" width="198" height="50" fill="#e2e8f0" stroke="#475569"/>
+  <text x="279" y="340" class="lbl-sm" style="font-weight:700;">已佔用 vmap_area #1</text>
+  <text x="279" y="356" class="lbl-sm">（如核心映像／已載入模組）</text>
+
+  <!-- Bottom -->
+  <rect x="180" y="368" width="198" height="124" fill="#fef3c7" stroke="#b45309"/>
+  <text x="279" y="420" class="lbl">核心映像區 / 既有映射</text>
+  <text x="279" y="440" class="lbl-sm">起始緊接 MODULES_END</text>
+
+  <text x="172" y="492" class="mono-r">0xFFFF_0000_1000_0000</text>
+  <text x="172" y="505" class="mono-r" style="fill:#1d4ed8; font-weight:700;">(VMALLOC_START)</text>
+
+  <!-- Note at bottom left -->
+  <text x="40" y="534" class="lbl-l">• 請求大小必頁對齊（10B 也耗 1 頁＋1 保護頁）</text>
+  <text x="40" y="554" class="lbl-l">• 虛擬位址連續，且透過 Guard Page 偵測越界</text>
+
+  <!-- ==================== Middle: RB-tree + vm_struct + Page Tables ==================== -->
+  <rect x="416" y="48" width="356" height="528" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="432" y="70" class="sec-hdr" style="fill:#1e3a8a;">B. 縫隙查找、描述結構與 5 級頁表建構</text>
+
+  <!-- RB tree box -->
+  <rect x="434" y="86" width="320" height="132" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="594" y="106" class="lbl" style="fill:#1e3a8a;">vmap_area_root 紅黑樹（alloc_vmap_area）</text>
+  <circle cx="594" cy="134" r="14" fill="#1f2328"/>
+  <text x="594" y="138" class="lbl-sm" style="fill:#ffffff;">#1</text>
+  <circle cx="534" cy="168" r="14" fill="#dc2626"/>
+  <text x="534" y="172" class="lbl-sm" style="fill:#ffffff;">最左</text>
+  <circle cx="654" cy="168" r="14" fill="#15803d"/>
+  <text x="654" y="172" class="lbl-sm" style="fill:#ffffff;">新</text>
+  <line x1="582" y1="142" x2="546" y2="160" stroke="#475569" stroke-width="1.4"/>
+  <line x1="606" y1="142" x2="642" y2="160" stroke="#475569" stroke-width="1.4"/>
+  <text x="594" y="206" class="lbl-sm">從 VMALLOC_START 掃描縫隙（hole），插回紅黑樹</text>
+
+  <!-- vm_struct box -->
+  <rect x="434" y="232" width="320" height="126" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="594" y="252" class="lbl" style="fill:#92400e;">struct vm_struct（setup_vmalloc_vm）</text>
+  <text x="448" y="274" class="lbl-l">• addr：新配虛擬區間起始位址</text>
+  <text x="448" y="294" class="lbl-l">• size：總虛擬大小（含 Guard Page）</text>
+  <text x="448" y="314" class="lbl-l">• nr_pages：實際需分配實體頁數 (=3)</text>
+  <text x="448" y="334" class="lbl-l">• pages：struct page ** 指標陣列 [0..2]</text>
+  <text x="448" y="350" class="lbl-sm" style="text-anchor:start; fill:#64748b;">（__vmalloc_area_node 逐頁呼叫 alloc_page）</text>
+
+  <!-- Page table mapping box -->
+  <rect x="434" y="374" width="320" height="184" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3"/>
+  <text x="594" y="396" class="lbl" style="fill:#166534;">map_vm_area() → 5 級核心頁表寫入</text>
+  <rect x="454" y="408" width="280" height="26" rx="3" fill="#ffffff" stroke="#15803d"/>
+  <text x="594" y="425" class="mono" style="fill:#166534;">PGD → vmap_p4d_range() (p4d_alloc)</text>
+  <rect x="454" y="440" width="280" height="26" rx="3" fill="#ffffff" stroke="#15803d"/>
+  <text x="594" y="457" class="mono" style="fill:#166534;">PUD → vmap_pud_range() (pud_alloc)</text>
+  <rect x="454" y="472" width="280" height="26" rx="3" fill="#ffffff" stroke="#15803d"/>
+  <text x="594" y="489" class="mono" style="fill:#166534;">PMD → vmap_pmd_range() (pmd_alloc)</text>
+  <rect x="454" y="504" width="280" height="40" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="594" y="521" class="mono" style="fill:#166534;">PTE → vmap_pte_range()</text>
+  <text x="594" y="537" class="lbl-sm">mk_pte(page, prot) + set_pte_at()</text>
+
+  <!-- ==================== Right: Physical Memory (Scattered Pages) ==================== -->
+  <rect x="790" y="48" width="326" height="528" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="806" y="70" class="sec-hdr">C. 實體記憶體 DRAM（離散頁框）</text>
+
+  <rect x="816" y="92" width="274" height="328" fill="#ffffff" stroke="#334155" stroke-width="1.3"/>
+  <rect x="816" y="92" width="274" height="34" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="953" y="113" class="lbl-sm">其他核心／行程使用中</text>
+
+  <rect x="816" y="126" width="274" height="44" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="953" y="146" class="lbl" style="fill:#166534;">實體頁框 #1（page[1]）</text>
+  <text x="953" y="162" class="lbl-sm">alloc_page(gfp | __GFP_HIGHMEM)</text>
+
+  <rect x="816" y="170" width="274" height="56" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="953" y="202" class="lbl-sm">其他頁面（不要求連續！）</text>
+
+  <rect x="816" y="226" width="274" height="44" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="953" y="246" class="lbl" style="fill:#166534;">實體頁框 #0（page[0]）</text>
+  <text x="953" y="262" class="lbl-sm">來自伙伴系統任意可用 4KB 頁</text>
+
+  <rect x="816" y="270" width="274" height="52" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="953" y="300" class="lbl-sm">其他頁面</text>
+
+  <rect x="816" y="322" width="274" height="44" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="953" y="342" class="lbl" style="fill:#166534;">實體頁框 #2（page[2]）</text>
+  <text x="953" y="358" class="lbl-sm">透過獨立 PTE 拼接成虛擬連續</text>
+
+  <rect x="816" y="366" width="274" height="54" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="953" y="390" class="lbl" style="fill:#1e3a8a;">對照：kmalloc() / slab 區</text>
+  <text x="953" y="408" class="lbl-sm">線性映射，實體位址必須連續</text>
+
+  <!-- Contrast callout at bottom right -->
+  <rect x="808" y="436" width="290" height="124" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+  <text x="953" y="458" class="lbl" style="fill:#92400e;">為何不全部用 vmalloc()？</text>
+  <text x="820" y="480" class="lbl-l">1. 每次皆須配置並寫入多級核心頁表</text>
+  <text x="820" y="500" class="lbl-l">2. 易造成 TLB 抖動，存取效率低於線性區</text>
+  <text x="820" y="520" class="lbl-l">3. 可能睡眠，嚴禁於中斷上下文呼叫</text>
+  <text x="820" y="542" class="lbl-l" style="fill:#15803d; font-weight:700;">→ 適用：大塊記憶體、不須實體連續/DMA</text>
+
+  <!-- Connecting arrows across columns -->
+  <path d="M 378 298 C 402 298, 405 298, 430 298" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr-g)"/>
+  <path d="M 754 450 C 782 450, 785 248, 812 248" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr-g)"/>
+  <path d="M 754 470 C 782 470, 785 148, 812 148" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr-g)"/>
+  <path d="M 754 490 C 782 490, 785 344, 812 344" fill="none" stroke="#15803d" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arr-g)"/>
+</svg>

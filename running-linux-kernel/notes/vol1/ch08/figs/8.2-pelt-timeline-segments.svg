@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="540" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="490" y="30" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#0f172a">PELT 歷史衰減週期與 1024μs 分段累加模型（對應原書圖 8.15、圖 8.16）</text>
+
+  <!-- Panel 1: Infinite geometric decay -->
+  <rect x="20" y="48" width="940" height="170" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="72" text-anchor="start" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="700" fill="#1e293b">（上）歷史衰減模型：每個週期 P_i = 1024μs，半衰期 32 個週期（y^32 ≈ 0.5）</text>
+
+  <!-- Timeline bar for Panel 1 -->
+  <rect x="60" y="96" width="120" height="44" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+  <text x="120" y="123" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" fill="#334155">P_32 (×0.5)</text>
+
+  <rect x="180" y="96" width="130" height="44" fill="#f1f5f9" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="245" y="123" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" fill="#64748b">... 衰減 y^n ...</text>
+
+  <rect x="310" y="96" width="120" height="44" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="370" y="123" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" fill="#1e3a8a">P_3 (×y^3)</text>
+
+  <rect x="430" y="96" width="120" height="44" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="490" y="123" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" fill="#1e3a8a">P_2 (×y^2)</text>
+
+  <rect x="550" y="96" width="120" height="44" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="610" y="123" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#1e3a8a">P_1 (×y^1)</text>
+
+  <rect x="670" y="96" width="145" height="44" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="728" y="123" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#92400e">P_0 (×y^0 = 1)</text>
+
+  <line x1="796" y1="88" x2="796" y2="152" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2"/>
+  <text x="875" y="114" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="700" fill="#dc2626">當前時間 A (now)</text>
+  <text x="875" y="134" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#475569">時間軸向右推進 →</text>
+
+  <!-- Formula summary in Panel 1 -->
+  <rect x="60" y="156" width="860" height="48" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="490" y="176" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#0f172a">L = L_0 + L_1·y + L_2·y^2 + L_3·y^3 + ... + L_32·y^32 + ...   (無窮等比級數上限：LOAD_AVG_MAX = 47742)</text>
+  <text x="490" y="196" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#475569">decay_load(val, n)：n &gt; 2016ms (63×32) 直接歸 0；每 32 週期右移 1 位 (÷2)；餘數查 runnable_avg_yN_inv[local_n] 再 &gt;&gt; 32</text>
+
+  <!-- Panel 2: D0, D1, D2, D3 segmentation -->
+  <rect x="20" y="234" width="940" height="288" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="258" text-anchor="start" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="700" fill="#1e293b">（下）跨週期分段更新：由上次更新點 time0 到本次更新點 time1（___update_load_sum → __accumulate_pelt_segments）</text>
+
+  <!-- Bracket for p+1 periods -->
+  <line x1="210" y1="286" x2="720" y2="286" stroke="#2563eb" stroke-width="1.5" marker-start="url(#arr-b)" marker-end="url(#arr-b)"/>
+  <text x="465" y="279" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">periods = p + 1 個完整週期（舊 load_sum 與 D_1 共同衰減 y^(p+1)）</text>
+
+  <!-- Bracket for p periods -->
+  <line x1="360" y1="312" x2="720" y2="312" stroke="#0f766e" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="540" y="306" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="700" fill="#0f766e">D_2：p 個完整 1024μs 週期</text>
+
+  <!-- Period grid blocks -->
+  <!-- Previous full period -->
+  <rect x="60" y="328" width="150" height="50" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+  <text x="135" y="357" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#475569">更早的完整週期</text>
+
+  <!-- Period containing time0: D0 + D1 -->
+  <rect x="210" y="328" width="75" height="50" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="247" y="350" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#3730a3">D_0</text>
+  <text x="247" y="368" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10" fill="#4338ca">上次剩餘</text>
+
+  <rect x="285" y="328" width="75" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="322" y="350" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#1d4ed8">D_1</text>
+  <text x="322" y="368" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10" fill="#1e40af">1024 - D_0</text>
+
+  <!-- D2: p full periods -->
+  <rect x="360" y="328" width="120" height="50" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.2"/>
+  <text x="420" y="357" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#134e4a">1024μs (y^p)</text>
+
+  <rect x="480" y="328" width="120" height="50" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="540" y="357" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#134e4a">... D_2 ...</text>
+
+  <rect x="600" y="328" width="120" height="50" fill="#99f6e4" stroke="#0d9488" stroke-width="1.2"/>
+  <text x="660" y="357" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#134e4a">1024μs (y^1)</text>
+
+  <!-- Current partial period: D3 + remaining -->
+  <rect x="720" y="328" width="105" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="772" y="350" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#92400e">D_3</text>
+  <text x="772" y="368" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10" fill="#b45309">新 period_contrib</text>
+
+  <rect x="825" y="328" width="95" height="50" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="872" y="357" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#94a3b8">尚未到來</text>
+
+  <!-- Vertical markers for time0 and time1 -->
+  <line x1="285" y1="322" x2="285" y2="395" stroke="#dc2626" stroke-width="2"/>
+  <text x="285" y="411" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="700" fill="#dc2626">time0 (上次更新)</text>
+
+  <line x1="825" y1="322" x2="825" y2="395" stroke="#dc2626" stroke-width="2"/>
+  <text x="825" y="411" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="700" fill="#dc2626">time1 (本次 now)</text>
+
+  <!-- 4 Code-Mapping Cards at bottom -->
+  <rect x="40" y="428" width="210" height="78" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text x="145" y="448" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="700" fill="#0f172a">① 舊負載衰減</text>
+  <text x="145" y="470" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">decay_load(load_sum,</text>
+  <text x="145" y="489" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">           periods)</text>
+
+  <rect x="270" y="428" width="210" height="78" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="375" y="448" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">② c1：補齊首週期 D_1</text>
+  <text x="375" y="470" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1d4ed8">c1 = decay_load(d1,</text>
+  <text x="375" y="489" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1d4ed8">       periods) = D_1·y^(p+1)</text>
+
+  <rect x="500" y="428" width="230" height="78" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.2"/>
+  <text x="615" y="448" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="700" fill="#134e4a">③ c2：中間 p 個完整週期</text>
+  <text x="615" y="470" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#0f766e">LOAD_AVG_MAX - 1024</text>
+  <text x="615" y="489" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#0f766e">- decay_load(MAX, periods)</text>
+
+  <rect x="750" y="428" width="190" height="78" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+  <text x="845" y="448" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="700" fill="#92400e">④ c3：當期零頭 D_3</text>
+  <text x="845" y="470" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#b45309">c3 = d3 (y^0 == 1)</text>
+  <text x="845" y="489" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#78350f">存回 sa-&gt;period_contrib</text>
+</svg>

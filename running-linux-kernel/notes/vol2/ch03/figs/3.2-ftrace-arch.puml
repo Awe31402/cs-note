@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.2 ftrace 整體架構與介面分層
+
+package "使用者空間（User Space）" as User #F8FAFC {
+  rectangle "Shell / debugfs 直接操作\necho / cat /sys/kernel/debug/tracing/*" as Shell #E0F2FE
+  rectangle "trace-cmd CLI\n(reset → record → stop → report)" as TraceCmd #DBEAFE
+  rectangle "KernelShark 圖形化分析\n(Plots → CPUs / Tasks 時間軸)" as KShark #E0E7FF
+  rectangle "使用者程式 / Android Trace 類\n寫入 trace_marker (ATRACE_BEGIN/END)" as UserMarker #FEF3C7
+}
+
+package "debugfs / tracefs 介面（/sys/kernel/debug/tracing/）" as DebugFS #F0FDF4 {
+  rectangle "控制節點\ncurrent_tracer / tracing_on\ntrace_options / available_tracers" as Ctrl #DCFCE7
+  rectangle "過濾節點\nset_ftrace_pid / set_ftrace_filter\nset_ftrace_notrace / set_event / filter" as Filter #BBF7D0
+  rectangle "資料讀寫節點\ntrace（讀取）\ntrace_marker（使用者態寫入）" as DataNode #A7F3D0
+}
+
+package "核心空間（Linux 5.0 ftrace 框架）" as Kernel #FFFBEB {
+  rectangle "追蹤器（Tracers）\nnop / function / function_graph\nirqsoff / preemptoff / wakeup / wakeup_rt\nhwlat / blk / mmiotrace" as Tracers #FEF3C7
+  rectangle "靜態插樁機制\nGCC -pg 編譯選項 → mcount stub\n(CONFIG_DYNAMIC_FTRACE 動態過濾)" as Mcount #FDE68A
+  rectangle "靜態追蹤點（Tracepoints）\nTRACE_EVENT() / DECLARE_EVENT_CLASS()\n例：trace_sched_stat_runtime()" as TP #FCD34D
+  rectangle "核心環形緩衝區（Ring Buffer）\n記錄時間戳、CPU#、旗標與呼叫棧" as RingBuf #FED7AA
+}
+
+Shell -down-> Ctrl
+Shell -down-> Filter
+Shell -down-> DataNode
+TraceCmd -down-> Ctrl : 自動化設定並產出 trace.dat
+TraceCmd -right-> KShark : 載入 trace.dat 視覺化
+UserMarker -down-> DataNode : write(mark_fd, ...)
+
+Ctrl -down-> Tracers
+Filter -down-> Mcount : 篩選目標函式
+Filter -down-> TP : 篩選事件與 C 條件式
+DataNode <-down- RingBuf : cat trace 讀出
+DataNode -down-> RingBuf : tracing_mark_write
+
+Mcount -down-> Tracers
+TP -down-> RingBuf
+Tracers -down-> RingBuf
+
+@enduml

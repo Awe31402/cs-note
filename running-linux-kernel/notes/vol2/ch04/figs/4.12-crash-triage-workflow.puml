@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #37474F
+skinparam ActivityBackgroundColor #E3F2FD
+skinparam ActivityBorderColor #1565C0
+skinparam ActivityDiamondBackgroundColor #FFF8E1
+skinparam ActivityDiamondBorderColor #F57F17
+
+title 4.12 Crash 工具線上宕機五大高頻排查技巧決策全景（卷2 p.251–253）
+
+start
+:載入 vmcore 與 vmlinux 進入 crash>;
+
+if (疑似記憶體耗盡／OOM？) then (是)
+  #E8F5E9:1. 統計用戶態 RSS 總量與排行
+  ps -u | awk 累加 $8 (KB→GB)
+  按進程名聚合並 sort -k 2 -r -n;
+else (否)
+  if (疑似死鎖／hung_task／系統卡頓？) then (是)
+    #FFF3E0:2. 快速篩選與計數異常進程狀態
+    ps | grep UN / RU
+    ps | grep -c UN / RU;
+    #FFF3E0:3. 批量匯出並統計高頻阻塞點
+    foreach UN bt > test.log
+    grep -c shrink_active_list test.log
+    grep -c __schedule test.log;
+    #E3F2FD:4. 直查 task_struct 關鍵排程欄位
+    task -R on_cpu,on_rq,comm <PID>;
+    #F3E5F5:5. 計算進程被阻塞時長
+    runq -t（各 CPU 就緒佇列時間戳）
+    ps -l 或 task -R sched_info（last_arrival）
+    pd (rq_clock - last_arrival) 換秒;
+  else (一般崩潰)
+    :回到常規流程
+    log → bt → mod -s → dis -l → struct/rd;
+  endif
+endif
+
+stop
+@enduml

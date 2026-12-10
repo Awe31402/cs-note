@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontColor #0F172A
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+}
+skinparam ArrowColor #334155
+
+title CentOS 7.6 安裝、配置與驗證 Kdump + Crash 完整流程（卷2 p.210–212）
+
+start
+
+:1. 安裝基礎工具套件
+""sudo yum install kexec-tools crash"";
+
+:2. 修改 /etc/default/grub 預留捕獲核心記憶體
+在 ""GRUB_CMDLINE_LINUX"" 加入 ""crashkernel=512M""
+（主機記憶體 > 4GB 時可酌情調大）;
+
+:3. 重建 GRUB 配置並重啟生效
+""sudo grub2-mkconfig -o /boot/grub2/grub.cfg""
+""sudo reboot"";
+
+:4. 啟動並設為開機自啟 Kdump 服務
+""sudo systemctl start kdump.service""
+""sudo systemctl enable kdump.service"";
+
+if (檢查 ""service kdump status""\n出現 "starting kdump: [OK]" ?) then (否)
+  #FEE2E2:回頭檢查 crashkernel 預留空間\n與 GRUB 開機參數是否生效;
+  stop
+else (是)
+endif
+
+:5. 透過 SysRq 觸發測試崩潰（驗證轉儲）
+""echo 1 > /proc/sys/kernel/sysrq ; echo c > /proc/sysrq-trigger""
+→ 熱切換至捕獲核心轉儲後自動重啟回生產核心;
+
+:6. 確認 /var/crash/<IP-日期>/ 產出檔案
+• ""vmcore""（生產核心記憶體轉儲映像）
+• ""vmcore-dmesg.txt""（崩潰當下核心日誌）;
+
+:7. 安裝對應版本的除錯符號套件
+建立 ""/etc/yum.repos.d/CentOS-Debug.repo""
+""sudo yum install -y kernel-debuginfo-$(uname -r)""
+→ 取得 ""/usr/lib/debug/lib/modules/<ver>/vmlinux"";
+
+#DCFCE7:8. 啟動 Crash 離線分析
+""crash /var/crash/<dir>/vmcore /usr/lib/debug/lib/modules/<ver>/vmlinux""
+→ 進入 ""crash>"" 互動提示字元;
+
+stop
+@enduml

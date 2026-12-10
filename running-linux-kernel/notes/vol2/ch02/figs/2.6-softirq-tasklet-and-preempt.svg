@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="600" viewBox="0 0 1140 600">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="600" fill="#ffffff"/>
+  <text x="570" y="32" class="title">軟中斷（SoftIRQ）三入口、tasklet 單核串行鎖定機制與 preempt_count 上下文判別（卷2 p.120–127）</text>
+
+  <!-- Section 1: Three SoftIRQ Entry Points -->
+  <text x="36" y="66" class="sec">① 軟中斷上下文三大執行入口（面試題 #7）與 __do_softirq() 開中斷執行防線</text>
+
+  <rect x="40" y="84" width="290" height="64" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="185" y="108" class="lbl" style="fill:#991b1b;">入口 1：硬體中斷返回前（傳統下半部）</text>
+  <text x="185" y="132" class="mono">irq_exit() → invoke_softirq()</text>
+
+  <rect x="354" y="84" width="356" height="64" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="532" y="108" class="lbl" style="fill:#92400e;">入口 2：ksoftirqd 核心執行緒（進程上下文）</text>
+  <text x="532" y="132" class="mono">超時(&gt;2ms) / need_resched / &gt;10 輪 / threadirqs</text>
+
+  <rect x="734" y="84" width="366" height="64" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="917" y="108" class="lbl" style="fill:#1e40af;">入口 3：離開 BH 臨界區（進程上下文）</text>
+  <text x="917" y="132" class="mono">local_bh_enable() → do_softirq()</text>
+
+  <line x1="185" y1="148" x2="480" y2="180" stroke="#1f2328" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="532" y1="148" x2="532" y2="180" stroke="#1f2328" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="917" y1="148" x2="590" y2="180" stroke="#1f2328" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <rect x="40" y="182" width="1060" height="72" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+  <text x="570" y="206" class="lbl" style="fill:#065f46;">__do_softirq() 核心順序（面試題 #5、#6）：先清 pending 再開中斷！</text>
+  <text x="570" y="228" class="mono">① 讀 Per-CPU __softirq_pending → ② preempt_count += SOFTIRQ_OFFSET → ③ 清 __softirq_pending → ④ 開本地中斷 (local_irq_enable)</text>
+  <text x="570" y="246" class="sub">⑤ 按索引 0..9 依序呼叫 softirq_vec[nr].action()（允許同類型軟中斷在多 CPU 並行！）→ ⑥ 關中斷重查（≤2ms、!need_resched、≤10 輪，否則交給 ksoftirqd）</text>
+
+  <!-- Section 2: Tasklet SCHED + RUN Serialization -->
+  <line x1="36" y1="274" x2="1104" y2="274" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="302" class="sec">② tasklet 為什麼絕不會在多 CPU 並行？TASKLET_STATE_SCHED ＋ TASKLET_STATE_RUN 雙旗標接力（面試題 #9）</text>
+
+  <!-- CPU0 Box -->
+  <rect x="40" y="318" width="510" height="128" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="295" y="342" class="lbl" style="fill:#1e40af;">CPU 0（正執行設備 A 的 tasklet）</text>
+  <text x="295" y="366" class="mono">1. tasklet_trylock() → 原子置位 TASKLET_STATE_RUN</text>
+  <text x="295" y="388" class="mono">2. 先清 TASKLET_STATE_SCHED（避免期間漏掉新排程！）</text>
+  <text x="295" y="410" class="sub">3. 執行 t-&gt;func() 途中被設備 B 硬中斷打斷，RUN 仍維持 1</text>
+  <text x="295" y="432" class="mono" style="fill:#047857;">5. 中斷返回跑完 t-&gt;func() → 最後清除 TASKLET_STATE_RUN</text>
+
+  <!-- CPU1 Box -->
+  <rect x="590" y="318" width="510" height="128" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="845" y="342" class="lbl" style="fill:#991b1b;">CPU 1（設備 A 再次觸發中斷並派到 CPU1）</text>
+  <text x="845" y="366" class="mono">4a. SCHED 已被 CPU0 清除 → tasklet_schedule() 成功掛進 CPU1 鏈表</text>
+  <text x="845" y="388" class="mono" style="fill:#b91c1c;">4b. tasklet_trylock() 發現 RUN == 1 → 加鎖失敗，立即跳過！</text>
+  <text x="845" y="410" class="sub">4c. 重新掛回 CPU1 tasklet_vec 並再觸發 TASKLET_SOFTIRQ</text>
+  <text x="845" y="432" class="sub">6. 待 CPU0 清掉 RUN 後，CPU1 下一輪軟中斷才能執行 → 嚴格串行！</text>
+
+  <!-- Section 3: preempt_count Bitfield -->
+  <line x1="36" y1="464" x2="1104" y2="464" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="490" class="sec">③ thread_info-&gt;preempt_count 位域與 local_bh_disable() 為什麼加 2 * SOFTIRQ_OFFSET</text>
+
+  <!-- Bitfield bar x=40..1100 (w=1060) -->
+  <rect x="40" y="504" width="170" height="44" fill="#f3e8ff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="125" y="523" class="lbl">NMI (Bit 20)</text>
+  <text x="125" y="540" class="mono">in_nmi()</text>
+
+  <rect x="210" y="504" width="240" height="44" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="330" y="523" class="lbl">HARDIRQ (Bit 19:16)</text>
+  <text x="330" y="540" class="mono">in_irq() / HARDIRQ_OFFSET</text>
+
+  <rect x="450" y="504" width="380" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="640" y="523" class="lbl">SOFTIRQ (Bit 15:8，最多 255 層巢狀)</text>
+  <text x="640" y="540" class="mono">Bit[8]=執行中(in_serving_softirq) ｜ Bit[15:9]=關BH計數(+2*OFFSET)</text>
+
+  <rect x="830" y="504" width="270" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="965" y="523" class="lbl">PREEMPT (Bit 7:0)</text>
+  <text x="965" y="540" class="mono">搶占計數（local_bh_enable 留 1 防遷移）</text>
+
+  <text x="570" y="572" class="sub">軟中斷上下文永遠優先於進程上下文（面試題 #8）：硬中斷退出先跑 irq_exit()→軟中斷／tasklet，最後才檢查是否搶占行程</text>
+</svg>

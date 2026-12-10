@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="620" viewBox="0 0 1140 620">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .col-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl-sm { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; fill: #475569; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #1f2328; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; fill: #334155; text-anchor: end; }
+      .mono-c { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="620" fill="#ffffff"/>
+  <text x="570" y="32" class="title">靜態 ELF 到動態行程 VMA 映射視角：test.elf（PID 721，對應原書圖 3.3、圖 3.4）</text>
+
+  <!-- ==================== Col 1: ELF File Layout (x=30..250) ==================== -->
+  <text x="140" y="64" class="col-hdr">① 靜態 ELF 檔 (test.elf)</text>
+  <rect x="36" y="78" width="208" height="42" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+  <text x="140" y="97" class="lbl">ELF 文件頭 (ELF Header)</text>
+  <text x="140" y="113" class="lbl-sm">Entry: 0x4002b4，6 個 Program Headers</text>
+
+  <rect x="36" y="120" width="208" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+  <text x="140" y="140" class="lbl">程式頭表 (Program Headers)</text>
+  <text x="140" y="156" class="lbl-sm">readelf -l：含 2 個 LOAD 分段</text>
+
+  <rect x="36" y="164" width="208" height="114" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="140" y="186" class="lbl">LOAD 0（只讀＋可執行 R E）</text>
+  <text x="140" y="206" class="lbl-sm">.init (0x400220)</text>
+  <text x="140" y="224" class="lbl-sm">.text（機器指令）</text>
+  <text x="140" y="242" class="lbl-sm">.rodata (0x44ff20)</text>
+  <text x="140" y="264" class="mono-c">Virt=0x400000, FileSiz=0x6e2bf</text>
+
+  <rect x="36" y="278" width="208" height="104" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="140" y="300" class="lbl">LOAD 1（可讀＋可寫 RW）</text>
+  <text x="140" y="320" class="lbl-sm">.data (0x47f018, 已初始化全域/靜態)</text>
+  <text x="140" y="338" class="lbl-sm">.bss (0x480a18, NOBITS 不佔磁碟)</text>
+  <text x="140" y="362" class="mono-c" style="fill:#166534;">Virt=0x47e9f8, File=0x2020/Mem=0x3628</text>
+
+  <rect x="36" y="382" width="208" height="72" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="140" y="405" class="lbl">段頭表 / 符號表 / 字串表</text>
+  <text x="140" y="424" class="lbl-sm">readelf -S：共 32 個 Section</text>
+  <text x="140" y="442" class="lbl-sm">載入執行時僅映射 LOAD 分段</text>
+
+  <!-- Note below Col 1 -->
+  <rect x="36" y="470" width="208" height="122" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+  <text x="48" y="492" class="lbl" style="text-anchor:start;">test.c 關鍵行為：</text>
+  <text x="48" y="513" class="lbl-l">• malloc(100 * 1024)</text>
+  <text x="48" y="532" class="lbl-l">• memset(buf, 0x58, 100KB)</text>
+  <text x="48" y="551" class="lbl-l">  → 觸發缺頁異常分配實體頁</text>
+  <text x="48" y="572" class="lbl-l" style="fill:#475569;">• 若未 memset，僅建 VMA</text>
+
+  <!-- ==================== Col 2: Process Virtual Address Space /proc/721/maps (x=310..770) ==================== -->
+  <text x="580" y="64" class="col-hdr">② 行程虛擬位址空間（/proc/721/maps，由高到低）</text>
+
+  <!-- Stack -->
+  <text x="444" y="96" class="mono">0xFFFF_CB6E_7000</text>
+  <rect x="454" y="84" width="286" height="50" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.3"/>
+  <text x="597" y="106" class="lbl">[stack] 行程使用者棧（rw-p）</text>
+  <text x="597" y="124" class="lbl-sm">向下延伸，存放區域變數與函式呼叫棧幀</text>
+  <text x="444" y="138" class="mono">0xFFFF_CB6C_6000</text>
+
+  <!-- Gap -->
+  <text x="597" y="156" class="lbl-sm">︙ （未映射空洞） ︙</text>
+
+  <!-- vdso + vvar -->
+  <text x="444" y="176" class="mono">0xFFFF_A97E_C000</text>
+  <rect x="454" y="166" width="286" height="32" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.2"/>
+  <text x="597" y="186" class="lbl">[vdso]（r-xp）加速系統呼叫／解耦 libc 版本</text>
+  <rect x="454" y="198" width="286" height="28" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.2"/>
+  <text x="597" y="216" class="lbl">[vvar]（r--p）核心共用唯讀變數頁</text>
+  <text x="444" y="230" class="mono">0xFFFF_A97E_A000</text>
+
+  <!-- Gap -->
+  <text x="597" y="250" class="lbl-sm">︙ （mmap 區域與空洞） ︙</text>
+
+  <!-- Heap -->
+  <text x="444" y="274" class="mono">0x0000_272F_F000</text>
+  <rect x="454" y="264" width="286" height="72" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="597" y="286" class="lbl">[heap] 堆區 VMA（rw-p，匿名頁）</text>
+  <text x="597" y="305" class="lbl-sm">虛擬大小 Size = 136 KB (0x22000，原書 p.229 誤筆140KB)</text>
+  <text x="597" y="324" class="mono-c" style="fill:#92400e;">Rss=112 KB / Private_Dirty=112 KB / Anon=112 KB</text>
+  <text x="444" y="340" class="mono">0x0000_272D_D000</text>
+
+  <!-- Gap -->
+  <text x="597" y="362" class="lbl-sm">︙ （ASLR 偏移） ︙</text>
+
+  <!-- Data Segment VMA -->
+  <text x="444" y="384" class="mono">0x0000_0048_1000</text>
+  <rect x="454" y="374" width="286" height="58" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="597" y="398" class="lbl">資料段 VMA：test.elf（rw-p）</text>
+  <text x="597" y="418" class="lbl-sm">offset=0x6e000，對應 LOAD 1（.data + .bss）</text>
+  <text x="444" y="436" class="mono">0x0000_0047_E000</text>
+
+  <!-- Code Segment VMA -->
+  <text x="444" y="468" class="mono">0x0000_0046_F000</text>
+  <rect x="454" y="458" width="286" height="76" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="597" y="480" class="lbl">程式碼段 VMA：test.elf（r-xp）</text>
+  <text x="597" y="499" class="lbl-sm">offset=0x0，對應 LOAD 0（.init/.text/.rodata）</text>
+  <text x="597" y="519" class="mono-c">Size=444 KB，實際常駐 Rss=180 KB（按需調頁）</text>
+  <text x="444" y="538" class="mono">0x0000_0040_0000</text>
+
+  <text x="597" y="568" class="lbl-sm">核心以 vm_area_struct (VMA) 管理每段相鄰映射區間</text>
+
+  <!-- Arrows from ELF LOAD to VMA -->
+  <path d="M 244 220 C 295 220, 300 496, 450 496" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-b)"/>
+  <path d="M 244 330 C 295 330, 310 403, 450 403" fill="none" stroke="#15803d" stroke-width="1.8" marker-end="url(#arr-g)"/>
+
+  <!-- ==================== Col 3: smaps / Physical Backing (x=786..1110) ==================== -->
+  <text x="948" y="64" class="col-hdr">③ /proc/721/smaps 實測解讀</text>
+
+  <rect x="786" y="84" width="324" height="196" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.3"/>
+  <text x="948" y="108" class="lbl" style="fill:#92400e;">[heap] 匿名映射剖析（卷1 p.230）</text>
+  <text x="802" y="134" class="lbl-l">• Size = 136 KB：glibc brk 預先批發大於 100KB</text>
+  <text x="802" y="156" class="lbl-l">• Rss = 112 KB：僅寫入過的頁獲配實體頁框</text>
+  <text x="802" y="178" class="lbl-l">• Anonymous = 112 KB / Private_Dirty = 112 KB</text>
+  <text x="802" y="200" class="lbl-l">  → 無對應檔案，寫入變髒頁（不可直接丟棄）</text>
+  <text x="802" y="222" class="lbl-l">• THPeligible = 1：允許透明大頁</text>
+  <text x="802" y="244" class="lbl-l">• VmFlags: rd wr mr mw me ac</text>
+  <text x="802" y="266" class="lbl-l" style="fill:#475569;">  （可讀寫、會計入 overcommit）</text>
+
+  <rect x="786" y="300" width="324" height="190" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="948" y="324" class="lbl" style="fill:#1e3a8a;">程式碼段檔案映射剖析（卷1 p.230）</text>
+  <text x="802" y="350" class="lbl-l">• Size = 444 KB：涵蓋整段 LOAD 0 虛擬範圍</text>
+  <text x="802" y="372" class="lbl-l">• Rss = 180 KB &lt; Size：未執行到的函式不載入</text>
+  <text x="802" y="394" class="lbl-l">• Private_Clean = 180 KB / Anonymous = 0 KB</text>
+  <text x="802" y="416" class="lbl-l">  → 屬於檔案頁快取，唯讀乾淨，記憶體緊張可直接回收</text>
+  <text x="802" y="438" class="lbl-l">• KernelPageSize = MMUPageSize = 4 KB</text>
+  <text x="802" y="460" class="lbl-l">• VmFlags: rd ex mr mw me dw</text>
+  <text x="802" y="480" class="lbl-l" style="fill:#475569;">  （可讀可執行、禁止寫入原始檔）</text>
+
+  <rect x="786" y="508" width="324" height="84" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3"/>
+  <text x="948" y="530" class="lbl" style="fill:#166534;">free -m 的 available 公式（卷1 p.224）</text>
+  <text x="948" y="554" class="mono-c" style="fill:#15803d;">available = free + buff + cache - 不可回收部分</text>
+  <text x="948" y="576" class="lbl-sm">共享記憶體段、tmpfs、ramfs 皆屬不可回收 cache</text>
+
+  <!-- Connector lines from maps to smaps cards -->
+  <line x1="740" y1="296" x2="782" y2="184" stroke="#b45309" stroke-width="1.4" stroke-dasharray="4,2" marker-end="url(#arr-b)"/>
+  <line x1="740" y1="496" x2="782" y2="412" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="4,2" marker-end="url(#arr-b)"/>
+</svg>

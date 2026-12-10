@@ -1,0 +1,89 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  LifeLineBackgroundColor #f8fafc
+  ParticipantBorderColor #1f2328
+  ParticipantBackgroundColor #dbeafe
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+  GroupBorderColor #94a3b8
+  GroupBackgroundColor #f8fafc
+  BoxBorderColor #cbd5e1
+}
+
+title paging_init() → __create_pgd_mapping() 四級頁表建立與 Fixmap 暫映流程（卷1 p.148–155）
+
+participant "paging_init()" as PI #dbeafe
+participant "Fixmap 暫映槽" as FIX #fef3c7
+participant "__create_pgd_mapping()" as CPM #e0e7ff
+participant "alloc_init_pud()" as PUD #ecfdf5
+participant "alloc_init_cont_pmd()\n/ init_pmd()" as PMD #fffbeb
+participant "alloc_init_cont_pte()\n/ init_pte()" as PTE #fef2f2
+participant "硬體頁表\n(DRAM)" as HW #f1f5f9
+
+PI -> FIX : pgd_set_fixmap(__pa_symbol(swapper_pg_dir))\n(線性映射未就緒，先用 kimage_voffset 求 PA 再暫映)
+activate FIX
+
+PI -> CPM : map_kernel(pgdp) / map_mem(pgdp)\n以 PGDIR_SIZE 為步長遍歷 [virt, virt+size]
+activate CPM
+
+loop 每 PGDIR_SIZE 區間
+  CPM -> PUD : alloc_init_pud(pgdp, addr, next, phys, ...)
+  activate PUD
+  alt pgd_none(pgd) == true
+    PUD -> HW : pgtable_alloc() 分配 PUD 頁表\n__pgd_populate(pgdp, pud_phys, PUD_TYPE_TABLE)
+  end
+  PUD -> FIX : pud_set_fixmap_offset(pgdp, addr)
+
+  loop 每 PUD_SIZE (1GB) 區間
+    alt use_1G_block() 且允許塊映射
+      PUD -> HW : pud_set_huge() 寫入 1GB 塊表項\n(L1 Bit[1:0]=01，不建下級頁表)
+    else 細粒度映射
+      PUD -> PMD : alloc_init_cont_pmd() → init_pmd()
+      activate PMD
+      alt pud_none(pud) == true
+        PMD -> HW : pgtable_alloc() + __pud_populate()
+      end
+      PMD -> FIX : pmd_set_fixmap_offset(pudp, addr)
+
+      loop 每 PMD_SIZE (2MB) 區間
+        alt 2MB (SECTION_SIZE) 對齊且允許塊映射
+          PMD -> HW : pmd_set_huge() 寫入 2MB 塊表項\n(L2 Bit[1:0]=01，延後建 L3)
+        else 4KB 頁映射
+          PMD -> PTE : alloc_init_cont_pte() → init_pte()
+          activate PTE
+          alt pmd_none(pmd) == true
+            PTE -> HW : pgtable_alloc() + __pmd_populate()
+          end
+          PTE -> FIX : pte_set_fixmap_offset(pmdp, addr)
+          loop 每 PAGE_SIZE (4KB)
+            PTE -> HW : set_pte(ptep, pfn_pte(pfn, prot))\nWRITE_ONCE(*ptep, pte) + dsb(ishst)
+          end
+          PTE -> FIX : pte_clear_fixmap()
+          deactivate PTE
+        end
+      end
+      PMD -> FIX : pmd_clear_fixmap()
+      deactivate PMD
+    end
+  end
+
+  PUD -> FIX : pud_clear_fixmap()
+  deactivate PUD
+end
+
+deactivate CPM
+PI -> FIX : pgd_clear_fixmap()
+deactivate FIX
+
+note over PI, HW
+  核心軟體負責配置與填充 4 級頁表並透過 dsb(ishst) 確保可見性；
+  執行期虛擬位址查表則由處理器 MMU（TLB + Table Walk Unit）自動完成。
+end note
+@enduml

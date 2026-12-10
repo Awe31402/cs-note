@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam activity {
+  BackgroundColor #f8fafc
+  BorderColor #334155
+  FontColor #0f172a
+  DiamondBackgroundColor #fef3c7
+  DiamondBorderColor #d97706
+}
+
+title Linux 5.0 頁面分配與回收鏈路中 /proc/sys/vm 調優參數介入全景（卷1 p.642–651）
+
+start
+:頁面分配請求 __alloc_pages_nodemask(gfp_mask, order)\n依 gfp_mask 決定首選管理區 classzone_idx;
+
+partition "快速路徑：get_page_from_freelist()（mm/page_alloc.c）" #eff6ff {
+  :逐區掃描 zonelist（高區 → 低區）;
+  :檢核 zone_watermark_fast() / __zone_watermark_ok()\n判斷：free_pages > mark(WMARK_LOW) + z->lowmem_reserve[classzone_idx] ?\n【受 min_free_kbytes / watermark_scale_factor / lowmem_reserve_ratio 影響】;
+  if (當前 Zone 水位達標？) then (是)
+    :rmqueue() 直接從夥伴系統分配頁面;
+    stop
+  else (否)
+    if (zone_reclaim_mode != 0 ?\n(CONFIG_NUMA)) then (非 0：本地優先)
+      :呼叫 node_reclaim(pgdat, gfp_mask, order)\n依位元旗標執行本地回收：\nBit[0]=1 開啟 | Bit[1]=2 髒內容快取 | Bit[2]=4 匿名頁;
+      :重試 rmqueue() 分配;
+      if (成功？) then (是)
+        stop
+      endif
+    else (0：預設關閉)
+      :跳至下一個 Zone 或遠端 NUMA 節點繼續嘗試;
+    endif
+  endif
+}
+
+partition "慢速路徑：__alloc_pages_slowpath() 與非同步回收" #fef2f2 {
+  :喚醒 kswapd 核心執行緒（目標回升至 WMARK_HIGH + watermark_boost）\n【受 watermark_boost_factor（預設 15000=150%）影響】;
+  :kswapd 掃描 LRU 並決定匿名頁換出傾向\n【受 swappiness（0～100，預設 60）影響】;
+  :降低檢核門檻至 WMARK_MIN（gfp_to_alloc_flags()）\n【普通優先級禁觸碰 min_free_kbytes 預留區；\n高優先級 <U+005F><U+005F>GFP_HIGH / <U+005F><U+005F>GFP_ATOMIC / PF_MEMALLOC 可用】;
+  if (降級後／直接回收成功？) then (是)
+    :返回分配頁面;
+    stop
+  else (否)
+    :觸發 OOM Killer（若 panic_on_oom 啟用則直接 Panic）;
+    stop
+  endif
+}
+@enduml

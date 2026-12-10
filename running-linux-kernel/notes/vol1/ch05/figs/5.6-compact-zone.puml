@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ArrowColor #1E40AF
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+
+title 直接記憶體規整：從分配失敗到 compact_zone() 的主迴圈（卷1 p.534–543，對應原書圖 5.18／5.19）
+
+start
+:alloc_pages()：order > 1，低水位分配失敗
+→ __alloc_pages_slowpath()：已喚醒 kswapd 仍分配不到;
+:__alloc_pages_direct_compact()
+→ try_to_compact_pages()：遍歷 zonelist 中的每個 zone;
+:compact_zone_order()：初始化 compact_control
+mode = 非同步優先級 ? MIGRATE_ASYNC : MIGRATE_SYNC_LIGHT;
+partition "compact_zone()（mm/compaction.c）" {
+  :compaction_suitable()（:1545）：依水位判斷;
+  if (已能分配 2^order 頁?) then (COMPACT_SUCCESS)
+    stop
+  elseif (空閒頁太少（order 0 都低於 watermark）?) then (COMPACT_SKIPPED)
+    stop
+  else (COMPACT_CONTINUE)
+  endif
+  :migrate_pfn = zone 頭（或上次的 compact_cached_migrate_pfn）
+  free_pfn = zone 尾最後一個頁塊（或 compact_cached_free_pfn）;
+  while (compact_finished()?) is (未結束：沒相遇、也還分配不到)
+    :isolate_migratepages()（:1597）
+    以頁塊為步長，可遷移頁 → cc->migratepages;
+    :migrate_pages(cc->migratepages, compaction_alloc, compaction_free, …, MR_COMPACTION)（:1614）
+    compaction_alloc() 從 zone 尾找空閒頁當目的地;
+    if (遷移失敗?) then (是)
+      :putback_movable_pages()：放回 LRU（:1623–1645）;
+    endif
+  endwhile (相遇或已滿足)
+  :release_freepages()：多餘的空閒頁還給夥伴系統（:1677）
+  更新 compact_cached_free_pfn;
+}
+:get_page_from_freelist() 再試一次分配;
+stop
+@enduml

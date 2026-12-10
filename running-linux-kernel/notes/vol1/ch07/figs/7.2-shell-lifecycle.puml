@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  LifeLineBackgroundColor #f8fafc
+  ParticipantBorderColor #1f2328
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+  GroupBorderColor #94a3b8
+  GroupBackgroundColor #f8fafc
+}
+
+title Shell 執行一條命令的完整生命週期：建立、執行、殭屍回收與托孤（對應原書圖 7.6，卷1 p.699–707）
+
+participant "Shell（父進程）" as PARENT #dbeafe
+participant "Linux 核心\n(_do_fork / do_exit)" as KERNEL #e0e7ff
+participant "子進程\n(新命令)" as CHILD #ecfdf5
+participant "init（進程 1）" as INIT #fef3c7
+
+PARENT -> PARENT : 讀取命令列並解析參數
+PARENT -> KERNEL : fork() → _do_fork(SIGCHLD, ...)
+activate KERNEL
+KERNEL -> CHILD : 建立 task_struct + COW 複製頁表\n（子進程返回值 0，父進程得子 PID）
+activate CHILD
+KERNEL --> PARENT : 返回子進程 PID (> 0)
+deactivate KERNEL
+
+par 父進程等待與子進程執行
+  PARENT -> KERNEL : wait() / waitpid() 阻塞等待子進程終止
+else 子進程獨立裝載程式
+  CHILD -> KERNEL : execve("命令", argv, envp)
+  KERNEL --> CHILD : 裝載 ELF 並重建位址空間（與父進程分道揚鑣）
+  CHILD -> CHILD : 執行程式邏輯
+end
+
+alt 情況 A：子進程先於父進程終止（常態路徑）
+  CHILD -> KERNEL : main() 返回或呼叫 exit(code)\n→ sys_exit → do_exit()
+  KERNEL -> CHILD : 釋放記憶體／檔案等資源\n設狀態為 EXIT_ZOMBIE（保留 task_struct 與退出碼）
+  KERNEL --> PARENT : 發送 SIGCHLD 並喚醒 wait()
+  PARENT -> KERNEL : sys_wait4() / sys_waitpid() 讀取退出原因
+  KERNEL -> CHILD : 釋放 task_struct 等最後資源（子進程徹底消亡）
+  deactivate CHILD
+  PARENT -> PARENT : 印出提示符，準備下一條命令
+else 情況 B：父進程先於子進程終止（孤兒進程托孤）
+  PARENT -> KERNEL : 父進程異常或提前 exit()
+  KERNEL -> INIT : 核心將孤兒進程「托孤」給 init（進程 1）\nreal_parent 重新指向 init
+  CHILD -> KERNEL : 子進程稍後 exit() 進入 EXIT_ZOMBIE
+  INIT -> KERNEL : init 呼叫 wait() 負責回收孤兒的 task_struct
+end
+
+note over PARENT, INIT
+  「清理資源」與「釋放 task_struct」分成兩步，
+  是為了確保父進程事後仍能透過 wait() 得知子進程的退出碼與終止原因。
+end note
+@enduml

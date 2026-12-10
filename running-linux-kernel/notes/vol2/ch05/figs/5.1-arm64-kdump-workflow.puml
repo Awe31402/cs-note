@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #37474F
+skinparam ActivityBackgroundColor #E3F2FD
+skinparam ActivityBorderColor #1565C0
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #F57F17
+
+title 5.1 ARM64 (QEMU + Debian + Linux 5.0) Kdump 實驗搭建與轉儲分析流程
+
+start
+:1. 啟動 QEMU 4.2.0 + Debian (ARM64, Linux 5.0) 實驗平台
+   （主機：Ubuntu 20.04.1 / Intel CPU / 8GB RAM）;
+
+:2. 確認 Kdump 服務啟動完成（初次啟動較慢，須等數分鐘）
+   systemctl status kdump-tools → Active (exited);
+
+#FFEBEE:3. 編譯並載入 4.5 節空指標測試模組（insmod oops.ko）
+   觸發生產核心 panic → 輸出 "Starting crashdump kernel...";
+
+#FFF3E0:4. 自動切入捕獲核心執行 makedumpfile 轉儲
+   保存至 /var/crash/YYYYMMDDHHMM/dump.YYYYMMDDHHMM
+   （如 /var/crash/201904221429/dump.201904221429），隨後自動重啟;
+
+#E8F5E9:5. 從主機複製帶除錯符號的 vmlinux 至共享目錄 kmodules
+   在 QEMU 虛擬機內對應 /mnt/vmlinux;
+
+#F3E5F5:6. 執行 Crash 開啟轉儲映像
+   crash dump.201904221429 /mnt/vmlinux
+   確認 MACHINE: aarch64、RELEASE: 5.0.0+ 與 PANIC 原因;
+
+note right
+  與第 4 章 CentOS x86_64 差異：
+  • 服務名稱：kdump-tools（Debian）vs kdump（CentOS）
+  • 目錄命名：純日期（201904221429）vs IP+日期
+  • 轉儲檔名：dump.<日期> vs vmcore
+  • 樹莓派 3B+ 對 Kdump 支援不佳，故採 QEMU ARM64
+end note
+
+stop
+@enduml

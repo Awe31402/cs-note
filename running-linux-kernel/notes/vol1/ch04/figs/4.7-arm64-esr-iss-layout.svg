@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="590" viewBox="0 0 1060 590">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+
+  <rect width="1060" height="590" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="530" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="19" font-weight="bold" fill="#0f172a">ARM64 異常綜合暫存器 ESR_EL1、資料異常 ISS 編碼與 fault_info[] 查表分派</text>
+  <text x="530" y="55" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#64748b">對應原書圖 4.32、4.33 與表 4.13–4.15（卷1 p.377–387）</text>
+
+  <!-- Section 1: ESR_EL1 64-bit register -->
+  <text x="36" y="88" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">1. ESR_EL1 暫存器佈局（64-bit）</text>
+
+  <!-- Bit numbers -->
+  <text x="40" y="108" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#475569">63</text>
+  <text x="368" y="108" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#475569">32</text>
+  <text x="394" y="108" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#b91c1c">31</text>
+  <text x="540" y="108" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#b91c1c">26</text>
+  <text x="564" y="108" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#92400e">25</text>
+  <text x="610" y="108" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#1e40af">24</text>
+  <text x="1010" y="108" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#1e40af">0</text>
+
+  <!-- ESR boxes -->
+  <rect x="36" y="114" width="352" height="46" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+  <text x="212" y="142" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#475569">RES0（保留位 Bit[63:32]）</text>
+
+  <rect x="388" y="114" width="170" height="46" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="473" y="135" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="13" font-weight="bold" fill="#991b1b">EC [31:26]</text>
+  <text x="473" y="152" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#991b1b">異常類別 (例 0x24/0x25)</text>
+
+  <rect x="558" y="114" width="46" height="46" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="581" y="135" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="bold" fill="#92400e">IL</text>
+  <text x="581" y="152" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="9.5" fill="#92400e">指長</text>
+
+  <rect x="604" y="114" width="420" height="46" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="814" y="135" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="13" font-weight="bold" fill="#1e3a8a">ISS [24:0]（Instruction Specific Syndrome）</text>
+  <text x="814" y="152" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#1e40af">具體異常指令編碼（隨 EC 定義不同）</text>
+
+  <!-- Zoom lines from ISS to Section 2 (clean elbow below title) -->
+  <polyline points="604,160 604,176 36,176 36,230" fill="none" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <line x1="1024" y1="160" x2="1024" y2="230" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5,3"/>
+
+  <!-- Section 2: Data Abort ISS[24:0] -->
+  <text x="52" y="202" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">2. 資料異常（Data Abort, EC = 0x24 / 0x25）之 ISS[24:0] 展開</text>
+
+  <!-- Bit scale for ISS -->
+  <text x="40" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">24</text>
+  <text x="82" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">23:22</text>
+  <text x="148" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">21</text>
+  <text x="190" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">20:16</text>
+  <text x="276" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">15</text>
+  <text x="316" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">14</text>
+  <text x="356" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">13</text>
+  <text x="402" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">12:11</text>
+  <text x="466" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">10</text>
+  <text x="508" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">9</text>
+  <text x="550" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#92400e">8</text>
+  <text x="612" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#475569">7</text>
+  <text x="688" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#047857">6</text>
+  <text x="766" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#b91c1c">5</text>
+  <text x="1010" y="224" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#b91c1c">0</text>
+
+  <!-- ISS field boxes -->
+  <rect x="36" y="230" width="42" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="57" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">ISV</text>
+
+  <rect x="78" y="230" width="66" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="111" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">SAS</text>
+
+  <rect x="144" y="230" width="42" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="165" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">SSE</text>
+
+  <rect x="186" y="230" width="84" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="228" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">SRT</text>
+
+  <rect x="270" y="230" width="40" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="290" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">SF</text>
+
+  <rect x="310" y="230" width="40" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="330" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">AR</text>
+
+  <rect x="350" y="230" width="46" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="373" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#334155">VNCR</text>
+
+  <rect x="396" y="230" width="64" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="428" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">SET</text>
+
+  <rect x="460" y="230" width="42" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="481" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">FnV</text>
+
+  <rect x="502" y="230" width="42" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="523" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">EA</text>
+
+  <rect x="544" y="230" width="58" height="50" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text x="573" y="252" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="bold" fill="#92400e">CM</text>
+  <text x="573" y="270" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="9.5" fill="#92400e">快取維護</text>
+
+  <rect x="602" y="230" width="64" height="50" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="634" y="259" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#334155">S1PTW</text>
+
+  <rect x="666" y="230" width="90" height="50" fill="#dcfce7" stroke="#059669" stroke-width="1.8"/>
+  <text x="711" y="252" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#065f46">WnR [6]</text>
+  <text x="711" y="270" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10" fill="#047857">0:讀 / 1:寫</text>
+
+  <rect x="756" y="230" width="268" height="50" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="890" y="252" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="13" font-weight="bold" fill="#991b1b">DFSC [5:0]（資料異常狀態碼）</text>
+  <text x="890" y="270" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#b91c1c">直接作為索引查 fault_info[] 表！</text>
+
+  <!-- Section 3: Key fields & fault_info[] dispatch -->
+  <!-- Left box: WnR & CM rule -->
+  <rect x="36" y="316" width="380" height="246" rx="8" fill="#f0fdf4" stroke="#059669" stroke-width="1.5"/>
+  <text x="56" y="342" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#065f46">3. 讀寫判別與 FAR_EL1 來源</text>
+
+  <text x="56" y="370" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">• 失效虛擬位址：FAR_EL1</text>
+  <text x="68" y="390" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">el1_da / el0_da 讀取 far_el1 → 傳入 addr</text>
+  <text x="68" y="408" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#64748b">（先經 clear_address_tag 清除高 8 位 TBI 標籤）</text>
+
+  <text x="56" y="438" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">• 寫異常判別條件（do_page_fault）：</text>
+  <rect x="56" y="448" width="340" height="44" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+  <text x="226" y="467" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#065f46">(esr &amp; ESR_ELx_WNR) &amp;&amp; !(esr &amp; ESR_ELx_CM)</text>
+  <text x="226" y="484" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#047857">成立 → 設 FAULT_FLAG_WRITE 與 VM_WRITE</text>
+
+  <text x="56" y="514" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">• EL0 取指異常判別：</text>
+  <text x="68" y="534" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">EC == ESR_ELx_EC_IABT_LOW (0x20) → 設 VM_EXEC</text>
+  <text x="68" y="552" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#b91c1c">若 EL1 非法存取使用者空間 → die_kernel_fault()</text>
+
+  <!-- Right box: fault_info[] dispatch table -->
+  <rect x="444" y="316" width="580" height="246" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="464" y="342" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#991b1b">4. esr_to_fault_info(esr) 依 DFSC[5:0] 查表分派（fault_info[]）</text>
+
+  <!-- Arrow from DFSC down to table -->
+  <line x1="890" y1="280" x2="890" y2="314" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+  <!-- Table rows -->
+  <rect x="464" y="356" width="540" height="28" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text x="530" y="375" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#7f1d1d">DFSC 範圍</text>
+  <text x="675" y="375" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#7f1d1d">硬體異常語意</text>
+  <text x="890" y="375" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#7f1d1d">核心處理函式 / 失敗信號</text>
+
+  <rect x="464" y="384" width="540" height="32" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="530" y="405" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">0b000000..000011</text>
+  <text x="675" y="405" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#334155">L0–L3 位址大小錯誤</text>
+  <text x="890" y="405" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#64748b">do_bad / SIGKILL</text>
+
+  <rect x="464" y="416" width="540" height="32" fill="#eff6ff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="530" y="437" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#1e40af">0b000100..000111</text>
+  <text x="675" y="437" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#1e40af">L0–L3 頁表轉換錯誤</text>
+  <text x="890" y="437" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#1e40af">do_translation_fault / SIGSEGV</text>
+
+  <rect x="464" y="448" width="540" height="32" fill="#dcfce7" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="530" y="469" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#065f46">0b001001..001011</text>
+  <text x="675" y="469" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#065f46">L1–L3 存取標誌位(AF)錯誤</text>
+  <text x="890" y="469" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#065f46">do_page_fault / SIGSEGV</text>
+
+  <rect x="464" y="480" width="540" height="32" fill="#dcfce7" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="530" y="501" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#065f46">0b001101..001111</text>
+  <text x="675" y="501" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#065f46">L1–L3 存取權限錯誤(含COW)</text>
+  <text x="890" y="501" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" font-weight="bold" fill="#065f46">do_page_fault / SIGSEGV</text>
+
+  <rect x="464" y="512" width="540" height="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="530" y="534" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#334155">0b100001 / 0b110000</text>
+  <text x="675" y="534" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#334155">對齊錯誤 / TLB 衝突</text>
+  <text x="890" y="534" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#64748b">do_alignment_fault / do_bad</text>
+</svg>

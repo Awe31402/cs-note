@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 信號量 down_interruptible() 與 up()：count = 1，行程 A 持有、行程 B 睡等（卷2 p.55–57）
+
+participant "行程 A" as A
+participant "struct semaphore\nlock / count / wait_list" as S
+participant "行程 B" as B
+
+note over S : sema_init(sem, 1)：count = 1、wait_list 為空
+
+A -> S : down_interruptible()\nraw_spin_lock_irqsave(&sem->lock)
+A -> S : count > 0 → count--（= 0），解鎖返回 0
+note over A : A 進入臨界區（可以睡眠）
+
+B -> S : down_interruptible()\nraw_spin_lock_irqsave(&sem->lock)
+B -> S : count == 0 → __down_interruptible()\n→ __down_common(sem, TASK_INTERRUPTIBLE, MAX_SCHEDULE_TIMEOUT)
+B -> S : list_add_tail(&waiter.list, &sem->wait_list)\nwaiter.up = false
+B -> B : __set_task_state(TASK_INTERRUPTIBLE)
+B -> S : raw_spin_unlock_irq(&sem->lock)
+note right of B #FECACA : 關鍵技巧：先放自旋鎖再睡，\n醒來後再把鎖拿回來
+B -> B : schedule_timeout() 讓出 CPU（睡眠）
+
+A -> S : up()\nraw_spin_lock_irqsave(&sem->lock)
+A -> S : wait_list 非空 → __up()：取第一個 waiter\nlist_del、waiter->up = true
+A -> B : wake_up_process(waiter->task)
+A -> S : raw_spin_unlock_irqrestore()
+note over S : 注意 count 沒有加回去：\n「名額」直接轉交給被喚醒的 B
+
+B -> S : schedule_timeout() 返回 → raw_spin_lock_irq(&sem->lock)
+B -> B : waiter.up == true → return 0（取得信號量）
+B -> S : down_interruptible() 結尾 raw_spin_unlock_irqrestore()
+
+note over A, B
+若 B 是被訊號叫醒：signal_pending_state() 成立 → list_del 後回傳 -EINTR
+若逾時：timeout <= 0 → list_del 後回傳 -ETIME
+end note
+@enduml

@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title ksmd 掃描三個內容相同的頁面（卷1 p.555–557，對應原書圖 5.22）
+
+participant "ksmd\nksm_do_scan()" as K
+participant "穩定紅黑樹" as S
+participant "不穩定紅黑樹" as U
+participant "page0\n(VMA0)" as P0
+participant "page1\n(VMA1)" as P1
+participant "page2\n(VMA2)" as P2
+
+== 第一輪：只算校驗和 ==
+K -> P0 : 分配 rmap_item0，calc_checksum() → oldchecksum
+K -> P1 : 分配 rmap_item1，算校驗和
+K -> P2 : 分配 rmap_item2，算校驗和
+
+== 第二輪 ==
+K -> S : page0：stable_tree_search()（樹是空的，略過）
+K -> P0 : 再算一次校驗和：沒變（內容穩定）
+K -> U : rmap_item0 插入不穩定樹
+
+K -> S : page1：略過（樹是空的）
+K -> U : unstable_tree_search_insert()：找到 rmap_item0，內容相同
+K -> P0 : try_to_merge_two_pages()：VMA0 的 PTE 改指 page1，設唯讀
+K -> P1 : VMA1 指向 page1 的 PTE 也設唯讀
+K -> S : stable_tree_insert()：建穩定節點（kpfn = page1）\nrmap_item0、rmap_item1 掛進它的 hlist
+K -> P0 : 釋放 page0
+
+K -> S : page2：stable_tree_search() 找到內容相同的穩定節點
+K -> P2 : try_to_merge_with_ksm_page()：VMA2 的 PTE 改指 page1，設唯讀
+K -> S : stable_tree_append()：rmap_item2 掛進 hlist
+K -> P2 : 釋放 page2
+
+note over K, P2
+結果：三個 VMA 都以唯讀方式映射 page1（KSM 頁），page0、page2 被釋放。
+之後任何一個行程寫入，都會觸發寫時複製，拿到自己的副本。
+end note
+@enduml

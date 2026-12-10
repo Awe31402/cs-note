@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .bit { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .fld { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #57606a; text-anchor: middle; }
+      .subl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; fill: #1f2328; text-anchor: start; }
+      .hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .cell { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12px; fill: #1f2328; text-anchor: middle; }
+      .celll { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1100" height="560" fill="#ffffff"/>
+  <text x="550" y="30" class="title">基於排隊的 FIFO 自旋鎖（ticket spinlock）：slock 拆成 next / owner（對應原書圖 1.1，Linux 4.0 ARM64）</text>
+
+  <!-- ① layout -->
+  <text x="40" y="66" class="sec">① 32 位元 slock 的拆法（little-endian：owner 在低 16 位）</text>
+  <text x="85" y="92" class="bit">31</text>
+  <text x="535" y="92" class="bit">16</text>
+  <text x="565" y="92" class="bit">15</text>
+  <text x="1015" y="92" class="bit">0</text>
+  <rect x="70" y="98" width="480" height="54" fill="#dbeafe" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="310" y="122" class="fld">next（u16）</text>
+  <text x="310" y="141" class="sub">隊尾下一張號碼牌；搶鎖時 += 1 &lt;&lt; TICKET_SHIFT（16）</text>
+  <rect x="550" y="98" width="480" height="54" fill="#fecaca" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="790" y="122" class="fld">owner（u16）</text>
+  <text x="790" y="141" class="sub">目前叫到的號碼；放鎖時 stlrh 寫入 owner + 1</text>
+  <text x="70" y="178" class="subl">取得鎖的條件：自己抽到的號碼（舊值的 next）== owner。arch_spin_lock() 用 eor %w1, %w0, %w0, ror #16 一次比較兩半。</text>
+  <text x="70" y="198" class="subl">Linux 2.6.25 之前 slock 只是一個整數（1 = 未持有、0 = 持有），誰搶得快誰拿到，造成不公平。</text>
+
+  <!-- ② state table -->
+  <text x="40" y="238" class="sec">② 飯店叫號比喻（原書 p.33–34）：一張飯桌、顧客 A／B／C 依序到達</text>
+  <!-- header -->
+  <rect x="70" y="252" width="230" height="30" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="185" y="272" class="hdr">事件</text>
+  <rect x="300" y="252" width="110" height="30" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="355" y="272" class="hdr">next</text>
+  <rect x="410" y="252" width="110" height="30" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="465" y="272" class="hdr">owner</text>
+  <rect x="520" y="252" width="510" height="30" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="775" y="272" class="hdr">誰在吃、誰在等</text>
+
+  <!-- rows y: 282, 314, 346, 378, 410 -->
+  <rect x="70" y="282" width="230" height="32" fill="#fff" stroke="#94a3b8"/><text x="82" y="303" class="celll">開市</text>
+  <rect x="300" y="282" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="355" y="303" class="cell">0</text>
+  <rect x="410" y="282" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="465" y="303" class="cell">0</text>
+  <rect x="520" y="282" width="510" height="32" fill="#fff" stroke="#94a3b8"/><text x="532" y="303" class="celll">next == owner → 鎖未被持有</text>
+
+  <rect x="70" y="314" width="230" height="32" fill="#fff" stroke="#94a3b8"/><text x="82" y="335" class="celll">A 到，抽 0 號</text>
+  <rect x="300" y="314" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="355" y="335" class="cell">1</text>
+  <rect x="410" y="314" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="465" y="335" class="cell">0</text>
+  <rect x="520" y="314" width="510" height="32" fill="#fee2e2" stroke="#94a3b8"/><text x="532" y="335" class="celll">A 的 0 號 == owner → 直接進餐（取得鎖）</text>
+
+  <rect x="70" y="346" width="230" height="32" fill="#fff" stroke="#94a3b8"/><text x="82" y="367" class="celll">B 到，抽 1 號</text>
+  <rect x="300" y="346" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="355" y="367" class="cell">2</text>
+  <rect x="410" y="346" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="465" y="367" class="cell">0</text>
+  <rect x="520" y="346" width="510" height="32" fill="#fff" stroke="#94a3b8"/><text x="532" y="367" class="celll">A 吃；B 在門口等（wfe）</text>
+
+  <rect x="70" y="378" width="230" height="32" fill="#fff" stroke="#94a3b8"/><text x="82" y="399" class="celll">C 到，抽 2 號</text>
+  <rect x="300" y="378" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="355" y="399" class="cell">3</text>
+  <rect x="410" y="378" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="465" y="399" class="cell">0</text>
+  <rect x="520" y="378" width="510" height="32" fill="#fff" stroke="#94a3b8"/><text x="532" y="399" class="celll">A 吃；B、C 都盯著同一個 owner 等</text>
+
+  <rect x="70" y="410" width="230" height="32" fill="#fff" stroke="#94a3b8"/><text x="82" y="431" class="celll">A 結帳（spin_unlock）</text>
+  <rect x="300" y="410" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="355" y="431" class="cell">3</text>
+  <rect x="410" y="410" width="110" height="32" fill="#fff" stroke="#94a3b8"/><text x="465" y="431" class="cell">1</text>
+  <rect x="520" y="410" width="510" height="32" fill="#fee2e2" stroke="#94a3b8"/><text x="532" y="431" class="celll">owner = 1 == B 的號碼 → B 進餐；C 繼續等</text>
+
+  <text x="550" y="478" class="warn">優點：先到先得（FIFO），不再讓「剛放鎖、快取還熱」的 CPU 一直搶贏</text>
+  <text x="550" y="502" class="warn">缺點：所有等待者都盯著同一個 owner，每次放鎖這條快取行都要在所有等待 CPU 間搬一輪</text>
+  <text x="550" y="526" class="sub">→ 這就是 1.4 MCS 鎖與 1.5 qspinlock 要解決的「高速緩存行顛簸」</text>
+</svg>

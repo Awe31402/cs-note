@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #37474F
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #F57F17
+
+title 4.7 案例 3：regmap 驅動空指標宕機呼叫鏈與 Crash 逆向定位
+
+participant "insmod (PID 13153)\nmy_regmap_test_init()" as init #E3F2FD
+participant "devm_regmap_init()\nregmap_init()" as reginit #E8F5E9
+participant "regmap_debugfs_init()\nregmap-debugfs.c:459" as dbgfs #FFF3E0
+participant "dev_name(map->dev)\ndevice.h:884 (inline)" as devname #FFEBEE
+participant "Crash / 反組譯定位\nRIP: regmap_debugfs_init+528" as crash #F3E5F5
+
+init -> reginit : devm_regmap_init(dev = NULL,\n&mydev_regmap_bus, addr, &config)
+note right of init
+  根因：第 99 行傳入
+  dev = NULL（未註冊裝置）
+end note
+
+reginit -> dbgfs : map->dev = NULL\n呼叫 regmap_debugfs_init(map, name)
+dbgfs -> devname : dev_name(map->dev)\n讀取 dev->init_name
+devname -[#D32F2F]-> crash : **PANIC: NULL pointer dereference at 0x50**\nmov 0x50(%rax), %rdi（RAX = 0x0）
+
+note over crash
+  排查四步：
+  1. crash 開場看 PANIC → 0x0000000000000050
+  2. bt → [exception RIP: regmap_debugfs_init+528]，RAX = 0
+  3. dis -l ffffffff872c42f0 → device.h:887 (mov 0x50(%rax), %rdi)
+  4. struct -o device → [0x50] const char *init_name
+  ⇒ 反推 map->dev == NULL！
+end note
+
+note over init, reginit #E8F5E9
+  修正方案：先以 misc_register(&mydev_misc_device) 註冊雜項裝置，
+  再將 mydev_misc_device.this_device 傳給 devm_regmap_init()
+end note
+@enduml

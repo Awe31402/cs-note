@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: 700; fill: #1a202c; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #4a5568; }
+      .sec-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: 700; fill: #1e3a5f; }
+      .box-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1a202c; }
+      .text { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #2d3748; }
+      .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #4a5568; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 11.5px; fill: #1a202c; }
+      .mono-sm { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; fill: #2d3748; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+      .badge-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #edf2f7; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a5568" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2b6cb0" />
+    </marker>
+  </defs>
+
+  <rect width="1120" height="650" fill="#ffffff" />
+
+  <!-- Header -->
+  <text x="560" y="34" text-anchor="middle" class="title">Linux 5.0 行程調度除錯介面全景與 8 核調度域拓撲（Core i7-4770）</text>
+  <text x="560" y="54" text-anchor="middle" class="subtitle">對應原書圖 9.1～9.10（卷1 p.918–927，kernel/sched/debug.c 與 kernel/sched/topology.c）</text>
+
+  <!-- TOP: Config Switches -->
+  <rect x="24" y="72" width="1072" height="66" rx="8" fill="#edf2f7" stroke="#718096" stroke-width="1.5" />
+  <text x="42" y="96" class="sec-title">前置開關：</text>
+  <rect x="148" y="84" width="235" height="40" rx="6" fill="#2b6cb0" />
+  <text x="265" y="101" text-anchor="middle" class="badge">CONFIG_SCHED_DEBUG</text>
+  <text x="265" y="117" text-anchor="middle" class="badge-sub">開啟 /proc/sched_debug 與 pid/sched</text>
+
+  <rect x="404" y="84" width="320" height="40" rx="6" fill="#2f855a" />
+  <text x="564" y="101" text-anchor="middle" class="badge">CONFIG_SCHEDSTATS ＋ sched_schedstats=1</text>
+  <text x="564" y="117" text-anchor="middle" class="badge-sub">附加 sched_statistics 詳細等待／休眠統計</text>
+
+  <rect x="745" y="84" width="332" height="40" rx="6" fill="#dd6b20" />
+  <text x="911" y="101" text-anchor="middle" class="badge">啟動參數 sched_debug (sched_debug_enabled)</text>
+  <text x="911" y="117" text-anchor="middle" class="badge-sub">dmesg 輸出 CPU 調度域／調度組拓撲日誌</text>
+
+  <!-- MIDDLE: 4 Debug Interfaces -->
+  <!-- Card 1: /proc/<pid>/sched -->
+  <rect x="24" y="160" width="254" height="224" rx="8" fill="#f7fafc" stroke="#2b6cb0" stroke-width="1.5" />
+  <rect x="24" y="160" width="254" height="30" rx="8" fill="#2b6cb0" />
+  <text x="151" y="180" text-anchor="middle" class="badge">① /proc/&lt;pid&gt;/sched</text>
+  <text x="36" y="210" class="mono-sm">proc_sched_show_task()</text>
+  <text x="36" y="230" class="text">• 單一行程細部調度快照</text>
+  <text x="36" y="250" class="small">  vruntime / sum_exec_runtime</text>
+  <text x="36" y="268" class="small">  nr_migrations / nr_switches</text>
+  <text x="36" y="286" class="small">  voluntary vs involuntary 切換</text>
+  <text x="36" y="304" class="small">  weight (原權重 × 1024)</text>
+  <text x="36" y="322" class="small">  load_avg / runnable_load_avg</text>
+  <text x="36" y="340" class="small">  util_avg（量化實際算力）</text>
+  <text x="36" y="366" class="small" fill="#2f855a">＋開啟 SCHEDSTATS 顯示延遲統計</text>
+
+  <!-- Card 2: /proc/sched_debug -->
+  <rect x="296" y="160" width="260" height="224" rx="8" fill="#f7fafc" stroke="#2f855a" stroke-width="1.5" />
+  <rect x="296" y="160" width="260" height="30" rx="8" fill="#2f855a" />
+  <text x="426" y="180" text-anchor="middle" class="badge">② /proc/sched_debug</text>
+  <text x="308" y="210" class="mono-sm">kernel/sched/debug.c</text>
+  <text x="308" y="230" class="text">• 系統全局與每核佇列快照</text>
+  <text x="308" y="250" class="small">  1. 版本、ktime、jiffies、sysctl</text>
+  <text x="308" y="268" class="small">  2. CPU rq: nr_running / load /</text>
+  <text x="308" y="284" class="small">     next_balance / cpu_load[]</text>
+  <text x="308" y="302" class="small">  3. CFS rq: MIN/min/max_vruntime</text>
+  <text x="308" y="318" class="small">     load_avg / util_avg</text>
+  <text x="308" y="336" class="small">  4. RT rq 與 DL rq 狀態</text>
+  <text x="308" y="354" class="small">  5. 行程總表（9 欄：狀態/PID/</text>
+  <text x="308" y="370" class="small">     紅黑樹鍵/切換/優先級/等待等）</text>
+
+  <!-- Card 3: /proc/sys/kernel/sched_* -->
+  <rect x="574" y="160" width="266" height="224" rx="8" fill="#f7fafc" stroke="#6b46c1" stroke-width="1.5" />
+  <rect x="574" y="160" width="266" height="30" rx="8" fill="#6b46c1" />
+  <text x="707" y="180" text-anchor="middle" class="badge">③ /proc/sys/kernel/sched_*</text>
+  <text x="586" y="210" class="text">• 執行期調優參數（sysctl）</text>
+  <text x="586" y="232" class="mono-sm">sched_latency_ns (預設 6ms)</text>
+  <text x="586" y="250" class="mono-sm">sched_min_granularity_ns (0.75ms)</text>
+  <text x="586" y="268" class="mono-sm">sched_wakeup_granularity_ns (1ms)</text>
+  <text x="586" y="286" class="mono-sm">sched_migration_cost_ns (熱快取)</text>
+  <text x="586" y="304" class="mono-sm">sched_nr_migrate (預設 32)</text>
+  <text x="586" y="322" class="mono-sm">sched_child_runs_first (預設 0)</text>
+  <text x="586" y="340" class="mono-sm">sched_cfs_bandwidth_slice_us (5ms)</text>
+  <text x="586" y="358" class="mono-sm">sched_schedstats / sched_domain/</text>
+
+  <!-- Card 4: /sys/kernel/debug & dmesg -->
+  <rect x="858" y="160" width="238" height="224" rx="8" fill="#f7fafc" stroke="#dd6b20" stroke-width="1.5" />
+  <rect x="858" y="160" width="238" height="30" rx="8" fill="#dd6b20" />
+  <text x="977" y="180" text-anchor="middle" class="badge">④ debugfs 與 dmesg 拓撲</text>
+  <text x="870" y="210" class="mono-sm">/sys/kernel/debug/</text>
+  <text x="870" y="230" class="mono-sm">  sched_features</text>
+  <text x="870" y="248" class="small">    開關 START_DEBIT、</text>
+  <text x="870" y="264" class="small">    WAKEUP_PREEMPT 等特性</text>
+  <text x="870" y="286" class="mono-sm">  sched_debug</text>
+  <text x="870" y="304" class="small">    僅控 sched_debug_enabled</text>
+  <text x="870" y="320" class="small">    不影響 /proc/sched_debug</text>
+  <line x1="870" y1="334" x2="1084" y2="334" stroke="#e2e8f0" stroke-width="1" />
+  <text x="870" y="354" class="mono-sm">dmesg | grep domain</text>
+  <text x="870" y="370" class="small">印出 topology.c 調度域階層</text>
+
+  <!-- Connectors from top bar -->
+  <line x1="200" y1="138" x2="151" y2="158" stroke="#2b6cb0" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+  <line x1="330" y1="138" x2="426" y2="158" stroke="#2b6cb0" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+  <line x1="911" y1="138" x2="977" y2="158" stroke="#4a5568" stroke-width="1.6" marker-end="url(#arrow)" />
+
+  <!-- BOTTOM: 8-Core i7-4770 Topology Example (Fig 9.10) -->
+  <rect x="24" y="402" width="1072" height="228" rx="10" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.5" />
+  <text x="42" y="428" class="sec-title">以 CPU0 視角解讀 dmesg 輸出的 8 核（Intel Core i7-4770）兩層調度域拓撲（圖 9.10，卷1 p.925–926）</text>
+
+  <!-- MC Domain (domain-1) -->
+  <rect x="42" y="442" width="1036" height="172" rx="8" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.8" stroke-dasharray="6,3" />
+  <text x="58" y="464" class="box-title" fill="#1e40af">父調度域 domain-1（MC 層級，管轄 CPU0～CPU7，包含 4 個調度組：group0 / group1 / group2 / group3）</text>
+
+  <!-- 4 Physical Cores (Groups in MC) -->
+  <!-- Group 0: CPU0 + CPU4 (Also SMT domain-0 for CPU0) -->
+  <rect x="60" y="478" width="234" height="122" rx="6" fill="#fffaf0" stroke="#dd6b20" stroke-width="2" />
+  <text x="177" y="498" text-anchor="middle" class="box-title" fill="#9c4221">MC group0 ＝ SMT domain-0</text>
+  <text x="177" y="514" text-anchor="middle" class="small">（CPU0 所屬子調度域，管轄 CPU0、4）</text>
+  <rect x="74" y="526" width="96" height="58" rx="5" fill="#ffffff" stroke="#2f855a" stroke-width="1.5" />
+  <text x="122" y="548" text-anchor="middle" class="mono" font-weight="700">SMT group0</text>
+  <text x="122" y="568" text-anchor="middle" class="box-title" fill="#22543d">CPU0</text>
+
+  <rect x="184" y="526" width="96" height="58" rx="5" fill="#ffffff" stroke="#2f855a" stroke-width="1.5" />
+  <text x="232" y="548" text-anchor="middle" class="mono" font-weight="700">SMT group4</text>
+  <text x="232" y="568" text-anchor="middle" class="box-title" fill="#22543d">CPU4</text>
+
+  <!-- Group 1: CPU1 + CPU5 -->
+  <rect x="314" y="478" width="234" height="122" rx="6" fill="#ffffff" stroke="#3182ce" stroke-width="1.5" />
+  <text x="431" y="498" text-anchor="middle" class="box-title" fill="#2b6cb0">MC group1（Core 1）</text>
+  <text x="431" y="514" text-anchor="middle" class="small">共享核心執行資源（超執行緒）</text>
+  <rect x="330" y="526" width="94" height="58" rx="5" fill="#edf2f7" stroke="#718096" stroke-width="1.2" />
+  <text x="377" y="560" text-anchor="middle" class="box-title">CPU1</text>
+  <rect x="438" y="526" width="94" height="58" rx="5" fill="#edf2f7" stroke="#718096" stroke-width="1.2" />
+  <text x="485" y="560" text-anchor="middle" class="box-title">CPU5</text>
+
+  <!-- Group 2: CPU2 + CPU6 -->
+  <rect x="568" y="478" width="234" height="122" rx="6" fill="#ffffff" stroke="#3182ce" stroke-width="1.5" />
+  <text x="685" y="498" text-anchor="middle" class="box-title" fill="#2b6cb0">MC group2（Core 2）</text>
+  <text x="685" y="514" text-anchor="middle" class="small">共享核心執行資源（超執行緒）</text>
+  <rect x="584" y="526" width="94" height="58" rx="5" fill="#edf2f7" stroke="#718096" stroke-width="1.2" />
+  <text x="631" y="560" text-anchor="middle" class="box-title">CPU2</text>
+  <rect x="692" y="526" width="94" height="58" rx="5" fill="#edf2f7" stroke="#718096" stroke-width="1.2" />
+  <text x="739" y="560" text-anchor="middle" class="box-title">CPU6</text>
+
+  <!-- Group 3: CPU3 + CPU7 -->
+  <rect x="822" y="478" width="234" height="122" rx="6" fill="#ffffff" stroke="#3182ce" stroke-width="1.5" />
+  <text x="939" y="498" text-anchor="middle" class="box-title" fill="#2b6cb0">MC group3（Core 3）</text>
+  <text x="939" y="514" text-anchor="middle" class="small">共享核心執行資源（超執行緒）</text>
+  <rect x="838" y="526" width="94" height="58" rx="5" fill="#edf2f7" stroke="#718096" stroke-width="1.2" />
+  <text x="885" y="560" text-anchor="middle" class="box-title">CPU3</text>
+  <rect x="946" y="526" width="94" height="58" rx="5" fill="#edf2f7" stroke="#718096" stroke-width="1.2" />
+  <text x="993" y="560" text-anchor="middle" class="box-title">CPU7</text>
+</svg>

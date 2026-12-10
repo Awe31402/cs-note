@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.5 Linux 核心四大日常除錯工具箱全景
+
+package "日常日誌與斷言（主動觀測）" as Active #F0FDF4 {
+  rectangle "1. printk（全域 8 級輸出）\nKERN_EMERG(0) .. KERN_DEBUG(7)\n開機 loglevel=8 / 運行 /proc/sys/kernel/printk\n輔助：print_hex_dump() / dump_stack()" as Printk #DCFCE7
+  rectangle "2. 動態輸出（Dynamic Debug）\nCONFIG_DYNAMIC_DEBUG=y + debugfs\n控制節點：/sys/kernel/debug/dynamic_debug/control\n支援 +p/+f/+l/+m/+t、啟動參數 dyndbg=+plft、-DDEBUG" as Dyndbg #BBF7D0
+  rectangle "4. 斷言防線（BUG_ON vs WARN_ON）\n<include/asm-generic/bug.h>\nBUG_ON(cond) → BUG() → panic() 主動宕機\nWARN_ON(cond) → 僅印呼叫棧，不宕機" as BugWarn #A7F3D0
+}
+
+package "異常現場定位（事後剖析）" as Post #FEF2F2 {
+  rectangle "3. Oops 日誌分析\n非法指標觸發缺頁異常無法映射 → Internal error: Oops\n核心線索：ESR、pc (func+offset/size)、Call trace、Code: (...)" as Oops #FEE2E2
+  rectangle "有原始碼（編譯加 KBUILD_CFLAGS += -g）\n• aarch64-linux-gnu-objdump -Sd oops.o\n• gdb-multiarch oops.o → list *create_oops+0x14" as WithSrc #FEF3C7
+  rectangle "無原始碼（僅有 Oops 文字日誌）\n• aarch64-linux-gnu-objdump -d oops.o\n• scripts/decodecode < oops.txt 還原出錯彙編指令" as NoSrc #DBEAFE
+}
+
+Oops -down-> WithSrc
+Oops -down-> NoSrc
+Active -[hidden]right-> Post
+
+@enduml

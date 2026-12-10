@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 缺頁異常三大經典並發競爭剖析（對應原書 4.7.8、4.7.10 圖 4.39、4.7.11 圖 4.40）
+
+participant "操作者 A\n（CPU0）" as A
+participant "共享頁表與頁面\n（PTE / Page / TLB）" as S
+participant "操作者 B\n（CPU1）" as B
+participant "第三者 / 硬體\n（CPU2 / DBM）" as C
+
+== 競爭一：ARM64 硬體 DBM 覆蓋寫髒狀態（4.7.8，Linux 4.7 修復） ==
+A -> S : 【行程1 寫共享檔】do_shared_fault()\n寫入 PTE = PTE_DIRTY | PTE_WRITE | PTE_RDONLY
+B -> S : 【行程2 讀缺頁】取得已建好的 PTE\n準備呼叫 ptep_set_access_flags()
+C -> S : 【行程3 寫入 + 硬體 DBM】\n硬體自動將 PTE_RDONLY 清零（變可寫）！
+B -> S : 【舊版 Bug】set_pte_at() 寫回舊值\n把 PTE_RDONLY 覆蓋回 1，遺失硬體髒狀態！
+note over S : 修復（arch/arm64/mm/fault.c）：\ncmpxchg_relaxed() 原子更新 ＋\nPTE_RDONLY 做 XOR 反轉，絕不覆蓋硬體清零結果
+
+== 競爭二：COW 過早減少 old_page mapcount（4.7.10，Linux 2.6.26 修復） ==
+B -> S : 【行程2 寫者】持頁鎖見 mapcount=2 → wp_page_copy()\n【錯誤順序】先 page_remove_rmap() 使 mapcount=1，再解鎖
+A -> S : 【行程1 寫者】得鎖見 mapcount=1 誤判為單身頁！\n走 wp_page_reuse() 改可寫並寫入新資料
+C -> S : 【行程3 讀者】讀到行程 1 寫入的新資料
+B -> S : 【行程2】才 set_pte_at() 切到含舊資料的 new_page\n→ 行程 2 與行程 3 看到不一致的資料！
+note over S : 修復順序：ptep_clear_flush_notify()\n→ set_pte_at_notify() → 最後才 page_remove_rmap(old_page)
+
+== 競爭三：SMC 自修改程式與 COW 殘留 TLB（4.7.11，Linux 2.6.19 修復） ==
+B -> S : 【執行緒2 (COW)】fork 後寫新程式碼\n分配 Page1 複製 Page0，若直接 set_pte() 指向 Page1
+A -> S : 【執行緒1 (SMC)】CPU0 的 I-TLB / D-TLB 仍指向舊 Page0！\n從舊頁取到過期指令導致執行錯誤
+note over S : 修復：更新 PTE 前先呼叫 ptep_clear_flush_notify()\n先清零 PTE 並廣播刷新 TLB，再呼叫 set_pte_at_notify()
+
+@enduml

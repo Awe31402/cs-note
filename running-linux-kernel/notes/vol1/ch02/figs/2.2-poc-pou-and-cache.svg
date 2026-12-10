@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="600" viewBox="0 0 1120 600">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="600" fill="#ffffff"/>
+  <text x="560" y="32" class="title">ARMv8 高速緩存一致性觀察點（PoU vs PoC）與 __flush_cache_user_range() 執行路徑</text>
+
+  <!-- Left Panel: PoU vs PoC -->
+  <text x="36" y="66" class="sec">① 雙核 + GPU 系統中的 PoU（處理器視角）與 PoC（系統全局視角）</text>
+
+  <rect x="36" y="80" width="520" height="360" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- CPU0 & CPU1 -->
+  <rect x="64" y="102" width="130" height="44" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="129" y="122" class="lbl">CPU 0</text>
+  <text x="129" y="138" class="sub">獨立 L1 I/D Cache</text>
+
+  <rect x="226" y="102" width="130" height="44" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="291" y="122" class="lbl">CPU 1</text>
+  <text x="291" y="138" class="sub">獨立 L1 I/D Cache</text>
+
+  <!-- GPU / DMA -->
+  <rect x="404" y="102" width="128" height="44" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.3"/>
+  <text x="468" y="122" class="lbl">GPU / DMA</text>
+  <text x="468" y="138" class="sub">其他記憶體主控端</text>
+
+  <!-- Arrows down to L2 -->
+  <line x1="129" y1="146" x2="129" y2="196" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="291" y1="146" x2="291" y2="196" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Shared L2 Cache (PoU) -->
+  <rect x="64" y="198" width="292" height="62" rx="4" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+  <text x="210" y="220" class="lbl" style="fill:#065f46;">共享 L2 高速緩存（PoU 觀察點）</text>
+  <text x="210" y="238" class="sub">CPU0 與 CPU1 的 I/D Cache 與頁表遍歷皆可見</text>
+  <text x="210" y="253" class="mono" style="fill:#047857;">指令：DC cvau / IC ialluis / IC ivau</text>
+
+  <!-- Dashed PoU line -->
+  <line x1="48" y1="229" x2="62" y2="229" stroke="#047857" stroke-width="2" stroke-dasharray="3,2"/>
+
+  <!-- Arrows down to DDR4 -->
+  <line x1="210" y1="260" x2="210" y2="318" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="468" y1="146" x2="468" y2="318" stroke="#b45309" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- DDR4 Main Memory (PoC) -->
+  <rect x="64" y="320" width="468" height="70" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
+  <text x="298" y="344" class="lbl" style="fill:#991b1b;">DDR4 主記憶體（PoC 觀察點）</text>
+  <text x="298" y="363" class="sub">全系統所有主控端（CPU0/1、GPU、DMA 裝置）皆能觀察到一致副本</text>
+  <text x="298" y="381" class="mono" style="fill:#991b1b;">指令：DC civac / DC cvac / DC ivac</text>
+
+  <text x="298" y="422" class="sub">ARMv8 最多支援 L1～L7 七級高速緩存；PoU 面向處理器核心，PoC 面向全系統匯流排</text>
+
+  <!-- Right Panel: __flush_cache_user_range() flow -->
+  <text x="584" y="66" class="sec">② __flush_cache_user_range()（arch/arm64/mm/cache.S）</text>
+
+  <rect x="584" y="80" width="500" height="360" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <rect x="614" y="98" width="440" height="36" rx="4" fill="#e0e7ff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="834" y="120" class="mono">1. uaccess_ttbr0_enable（軟體 PAN 開啟核心訪用戶空間）</text>
+
+  <line x1="834" y1="134" x2="834" y2="152" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- D-Cache branch -->
+  <rect x="614" y="154" width="440" height="82" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+  <text x="834" y="174" class="lbl">2. D-Cache 同步至 PoU（alternative_if ARM64_HAS_CACHE_IDC）</text>
+  <text x="834" y="194" class="sub">支援 IDC（硬體保證 I/D 一致）：僅執行 dsb ishst 跳至標籤 7</text>
+  <text x="834" y="212" class="sub">不支援 IDC：按 cacheline 對齊迴圈執行 dc cvau（遇硬體勘誤改 dc civac）</text>
+  <text x="834" y="228" class="mono">迴圈結束後執行 dsb ish 確保所有 D-Cache 清除完成</text>
+
+  <line x1="834" y1="236" x2="834" y2="254" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- I-Cache branch -->
+  <rect x="614" y="256" width="440" height="74" rx="4" fill="#ecfdf5" stroke="#047857" stroke-width="1.3"/>
+  <text x="834" y="276" class="lbl">3. I-Cache 失效至 PoU（alternative_if ARM64_HAS_CACHE_DIC）</text>
+  <text x="834" y="296" class="sub">支援 DIC（硬體免手動無效 I-Cache）：僅執行 isb 跳至標籤 8</text>
+  <text x="834" y="316" class="sub">不支援 DIC：呼叫 invalidate_icache_by_line（逐行 ic ivau）</text>
+
+  <line x1="834" y1="330" x2="834" y2="348" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <rect x="614" y="350" width="440" height="36" rx="4" fill="#e0e7ff" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="834" y="372" class="mono">4. uaccess_ttbr0_disable（關閉核心訪用戶空間）→ ret</text>
+
+  <rect x="614" y="398" width="440" height="30" rx="4" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="834" y="417" class="sub" style="fill:#991b1b;">異常修復（標籤 9）：存取用戶位址缺頁失敗 → mov x0, #-EFAULT 並關閉 uaccess 返回</text>
+
+  <!-- Bottom Summary Box -->
+  <rect x="36" y="460" width="1048" height="116" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="54" y="484" class="note-b">三大快取維護操作比較（卷1 p.155–157）：</text>
+  <text x="54" y="508" class="note">1. 無效化（Invalidate，如 dc ivac / ic ivau）：直接丟棄快取行內容（不寫回主存）；適用於 DMA 寫入 RAM 後 CPU 重新讀取，或程式碼覆寫後清舊指令。</text>
+  <text x="54" y="532" class="note">2. 清除（Clean，如 dc cvac / dc cvau）：將髒快取行寫回下一級快取或主記憶體（PoU/PoC），適用於 CPU 寫完資料準備交給 DMA 或同步到 I-Cache。</text>
+  <text x="54" y="556" class="note">3. 清零（Zero，如 dc zva）：直接將整條快取行填零而不先從主存載入舊資料，大幅節省初始化大塊記憶體時的系統匯流排頻寬。</text>
+</svg>

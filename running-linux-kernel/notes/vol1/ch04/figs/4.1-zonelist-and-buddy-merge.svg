@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="630" viewBox="0 0 1140 630">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl-sm { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; fill: #334155; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #1f2328; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; }
+      .mono-l { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; fill: #334155; text-anchor: start; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="630" fill="#ffffff"/>
+  <text x="570" y="30" class="title">zonelist 高→低掃描方向（圖 4.2）、Linux 5.0 水位提升與伙伴 XOR 合併（圖 4.4）</text>
+
+  <!-- ==================== Top Left: zonelist & _zonerefs[] (x=24..640, y=48..300) ==================== -->
+  <rect x="24" y="48" width="616" height="252" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="40" y="70" class="sec-hdr">A. zonelist 結構與「高端 → 低端」掃描方向（卷1 p.271–274 圖 4.2）</text>
+
+  <!-- ARM64 QEMU example -->
+  <rect x="42" y="84" width="280" height="198" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="182" y="104" class="lbl" style="fill:#1e3a8a;">ARM64 QEMU（無 HIGHMEM）</text>
+  <rect x="60" y="116" width="244" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="182" y="134" class="mono">_zonerefs[0] → ZONE_NORMAL</text>
+  <text x="182" y="151" class="lbl-sm">zone_idx = 1（首選 Preferred）</text>
+
+  <line x1="182" y1="160" x2="182" y2="182" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-b)"/>
+  <text x="248" y="176" class="lbl-sm" style="fill:#1d4ed8;">掃描方向：高 → 低</text>
+
+  <rect x="60" y="186" width="244" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+  <text x="182" y="204" class="mono" style="fill:#92400e;">_zonerefs[1] → ZONE_DMA32</text>
+  <text x="182" y="221" class="lbl-sm">zone_idx = 0（備選 Fallback）</text>
+
+  <text x="182" y="250" class="mono-l" style="text-anchor:middle;">GFP_KERNEL (0x6000C0) → high_zoneidx=1</text>
+  <text x="182" y="268" class="lbl-sm">依序嘗試 NORMAL(1) → DMA32(0)</text>
+
+  <!-- ARM32 VExpress example -->
+  <rect x="342" y="84" width="280" height="198" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="482" y="104" class="lbl" style="fill:#166534;">ARM32 VExpress（對照組）</text>
+  <rect x="360" y="116" width="244" height="44" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="482" y="134" class="mono" style="fill:#166534;">_zonerefs[0] → ZONE_HIGHMEM</text>
+  <text x="482" y="151" class="lbl-sm">zone_idx = 1（高階優先）</text>
+
+  <line x1="482" y1="160" x2="482" y2="182" stroke="#15803d" stroke-width="2" marker-end="url(#arr-g)"/>
+  <text x="548" y="176" class="lbl-sm" style="fill:#15803d;">掃描方向：高 → 低</text>
+
+  <rect x="360" y="186" width="244" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="482" y="204" class="mono">_zonerefs[1] → ZONE_NORMAL</text>
+  <text x="482" y="221" class="lbl-sm">zone_idx = 0（低階保護）</text>
+
+  <text x="482" y="250" class="mono-l" style="text-anchor:middle;">GFP_HIGHUSER_MOVABLE → high_zoneidx=2</text>
+  <text x="482" y="268" class="lbl-sm">依序嘗試 HIGHMEM(1) → NORMAL(0)</text>
+
+  <!-- ==================== Top Right: Linux 5.0 Watermark Boost (x=660..1116, y=48..300) ==================== -->
+  <rect x="660" y="48" width="456" height="252" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+  <text x="676" y="70" class="sec-hdr" style="fill:#92400e;">B. Linux 5.0 新增：水位線＋watermark_boost（commit 1c30844d）</text>
+
+  <!-- Vertical Watermark Tank -->
+  <rect x="684" y="90" width="136" height="186" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <!-- HIGH + boost -->
+  <rect x="685" y="91" width="134" height="36" fill="#dcfce7"/>
+  <text x="752" y="113" class="lbl-sm" style="fill:#15803d; font-weight:700;">充裕區 (&gt; HIGH)</text>
+  <!-- Boosted band -->
+  <rect x="685" y="127" width="134" height="34" fill="#fef08a" stroke="#ca8a04" stroke-dasharray="3,2"/>
+  <text x="752" y="142" class="lbl-sm" style="fill:#92400e; font-weight:700;">+ watermark_boost</text>
+  <text x="752" y="155" class="lbl-sm" style="font-size:9px;">外碎片發生時臨時墊高</text>
+  <!-- LOW -->
+  <line x1="684" y1="161" x2="820" y2="161" stroke="#1d4ed8" stroke-width="1.8"/>
+  <rect x="685" y="162" width="134" height="44" fill="#dbeafe"/>
+  <text x="752" y="182" class="lbl-sm" style="fill:#1e3a8a; font-weight:700;">WMARK_LOW</text>
+  <text x="752" y="198" class="lbl-sm" style="font-size:9px;">快速路徑門檻／喚醒 kswapd</text>
+  <!-- MIN -->
+  <line x1="684" y1="206" x2="820" y2="206" stroke="#b91c1c" stroke-width="1.8"/>
+  <rect x="685" y="207" width="134" height="36" fill="#fee2e2"/>
+  <text x="752" y="229" class="lbl-sm" style="fill:#991b1b; font-weight:700;">WMARK_MIN（警戒線）</text>
+  <!-- Reserved / lowmem_reserve -->
+  <rect x="685" y="243" width="134" height="32" fill="#cbd5e1"/>
+  <text x="752" y="257" class="lbl-sm" style="font-size:9px; font-weight:700;">系統預留區</text>
+  <text x="752" y="270" class="lbl-sm" style="font-size:9px;">(+ lowmem_reserve)</text>
+
+  <!-- Explanation on right of tank -->
+  <rect x="836" y="90" width="264" height="186" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.1"/>
+  <text x="848" y="112" class="mono-l" style="fill:#1d4ed8; font-weight:700;">wmark_pages(z, i) =</text>
+  <text x="848" y="128" class="mono-l" style="fill:#1d4ed8; font-weight:700;">  z-&gt;_watermark[i] + z-&gt;watermark_boost</text>
+  <line x1="848" y1="138" x2="1088" y2="138" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="848" y="158" class="lbl-l">1. 觸發點：__rmqueue_fallback() 發生跨</text>
+  <text x="848" y="176" class="lbl-l">   遷移類型挪用，判定有外碎片化傾向。</text>
+  <text x="848" y="196" class="lbl-l">2. 處置：臨時拉高 watermark_boost 並設</text>
+  <text x="848" y="214" class="lbl-l">   ZONE_BOOSTED_WATERMARK 旗標。</text>
+  <text x="848" y="234" class="lbl-l">3. 效果：rmqueue() 提早喚醒 kswapd，</text>
+  <text x="848" y="252" class="lbl-l">   進而驅動 kcompactd 執行記憶體規整。</text>
+  <text x="848" y="269" class="lbl-l" style="fill:#64748b;">（另配 ALLOC_NOFRAGMENT 避免過早耗損低區）</text>
+
+  <!-- ==================== Bottom Half: Buddy XOR Coalescing (y=318..610) ==================== -->
+  <rect x="24" y="318" width="1092" height="292" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.4"/>
+  <text x="40" y="342" class="sec-hdr" style="fill:#166534;">C. __free_one_page() 空閒伙伴塊 XOR 合併推演（卷1 p.283–285 圖 4.4，面試題 #7）</text>
+
+  <!-- Memory strip of PFNs 0x10..0x1b (each PFN box = 82px wide) -->
+  <text x="44" y="370" class="lbl-l" style="font-weight:700;">初始狀態：準備釋放記憶體塊 A（PFN 0x10，order = 1，佔 2 頁）</text>
+
+  <!-- Block A (0x10, 0x11) -->
+  <rect x="44" y="382" width="164" height="54" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+  <text x="126" y="404" class="lbl">待釋放塊 A（order=1）</text>
+  <text x="126" y="424" class="mono">PFN 0x10 ~ 0x11</text>
+
+  <!-- Block B (0x12, 0x13) -->
+  <rect x="208" y="382" width="164" height="54" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+  <text x="290" y="404" class="lbl" style="fill:#15803d;">空閒伙伴塊 B（order=1）</text>
+  <text x="290" y="424" class="mono" style="fill:#166534;">PFN 0x12 ~ 0x13 (PageBuddy)</text>
+
+  <!-- Block C (0x14..0x1b) -->
+  <rect x="372" y="382" width="380" height="54" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="562" y="404" class="lbl" style="fill:#991b1b;">相鄰塊 C（order = 3，佔 8 頁，不符合 order == 2！）</text>
+  <text x="562" y="424" class="mono" style="fill:#991b1b;">PFN 0x14 ~ 0x1B</text>
+
+  <!-- 3 Conditions box (Right) -->
+  <rect x="774" y="366" width="324" height="122" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="936" y="388" class="lbl" style="fill:#1e3a8a;">page_is_buddy() 伙伴判定三條件</text>
+  <text x="788" y="410" class="lbl-l">1. PageBuddy(buddy) 為真（確在伙伴系統空閒）</text>
+  <text x="788" y="430" class="lbl-l">2. page_order(buddy) == order（同階數）</text>
+  <text x="788" y="450" class="lbl-l">3. page_zone_id(page) == page_zone_id(buddy)</text>
+  <text x="788" y="472" class="lbl-l" style="fill:#1d4ed8; font-weight:700;">三者皆成立才摘除 buddy 並進階 order++！</text>
+
+  <!-- Step 1 & Step 2 trace boxes -->
+  <rect x="44" y="454" width="346" height="138" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.3"/>
+  <text x="58" y="476" class="lbl" style="text-anchor:start; fill:#15803d;">Round 1（order = 1）：合併成功 ✓</text>
+  <text x="58" y="498" class="mono-l">buddy_pfn = 0x10 ^ (1 &lt;&lt; 1) = 0x12</text>
+  <text x="58" y="518" class="lbl-l">• 檢查 PFN 0x12（塊 B）：PageBuddy=1、order=1、</text>
+  <text x="58" y="536" class="lbl-l">  同 zone → 符合全部三條件！</text>
+  <text x="58" y="556" class="lbl-l">• 從 order=1 鏈表摘下塊 B，combined_pfn = 0x10</text>
+  <text x="58" y="576" class="lbl-l" style="font-weight:700; fill:#166534;">• 晉升 order++ → order = 2（4 頁），繼續下一輪</text>
+
+  <line x1="390" y1="522" x2="416" y2="522" stroke="#15803d" stroke-width="2" marker-end="url(#arr-g)"/>
+
+  <rect x="420" y="454" width="332" height="138" rx="6" fill="#fff1f2" stroke="#fda4af" stroke-width="1.3"/>
+  <text x="434" y="476" class="lbl" style="text-anchor:start; fill:#b91c1c;">Round 2（order = 2）：停止合併 ×</text>
+  <text x="434" y="498" class="mono-l">buddy_pfn = 0x10 ^ (1 &lt;&lt; 2) = 0x14</text>
+  <text x="434" y="518" class="lbl-l">• 檢查 PFN 0x14（塊 C）：其 order = 3 != 2</text>
+  <text x="434" y="536" class="lbl-l">• page_is_buddy() 返回 0 → 跳至 done_merging</text>
+  <text x="434" y="556" class="lbl-l">• 掛入 zone-&gt;free_area[2].free_list[mt]</text>
+  <text x="434" y="576" class="mono-l" style="fill:#991b1b;">list_add(&amp;page-&gt;lru, &amp;free_area[2]...)</text>
+
+  <!-- Final merged result box -->
+  <rect x="774" y="502" width="324" height="90" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="936" y="526" class="lbl" style="fill:#166534;">最終結果：塊 A+B 合併完成</text>
+  <text x="936" y="548" class="mono" style="fill:#166534;">PFN 0x10 ~ 0x13（order = 2，4 頁）</text>
+  <text x="936" y="568" class="lbl-sm">掛入 order=2 鏈表（若 order==0 則先走 PCP 釋放）</text>
+  <text x="936" y="584" class="lbl-sm">最大合併上限為 MAX_ORDER - 1（10）</text>
+</svg>

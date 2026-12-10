@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam state {
+  BackgroundColor #f8fafc
+  BorderColor #334155
+  FontColor #1f2328
+  ArrowColor #334155
+  ArrowFontColor #1e293b
+}
+
+title Linux 核心 5 種進程狀態與轉換關係（對應原書圖 7.3 與表 7.1，卷1 p.689–692）
+
+[*] --> RUN : fork() / clone()\n喚醒加入就緒佇列
+
+state "TASK_RUNNING\n（可運行態：就緒 ∪ 正在運行）" as RUN #dbeafe {
+  state "就緒佇列等待中\n(Ready in Runqueue)" as READY #eff6ff
+  state "CPU 正在執行\n(Running on CPU)" as EXEC #bfdbfe
+  READY --> EXEC : 排程器選中\ncontext_switch()
+  EXEC --> READY : 時間片耗盡 / 被搶占\n（狀態不變，仍為 TASK_RUNNING）
+}
+
+state "TASK_INTERRUPTIBLE\n（可中斷睡眠態 / 淺睡眠）" as INT #fef3c7
+state "TASK_UNINTERRUPTIBLE\n（不可中斷睡眠態 / 深度睡眠，ps 標記 D）" as UNINT #fee2e2
+state "__TASK_STOPPED\n（終止／暫停態）" as STOP #f3e8ff
+state "EXIT_ZOMBIE\n（殭屍態：已消亡但保留 task_struct）" as ZOMBIE #e2e8f0
+
+RUN --> INT : 等待資源／條件\n進入睡眠等待佇列
+INT --> RUN : 資源就位 或 收到信號\n喚醒加入就緒佇列
+
+RUN --> UNINT : 等待關鍵資源\n（不響應包含 SIGKILL 在內之信號）
+UNINT --> RUN : 獲得等待的資源\n喚醒加入就緒佇列
+
+RUN --> STOP : 收到 SIGSTOP 信號\n或被 ptrace 跟蹤
+STOP --> RUN : 收到 SIGCONT 信號恢復
+
+RUN --> ZOMBIE : exit() / 收到致命信號\n釋放除 task_struct 外之資源
+ZOMBIE --> [*] : 父進程呼叫 wait() / waitpid()\n讀取退出碼並釋放 task_struct
+
+note bottom of RUN
+  與傳統 OS 五狀態圖（創建／就緒／運行／阻塞／終止）關鍵差異：
+  Linux 核心未把「就緒態」與「運行態」拆成兩個狀態值，
+  兩者合併為 TASK_RUNNING；設定狀態應使用 set_current_state()
+  （內含 smp_store_mb() 記憶體屏障以保證 SMP 快取一致性）。
+end note
+@enduml

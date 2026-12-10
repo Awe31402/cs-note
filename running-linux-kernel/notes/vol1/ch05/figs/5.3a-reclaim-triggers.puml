@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 觸發頁面回收的兩條主路徑：kswapd 非同步回收與直接回收（卷1 p.477–485，對應原書圖 5.10）
+
+participant "test 行程\n(alloc_pages)" as T
+participant "頁面分配器\n__alloc_pages_slowpath()" as A
+participant "kswapd%d\n（每個 NUMA 節點一個）" as K
+participant "balance_pgdat()" as B
+participant "kswapd_shrink_node()\n→ shrink_node()" as S
+
+note over K : 開機時 kswapd_run() 建立，\n在 kswapd_try_to_sleep() 睡眠
+T -> A : alloc_pages()：低水位（ALLOC_WMARK_LOW）下分配失敗
+A -> K : wake_all_kswapds() → wakeup_kswapd()\n設 kswapd_order、kswapd_classzone_idx\nwake_up_interruptible(&pgdat->kswapd_wait)
+note right of A : 非同步：test 行程不等 kswapd，\n繼續嘗試其他方法（例如直接回收）
+A -> A : 直接回收（同步）：\n由 test 行程「自己」執行回收，會阻塞它
+K -> B : 被喚醒 → balance_pgdat(pgdat, order, classzone_idx)
+loop sc.priority = 12 → 1（每輪掃 LRU 頁數 >> priority，越來越多）
+  B -> B : pgdat_balanced()：最低 zone～classzone_idx 中\n有 zone 高於高水位且能分配 2^order 頁？
+  alt 已平衡
+    B -> B : goto out
+  else 未平衡
+    B -> B : age_active_anon()：老化活躍匿名頁鏈表
+    B -> S : kswapd_shrink_node(pgdat, &sc)
+    B -> B : sc.priority--
+  end
+end
+B -> K : out：若有 boost reclaim → wakeup_kcompactd()
+K -> K : 回到 kswapd_try_to_sleep()
+@enduml

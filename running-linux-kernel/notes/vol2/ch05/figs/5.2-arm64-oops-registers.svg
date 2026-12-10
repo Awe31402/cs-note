@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470">
+  <rect width="960" height="470" fill="#FFFFFF"/>
+  <text x="480" y="32" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="bold" fill="#1A237E" text-anchor="middle">5.2 ARM64 簡單宕機案例：bt 異常現場暫存器與指令解讀（對應原書圖 5.4）</text>
+
+  <!-- Left panel: bt register snapshot -->
+  <rect x="24" y="54" width="536" height="392" rx="8" fill="#FAFAFA" stroke="#37474F" stroke-width="2"/>
+  <rect x="24" y="54" width="536" height="34" rx="8" fill="#263238"/>
+  <rect x="24" y="76" width="536" height="12" fill="#263238"/>
+  <text x="40" y="76" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF">crash&gt; bt（PID: 1247, COMMAND: "insmod", CPU: 2）</text>
+
+  <text x="40" y="112" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" fill="#546E7A">#0–#8  machine_kexec ← ... ← do_page_fault ← do_mem_abort</text>
+  <text x="40" y="132" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#37474F">#9 [ffff00000b903b10] el1_ia at ffff00000808318c</text>
+
+  <!-- Highlight PC -->
+  <rect x="36" y="144" width="512" height="28" rx="4" fill="#FFEBEE" stroke="#C62828" stroke-width="1.5"/>
+  <text x="46" y="163" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#B71C1C">PC:  ffff000000e54020  [create_oops+32]  ← 崩潰指令位址</text>
+
+  <!-- Highlight LR -->
+  <rect x="36" y="178" width="512" height="26" rx="4" fill="#FFF3E0" stroke="#EF6C00" stroke-width="1.2"/>
+  <text x="46" y="196" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" fill="#E65100">LR:  ffff000000e590a0  [_MODULE_INIT_START_oops+160]</text>
+
+  <!-- Highlight SP & X29 (FP) -->
+  <rect x="36" y="210" width="512" height="48" rx="4" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.2"/>
+  <text x="46" y="229" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#0D47A1">SP:  ffff00000b903b20  PSTATE: 80000005  (棧指標)</text>
+  <text x="46" y="249" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#0D47A1">X29: ffff00000b903b20  (FP 棧幀指標，指向父棧幀 FP)</text>
+
+  <text x="46" y="278" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#78909C">X28 .. X2:  ...（其餘通用暫存器略）</text>
+
+  <!-- Highlight X0 and X1 -->
+  <rect x="36" y="290" width="512" height="50" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="46" y="310" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#C62828">X0:  0000000000000000  ← 參數 1 (vma == NULL！)</text>
+  <text x="46" y="330" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#1B5E20">X1:  ffff00000b903b84  ← 參數 2 (&amp;priv 指標)</text>
+
+  <text x="40" y="364" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#37474F">#10 [ffff00000b903b20] create_oops at ffff000000e5401c [oops]</text>
+  <text x="40" y="384" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#37474F">#11 [ffff00000b903b50] _MODULE_INIT_START_oops at ffff000000e5909c</text>
+  <text x="40" y="404" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#546E7A">#12 [ffff00000b903bd0] do_one_initcall at ffff000008084868</text>
+  <text x="40" y="424" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#546E7A">#13 [ffff00000b903c60] do_init_module  at ffff00000818f964</text>
+
+  <!-- Right panel: Disassembly & struct -o verification -->
+  <!-- Step 1: mod -s & dis -l -->
+  <rect x="596" y="54" width="340" height="122" rx="8" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+  <text x="766" y="78" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#B71C1C" text-anchor="middle">步驟 1：載入符號並反組譯 PC</text>
+  <text x="610" y="102" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#263238">crash&gt; mod -s oops .../01_oops/oops.ko</text>
+  <text x="610" y="122" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#263238">crash&gt; dis -l ffff000000e54020</text>
+  <text x="610" y="144" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#B71C1C">&lt;create_oops+32&gt;: ldr x0, [x0, #80]</text>
+  <text x="610" y="164" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#4E342E">從 x0 + 80 (0x50) 讀取 8B 值到 x0</text>
+
+  <!-- Step 2: struct -o vm_area_struct -->
+  <rect x="596" y="196" width="340" height="124" rx="8" fill="#FFF8E1" stroke="#F57F17" stroke-width="2"/>
+  <text x="766" y="220" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#E65100" text-anchor="middle">步驟 2：查偏移 80 (0x50) 對應欄位</text>
+  <text x="610" y="244" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">crash&gt; struct -o vm_area_struct</text>
+  <text x="610" y="264" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#546E7A">  [0]  unsigned long vm_start;</text>
+  <text x="610" y="284" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#E65100">  [80] unsigned long vm_flags;  ← 對應 #80!</text>
+  <text x="610" y="304" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#546E7A">  [88] struct { ... } shared;</text>
+
+  <!-- Step 3: Validate X0 -->
+  <rect x="596" y="340" width="340" height="106" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="766" y="364" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#1B5E20" text-anchor="middle">步驟 3：核對參數 1（X0）</text>
+  <text x="610" y="388" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#263238">ARM64 參數 1 由 X0 傳遞，崩潰時 X0 = 0x0：</text>
+  <text x="610" y="408" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">crash&gt; struct vm_area_struct 0x0</text>
+  <text x="610" y="428" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#C62828">invalid kernel virtual address: 0x0</text>
+
+  <!-- Connector arrows -->
+  <path d="M 548 158 L 574 158 L 574 115 L 588 115" fill="none" stroke="#C62828" stroke-width="2"/>
+  <polygon points="596,115 585,110 585,120" fill="#C62828"/>
+
+  <path d="M 548 308 L 574 308 L 574 393 L 588 393" fill="none" stroke="#2E7D32" stroke-width="2"/>
+  <polygon points="596,393 585,388 585,398" fill="#2E7D32"/>
+</svg>

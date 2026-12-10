@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  ParticipantBorderColor #1f2328
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+}
+
+title ARM64 高層中斷處理與執行緒化 ONESHOT 交接全流程（卷2 p.113–120）
+
+participant "el1_irq\n(entry.S)" as EL1 #dbeafe
+participant "irq_stack\n(Per-CPU 獨立棧)" as STK #fef3c7
+participant "gic_handle_irq()\n(irq-gic.c)" as GIC #e0e7ff
+participant "__handle_domain_irq()\n/ handle_fasteoi_irq()" as GEN #ecfdf5
+participant "action->handler()\n/ __irq_wake_thread()" as ACT #fee2e2
+participant "irq_thread()\n(SCHED_FIFO 50)" as THR #f3e8ff
+
+EL1 -> STK : irq_stack_entry\n(SP 落於行程核心棧 → 切換至 Per-CPU irq_stack)
+STK -> GIC : blr handle_arch_irq (gic_handle_irq)
+GIC -> GIC : 讀 GICC_IAR 應答並取得 hwirq (irqnr)\n(0..15 → handle_IPI；16..1019 → 外設中斷)
+GIC -> GEN : handle_domain_irq(gic->domain, irqnr, regs)
+GEN -> GEN : irq_enter()：preempt_count += HARDIRQ_OFFSET\nirq = irq_find_mapping(domain, hwirq)\ngeneric_handle_irq(irq) → handle_fasteoi_irq(desc)
+
+alt desc->istate & IRQS_ONESHOT
+  GEN -> GEN : mask_irq(desc)（先屏蔽該中斷防風暴）
+end
+
+GEN -> ACT : handle_irq_event()：設 IRQD_IRQ_INPROGRESS\n遍歷 desc->action 呼叫 action->handler()
+alt 回傳 IRQ_WAKE_THREAD
+  ACT -> ACT : __irq_wake_thread()：\n設 IRQTF_RUNTHREAD、desc->threads_oneshot |= mask\natomic_inc(threads_active)
+  ACT ->> THR : wake_up_process(action->thread)
+end
+ACT --> GEN : 清 IRQD_IRQ_INPROGRESS；送 GIC EOI
+GEN -> GEN : irq_exit()：preempt_count -= HARDIRQ_OFFSET\n若 !in_interrupt() 且 local_softirq_pending() → invoke_softirq()
+GEN --> STK : 返回
+STK -> EL1 : irq_stack_exit（切回行程核心棧）→ kernel_exit → ERET
+
+== 進程上下文（排程器選中中斷執行緒） ==
+THR -> THR : irq_wait_for_interrupt() 清除 IRQTF_RUNTHREAD 醒來
+THR -> THR : irq_thread_fn() 呼叫 action->thread_fn()（可睡眠！）
+THR -> THR : irq_finalize_oneshot()：\n等 IRQD_IRQ_INPROGRESS 清除後清 threads_oneshot 位元\n全部為 0 時 unmask_threaded_irq() 重開中斷源
+THR -> THR : wake_threads_waitq()：threads_active--，歸 0 喚醒 synchronize_irq()
+@enduml

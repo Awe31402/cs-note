@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.1 ARM64 實驗平台全景（QEMU + Debian + GDB / Eclipse）
+
+package "Linux 主機（Ubuntu 20.04 x86_64）" as Host #F8FAFC {
+  rectangle "runninglinuxkernel_5.0\n(git checkout rlk_5.0, GCC -O0)\n↓ ./run_debian_arm64.sh build_kernel\ngcc-aarch64-linux-gnu 交叉編譯" as Build #DBEAFE
+  rectangle "根檔案系統製作\nrootfs_debian_arm64.tar.xz → rootfs_debian.ext4 (8GB)\n./run_debian_arm64.sh build_rootfs\n（含核心模組、標頭檔與編譯依賴）" as Rootfs #E0E7FF
+  rectangle "kmodules/ 共享目錄\n（主機端放 .ko 或驅動原始碼）" as HostKmod #FEF3C7
+  rectangle "遠端單步除錯端\ngdb-multiarch --tui vmlinux\n或 Eclipse-CDT (gdbserver)" as Gdb #FCE7F3
+
+  Build -right-> Rootfs : 安裝模組與標頭檔
+}
+
+package "QEMU 虛擬機（qemu-system-aarch64 4.2.0, -M virt -cpu cortex-a57）" as Qemu #F0FDF4 {
+  rectangle "Linux 5.0 ARM64 核心\narch/arm64/boot/Image + QEMU_EFI.fd\n-S 凍結 CPU / -s 監聽 1234 埠" as Kernel #DCFCE7
+  rectangle "Debian ARM64 Rootfs (/dev/vda)\n帳號：root 或 benshushu / 密碼：123\napt install build-essential 支援本地編譯" as GuestOS #BBF7D0
+  rectangle "/mnt 掛載點\n(virtio-9p-device, NET_9P)" as GuestMnt #FEF3C7
+  rectangle "虛擬網卡 enp0s1\n(Virtio-net + NAT: 10.0.2.15)\napt update / apt install 線上裝套件" as GuestNet #E0F2FE
+
+  GuestOS -down-> GuestNet : 透過主機 NAT 連網
+}
+
+Build -down-> Kernel : 載入 Image
+Rootfs -down-> GuestOS : virtio-blk-device
+HostKmod <=down=> GuestMnt : 9P 檔案共享
+Gdb <=down=> Kernel : TCP localhost:1234
+
+@enduml

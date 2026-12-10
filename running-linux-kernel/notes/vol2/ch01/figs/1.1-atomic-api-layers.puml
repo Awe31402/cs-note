@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam ArrowColor #1E40AF
+
+title Linux 5.0 原子操作 API 分層（ARM64；卷2 p.21–29）
+
+rectangle "**核心通用 API**（include/linux/types.h、include/asm-generic/atomic.h）\natomic_t { int counter; }\natomic_read/set ・ atomic_add/sub/inc/dec/and/or/xor\natomic_*_return（回新值）・ atomic_fetch_*（回舊值）\natomic_cmpxchg / atomic_xchg / atomic_try_cmpxchg\natomic_inc_not_zero / atomic_dec_and_test …（引用計數）\n{}_relaxed / {}_acquire / {}_release 變體" as API #EFF6FF
+
+rectangle "**通用回退實作**（asm-generic/atomic.h）\nATOMIC_OP：讀 counter → while(cmpxchg(...) != c) 重試" as GEN #F8FAFC
+
+rectangle "**ARM64 架構實作**（arch/arm64/include/asm/）\ncmpxchg.h：cmpxchg() → __cmpxchg_wrapper(_mb, …)\nlse.h：ARM64_LSE_ATOMIC_INSN(llsc, lse) = ALTERNATIVE(…, ARM64_HAS_LSE_ATOMICS)" as ARCH #FEF3C7
+
+rectangle "**LL/SC 路徑**（atomic_ll_sc.h，ARMv8.0）\nprfm → ldxr → 運算 → stxr → cbnz 失敗重試" as LLSC #FCE7F3
+
+rectangle "**LSE 路徑**（atomic_lse.h，ARMv8.1）\nstadd（原子加）・ cas/casa/casl/casal（比較並交換）\n一條指令完成，不需重試迴圈" as LSE #DCFCE7
+
+API --> GEN : 架構未提供專用實作時
+API --> ARCH : ARM64
+ARCH --> LLSC : CPU 不支援 LSE
+ARCH --> LSE : CPU 支援 LSE\n（ALTERNATIVE 動態打補丁）
+@enduml

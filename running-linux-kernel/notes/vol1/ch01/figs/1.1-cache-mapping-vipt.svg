@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="720" viewBox="0 0 1160 720">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl-bold { font-family: "Noto Sans CJK TC", "Noto Sans Mono CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 11px; fill: #1f2328; text-anchor: middle; }
+      .mono-sm { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; fill: #475569; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-bold { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+      .ok { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #15803d; text-anchor: middle; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="720" fill="#ffffff"/>
+  <text x="580" y="32" class="title">32KB 4 路組相聯快取結構與 VIPT 重名（Aliasing）成因圖解（對應原書圖 1.7、1.11、1.12）</text>
+
+  <!-- ==================== Top Half: 32KB 4-Way Set-Associative Cache ==================== -->
+  <text x="36" y="64" class="sec-title">① 32KB 4 路組相聯快取位址切分與組織（Cortex-A7/A9 典型配置：每路 8KB、Cache Line = 32B、每路 256 組）</text>
+
+  <!-- 32-bit Address Bar -->
+  <text x="120" y="96" class="lbl-bold">32-bit 位址編碼</text>
+  <rect x="200" y="76" width="440" height="44" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="420" y="95" class="lbl-bold">標記域 Tag (19 bits)</text>
+  <text x="420" y="112" class="mono-sm">Bit[31:13]（比對是否為目標位址）</text>
+
+  <rect x="640" y="76" width="240" height="44" fill="#fef3c7" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="760" y="95" class="lbl-bold">索引域 Index (8 bits)</text>
+  <text x="760" y="112" class="mono-sm">Bit[12:5]（定址 256 組 Set 0..255）</text>
+
+  <rect x="880" y="76" width="240" height="44" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1000" y="95" class="lbl-bold">行內偏移 Offset (5 bits)</text>
+  <text x="1000" y="112" class="mono-sm">Bit[4:2] 8字 ｜ Bit[1:0] 4位元組</text>
+
+  <!-- 4 Ways Boxes -->
+  <!-- Way 0 -->
+  <rect x="44" y="156" width="240" height="122" rx="4" fill="#f8fafc" stroke="#1f2328" stroke-width="1.2"/>
+  <rect x="44" y="156" width="240" height="24" rx="4" fill="#e2e8f0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="164" y="172" class="lbl-bold">Way 0（8KB = 256 Lines）</text>
+  <rect x="52" y="186" width="28" height="20" fill="#fef2f2" stroke="#94a3b8"/>
+  <text x="66" y="200" class="mono-sm">V D</text>
+  <rect x="80" y="186" width="76" height="20" fill="#dbeafe" stroke="#94a3b8"/>
+  <text x="118" y="200" class="mono-sm">Tag [31:13]</text>
+  <rect x="156" y="186" width="120" height="20" fill="#ecfdf5" stroke="#94a3b8"/>
+  <text x="216" y="200" class="mono-sm">Data (32 Bytes)</text>
+  <rect x="52" y="212" width="224" height="24" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="164" y="228" class="mono">Set i（Index 選中行）</text>
+  <text x="164" y="256" class="mono-sm">... 共 256 行（Set 0 ~ Set 255）...</text>
+  <text x="164" y="271" class="mono-sm">V=有效位，D=髒位</text>
+
+  <!-- Way 1 -->
+  <rect x="304" y="156" width="240" height="122" rx="4" fill="#f8fafc" stroke="#1f2328" stroke-width="1.2"/>
+  <rect x="304" y="156" width="240" height="24" rx="4" fill="#e2e8f0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="424" y="172" class="lbl-bold">Way 1（8KB = 256 Lines）</text>
+  <rect x="312" y="186" width="28" height="20" fill="#fef2f2" stroke="#94a3b8"/>
+  <text x="326" y="200" class="mono-sm">V D</text>
+  <rect x="340" y="186" width="76" height="20" fill="#dbeafe" stroke="#94a3b8"/>
+  <text x="378" y="200" class="mono-sm">Tag [31:13]</text>
+  <rect x="416" y="186" width="120" height="20" fill="#ecfdf5" stroke="#94a3b8"/>
+  <text x="476" y="200" class="mono-sm">Data (32 Bytes)</text>
+  <rect x="312" y="212" width="224" height="24" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="424" y="228" class="mono">Set i（Index 選中行）</text>
+  <text x="424" y="256" class="mono-sm">... 共 256 行（Set 0 ~ Set 255）...</text>
+  <text x="424" y="271" class="mono-sm">4 路同 Index 組成 1 個 Set</text>
+
+  <!-- Way 2 -->
+  <rect x="564" y="156" width="240" height="122" rx="4" fill="#f8fafc" stroke="#1f2328" stroke-width="1.2"/>
+  <rect x="564" y="156" width="240" height="24" rx="4" fill="#e2e8f0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="684" y="172" class="lbl-bold">Way 2（8KB = 256 Lines）</text>
+  <rect x="572" y="186" width="28" height="20" fill="#fef2f2" stroke="#94a3b8"/>
+  <text x="586" y="200" class="mono-sm">V D</text>
+  <rect x="600" y="186" width="76" height="20" fill="#dbeafe" stroke="#94a3b8"/>
+  <text x="638" y="200" class="mono-sm">Tag [31:13]</text>
+  <rect x="676" y="186" width="120" height="20" fill="#ecfdf5" stroke="#94a3b8"/>
+  <text x="736" y="200" class="mono-sm">Data (32 Bytes)</text>
+  <rect x="572" y="212" width="224" height="24" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="684" y="228" class="mono">Set i（Index 選中行）</text>
+  <text x="684" y="256" class="mono-sm">... 共 256 行（Set 0 ~ Set 255）...</text>
+  <text x="684" y="271" class="mono-sm">組相聯避免直接映射快取顛簸</text>
+
+  <!-- Way 3 -->
+  <rect x="824" y="156" width="296" height="122" rx="4" fill="#f8fafc" stroke="#1f2328" stroke-width="1.2"/>
+  <rect x="824" y="156" width="296" height="24" rx="4" fill="#e2e8f0" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="972" y="172" class="lbl-bold">Way 3（8KB）+ 命中判定流程</text>
+  <rect x="832" y="186" width="280" height="20" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="972" y="200" class="mono">Set i：同時取出 4 路的 Tag + V</text>
+  <text x="972" y="225" class="lbl">① 4 個比較器並行比對 Tag 且檢查 V=1</text>
+  <text x="972" y="245" class="ok">命中 → 依 Offset[4:0] 選出目標位元組</text>
+  <text x="972" y="265" class="warn">未命中 → 訪下級快取/DRAM 並依替換策略填行</text>
+
+  <!-- Connector lines from Index to Ways -->
+  <path d="M 760 120 L 760 138 L 164 138 L 164 152" fill="none" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M 424 138 L 424 152" fill="none" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M 684 138 L 684 152" fill="none" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <path d="M 760 138 L 972 138 L 972 152" fill="none" stroke="#d97706" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+  <!-- Divider -->
+  <line x1="36" y1="304" x2="1124" y2="304" stroke="#cbd5e1" stroke-width="1.4"/>
+
+  <!-- ==================== Bottom Half: VIPT Parallel Lookup & Aliasing Condition ==================== -->
+  <text x="36" y="334" class="sec-title">② VIPT 並行查找機制與「重名（Aliasing）」觸發條件（4KB 頁面下：頁內偏移為 Bit[11:0]）</text>
+
+  <!-- Left box: Safe VIPT (Way <= 4KB) -->
+  <rect x="36" y="352" width="530" height="250" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+  <text x="301" y="376" class="ok">安全條件：單路容量 ≤ 頁面大小（Way ≤ 4KB）→ 不會發生重名</text>
+
+  <text x="301" y="400" class="lbl">例：Cache Line = 32B（5b），128 組（7b），單路 = 4KB</text>
+
+  <!-- Safe VA split -->
+  <rect x="64" y="416" width="210" height="42" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="169" y="434" class="lbl-bold">VPN（VA[31:12]）</text>
+  <text x="169" y="450" class="mono-sm">送 TLB/MMU 翻譯成 PFN</text>
+
+  <rect x="274" y="416" width="150" height="42" fill="#fef3c7" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="349" y="434" class="lbl-bold">Index (7b)</text>
+  <text x="349" y="450" class="mono-sm">Bit[11:5]（全在頁內）</text>
+
+  <rect x="424" y="416" width="114" height="42" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="481" y="434" class="lbl-bold">Offset (5b)</text>
+  <text x="481" y="450" class="mono-sm">Bit[4:0]</text>
+
+  <!-- Brace for Page Offset -->
+  <line x1="274" y1="468" x2="538" y2="468" stroke="#15803d" stroke-width="1.5"/>
+  <line x1="274" y1="462" x2="274" y2="468" stroke="#15803d" stroke-width="1.5"/>
+  <line x1="538" y1="462" x2="538" y2="468" stroke="#15803d" stroke-width="1.5"/>
+  <text x="406" y="485" class="ok">Bit[11:0]：VA 與 PA 完全相同</text>
+
+  <!-- Parallel Flow Boxes -->
+  <rect x="64" y="502" width="190" height="44" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="159" y="521" class="lbl-bold">TLB / MMU 查表</text>
+  <text x="159" y="538" class="mono-sm">VPN → 實體標記 PFN</text>
+
+  <rect x="294" y="502" width="244" height="44" rx="4" fill="#ffffff" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="416" y="521" class="lbl-bold">同步索引 Cache Set</text>
+  <text x="416" y="538" class="mono-sm">虛擬 Index 等價於實體 Index</text>
+
+  <path d="M 254 524 L 290 524" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrow-blue)"/>
+  <text x="301" y="568" class="lbl">映射同一 PA 的任意 VA1、VA2，其 Bit[11:5] 必相等 → 永遠命中同一組</text>
+  <text x="301" y="588" class="lbl">兼顧「TLB 與 Cache 並行（低延遲）」與「零重名（無需進程切換清快取）」</text>
+
+  <!-- Right box: Aliasing VIPT (Way > 4KB) -->
+  <rect x="594" y="352" width="530" height="250" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+  <text x="859" y="376" class="warn">重名陷阱：單路容量 &gt; 頁面大小（例 Way = 8KB &gt; 4KB）→ 發生重名！</text>
+
+  <text x="859" y="400" class="lbl">VA1 與 VA2 映射到同一實體頁 PA，但 Bit[12] 不同（VA1[12]=0，VA2[12]=1）</text>
+
+  <!-- Aliasing VA split -->
+  <rect x="622" y="416" width="176" height="42" fill="#dbeafe" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="710" y="434" class="lbl-bold">VA[31:13]</text>
+  <text x="710" y="450" class="mono-sm">→ 相同實體 Tag</text>
+
+  <rect x="798" y="416" width="52" height="42" fill="#fecaca" stroke="#b91c1c" stroke-width="1.8"/>
+  <text x="824" y="434" class="warn">Bit[12]</text>
+  <text x="824" y="450" class="warn">0 / 1</text>
+
+  <rect x="850" y="416" width="136" height="42" fill="#fef3c7" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="918" y="434" class="lbl-bold">Index 低位 [11:5]</text>
+  <text x="918" y="450" class="mono-sm">頁內相同</text>
+
+  <rect x="986" y="416" width="110" height="42" fill="#ecfdf5" stroke="#1f2328" stroke-width="1.2"/>
+  <text x="1041" y="434" class="lbl-bold">Offset [4:0]</text>
+  <text x="1041" y="450" class="mono-sm">頁內相同</text>
+
+  <!-- Color Bit callout -->
+  <line x1="798" y1="468" x2="986" y2="468" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="892" y="485" class="warn">Index = Bit[12:5] 越過頁界（Bit[12] 屬於 VPN！）</text>
+
+  <!-- Two cache lines collision -->
+  <rect x="622" y="502" width="222" height="46" rx="4" fill="#ffffff" stroke="#b91c1c" stroke-width="1.2"/>
+  <text x="733" y="521" class="lbl-bold">Set A（Bit[12]=0）存 VA1</text>
+  <text x="733" y="538" class="mono-sm">寫入 VA1 → 僅更新 Set A（新值）</text>
+
+  <rect x="874" y="502" width="222" height="46" rx="4" fill="#ffffff" stroke="#b91c1c" stroke-width="1.2"/>
+  <text x="985" y="521" class="lbl-bold">Set B（Bit[12]=1）存 VA2</text>
+  <text x="985" y="538" class="warn">讀 VA2 → 仍命中舊資料（歧義！）</text>
+
+  <text x="859" y="568" class="lbl">同一 PA 在快取佔據兩組不同 Cache Line，浪費容量且導致資料不一致</text>
+  <text x="859" y="588" class="lbl">解法：Cortex-A 資料快取改採 PIPT（物理索引＋物理標記）徹底杜絕重名</text>
+
+  <!-- Bottom Summary Strip -->
+  <rect x="36" y="618" width="1088" height="82" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="54" y="641" class="note-bold">VIVT / VIPT / PIPT 核心差異速記（對應原書 1.1.8 與表 1.1）：</text>
+  <text x="54" y="663" class="note">• VIVT（如 ARM9）：虛擬索引＋虛擬標記 → 同時存在重名（多 VA 映同 PA）與同名（行程切換同 VA 映異 PA），切換映射須頻繁清洗並無效快取。</text>
+  <text x="54" y="685" class="note">• VIPT（如 ARM11 / Cortex-A7/A9/A53 指令快取）：虛擬索引＋物理標記 → 消除同名；單路 ≤ 頁大小無重名，超過則可能重名。PIPT（Cortex-A 資料快取）：無重名無同名。</text>
+</svg>

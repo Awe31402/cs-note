@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  ParticipantBorderColor #1f2328
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+}
+
+title 硬體中斷號（hwirq）→ Linux 軟體 IRQ 號映射流程（以 QEMU 串口 0 為例，對應原書圖 2.3，卷2 p.97–103）
+
+participant "GIC 初始化\ngic_of_init()" as GIC #dbeafe
+participant "irq_domain\n(linear_revmap)" as DOM #ecfdf5
+participant "裝置樹枚舉\nof_amba_device_create()" as DT #fef3c7
+participant "irq_of_parse_and_map()\n/ irq_create_fwspec_mapping()" as MAP #e0e7ff
+participant "allocated_irqs 位圖\n& irq_desc[]" as DESC #fee2e2
+participant "串口驅動\npl011_probe()" as DRV #f3e8ff
+
+== 階段 1：中斷控制器註冊 irq_domain ==
+GIC -> GIC : 讀 GIC_DIST_CTR 算出 gic_irqs（最多 1020）
+GIC -> DOM : irq_domain_create_linear(handle, gic_irqs, &gic_irq_domain_hierarchy_ops, gic)\n分配 linear_revmap[] 並掛入全域 irq_domain_list
+
+== 階段 2：枚舉裝置樹並建立映射（如 pl011 interrupts = <0x00 0x01 0x04>） ==
+DT -> MAP : irq_of_parse_and_map(node, i)
+MAP -> MAP : of_irq_parse_one() 解析 DTS：\nargs[0]=0(GIC_SPI), args[1]=1(ID), args[2]=4(LEVEL_HIGH)
+MAP -> DOM : 呼叫 gic_irq_domain_translate()\nSPI 預留前 32 號 → hwirq = 32 + 1 = 33
+MAP -> DESC : __irq_domain_alloc_irqs() → __irq_alloc_descs()\n從 allocated_irqs 找空閒位（得 Linux IRQ=39）並分配 irq_desc[39]
+MAP -> DOM : gic_irq_domain_alloc() → gic_irq_domain_map(d, virq=39, hwirq=33)
+DOM -> DESC : irq_domain_set_info()：\n1) irq_data->hwirq = 33, irq_data->chip = &gic_chip\n2) __irq_set_handler() 設 SPI 回呼為 handle_fasteoi_irq()\n(若 hw < 32 則設 handle_percpu_devid_irq)
+MAP --> DT : 回傳 Linux IRQ 號（39），存入 dev->irq[0]
+
+== 階段 3：驅動取得 IRQ 號註冊 ==
+DT -> DRV : pl011_probe(dev)\nuap->port.irq = dev->irq[0]（後續交給 request_irq）
+@enduml

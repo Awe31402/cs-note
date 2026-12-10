@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #1f2328; text-anchor: middle; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #1e40af; text-anchor: middle; }
+      .lblr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #b91c1c; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1e40af"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b91c1c"/></marker>
+  </defs>
+  <rect width="1100" height="560" fill="#ffffff"/>
+  <text x="550" y="28" class="title">KSM 的兩棵紅黑樹與 Linux 4.13 起的鏈式穩定節點（1000 個內容相同的頁面掃到第 259 個時，對應原書圖 5.24／5.29）</text>
+
+  <!-- stable tree side -->
+  <text x="370" y="62" class="sec">穩定紅黑樹（已合併的 KSM 頁）</text>
+  <rect x="220" y="78" width="300" height="56" rx="8" fill="#ede9fe" stroke="#1f2328" stroke-width="1.6"/>
+  <text x="370" y="100" class="box">鏈式穩定節點 chain</text>
+  <text x="370" y="120" class="code">rmap_hlist_len = STABLE_NODE_CHAIN（-1024）</text>
+  <text x="640" y="100" class="lbl">rb_replace_node() 取代 node_dup0</text>
+  <text x="640" y="118" class="lbl">hlist 只掛 dup、不掛 rmap_item</text>
+
+  <!-- dups -->
+  <rect x="60" y="200" width="300" height="74" rx="6" fill="#dcfce7" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="210" y="222" class="box">stable_node_dup0（已滿）</text>
+  <text x="210" y="242" class="code">kpfn = page1，rmap_hlist_len = 256</text>
+  <text x="210" y="260" class="code">hlist：rmap_item0, 1, 2, … 255</text>
+  <rect x="400" y="200" width="300" height="74" rx="6" fill="#dcfce7" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="550" y="222" class="box">stable_node_dup1</text>
+  <text x="550" y="242" class="code">kpfn = page257，rmap_hlist_len = 3</text>
+  <text x="550" y="260" class="code">hlist：rmap_item256, 257, 258</text>
+  <line x1="320" y1="136" x2="230" y2="198" stroke="#1e40af" stroke-width="1.8" marker-end="url(#b)"/>
+  <line x1="420" y1="136" x2="530" y2="198" stroke="#1e40af" stroke-width="1.8" marker-end="url(#b)"/>
+  <text x="250" y="170" class="lbl">hlist_dup</text>
+  <text x="510" y="170" class="lbl">hlist_dup</text>
+
+  <!-- KSM pages -->
+  <rect x="110" y="330" width="200" height="56" rx="6" fill="#fef3c7" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="210" y="352" class="box">KSM 頁 page1（唯讀）</text>
+  <text x="210" y="372" class="code">mapping = dup0 | PAGE_MAPPING_KSM</text>
+  <rect x="450" y="330" width="200" height="56" rx="6" fill="#fef3c7" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="550" y="352" class="box">KSM 頁 page257（唯讀）</text>
+  <text x="550" y="372" class="code">mapping = dup1 | PAGE_MAPPING_KSM</text>
+  <line x1="210" y1="328" x2="210" y2="276" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#r)"/>
+  <line x1="550" y1="328" x2="550" y2="276" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#r)"/>
+  <text x="260" y="306" class="lblr">set_page_stable_node()</text>
+  <text x="600" y="306" class="lblr">set_page_stable_node()</text>
+
+  <!-- unstable tree -->
+  <line x1="760" y1="50" x2="760" y2="400" stroke="#cbd5e1" stroke-dasharray="6,4"/>
+  <text x="920" y="62" class="sec">不穩定紅黑樹（尚未合併）</text>
+  <rect x="820" y="90" width="200" height="56" rx="6" fill="#f1f5f9" stroke="#1f2328" stroke-width="1.4"/>
+  <text x="920" y="112" class="box">rmap_item（某頁）</text>
+  <text x="920" y="132" class="code">address | UNSTABLE_FLAG | seqnr</text>
+  <text x="920" y="176" class="note" style="text-anchor:middle">兩次掃描校驗和都沒變</text>
+  <text x="920" y="194" class="note" style="text-anchor:middle">才能插進來</text>
+  <text x="920" y="230" class="note" style="text-anchor:middle">找到內容相同的頁 →</text>
+  <text x="920" y="248" class="note" style="text-anchor:middle">try_to_merge_two_pages()</text>
+  <text x="920" y="266" class="note" style="text-anchor:middle">→ stable_tree_insert()</text>
+
+  <text x="40" y="430" class="note">• 每個 dup 最多共享 256 頁（max_page_sharing，含 KSM 頁自己）：反查時最多走 256 個 rmap_item，頁面遷移或規整不會卡住太久。</text>
+  <text x="40" y="452" class="note">• 第 257 頁：和 dup0 內容相同但 dup0 已滿 → stable_tree_search() 返回 NULL → 先進不穩定樹。</text>
+  <text x="40" y="474" class="note">• 第 258 頁：和不穩定樹中的第 257 頁合併 → stable_tree_insert() 發現樹上已有同內容節點（need_chain）→ 建立 chain，dup0、dup1 都掛到 chain 下。</text>
+  <text x="40" y="496" class="note">• 第 259 頁起：chain → stable_node_dup() 找還有空位的 dup（dup1）→ 合併進去，直到 dup1 也滿，再建 dup2……</text>
+  <text x="40" y="526" class="note">舊版 KSM（Linux 4.13 之前）：1000 個相同頁全合併到同一個 KSM 頁，hlist 掛 1000 個 rmap_item；新版會產生 4 個 KSM 頁。</text>
+</svg>

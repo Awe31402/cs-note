@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+skinparam activity {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  FontColor #0F172A
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #D97706
+}
+
+title malloc() → brk 系統呼叫與 mm_populate() / get_user_pages() 核心流程（對應原書圖 4.27–4.29）
+
+start
+:使用者態呼叫 malloc(size)\n（零售商維護本地記憶體池，不足時呼叫代理商 brk）;
+:ARM64 系統呼叫入口 SYSCALL_DEFINE1(brk)\n<U+005F><U+005F>arm64_sys_brk() → <U+005F><U+005F>se_sys_brk() → <U+005F><U+005F>do_sys_brk();
+
+:申請寫者讀寫信號量 down_write(&mm->mmap_sem);
+:按頁對齊計算 newbrk / oldbrk;
+
+if (newbrk < oldbrk ?) then (是：縮減堆空間)
+  :呼叫 do_munmap() 釋放高出區間的 VMA;
+else (否：擴展堆空間)
+  if (find_vma() 發現已有重疊 VMA ?) then (是)
+    :直接跳至返回目前 brk;
+  else (否)
+    :do_brk_flags(oldbrk, newbrk - oldbrk)\n1. flags |= VM_DATA_DEFAULT_FLAGS (RW)\n2. get_unmapped_area(MAP_FIXED)\n3. find_vma_links() 查重疊與插槽\n4. vma_merge() 嘗試併入相鄰 VMA\n5. 否則 vm_area_alloc() + vm_get_page_prot() + vma_link();
+    :更新 mm->brk = brk;
+  endif
+endif
+
+:釋放寫者鎖 up_write(&mm->mmap_sem);
+
+if (mm->def_flags 含 VM_LOCKED ?\n例如 mlockall() 或 testB 呼叫 mlock()) then (是：立刻裝箱)
+  :mm_populate() → __mm_populate()\n呼叫 populate_vma_page_range(FOLL_TOUCH | FOLL_MLOCK);
+  :__get_user_pages() 逐頁迴圈;
+  repeat
+    :follow_page_mask() 走 5 級介面 / ARM64 4 級頁表\n(PGD → P4D → PUD → PMD → follow_page_pte)\n再以 vm_normal_page() 過濾特殊頁;
+    if (尚無實體頁映射 ?) then (是)
+      :faultin_page() → handle_mm_fault()\n人為觸發缺頁分配實體頁並寫入 PTE;
+    else (已有映射)
+      :視 FOLL_GET / FOLL_TOUCH 更新 _refcount 與活躍標記;
+    endif
+  repeat while (還有頁面未鎖定 ?) is (是)
+  -> 否;
+else (否：預設延遲分配，如 testA)
+  :僅建立 VMA（空紙箱），不分配實體頁;\n待首次讀寫觸發硬體缺頁異常再逐頁分配;
+endif
+
+:回傳新的 brk 位址給使用者態;
+stop
+@enduml

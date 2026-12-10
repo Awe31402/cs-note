@@ -1,0 +1,41 @@
+@startuml
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #37474F
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #F57F17
+skinparam nodesep 28
+skinparam ranksep 60
+
+title 4.11 案例 6：四進程雙鎖連環死鎖拓撲（對應原書圖 4.10–4.11，修正 mmap 路徑）
+
+package "阻塞中的四個 UN (D) 狀態進程" #FAFAFA {
+  agent "ps (PID 5523)\nproc_pid_cmdline_read()" as ps #E8F5E9
+  agent "test (PID 5522)\nopen → ioctl → mmap" as test #E3F2FD
+  agent "lock_test1 (PID 5518)\n阻塞約 97s (>60s 觸發 panic)" as t1 #FFF3E0
+  agent "lock_test2 (PID 5519)\nlockdep_thread2()" as t2 #FFF3E0
+}
+
+package "造成死鎖的兩把核心鎖" #FFFFFF {
+  rectangle "鎖 1：test 的 mm->mmap_sem\n(0xffff949411fad7f8)" as rwsem #FFEBEE {
+    card "counter = 0xffffffff00000001\nowner = 0x1（活躍讀者鎖）" as rwstate #FFFFFF
+    card "wait_list (0xffff94941535bd90)\n1. test (5522): WAITING_FOR_WRITE\n2. ps (5523): WAITING_FOR_READ" as rwwait #FFF8E1
+  }
+
+  rectangle "鎖 2：mydev_priv->lock\n(struct mutex 互斥鎖)" as mtx #E8EAF6
+}
+
+test -[#2E7D32,thickness=2]-> rwsem : ① open() → demodrv_open()\n持 down_read() 不釋放
+test -[#D32F2F,dashed,thickness=2]-> rwsem : ③ mmap() → vm_mmap_pgoff()\n等 down_write() 自死鎖
+ps -[#D32F2F,dashed,thickness=2]-> rwsem : ④ ps -aux\n等 down_read() 連帶阻塞
+
+test -[#1565C0,thickness=2]-> mtx : ② ioctl(GET_BUFSIZE)\n持 mutex_lock() 不釋放
+t1 -[#D32F2F,dashed,thickness=2]-> mtx : ⑤ 等 mutex_lock()\n超時觸發 khungtaskd
+t2 -[#D32F2F,dashed,thickness=2]-> mtx : ⑥ 等 mutex_lock()\n陷入不可中斷睡眠
+
+caption 勘誤註記：原書圖 4.11 將 ③ 標為 demodrv_mmap()，實際依 bt 5522 在進入驅動前即阻塞於核心 vm_mmap_pgoff()！
+@enduml

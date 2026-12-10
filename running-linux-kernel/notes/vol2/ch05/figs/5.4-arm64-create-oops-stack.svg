@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <rect width="980" height="560" fill="#FFFFFF"/>
+  <text x="490" y="30" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="bold" fill="#1A237E" text-anchor="middle">5.4 ARM64 create_oops() 棧幀佈局與參數反推（對應原書圖 5.7–5.8）</text>
+
+  <!-- Growth direction -->
+  <text x="46" y="68" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#546E7A" text-anchor="middle">高地址</text>
+  <line x1="46" y1="78" x2="46" y2="152" stroke="#546E7A" stroke-width="2"/>
+  <polygon points="46,160 41,148 51,148" fill="#546E7A"/>
+  <text x="46" y="180" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#546E7A" text-anchor="middle">棧向下生長</text>
+
+  <!-- Stack column X=235..545 -->
+  <!-- Parent frame: _MODULE_INIT_START_oops -->
+  <rect x="235" y="54" width="310" height="84" fill="#ECEFF1" stroke="#455A64" stroke-width="1.5"/>
+  <text x="390" y="76" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#37474F" text-anchor="middle">_MODULE_INIT_START_oops() 棧幀 (#6)</text>
+  <line x1="235" y1="90" x2="545" y2="90" stroke="#90A4AE" stroke-dasharray="4,3"/>
+  <text x="390" y="108" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#455A64" text-anchor="middle">[SP+8] LR  /  局部結構 mydev_priv 在 0x...bb70</text>
+  <text x="390" y="128" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#455A64" text-anchor="middle">[SP+0] FP（指向 do_one_initcall 棧幀）</text>
+  <text x="226" y="138" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#37474F" text-anchor="end">SP(#6)=0xffff00000c49bb30</text>
+
+  <!-- Target frame: create_oops (64B: 0x...baf0 .. 0x...bb30) -->
+  <rect x="235" y="138" width="310" height="302" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="390" y="158" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#0D47A1" text-anchor="middle">create_oops() 棧幀（#5，64 位元組）</text>
+  <text x="390" y="174" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#1565C0" text-anchor="middle">stp x29, x30, [sp, #-64]! ; mov x29, sp</text>
+
+  <!-- [sp+56] flags / [sp+40] x0 -->
+  <rect x="245" y="184" width="290" height="38" fill="#E1F5FE" stroke="#0288D1"/>
+  <text x="390" y="201" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#01579B" text-anchor="middle">[sp+40] str x0, [sp, #40] → 參數 1 (vma)</text>
+  <text x="390" y="216" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#546E7A" text-anchor="middle">位址：0xffff00000c49bb18（[sp+56] 存 flags）</text>
+
+  <!-- [sp+32] x1 -> priv pointer -->
+  <rect x="245" y="230" width="290" height="54" fill="#FFF8E1" stroke="#F57F17" stroke-width="2"/>
+  <text x="390" y="250" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#E65100" text-anchor="middle">[sp+32] str x1, [sp, #32] → 參數 2 (priv 指標)</text>
+  <text x="390" y="270" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#BF360C" text-anchor="middle">0x...baf0 + 32 = 0xffff00000c49bb10</text>
+  <text x="226" y="262" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#E65100" text-anchor="end">0xffff00000c49bb10</text>
+
+  <!-- [sp+24] x2 -> sem pointer -->
+  <rect x="245" y="294" width="290" height="54" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="390" y="314" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#1B5E20" text-anchor="middle">[sp+24] str x2, [sp, #24] → 參數 3 (sem 指標)</text>
+  <text x="390" y="334" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#2E7D32" text-anchor="middle">0x...baf0 + 24 = 0xffff00000c49bb08</text>
+  <text x="226" y="326" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#2E7D32" text-anchor="end">0xffff00000c49bb08</text>
+
+  <!-- [sp+8] LR & [sp+0] FP -->
+  <rect x="245" y="362" width="290" height="32" fill="#BBDEFB" stroke="#1565C0"/>
+  <text x="390" y="383" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#0D47A1" text-anchor="middle">[sp+8]  LR (返回 _MODULE_INIT_START_oops)</text>
+  <rect x="245" y="394" width="290" height="32" fill="#90CAF9" stroke="#1565C0"/>
+  <text x="390" y="415" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#0D47A1" text-anchor="middle">[sp+0]  FP (指向 0xffff00000c49bb30)</text>
+  <text x="226" y="422" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#0D47A1" text-anchor="end">SP=FP=0xffff00000c49baf0</text>
+
+  <!-- Child frame: down_read -->
+  <rect x="235" y="440" width="310" height="72" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="1.5"/>
+  <text x="390" y="468" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#4A148C" text-anchor="middle">down_read() 棧幀（#4，SP = 0x...bad0）</text>
+  <text x="390" y="492" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#6A1B9A" text-anchor="middle">ldr x0, [sp, #24] → bl down_read</text>
+
+  <!-- Right side boxes -->
+  <!-- Box 1: priv -->
+  <rect x="615" y="88" width="340" height="172" rx="8" fill="#FFFDE7" stroke="#F57F17" stroke-width="2"/>
+  <text x="785" y="112" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#E65100" text-anchor="middle">參數 2（x1）：struct mydev_priv *priv</text>
+  <text x="630" y="136" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">rd ffff00000c49bb10 → 0xffff00000c49bb70</text>
+  <text x="630" y="156" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#5D4037">（需先 mod -s oops 載入符號後再 struct）：</text>
+  <text x="630" y="178" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1B5E20">name = "ben\000",   i = 10</text>
+  <text x="630" y="198" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1565C0">mm   = 0xffff8000b9b37bc0</text>
+  <text x="630" y="218" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#C62828">sem  = 0xffff8000b9b37c20</text>
+  <text x="630" y="244" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#546E7A">※ priv 實體仍位在父棧幀 0x...bb70 裡！</text>
+
+  <!-- Box 2: rw_semaphore -->
+  <rect x="615" y="294" width="340" height="218" rx="8" fill="#F1F8E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="785" y="318" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#1B5E20" text-anchor="middle">參數 3（x2）：struct rw_semaphore *sem</text>
+  <text x="630" y="342" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">rd ffff00000c49bb08 → 0xffff8000b9b37c20</text>
+
+  <rect x="632" y="358" width="306" height="140" fill="#FFFFFF" stroke="#388E3C" stroke-width="1.5"/>
+  <text x="644" y="378" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#37474F">[+0x00] mm_struct (0xffff8000b9b37bc0)</text>
+  <rect x="632" y="390" width="306" height="108" fill="#FFEBEE" stroke="#C62828" stroke-width="1.5"/>
+  <text x="644" y="410" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#C62828">[+0x60] mmap_sem (Linux 5.0 偏移為 0x60！)</text>
+  <text x="644" y="430" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">位址: 0xffff8000b9b37c20</text>
+  <text x="644" y="450" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">count = 0xfffffffe00000001</text>
+  <text x="644" y="470" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1565C0">owner = 0xffff8000b935c740 (insmod:1714)</text>
+  <text x="644" y="488" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#546E7A">wait_list = 0xffff00000c49baa8</text>
+
+  <!-- Arrows -->
+  <path d="M 535 257 L 578 257 L 578 174 L 607 174" fill="none" stroke="#F57F17" stroke-width="2"/>
+  <polygon points="615,174 604,169 604,179" fill="#F57F17"/>
+
+  <path d="M 535 321 L 578 321 L 578 403 L 607 403" fill="none" stroke="#2E7D32" stroke-width="2"/>
+  <polygon points="615,403 604,398 604,408" fill="#2E7D32"/>
+
+  <!-- Bottom errata note -->
+  <text x="490" y="544" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#546E7A" text-anchor="middle">註：原書圖 5.7 左上角誤寫「x3 存放參數 3」（實為 x2），圖 5.8 左側誤印「SPSP 寄存器」（實為 SP）。</text>
+</svg>

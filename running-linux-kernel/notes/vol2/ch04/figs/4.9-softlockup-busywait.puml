@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #37474F
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #F57F17
+
+title 4.9 案例 4：硬體狀態輪詢死循環觸發 Softlockup 與排查路徑
+
+participant "insmod (PID 2252)\nCPU #4" as insmod #E3F2FD
+participant "regmap 框架\nregmap_read()" as regmap #E8F5E9
+participant "驅動回呼\nreg_read() / _reg_read()" as drv #FFEBEE
+participant "APIC Timer 中斷\nIRQ Stack" as irq #FFF3E0
+participant "Kdump / Crash" as crash #F3E5F5
+
+insmod -> regmap : my_regmap_test_init()\n→ regmap_read(mydev->regmap, 0, &val)
+regmap -> drv : _regmap_read() → _regmap_bus_read()\n→ _regmap_raw_read() → reg_read()
+activate drv #FFCDD2
+drv -> drv : status = readl(base + REG_STATUS)\nwhile (status != 0xab) { cpu_relax(); ... }\n（無超時條件，硬體永不回 0xab）
+note right of drv
+  CPU #4 長時間無法排程，
+  但中斷未關（仍響應時鐘中斷）
+end note
+
+irq -[#D32F2F]-> drv : 22 秒後觸發 apic_timer_interrupt\n(watchdog/4 時間戳逾時未更新)
+irq -[#D32F2F]-> crash : **NMI watchdog: BUG: soft lockup - CPU#4 stuck for 22s!**\nsoftlockup_panic=1 → panic → Kdump
+deactivate drv
+
+note over crash
+  Crash 定位四步：
+  1. log → 確認 CPU#4 stuck for 22s [insmod:2252]
+  2. bt → 跨過 <IRQ stack> 找到 [exception RIP: reg_read+100] (0xffffffffc0d3a074)
+  3. mod -s regmap .../regmap.ko 載入除錯符號
+  4. dis -l ffffffffc0d3a074 → regmap_test.c:54: cmp $0xab, %eax
+  ⇒ 修正：在狀態暫存器輪詢迴圈加入 timeout 機制！
+end note
+@enduml

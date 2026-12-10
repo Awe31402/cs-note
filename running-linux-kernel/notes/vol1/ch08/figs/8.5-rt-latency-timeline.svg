@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: 700; fill: #1a202c; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #4a5568; }
+      .sec-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: 700; fill: #1e3a5f; }
+      .box-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1a202c; }
+      .text { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #2d3748; }
+      .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #4a5568; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 12px; fill: #1a202c; }
+      .mono-sm { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 11px; fill: #2d3748; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2d3748" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c53030" />
+    </marker>
+  </defs>
+
+  <rect width="1100" height="600" fill="#ffffff" />
+
+  <!-- Title -->
+  <text x="550" y="34" text-anchor="middle" class="title">Linux 實時延時四大階段拆解（T0～T4）與 preempt_count 位元佈局</text>
+  <text x="550" y="54" text-anchor="middle" class="subtitle">對應原書圖 8.43～8.47（卷1 p.909–912，CONFIG_PREEMPT 核心環境）</text>
+
+  <!-- TOP SECTION: Real-Time Latency Timeline -->
+  <rect x="24" y="72" width="1052" height="292" rx="10" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.5" />
+  <text x="42" y="98" class="sec-title">一、從外設中斷觸發（T0）到即時行程 A 開始執行（T4）的實時延時分解</text>
+
+  <!-- Overall bracket -->
+  <line x1="80" y1="118" x2="980" y2="118" stroke="#c53030" stroke-width="2" />
+  <line x1="80" y1="112" x2="80" y2="124" stroke="#c53030" stroke-width="2" />
+  <line x1="980" y1="112" x2="980" y2="124" stroke="#c53030" stroke-width="2" />
+  <rect x="415" y="106" width="230" height="22" rx="11" fill="#c53030" />
+  <text x="530" y="121" text-anchor="middle" class="badge">總實時延時（Real-Time Latency）</text>
+
+  <!-- 4 Segments -->
+  <!-- Segment 1: T0-T1 -->
+  <rect x="80" y="142" width="215" height="44" rx="5" fill="#fed7d7" stroke="#c53030" stroke-width="1.5" />
+  <text x="187" y="162" text-anchor="middle" class="box-title" fill="#9b2c2c">① 中斷延時</text>
+  <text x="187" y="179" text-anchor="middle" class="small">Interrupt Latency (T0 → T1)</text>
+
+  <!-- Segment 2: T1-T2 -->
+  <rect x="299" y="142" width="235" height="44" rx="5" fill="#feebc8" stroke="#dd6b20" stroke-width="1.5" />
+  <text x="416" y="162" text-anchor="middle" class="box-title" fill="#9c4221">② 中斷處理延時</text>
+  <text x="416" y="179" text-anchor="middle" class="small">IRQ Handling Latency (T1 → T2)</text>
+
+  <!-- Segment 3: T2-T3 -->
+  <rect x="538" y="142" width="260" height="44" rx="5" fill="#bee3f8" stroke="#2b6cb0" stroke-width="1.5" />
+  <text x="668" y="162" text-anchor="middle" class="box-title" fill="#1e40af">③ 調度延時</text>
+  <text x="668" y="179" text-anchor="middle" class="small">Scheduling Latency (T2 → T3)</text>
+
+  <!-- Segment 4: T3-T4 -->
+  <rect x="802" y="142" width="178" height="44" rx="5" fill="#e9d8fd" stroke="#6b46c1" stroke-width="1.5" />
+  <text x="891" y="162" text-anchor="middle" class="box-title" fill="#553c9a">④ 上下文切換延時</text>
+  <text x="891" y="179" text-anchor="middle" class="small">Context Switch (T3 → T4)</text>
+
+  <!-- Running block after T4 -->
+  <rect x="984" y="142" width="76" height="44" rx="5" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.5" />
+  <text x="1022" y="162" text-anchor="middle" class="box-title" fill="#22543d">行程 A</text>
+  <text x="1022" y="179" text-anchor="middle" class="small">執行中</text>
+
+  <!-- Timeline axis -->
+  <line x1="56" y1="204" x2="1058" y2="204" stroke="#2d3748" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- T0..T4 Markers -->
+  <circle cx="80" cy="204" r="5" fill="#c53030" />
+  <text x="80" y="224" text-anchor="middle" class="mono" font-weight="700">T0</text>
+  <text x="80" y="240" text-anchor="middle" class="small">外設中斷發生</text>
+
+  <circle cx="297" cy="204" r="5" fill="#dd6b20" />
+  <text x="297" y="224" text-anchor="middle" class="mono" font-weight="700">T1</text>
+  <text x="297" y="240" text-anchor="middle" class="small">CPU 開始響應中斷</text>
+
+  <circle cx="536" cy="204" r="5" fill="#2b6cb0" />
+  <text x="536" y="224" text-anchor="middle" class="mono" font-weight="700">T2</text>
+  <text x="536" y="240" text-anchor="middle" class="small">中斷完成並喚醒行程 A</text>
+
+  <circle cx="800" cy="204" r="5" fill="#6b46c1" />
+  <text x="800" y="224" text-anchor="middle" class="mono" font-weight="700">T3</text>
+  <text x="800" y="240" text-anchor="middle" class="small">調度器選中行程 A</text>
+
+  <circle cx="982" cy="204" r="5" fill="#2f855a" />
+  <text x="982" y="224" text-anchor="middle" class="mono" font-weight="700">T4</text>
+  <text x="982" y="240" text-anchor="middle" class="small">開始執行 A</text>
+
+  <!-- Cause Cards -->
+  <rect x="42" y="256" width="244" height="92" rx="6" fill="#ffffff" stroke="#fc8181" stroke-width="1.2" />
+  <text x="54" y="275" class="box-title" fill="#9b2c2c">中斷延時主因（圖 8.44）</text>
+  <text x="54" y="294" class="small">• 核心處於關中斷臨界區</text>
+  <text x="54" y="311" class="mono-sm">  spin_lock_irq / irqsave</text>
+  <text x="54" y="330" class="small">• 中斷控制器高優先級中斷搶佔</text>
+
+  <rect x="298" y="256" width="234" height="92" rx="6" fill="#ffffff" stroke="#f6ad55" stroke-width="1.2" />
+  <text x="310" y="275" class="box-title" fill="#9c4221">中斷處理延時主因（圖 8.45）</text>
+  <text x="310" y="294" class="small">• 上半部快且不可被打斷</text>
+  <text x="310" y="311" class="small">• 下半部在開中斷環境執行</text>
+  <text x="310" y="330" class="small">• 可能被其他外設中斷插隊延後</text>
+
+  <rect x="544" y="256" width="260" height="92" rx="6" fill="#ffffff" stroke="#63b3ed" stroke-width="1.2" />
+  <text x="556" y="275" class="box-title" fill="#1e40af">調度延時主因（圖 8.46）</text>
+  <text x="556" y="294" class="small">• 中斷時正處於 spinlock 臨界區</text>
+  <text x="556" y="311" class="small">  禁搶佔，須等 preempt_enable() 才搶佔</text>
+  <text x="556" y="330" class="small">• 就緒佇列存在更高優先級行程</text>
+
+  <rect x="816" y="256" width="244" height="92" rx="6" fill="#ffffff" stroke="#b794f4" stroke-width="1.2" />
+  <text x="828" y="275" class="box-title" fill="#553c9a">上下文切換延時</text>
+  <text x="828" y="294" class="small">• switch_mm() 頁表與 TLB 開銷</text>
+  <text x="828" y="311" class="small">• switch_to() 暫存器與棧切換</text>
+  <text x="828" y="330" class="small">• 追蹤工具：ftrace / latencytop</text>
+
+  <!-- BOTTOM SECTION: thread_info.preempt_count Bitfield -->
+  <rect x="24" y="382" width="1052" height="196" rx="10" fill="#f7fafc" stroke="#cbd5e0" stroke-width="1.5" />
+  <text x="42" y="408" class="sec-title">二、ARM64 thread_info.preempt_count 64 位元組合佈局（arch/arm64/include/asm/thread_info.h，圖 8.47）</text>
+
+  <!-- Bit scale labels -->
+  <text x="54" y="434" class="mono-sm">63</text>
+  <text x="366" y="434" text-anchor="middle" class="mono-sm">32 | 31</text>
+  <text x="488" y="434" text-anchor="middle" class="mono-sm">21 | 20</text>
+  <text x="546" y="434" text-anchor="middle" class="mono-sm">19 | 16</text>
+  <text x="676" y="434" text-anchor="middle" class="mono-sm">15 | 8</text>
+  <text x="854" y="434" text-anchor="middle" class="mono-sm">7 | 0</text>
+  <text x="1048" y="434" text-anchor="end" class="mono-sm">bit 0</text>
+
+  <!-- Bitfield boxes -->
+  <!-- need_resched: 63..32 -->
+  <rect x="50" y="442" width="316" height="58" rx="4" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.5" />
+  <text x="208" y="468" text-anchor="middle" class="box-title" fill="#1e40af">preempt.need_resched（u32，高 32 位）</text>
+  <text x="208" y="488" text-anchor="middle" class="small">設為 0 表示需要重新調度（與 count 併為 u64 單次判斷）</text>
+
+  <!-- Unused 31..21 -->
+  <rect x="366" y="442" width="122" height="58" rx="0" fill="#edf2f7" stroke="#a0aec0" stroke-width="1.2" />
+  <text x="427" y="476" text-anchor="middle" class="small">保留 / 未使用</text>
+
+  <!-- NMI: bit 20 -->
+  <rect x="488" y="442" width="58" height="58" rx="0" fill="#fed7d7" stroke="#c53030" stroke-width="1.5" />
+  <text x="517" y="468" text-anchor="middle" class="box-title" fill="#9b2c2c">NMI</text>
+  <text x="517" y="486" text-anchor="middle" class="small">1 bit</text>
+
+  <!-- HARDIRQ: 19..16 -->
+  <rect x="546" y="442" width="130" height="58" rx="0" fill="#feebc8" stroke="#dd6b20" stroke-width="1.5" />
+  <text x="611" y="468" text-anchor="middle" class="box-title" fill="#9c4221">hardirq 計數</text>
+  <text x="611" y="486" text-anchor="middle" class="small">4 bits (16~19)</text>
+
+  <!-- SOFTIRQ: 15..8 -->
+  <rect x="676" y="442" width="178" height="58" rx="0" fill="#e9d8fd" stroke="#6b46c1" stroke-width="1.5" />
+  <text x="765" y="468" text-anchor="middle" class="box-title" fill="#553c9a">softirq 計數</text>
+  <text x="765" y="486" text-anchor="middle" class="small">8 bits (8~15)</text>
+
+  <!-- PREEMPT: 7..0 -->
+  <rect x="854" y="442" width="196" height="58" rx="4" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.5" />
+  <text x="952" y="468" text-anchor="middle" class="box-title" fill="#22543d">preempt 計數</text>
+  <text x="952" y="486" text-anchor="middle" class="small">8 bits (0~7)</text>
+
+  <!-- Bottom brace for preempt.count (31..0) -->
+  <line x1="368" y1="510" x2="1048" y2="510" stroke="#2f855a" stroke-width="1.6" />
+  <line x1="368" y1="504" x2="368" y2="515" stroke="#2f855a" stroke-width="1.6" />
+  <line x1="1048" y1="504" x2="1048" y2="515" stroke="#2f855a" stroke-width="1.6" />
+  <text x="708" y="530" text-anchor="middle" class="mono-sm" fill="#22543d">preempt.count（u32，低 32 位）＝ 0 才允許安全搶佔；&gt; 0 則禁止搶佔</text>
+
+  <!-- Summary note -->
+  <rect x="50" y="542" width="1000" height="26" rx="4" fill="#ffffff" stroke="#cbd5e0" stroke-width="1" />
+  <text x="550" y="559" text-anchor="middle" class="text">preempt_disable() 使 count++；preempt_enable() 使 count--，若歸零且 need_resched 就緒（u64 == 0）則觸發 __preempt_schedule()</text>
+</svg>

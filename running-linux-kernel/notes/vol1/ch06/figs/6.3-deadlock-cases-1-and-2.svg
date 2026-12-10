@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="650" viewBox="0 0 1220 650">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .lbl-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .sub-l { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #334155; text-anchor: start; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .mono-l { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: start; }
+      .red { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #991b1b; text-anchor: middle; }
+      .green { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #065f46; text-anchor: start; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+  </defs>
+
+  <rect width="1220" height="650" fill="#ffffff"/>
+  <text x="610" y="32" class="title">記憶體實戰死鎖雙案例：案例一（缺頁＋ext4 ABBA 死鎖）與案例二（KSM＋numad 鎖死 mmap_sem）（對應原書圖 6.6–6.8）</text>
+
+  <!-- LEFT PANEL: Case 1 ABBA Deadlock & Fix -->
+  <text x="28" y="64" class="sec">① 案例一（6.3.1）：缺頁異常＋memcg 回收 vs ext4 回寫（ABBA 死鎖）</text>
+  <rect x="28" y="76" width="570" height="552" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+
+  <!-- Two CPU columns -->
+  <rect x="46" y="94" width="256" height="38" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="174" y="112" class="lbl" style="fill:#1e40af;">CPU 0（task1：缺頁處理）</text>
+  <text x="174" y="126" class="sub">存取 mmap 檔案後半段</text>
+
+  <rect x="324" y="94" width="256" height="38" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.3"/>
+  <text x="452" y="112" class="lbl" style="fill:#065f46;">CPU 1（task2：flush 回寫）</text>
+  <text x="452" y="126" class="sub">ext4_writepages() 掃描同一檔案</text>
+
+  <!-- Step boxes CPU0 -->
+  <rect x="46" y="146" width="256" height="66" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2"/>
+  <text x="174" y="165" class="mono">② __do_fault() → fault()</text>
+  <text x="174" y="184" class="sub">將檔案後半段讀入 PageCache</text>
+  <text x="174" y="201" class="lbl" style="fill:#1d4ed8;">持有 lock_page(Page_B)</text>
+
+  <line x1="174" y1="212" x2="174" y2="232" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-b)"/>
+
+  <rect x="46" y="234" width="256" height="72" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+  <text x="174" y="253" class="mono">③ finish_fault() → pte_alloc_one()</text>
+  <text x="174" y="272" class="sub">PT 為空，分配 Page_C 觸及 memcg 上限</text>
+  <text x="174" y="290" class="sub">進入直接回收 do_try_to_free_pages()</text>
+
+  <line x1="174" y1="306" x2="174" y2="326" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arr-r)"/>
+
+  <rect x="46" y="328" width="256" height="68" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="174" y="347" class="mono" style="fill:#991b1b;">④ shrink_page_list() 遇 Page_A</text>
+  <text x="174" y="366" class="sub">見 PG_Writeback 已置位（非 kswapd）</text>
+  <text x="174" y="384" class="red">呼叫 wait_on_page_writeback(Page_A) 睡眠！</text>
+
+  <!-- Step boxes CPU1 -->
+  <rect x="324" y="146" width="256" height="72" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+  <text x="452" y="165" class="mono">① mpage_prepare_extent_to_map()</text>
+  <text x="452" y="184" class="sub">掃描檔案前半段髒頁 Page_A</text>
+  <text x="452" y="202" class="lbl" style="fill:#047857;">鎖 Page_A 並設 PG_Writeback</text>
+
+  <line x1="452" y1="218" x2="452" y2="250" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-g)"/>
+
+  <rect x="324" y="252" width="256" height="54" rx="5" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+  <text x="452" y="273" class="sub">尚未結束掃描，繼續向後遍歷</text>
+  <text x="452" y="292" class="sub">同一檔案的 PageCache 至 Page_B</text>
+
+  <line x1="452" y1="306" x2="452" y2="326" stroke="#dc2626" stroke-width="1.6" marker-end="url(#arr-r)"/>
+
+  <rect x="324" y="328" width="256" height="68" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="452" y="347" class="mono" style="fill:#991b1b;">⑤ 掃至後半段 Page_B</text>
+  <text x="452" y="366" class="sub">申請頁鎖準備檢核 PG_Dirty</text>
+  <text x="452" y="384" class="red">卡死於 __lock_page(Page_B)！</text>
+
+  <!-- Cross ABBA deadlock box -->
+  <rect x="46" y="410" width="534" height="64" rx="6" fill="#fecaca" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="313" y="432" class="lbl" style="fill:#7f1d1d;">【典型 ABBA 互鎖循環（對應原書圖 6.6）】</text>
+  <text x="313" y="451" class="sub" style="fill:#7f1d1d;">CPU 0 持有 Page_B 頁鎖、等待 Page_A 回寫完成；</text>
+  <text x="313" y="467" class="sub" style="fill:#7f1d1d;">CPU 1 標記了 Page_A 回寫、卻卡在等待 CPU 0 釋放 Page_B 頁鎖！</text>
+
+  <!-- Fix box -->
+  <rect x="46" y="488" width="534" height="122" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="60" y="510" class="green">【Linux 5.0 最終修復（Michal Hocko，對應原書圖 6.7）】</text>
+  <text x="60" y="532" class="sub-l">• 社區否決僅修 ext4 的方案（xfs 等其他檔案系統同樣會中招）。</text>
+  <text x="60" y="553" class="sub-l">• 改在缺頁處理路徑導入預先分配頁表：於 lock_page(Page_B) 之前，</text>
+  <text x="60" y="572" class="sub-l">  若發現 PT 為空，先預配好 vmf-&gt;prealloc_pte 頁表頁再上頁鎖。</text>
+  <text x="60" y="594" class="mono-l" style="fill:#065f46;">結果：持 Page_B 鎖的臨界區內不再觸發分配與 memcg 直接回收！</text>
+
+  <!-- RIGHT PANEL: Case 2 KSM + NUMA mmap_sem starvation -->
+  <text x="620" y="64" class="sec">② 案例二（6.3.2）：KSM 230 萬映射 × numad 遷移鎖死 mmap_sem</text>
+  <rect x="620" y="76" width="572" height="552" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+
+  <!-- Lock Owner: numad -->
+  <rect x="638" y="94" width="536" height="154" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <rect x="638" y="94" width="536" height="30" rx="6" fill="#dc2626"/>
+  <text x="906" y="114" class="lbl" style="fill:#ffffff;">鎖持有者：CPU 0 上的 numad（PID 2950）— 持讀者鎖 down_read(mm-&gt;mmap_sem)</text>
+  <text x="652" y="144" class="mono-l">migrate_pages → do_migrate_pages → try_to_unmap → rmap_walk_ksm()</text>
+  <text x="652" y="166" class="sub-l">• 遷移進程 A 頁面時遇到 KSM 合併頁，須解除所有指向該頁的使用者 PTE：</text>
+  <text x="652" y="186" class="mono-l" style="fill:#991b1b;">crash&gt; list hlist_node.next 0xffff883f3e5746b0 | wc -l  → 2,306,920 項！</text>
+  <text x="652" y="208" class="sub-l">• 約 9 GB 匿名頁合併成單一 KSM 頁，每解一個 PTE 皆呼叫 flush_tlb_page() 發 IPI</text>
+  <text x="652" y="228" class="lbl-l" style="fill:#991b1b;">• 單次 TLB IPI 耗 10～100 μs × 230 萬次 ＝ 持鎖不放長達 23～230 秒！</text>
+
+  <!-- Central Lock Bar -->
+  <line x1="906" y1="248" x2="906" y2="274" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-r)"/>
+  <rect x="694" y="276" width="424" height="42" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="906" y="296" class="mono" style="fill:#92400e;">進程 A 的讀寫信號量：mm-&gt;mmap_sem（FIFO 寫者排隊鎖死）</text>
+  <text x="906" y="311" class="sub">讀者已持鎖 → 寫者排首位阻塞 → 後續所有讀者全部被迫排隊！</text>
+
+  <!-- 3 Waiters -->
+  <line x1="728" y1="318" x2="728" y2="348" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-r)"/>
+  <line x1="906" y1="318" x2="906" y2="348" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-r)"/>
+  <line x1="1084" y1="318" x2="1084" y2="348" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-r)"/>
+
+  <!-- Waiter 1: khugepaged -->
+  <rect x="638" y="350" width="174" height="122" rx="5" fill="#ffffff" stroke="#4f46e5" stroke-width="1.3"/>
+  <rect x="638" y="350" width="174" height="26" rx="5" fill="#e0e7ff"/>
+  <text x="725" y="368" class="lbl" style="fill:#3730a3;">① CPU 1：khugepaged</text>
+  <text x="725" y="392" class="mono">down_write()</text>
+  <text x="725" y="410" class="sub">collapse_huge_page()</text>
+  <text x="725" y="428" class="sub">欲合併巨頁申請寫鎖</text>
+  <text x="725" y="446" class="red">排在佇列第一位</text>
+  <text x="725" y="462" class="sub">（擋住後續所有讀者）</text>
+
+  <!-- Waiter 2: ksmd -->
+  <rect x="820" y="350" width="172" height="122" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/>
+  <rect x="820" y="350" width="172" height="26" rx="5" fill="#f3e8ff"/>
+  <text x="906" y="368" class="lbl" style="fill:#6d28d9;">② CPU 2：ksmd</text>
+  <text x="906" y="392" class="mono">down_read()</text>
+  <text x="906" y="410" class="sub">scan_get_next_rmap</text>
+  <text x="906" y="428" class="sub">雖僅需讀鎖，但因前方</text>
+  <text x="906" y="446" class="red">有寫者等待而阻塞</text>
+  <text x="906" y="462" class="sub">rwsem_down_read_failed</text>
+
+  <!-- Waiter 3: qemu -->
+  <rect x="1000" y="350" width="174" height="122" rx="5" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <rect x="1000" y="350" width="174" height="26" rx="5" fill="#fee2e2"/>
+  <text x="1087" y="368" class="lbl" style="fill:#991b1b;">③ CPU 3：QEMU</text>
+  <text x="1087" y="392" class="mono">down_read()</text>
+  <text x="1087" y="410" class="sub">kvm_host_page_size()</text>
+  <text x="1087" y="428" class="sub">處理 Guest EPT 缺頁</text>
+  <text x="1087" y="446" class="red">被迫卡死於 Host！</text>
+  <text x="1087" y="462" class="sub">→ Guest vCPU 停滯</text>
+
+  <!-- Guest symptom & Fix -->
+  <rect x="638" y="488" width="536" height="122" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+  <text x="652" y="510" class="lbl-l" style="fill:#991b1b;">Guest 表象：vCPU 3 在 flush_tlb_page → smp_call_function_many() 爆發 softlockup</text>
+  <text x="652" y="530" class="sub-l">• 真正卡點不在 Guest，而在 Host 端 QEMU 處理 EPT 缺頁時卡死於 mm-&gt;mmap_sem。</text>
+  <text x="652" y="554" class="green">【社群修復（對應原書 5.7.4 節）】</text>
+  <text x="652" y="575" class="sub-l">• Red Hat 工程師 Andrea Arcangeli 於 Linux 4.13 修復（限制單一 KSM 頁共享鏈長度）。</text>
+  <text x="652" y="595" class="mono-l" style="fill:#065f46;">• Ubuntu 16.04 可升級至 Linux 4.4.0-96.119 以上核心映像解決。</text>
+</svg>

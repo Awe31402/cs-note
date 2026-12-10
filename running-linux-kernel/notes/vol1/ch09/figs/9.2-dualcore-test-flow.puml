@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam SequenceParticipantBackgroundColor #EBF8FF
+skinparam SequenceParticipantBorderColor #2B6CB0
+skinparam SequenceLifeLineBorderColor #718096
+skinparam SequenceGroupBackgroundColor #F7FAFC
+skinparam SequenceGroupBorderColor #CBD5E0
+skinparam ArrowColor #2D3748
+
+title 雙核系統執行 test 程式之端到端核心調度時序（對應原書圖 9.12，卷1 p.928–931）
+
+participant "Shell (父進程)" as Shell
+participant "核心建立路徑\n(_do_fork / wake_up)" as Fork
+participant "CPU1 調度與切換\n(CFS / switch_to)" as CPU1
+participant "新進程 → test" as Child
+participant "CPU0 佇列\n(4 個原進程)" as CPU0
+
+group (1)(2) 建立新進程
+  Shell -> Fork : 呼叫系統呼叫 fork()
+  Fork -> Fork : _do_fork()：\n① 分配並複製 task_struct\n② 複製父進程頁表項\n③ 設定新進程核心棧
+end
+
+group (3) 初次喚醒與選核
+  Fork -> CPU1 : wake_up_new_task()\n① select_task_rq() 選最輕 CPU1\n② enqueue_task() 入 CPU1 就緒佇列
+end
+
+group (4) 時鐘滴答觸發搶佔切換
+  CPU1 -> CPU1 : scheduler_tick() -> task_tick()\n-> check_preempt_tick()\n設置當前進程 TIF_NEED_RESCHED
+  CPU1 -> CPU1 : 中斷返回前偵測標誌\n-> preempt_schedule_irq()\n-> schedule() -> pick_next_task() 選中新進程
+  CPU1 -> Child : switch_mm() 切換頁表\nswitch_to() 切換硬體上下文至新進程
+end
+
+group (5) 首次起跑與替換映像
+  Child -> Child : 第一次執行從 ret_from_fork() 起跑
+  Child -> Child : 返回使用者空間執行 Shell 子進程
+  Child -> Child : 呼叫 exec() 裝載 test 程式\n進入 while(1) i++; 滿載執行
+end
+
+group (6) 雙核 SMP 負載均衡收斂
+  CPU1 -> CPU1 : 時鐘滴答到達 next_balance\nscheduler_tick() -> trigger_load_balance()\n觸發 SCHED_SOFTIRQ 軟中斷
+  CPU1 -> CPU0 : run_rebalance_domains()\n遍歷 domain_mc_1 發現 group_mc_0 (CPU0) 最繁忙
+  CPU0 --> CPU1 : 計算不均衡量並遷移部分進程至 CPU1\n最終雙核就緒佇列趨於均衡（3 vs 3）
+end
+@enduml

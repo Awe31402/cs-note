@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="600" viewBox="0 0 1140 600">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="600" fill="#ffffff"/>
+  <text x="570" y="32" class="title">CPU 幽靈漏洞變體 1（Spectre v1）越界預測攻擊與 ARM64 CSDB / array_index_nospec() 防禦（卷2 p.283–289）</text>
+
+  <!-- Section 1: Branch Predictor Units -->
+  <text x="36" y="66" class="sec">① 現代處理器三大動態分支預測硬體單元（面試題 #6，對應原書圖 6.10–6.12）</text>
+
+  <rect x="40" y="84" width="336" height="94" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="208" y="108" class="lbl" style="fill:#1e40af;">方向預測：BHT / GHB</text>
+  <text x="208" y="130" class="sub">分支歷史表 / 全局歷史緩衝器</text>
+  <text x="208" y="150" class="sub">記錄條件分支跳轉歷史與關聯性</text>
+  <text x="208" y="168" class="mono">決定 if 語句「跳」或「不跳」</text>
+
+  <rect x="402" y="84" width="336" height="94" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.3"/>
+  <text x="570" y="108" class="lbl" style="fill:#065f46;">目標位址預測：BTB</text>
+  <text x="570" y="130" class="sub">組相聯分支目標緩衝器（類似 Cache）</text>
+  <text x="570" y="150" class="sub">以 PC 查出目標位址 BTA</text>
+  <text x="570" y="168" class="mono">擅長直接跳轉與固定 call 入口</text>
+
+  <rect x="764" y="84" width="336" height="94" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+  <text x="932" y="108" class="lbl" style="fill:#92400e;">返回位址預測：RSB</text>
+  <text x="932" y="130" class="sub">返回棧緩衝器（LIFO 硬體堆疊）</text>
+  <text x="932" y="150" class="sub">call 時壓入下條位址，return 時彈出</text>
+  <text x="932" y="168" class="mono">解決多處呼叫同一函式的 return 預測</text>
+
+  <!-- Section 2: Spectre v1 Attack vs Mitigation -->
+  <line x1="36" y1="198" x2="1104" y2="198" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="226" class="sec">② 幽靈變體 1 攻擊流程 vs Linux array_index_nospec() + ARM64 CSDB 阻斷（面試題 #7–#9）</text>
+
+  <!-- Left: Attack -->
+  <rect x="40" y="244" width="510" height="236" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="295" y="268" class="lbl" style="fill:#991b1b;">攻擊路徑：繞過 if (x &lt; arr1-&gt;length) 邊界檢查</text>
+  <text x="295" y="294" class="mono">1. 訓練：反覆傳合法小值 x &lt; length，訓練 BHT 猜「條件成立」</text>
+  <text x="295" y="318" class="mono">2. 清場：沖刷 share_data[] 與 arr1-&gt;length 高速緩存</text>
+  <text x="295" y="342" class="mono">3. 投毒：傳入惡意越界偏移 x（指向受害者私有秘密位址）</text>
+  <text x="295" y="366" class="mono" style="fill:#b91c1c;">4. 預測偷跑：等 length 讀回期間，CPU 猜成立並預測執行：</text>
+  <text x="295" y="388" class="mono">   val = arr1-&gt;data[x];  v2 = share_data[(val&amp;1)*0x100];</text>
+  <text x="295" y="414" class="sub">5. 事後發現猜錯丟棄結果，但 share_data[idx] 已進 L1 Cache！</text>
+  <text x="295" y="436" class="lbl" style="fill:#991b1b;">6. 攻擊者量測 share_data[] 延遲 → 竊取受害者私有資料</text>
+  <text x="295" y="462" class="sub">（常見於瀏覽器 JS 沙箱竊取同進程密碼，KPTI 無法擋！）</text>
+
+  <!-- Right: Mitigation -->
+  <rect x="590" y="244" width="510" height="236" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+  <text x="845" y="268" class="lbl" style="fill:#065f46;">防禦路徑：array_index_nospec(idx, sz) ＋ CSDB</text>
+  <text x="845" y="294" class="mono">syscall_fn = syscall_table[array_index_nospec(scno, sc_nr)];</text>
+
+  <rect x="614" y="312" width="462" height="106" rx="5" fill="#ffffff" stroke="#047857" stroke-width="1.2"/>
+  <text x="845" y="334" class="lbl">ARM64 彙編核心（arch/arm64/include/asm/barrier.h）：</text>
+  <text x="845" y="356" class="mono">cmp  idx, sz            // 減法設進位旗標 C（idx&lt;sz 時 C=0，越界時 C=1）</text>
+  <text x="845" y="376" class="mono">sbc  mask, xzr, xzr     // 0 - 0 - 1 + C → 合法得 ~0UL；越界得 0！</text>
+  <text x="845" y="396" class="mono" style="fill:#047857;">csdb                    // 消費預測資料屏障：禁止後續指令使用預測值！</text>
+
+  <text x="845" y="440" class="lbl" style="fill:#065f46;">idx &amp; mask：越界時強制歸 0（無分支資料相依，騙不過！）</text>
+  <text x="845" y="464" class="sub">用戶態 GCC 9+ 對應內建函式：__builtin_speculation_safe_value(val)</text>
+
+  <!-- Bottom note -->
+  <rect x="40" y="498" width="1060" height="80" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="58" y="522" class="note-b">為什麼 KPTI 擋得住 Meltdown 卻擋不住 Spectre？（卷2 p.283、287）：</text>
+  <text x="58" y="546" class="note">• Meltdown 是用戶態跨頁表越權讀核心（拔掉核心頁表即根治）；Spectre 則是誘導「合法擁有權限的受害者（或核心系統呼叫）」自己越界讀自家合法空間，</text>
+  <text x="72" y="566" class="note">因此無法純靠頁表隔離，必須在關鍵邊界檢查點（如系統呼叫表）以無分支遮罩＋CSDB 局部緩解，徹底根治須仰賴硬體微架構更新。</text>
+</svg>

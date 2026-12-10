@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.5 核心 Oops 日誌排查決策流程
+
+start
+:核心印出 Oops 錯誤日誌\nUnable to handle kernel NULL pointer dereference ...;
+:第一眼鎖定四大現場線索：\n1. 異常原因與位址（virtual address / ESR / WnR）\n2. pc : create_oops+0x14/0x24 [oops]\n3. Call trace 呼叫鏈\n4. Code: 910003fd ... (b900001f);
+
+if (手邊有出錯模組或核心原始碼？) then (有原始碼)
+  :Makefile 加入 KBUILD_CFLAGS += -g 重新編譯\n（核心函式直接使用帶符號的 vmlinux）;
+  fork
+    :反組譯對照原始碼\naarch64-linux-gnu-objdump -Sd oops.o\n對照偏移 +0x14 的 str wzr, [x0];
+  fork again
+    :GDB 直接定位原始碼行號\ngdb-multiarch oops.o\n(gdb) list *create_oops+0x14;
+  end fork
+  :鎖定確切 C 原始碼行號\n例：oops_test.c:7 *(int *)0 = 0;
+else (無原始碼 / 無符號表)
+  :將 Oops 日誌存為 oops.txt;
+  :設定 ARCH=arm64 與\nCROSS_COMPILE=aarch64-linux-gnu-;
+  :執行核心內建解碼腳本\n./scripts/decodecode < oops.txt;
+  :直接標出出錯機器碼 (b900001f)\n對應的 ARM64 指令：\nstr wzr, [x0] <-- trapping instruction;
+endif
+
+stop
+@enduml

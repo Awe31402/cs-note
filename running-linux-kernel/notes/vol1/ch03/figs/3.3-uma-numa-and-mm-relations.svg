@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="700" viewBox="0 0 1160 700">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lbl-sm { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10px; fill: #334155; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; }
+      .edge { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 9px; fill: #b91c1c; text-anchor: middle; }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1160" height="700" fill="#ffffff"/>
+  <text x="580" y="30" class="title">UMA vs NUMA 實體拓撲與 Linux 核心記憶體管理核心資料結構轉換網（對應圖 3.6–3.9）</text>
+
+  <!-- ==================== Top Left: UMA (x=24..536, y=48..252) ==================== -->
+  <rect x="24" y="48" width="512" height="204" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="40" y="70" class="sec-hdr">A. UMA 統一記憶體存取（嵌入式／手機／桌機，圖 3.6）</text>
+
+  <!-- Cluster 0 -->
+  <rect x="48" y="84" width="212" height="72" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.1"/>
+  <rect x="60" y="92" width="88" height="26" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="104" y="109" class="lbl-sm">CPU0 + L1</text>
+  <rect x="160" y="92" width="88" height="26" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="204" y="109" class="lbl-sm">CPU1 + L1</text>
+  <rect x="60" y="124" width="188" height="24" rx="3" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="154" y="140" class="lbl-sm">Cluster0 共享 L2 快取</text>
+
+  <!-- Cluster 1 -->
+  <rect x="296" y="84" width="212" height="72" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.1"/>
+  <rect x="308" y="92" width="88" height="26" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="352" y="109" class="lbl-sm">CPU2 + L1</text>
+  <rect x="408" y="92" width="88" height="26" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="452" y="109" class="lbl-sm">CPU3 + L1</text>
+  <rect x="308" y="124" width="188" height="24" rx="3" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="402" y="140" class="lbl-sm">Cluster1 共享 L2 快取</text>
+
+  <!-- Shared L3 & DDR -->
+  <rect x="104" y="168" width="348" height="26" rx="4" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.2"/>
+  <text x="278" y="185" class="lbl-sm">全核共享 L3 快取 → 系統匯流排</text>
+  <rect x="104" y="206" width="348" height="34" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.3"/>
+  <text x="278" y="227" class="lbl">單一 DDR 實體記憶體（全域 contig_page_data）</text>
+  <line x1="154" y1="156" x2="210" y2="168" stroke="#475569" stroke-width="1.2"/>
+  <line x1="402" y1="156" x2="346" y2="168" stroke="#475569" stroke-width="1.2"/>
+  <line x1="278" y1="194" x2="278" y2="206" stroke="#15803d" stroke-width="1.5"/>
+
+  <!-- ==================== Top Right: NUMA (x=556..1116, y=48..252) ==================== -->
+  <rect x="556" y="48" width="560" height="204" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="572" y="70" class="sec-hdr">B. NUMA 非統一記憶體存取（伺服器 node_data[]，圖 3.7）</text>
+
+  <!-- Node 0 -->
+  <rect x="576" y="84" width="222" height="156" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="687" y="102" class="lbl">Node 0 (node_data[0])</text>
+  <rect x="590" y="110" width="90" height="26" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/>
+  <text x="635" y="127" class="lbl-sm">CPU0 + L1</text>
+  <rect x="694" y="110" width="90" height="26" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/>
+  <text x="739" y="127" class="lbl-sm">CPU1 + L1</text>
+  <rect x="590" y="144" width="194" height="24" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.1"/>
+  <text x="687" y="160" class="lbl-sm">本地 L2/L3（命中 10~40 週期）</text>
+  <rect x="590" y="182" width="194" height="44" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.3"/>
+  <text x="687" y="200" class="lbl">本地 DDR 記憶體</text>
+  <text x="687" y="216" class="lbl-sm">存取延遲 ≈ 60 ns</text>
+  <line x1="687" y1="168" x2="687" y2="182" stroke="#15803d" stroke-width="1.5"/>
+
+  <!-- UPI link -->
+  <line x1="798" y1="156" x2="874" y2="156" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arr-r)"/>
+  <line x1="874" y1="166" x2="798" y2="166" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arr-r)"/>
+  <text x="836" y="146" class="lbl" style="fill:#b91c1c;">UPI 互連</text>
+  <text x="836" y="184" class="lbl-sm" style="fill:#b91c1c;">遠端 DDR</text>
+  <text x="836" y="198" class="lbl-sm" style="fill:#b91c1c;">≈ 100 ns</text>
+
+  <!-- Node 1 -->
+  <rect x="878" y="84" width="222" height="156" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="989" y="102" class="lbl">Node 1 (node_data[1])</text>
+  <rect x="892" y="110" width="90" height="26" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/>
+  <text x="937" y="127" class="lbl-sm">CPU2 + L1</text>
+  <rect x="996" y="110" width="90" height="26" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/>
+  <text x="1041" y="127" class="lbl-sm">CPU3 + L1</text>
+  <rect x="892" y="144" width="194" height="24" rx="3" fill="#fde68a" stroke="#b45309" stroke-width="1.1"/>
+  <text x="989" y="160" class="lbl-sm">遠端 L3 延遲 100~300 週期</text>
+  <rect x="892" y="182" width="194" height="44" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="1.3"/>
+  <text x="989" y="200" class="lbl">本地 DDR 記憶體</text>
+  <text x="989" y="216" class="lbl-sm">存取延遲 ≈ 60 ns</text>
+  <line x1="989" y1="168" x2="989" y2="182" stroke="#15803d" stroke-width="1.5"/>
+
+  <!-- ==================== Bottom: Core MM Data Structure Relation Map (y=268..682) ==================== -->
+  <rect x="24" y="268" width="1112" height="414" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="40" y="292" class="sec-hdr" style="fill:#1e3a8a;">C. Linux 核心記憶體管理核心資料結構轉換網（對應原書圖 3.8、圖 3.9 與章首面試題 #3）</text>
+
+  <!-- Dedicated Top Lane for RMAP reverse arrow -->
+  <path d="M 762 372 L 762 318 L 352 318 L 352 370" fill="none" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-r)"/>
+  <rect x="382" y="304" width="356" height="18" rx="3" fill="#fff1f2"/>
+  <text x="560" y="316" class="edge">RMAP 反向映射（page-&gt;mapping → anon_vma / i_mmap → 所有 VMA）</text>
+
+  <!-- Virtual Memory Side (Left) -->
+  <rect x="40" y="336" width="404" height="236" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="242" y="356" class="lbl" style="fill:#1e3a8a;">虛擬記憶體管理側（行程視角）</text>
+
+  <rect x="54" y="374" width="144" height="58" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="126" y="397" class="lbl">struct mm_struct</text>
+  <text x="126" y="416" class="lbl-sm">mm-&gt;pgd / mm_rb</text>
+
+  <rect x="278" y="374" width="150" height="58" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="353" y="397" class="lbl">vm_area_struct</text>
+  <text x="353" y="416" class="lbl-sm">VMA (vm_start~end)</text>
+
+  <rect x="148" y="492" width="176" height="56" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="236" y="516" class="lbl">虛擬位址 vaddr</text>
+  <text x="236" y="534" class="lbl-sm">行程空間內可定址位址</text>
+
+  <!-- Edges on Virtual Side (generous 80px gap) -->
+  <line x1="198" y1="396" x2="274" y2="396" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-b)"/>
+  <text x="238" y="388" class="edge">find_vma()</text>
+  <line x1="278" y1="414" x2="202" y2="414" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-k)"/>
+  <text x="238" y="430" class="lbl-sm">vma-&gt;vm_mm</text>
+
+  <!-- Bridge: PTE (Middle) -->
+  <rect x="470" y="388" width="156" height="72" rx="6" fill="#fce7f3" stroke="#be185d" stroke-width="1.5"/>
+  <text x="548" y="412" class="lbl">頁表項 pte_t (u64)</text>
+  <text x="548" y="430" class="lbl-sm">4 級頁表遍歷定位</text>
+  <text x="548" y="446" class="mono" style="fill:#9d174d;">PFN + 軟硬體屬性</text>
+
+  <!-- Physical Memory Side (Right) -->
+  <rect x="688" y="336" width="432" height="236" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="904" y="356" class="lbl" style="fill:#166534;">實體記憶體管理側（pglist_data → zone → page）</text>
+
+  <rect x="702" y="374" width="154" height="62" rx="5" fill="#ffffff" stroke="#15803d" stroke-width="1.5"/>
+  <text x="779" y="396" class="lbl">struct page</text>
+  <text x="779" y="413" class="lbl-sm">mem_map[]/vmemmap</text>
+  <text x="779" y="428" class="lbl-sm">每 4KB 頁一對一對應</text>
+
+  <rect x="946" y="374" width="160" height="62" rx="5" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="1026" y="396" class="lbl">struct zone</text>
+  <text x="1026" y="413" class="lbl-sm">DMA32 / NORMAL</text>
+  <text x="1026" y="428" class="lbl-sm">free_area / watermark</text>
+
+  <rect x="702" y="492" width="114" height="56" rx="5" fill="#e0e7ff" stroke="#4338ca" stroke-width="1.4"/>
+  <text x="759" y="516" class="lbl">頁框號 PFN</text>
+  <text x="759" y="534" class="mono">PA &gt;&gt; 12</text>
+
+  <rect x="838" y="492" width="112" height="56" rx="5" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+  <text x="894" y="516" class="lbl">實體位址 PA</text>
+  <text x="894" y="534" class="mono">PFN &lt;&lt; 12</text>
+
+  <rect x="970" y="492" width="136" height="56" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+  <text x="1038" y="516" class="lbl">pglist_data</text>
+  <text x="1038" y="534" class="lbl-sm">node_zones[]</text>
+
+  <!-- Edges across Bridge & Physical -->
+  <path d="M 324 520 L 456 520 L 456 434 L 466 434" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arr-b)"/>
+  <text x="404" y="512" class="edge">pgd→pte_offset</text>
+
+  <line x1="626" y1="406" x2="698" y2="406" stroke="#be185d" stroke-width="1.5" marker-end="url(#arr-b)"/>
+  <text x="662" y="398" class="edge">pte_page()</text>
+  <line x1="698" y1="426" x2="630" y2="426" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-k)"/>
+  <text x="662" y="442" class="edge">mk_pte()</text>
+
+  <!-- page <-> PFN <-> PA -->
+  <line x1="744" y1="436" x2="744" y2="488" stroke="#15803d" stroke-width="1.4" marker-end="url(#arr-b)"/>
+  <line x1="774" y1="488" x2="774" y2="440" stroke="#15803d" stroke-width="1.4" marker-end="url(#arr-b)"/>
+  <rect x="702" y="454" width="120" height="16" rx="2" fill="#f0fdf4"/>
+  <text x="762" y="466" class="edge">page_to_pfn / pfn_to_page</text>
+
+  <line x1="816" y1="513" x2="834" y2="513" stroke="#334155" stroke-width="1.4" marker-end="url(#arr-k)"/>
+  <line x1="834" y1="527" x2="820" y2="527" stroke="#334155" stroke-width="1.4" marker-end="url(#arr-k)"/>
+
+  <!-- page <-> zone (generous 90px gap) -->
+  <line x1="856" y1="396" x2="942" y2="396" stroke="#15803d" stroke-width="1.4" marker-end="url(#arr-b)"/>
+  <text x="900" y="388" class="edge">page_zone()</text>
+  <line x1="946" y1="414" x2="860" y2="414" stroke="#475569" stroke-width="1.3" marker-end="url(#arr-k)"/>
+  <text x="901" y="430" class="lbl-sm">zone_start_pfn</text>
+
+  <!-- zone <-> pglist_data -->
+  <line x1="1018" y1="436" x2="1018" y2="488" stroke="#b45309" stroke-width="1.4" marker-end="url(#arr-b)"/>
+  <line x1="1050" y1="488" x2="1050" y2="440" stroke="#b45309" stroke-width="1.4" marker-end="url(#arr-b)"/>
+  <rect x="962" y="454" width="148" height="16" rx="2" fill="#f0fdf4"/>
+  <text x="1036" y="466" class="edge">zone_pgdat / node_zones[]</text>
+
+  <!-- Summary Strip -->
+  <rect x="40" y="584" width="1080" height="84" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1"/>
+  <text x="56" y="606" class="lbl" style="text-anchor:start;">面試題 #3 完整 9 組轉換速查：</text>
+  <text x="56" y="626" class="lbl-sm" style="text-anchor:start;">• (mm, vaddr)→VMA：find_vma()　• (page, VMA)→vaddr：vma_address() / page_address_in_vma()　• page→所有VMA：RMAP (anon_vma / i_mmap)</text>
+  <text x="56" y="644" class="lbl-sm" style="text-anchor:start;">• (VMA, vaddr)→page：walk_page_range / follow_page()　• page↔PFN：page_to_pfn()/pfn_to_page()　• PFN↔PA：PFN_PHYS()/PHYS_PFN()</text>
+  <text x="56" y="660" class="lbl-sm" style="text-anchor:start;">• page↔PTE：mk_pte() / pte_page()　• zone↔page：page_zone() / zone_start_pfn+pfn_to_page()　• zone↔pg_data：zone-&gt;zone_pgdat / pgdat-&gt;node_zones[]</text>
+</svg>

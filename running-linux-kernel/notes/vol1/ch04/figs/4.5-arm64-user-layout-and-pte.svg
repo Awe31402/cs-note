@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="580" viewBox="0 0 1040 580">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowUp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowDown" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="580" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="520" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="19" font-weight="bold" fill="#0f172a">ARM64 使用者空間佈局（256TB）與軟體定義 PTE 位元（PTE_SPECIAL）</text>
+  <text x="520" y="55" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#64748b">對應原書圖 4.26 與 arch/arm64/include/asm/pgtable.h（卷1 p.351、p.363）</text>
+
+  <!-- Left Panel: ARM64 48-bit User Space Layout -->
+  <rect x="28" y="76" width="520" height="480" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <text x="48" y="102" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">1. ARM64 48-bit 使用者態虛擬位址空間（TASK_SIZE_64）</text>
+
+  <!-- Address bar -->
+  <!-- Top: Kernel space hint -->
+  <rect x="198" y="118" width="210" height="32" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="303" y="139" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#475569">核心空間（EL1，不可直接定址）</text>
+
+  <!-- TASK_SIZE line -->
+  <text x="188" y="156" text-anchor="end" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#b91c1c">0x0001 0000 0000 0000</text>
+  <text x="418" y="156" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#b91c1c">TASK_SIZE (256TB)</text>
+
+  <!-- User Stack -->
+  <rect x="198" y="150" width="210" height="62" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="303" y="176" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#991b1b">使用者堆疊（User Stack）</text>
+  <text x="303" y="196" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#b91c1c">由高向低延伸（VM_GROWSDOWN）</text>
+  <text x="418" y="174" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#991b1b">mm-&gt;start_stack</text>
+
+  <!-- Gap 1 -->
+  <rect x="198" y="212" width="210" height="44" fill="#ffffff" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="303" y1="216" x2="303" y2="244" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowDown)"/>
+
+  <!-- mmap region -->
+  <rect x="198" y="256" width="210" height="64" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="303" y="282" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#92400e">mmap 映射區域</text>
+  <text x="303" y="302" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#b45309">共享函式庫、檔案映射、大塊匿名映射</text>
+  <text x="418" y="268" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#b45309">mm-&gt;mmap_base</text>
+
+  <!-- Gap 2 -->
+  <rect x="198" y="320" width="210" height="44" fill="#ffffff" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+  <line x1="303" y1="362" x2="303" y2="338" stroke="#059669" stroke-width="2" marker-end="url(#arrowUp)"/>
+
+  <!-- Heap (brk) -->
+  <rect x="198" y="364" width="210" height="62" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
+  <text x="303" y="390" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#065f46">堆映射區（Heap / brk）</text>
+  <text x="303" y="410" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#047857">由低向高推進（do_brk_flags）</text>
+  <text x="418" y="372" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" font-weight="bold" fill="#047857">mm-&gt;brk (堆頂)</text>
+  <text x="418" y="424" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#047857">mm-&gt;start_brk</text>
+
+  <!-- Data / BSS -->
+  <rect x="198" y="426" width="210" height="44" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="303" y="452" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">資料段 / BSS（Data + BSS）</text>
+  <text x="188" y="432" text-anchor="end" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#1e40af">end_data</text>
+  <text x="188" y="468" text-anchor="end" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#1e40af">start_data</text>
+
+  <!-- Code -->
+  <rect x="198" y="470" width="210" height="44" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.4"/>
+  <text x="303" y="496" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#312e81">程式碼段（Text，R-X）</text>
+  <text x="188" y="512" text-anchor="end" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#312e81">start_code</text>
+
+  <!-- Zero address -->
+  <text x="188" y="536" text-anchor="end" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#64748b">0x0000 0000 0000 0000</text>
+  <text x="303" y="538" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#64748b">保留空指標保護區</text>
+
+  <!-- Right Panel: ARM64 Software-defined PTE Bits & vm_normal_page -->
+  <rect x="570" y="76" width="442" height="480" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <text x="590" y="102" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#0f172a">2. ARM64 軟體定義 PTE 位元（Bit[58:55]）</text>
+  <text x="590" y="122" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#64748b">利用 ARMv8 L3 描述符硬體空閒位實現特殊頁過濾</text>
+
+  <!-- 64-bit PTE bitfield visualization -->
+  <!-- Bit labels -->
+  <text x="596" y="152" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10" fill="#475569">63</text>
+  <text x="646" y="152" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10" fill="#475569">58</text>
+  <text x="774" y="152" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10" fill="#475569">55</text>
+  <text x="844" y="152" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10" fill="#475569">47</text>
+  <text x="932" y="152" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10" fill="#475569">12</text>
+  <text x="984" y="152" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10" fill="#475569">0</text>
+
+  <!-- Boxes -->
+  <rect x="590" y="158" width="54" height="40" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+  <text x="617" y="182" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10" fill="#334155">UXN/PXN</text>
+
+  <rect x="644" y="158" width="38" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+  <text x="663" y="176" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="9.5" font-weight="bold" fill="#92400e">b58</text>
+  <text x="663" y="191" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="8.5" fill="#92400e">NONE</text>
+
+  <rect x="682" y="158" width="38" height="40" fill="#dcfce7" stroke="#059669" stroke-width="1.4"/>
+  <text x="701" y="176" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="9.5" font-weight="bold" fill="#065f46">b57</text>
+  <text x="701" y="191" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="8.5" fill="#065f46">WRITE</text>
+
+  <rect x="720" y="158" width="38" height="40" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="739" y="176" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="9.5" font-weight="bold" fill="#991b1b">b56</text>
+  <text x="739" y="191" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="8.5" font-weight="bold" fill="#991b1b">SPEC</text>
+
+  <rect x="758" y="158" width="38" height="40" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="777" y="176" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="9.5" font-weight="bold" fill="#1e40af">b55</text>
+  <text x="777" y="191" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="8.5" fill="#1e40af">DIRTY</text>
+
+  <rect x="796" y="158" width="46" height="40" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="819" y="182" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="9.5" fill="#475569">54:48</text>
+
+  <rect x="842" y="158" width="90" height="40" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="887" y="182" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="10.5" fill="#5b21b6">PA[47:12]</text>
+
+  <rect x="932" y="158" width="42" height="40" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="953" y="182" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="9" fill="#475569">AF/AP</text>
+
+  <rect x="974" y="158" width="24" height="40" fill="#dcfce7" stroke="#059669" stroke-width="1.4"/>
+  <text x="986" y="182" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="9.5" font-weight="bold" fill="#065f46">V</text>
+
+  <!-- Bit explanations -->
+  <rect x="590" y="218" width="408" height="140" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="604" y="240" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#0f172a">Bit 0  PTE_VALID     : 有效位（硬體）</text>
+  <text x="604" y="264" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1e40af">Bit 55 PTE_DIRTY     : 軟體髒頁標誌</text>
+  <text x="604" y="288" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#b91c1c">Bit 56 PTE_SPECIAL   : 特殊映射標誌（pte_mkspecial）</text>
+  <text x="604" y="312" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#065f46">Bit 57 PTE_WRITE     : 軟體可寫（兼 ARMv8.1 DBM）</text>
+  <text x="604" y="336" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#92400e">Bit 58 PTE_PROT_NONE : 僅在 !PTE_VALID 時生效</text>
+
+  <!-- vm_normal_page classification -->
+  <rect x="590" y="374" width="408" height="164" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+  <text x="606" y="398" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#991b1b">3. vm_normal_page() 過濾邏輯</text>
+
+  <rect x="606" y="410" width="182" height="114" rx="5" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
+  <text x="697" y="432" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#065f46">普通頁面 → 回傳 page*</text>
+  <text x="616" y="454" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#047857">• 匿名頁（Heap/Stack）</text>
+  <text x="616" y="474" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#047857">• Page Cache 檔案頁</text>
+  <text x="616" y="494" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#047857">• 共享記憶體頁面</text>
+  <text x="616" y="514" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#065f46">參與回收 / 遷移 / KSM</text>
+
+  <rect x="802" y="410" width="182" height="114" rx="5" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="893" y="432" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#991b1b">特殊頁面 → 回傳 NULL</text>
+  <text x="812" y="454" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#991b1b">• 系統零頁 empty_zero</text>
+  <text x="812" y="474" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#991b1b">• remap_pfn_range()</text>
+  <text x="812" y="494" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#991b1b">• VM_IO / VM_PFNMAP</text>
+  <text x="812" y="514" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#b91c1c">不參與回收與遷移</text>
+</svg>

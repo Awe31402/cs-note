@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  LifeLineBackgroundColor #f8fafc
+  ParticipantBorderColor #1f2328
+  ParticipantBackgroundColor #dbeafe
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+  GroupBorderColor #94a3b8
+  GroupBackgroundColor #f8fafc
+}
+
+title Linux 5.0 SLAB 物件分配與釋放快速／慢速路徑時序（對應原書圖 4.11、圖 4.12，卷1 p.304–312）
+
+participant "呼叫者\n(核心／驅動)" as CALLER #e0e7ff
+participant "本地緩衝池\nPer-CPU array_cache" as LOCAL #fef3c7
+participant "Slab 節點\nkmem_cache_node" as NODE #dcfce7
+participant "Slab 實體頁\n(slabs_partial/free)" as SLAB #dbeafe
+participant "伙伴系統\n(page allocator)" as BUDDY #fee2e2
+
+== A. 分配路徑：kmem_cache_alloc() → slab_alloc()（全程關本地中斷） ==
+
+CALLER -> LOCAL : ____cache_alloc()\ncpu_cache_get(cachep)
+alt 快速路徑：likely(ac->avail > 0) ★ 無自旋鎖
+  LOCAL --> CALLER : ac->touched = 1\n返回 ac->entry[--ac->avail]（若 __GFP_ZERO 則清零）
+else 慢速路徑：ac->avail == 0 → cache_alloc_refill()
+  LOCAL -> NODE : 申請 n->list_lock 自旋鎖
+  alt ① 共享緩衝池 n->shared->avail > 0
+    NODE -> LOCAL : transfer_objects()\n批量遷移 batchcount 個空閒物件
+  else ② slabs_partial 或 slabs_free 有可用 slab
+    NODE -> SLAB : get_first_slab() 取出首個 slab 頁
+    SLAB -> LOCAL : alloc_block() → slab_get_obj()\n遷移 batchcount 個物件，更新 free_objects
+  else ③ 整個節點全空（含首次分配）→ direct_grow
+    NODE -> BUDDY : cache_grow_begin() → kmem_getpages()\n<U+005F><U+005F>alloc_pages_node(2^gfporder) + <U+005F><U+005F>SetPageSlab()
+    BUDDY --> SLAB : 返回連續實體頁
+    NODE -> SLAB : 計算著色偏移 colour_next * colour_off\ncache_init_objs() 初始化 freelist[]
+    SLAB -> LOCAL : alloc_block() 遷入 batchcount 個物件\n將新 slab 掛入 slabs_partial
+  end
+  LOCAL --> CALLER : 釋放 list_lock、返回空閒物件
+end
+
+== B. 釋放路徑：kmem_cache_free() → ___cache_free() ==
+
+CALLER -> LOCAL : 歸還物件 objp
+alt 快速路徑：ac->avail < ac->limit ★ 無自旋鎖
+  LOCAL -> LOCAL : ac->entry[ac->avail++] = objp
+else 慢速路徑：ac->avail >= ac->limit → cache_flusharray()
+  LOCAL -> NODE : 申請 n->list_lock 自旋鎖
+  alt 共享緩衝池 shared 未達上限
+    LOCAL -> NODE : 批量複製 batchcount 個物件到 n->shared
+  else 共享緩衝池已滿 → free_block()
+    LOCAL -> SLAB : 逐一呼叫 slab_put_obj() 歸還 batchcount 個物件\npage->active-- 並寫回 freelist[]
+    alt page->active == 0（全空）且 n->free_objects > n->free_limit
+      SLAB -> BUDDY : 加入銷毀串列 → slabs_destroy()\n歸還 2^gfporder 頁給伙伴系統
+    else 仍保留於節點
+      SLAB -> NODE : active==0 掛 slabs_free；否則掛 slabs_partial
+    end
+  end
+  LOCAL -> LOCAL : memmove() 將剩餘物件前移至陣列頭部\n再寫入本次釋放的 objp
+end
+@enduml

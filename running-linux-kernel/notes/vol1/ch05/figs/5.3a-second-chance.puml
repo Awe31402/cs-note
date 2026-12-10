@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam StateBackgroundColor #F8FAFC
+skinparam StateBorderColor #334155
+skinparam ArrowColor #1E40AF
+
+title 第二次機會法：PG_active／PG_referenced 在兩條 LRU 鏈表間的轉移（卷1 p.469–477）
+
+state "不活躍 LRU\nPG_active=0, PG_referenced=0" as I0 #FEF3C7
+state "不活躍 LRU\nPG_active=0, PG_referenced=1" as I1 #FDE68A
+state "活躍 LRU\nPG_active=1, PG_referenced=0" as A0 #DCFCE7
+state "回收候選" as R #FECACA
+
+[*] --> I0 : add_to_page_cache_lru()\n新頁進不活躍鏈表頭
+I0 --> I1 : mark_page_accessed()\n（read() 第一次）\n或 page_check_references()：\n引用了 PTE 但 PG_referenced=0\n（mmap 檔案頁第一次被掃到）
+I1 --> A0 : mark_page_accessed()（第二次）\n→ activate_page()\n或 page_check_references()：\n引用了 PTE 且 PG_referenced=1
+I0 --> A0 : page_check_references()：引用了 PTE 且是\n匿名頁／共享檔案頁（referenced_ptes > 1）／可執行檔頁
+I0 --> R : page_check_references()：\n沒有任何 PTE 引用\n（PAGEREF_RECLAIM）
+I1 --> R : 沒有 PTE 引用\n（PG_referenced 先被清掉）
+A0 --> I0 : shrink_active_list()\n不論是否被引用，大多移到不活躍鏈表\n（Linux 2.6.28 起的優化）
+
+note right of R
+  從不活躍鏈表「尾端」取頁：
+  lru_to_page() = list_entry(head->prev)
+  鏈表頭進、尾出 → 最久沒動的最先被考慮
+end note
+note bottom of I1
+  PG_referenced 當作「訪問次數過濾器」：
+  只被訪問一次的大量檔案快取停在不活躍鏈表，
+  記憶體緊張時最先被釋放
+end note
+@enduml

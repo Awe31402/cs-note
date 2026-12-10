@@ -1,0 +1,36 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam packageStyle rectangle
+
+title PELT 負載追蹤計算管線與雙重語義（sched_entity vs cfs_rq）
+
+package "1. 呼叫入口與輸入參數（kernel/sched/pelt.h / fair.c）" #f8fafc {
+  rectangle "更新觸發點：\n• __update_load_avg_se()\n• __update_load_avg_cfs_rq()\n• __update_load_avg_blocked_se()" as TRIG #eff6ff
+  rectangle "硬體與狀態因子：\n• delta = (now - last_update_time) >> 10 (μs)\n• scale_freq = arch_scale_freq_capacity()\n• scale_cpu  = arch_scale_cpu_capacity()\n• load / runnable / running (curr == se)" as INP #fffbeb
+}
+
+package "2. 累計工作負載／衰減時間：___update_load_sum()" #f0fdfa {
+  rectangle "accumulate_sum()\n① 舊值衰減：decay_load(sa->*_sum, periods)\n② 新段累加：__accumulate_pelt_segments(periods, d1, d3)\n③ 乘以 scale_freq（util_sum 再乘 scale_cpu）\n④ 更新 sa->period_contrib = D_3" as SUM #ccfbf1
+}
+
+package "3. 量化標準化：___update_load_avg()" #eff6ff {
+  rectangle "divider = LOAD_AVG_MAX - 1024 + sa->period_contrib\n• load_avg          = (load * load_sum) / divider\n• runnable_load_avg = (runnable * runnable_load_sum) / divider\n• util_avg          = util_sum / divider" as AVG #dbeafe
+}
+
+package "4. sched_avg 雙重語義與下游消費者" #f8fafc {
+  rectangle "sched_entity (se->avg)\n• load_sum：僅累計衰減時間（未乘權重）\n• runnable_load_sum == load_sum\n• load_avg：可運行態量化負載\n• util_avg：運行態實際算力 (task_util)" as SE #fef3c7
+  rectangle "CFS 就緒佇列 (cfs_rq->avg)\n• load_sum：所有行程工作總負載 (Σ weight×time)\n• runnable_load_sum：可運行行程工作總負載\n• runnable_load_avg：SMP 均衡比較依據\n• util_avg：CPU 實際算力 (cpu_util)" as RQ #ede9fe
+  rectangle "下游核心子系統\n• 8.3 SMP 負載均衡 ← cfs_rq_runnable_load_avg() / se->avg.load_avg\n• 8.4 EAS 節能調度 & CPUfreq ← task_util() / cpu_util()" as CONS #dcfce7
+}
+
+TRIG --> SUM
+INP --> SUM
+SUM --> AVG
+AVG --> SE
+AVG --> RQ
+SE --> CONS
+RQ --> CONS
+@enduml

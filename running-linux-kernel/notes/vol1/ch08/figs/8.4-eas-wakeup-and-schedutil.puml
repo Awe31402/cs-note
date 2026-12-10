@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F7FAFC
+skinparam ActivityBorderColor #2B6CB0
+skinparam ActivityDiamondBackgroundColor #FFFBEB
+skinparam ActivityDiamondBorderColor #D69E2E
+skinparam ArrowColor #4A5568
+skinparam NoteBackgroundColor #F0FFF4
+skinparam NoteBorderColor #2F855A
+
+title EAS 喚醒選核、overutilized 切換與 schedutil 調頻協同流程（對應原書圖 8.37–8.40）
+
+|喚醒選核路徑 (EAS)|
+start
+:wake_up_process() -> try_to_wake_up()
+-> select_task_rq_fair();
+if (sched_energy_present 啟用
+且 rd->pd 存在且未 overutilized?) then (是：進入 EAS)
+  :find_energy_efficient_cpu(p, prev_cpu, sync);
+  :sync_entity_load_avg() 更新 blocked 負載
+  task_util_est() 讀取行程實際算力;
+  :select_max_spare_cap_cpus()
+  遍歷各性能域 (小核 PD / 大核 PD)
+  篩選 util ≦ 80% 額定算力且剩餘算力最大之候選 CPU;
+  :compute_energy(p, prev_cpu) 作為基準 prev_energy;
+  :遍歷 candidates 候選位圖
+  呼叫 compute_energy() -> em_pd_energy()
+  計算各性能域功耗：cost × sum_util / scale_cpu
+  選出最小功耗 best_energy_cpu;
+  if (prev_energy - best_energy > prev_energy / 8 ?) then (省電超過 1/8)
+    :回傳 best_energy_cpu（例：小核 CPU1）;
+  else (省電不明顯)
+    :優先回傳 prev_cpu（保留快取熱度）;
+  endif
+else (否：已 overutilized 或無 EAS)
+  :退回傳統 CFS 喚醒路徑
+  （select_idle_sibling / find_idlest_cpu）;
+endif
+
+|時鐘滴答 / 負載均衡 & schedutil|
+fork
+  :scheduler_tick() -> task_tick_fair();
+  :update_overutilized_status(rq)
+  檢查 capacity_of(cpu)*1024 < cpu_util(cpu)*capacity_margin (80%);
+  if (超過 80% Tipping Point?) then (是)
+    :標記 rd->overutilized = SG_OVERUTILIZED
+    暫時退出 EAS，允許 SMP load_balance() 跨核派發;
+  else (否)
+    :find_busiest_group() 直接 out_balanced
+    禁止 SMP 負載均衡，維持省電集中擺放;
+  endif
+fork again
+  :update_load_avg() -> cfs_rq_util_change();
+  :cpufreq_update_util(rq, flags)
+  透過 Per-CPU 橋樑 cpufreq_update_util_data;
+  :回呼 sugov_update_shared / sugov_update_single
+  依實際算力即刻調整 CPU 頻率與電壓 (OPP);
+end fork
+stop
+@enduml

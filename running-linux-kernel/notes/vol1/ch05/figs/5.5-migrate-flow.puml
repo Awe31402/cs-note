@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 傳統 LRU 頁面的遷移流程（卷1 p.522–528，對應原書圖 5.16）
+
+participant "migrate_pages()\nunmap_and_move()" as M
+participant "__unmap_and_move()" as U
+participant "舊頁 page" as O
+participant "新頁 newpage" as N
+participant "RMAP\n(PTE)" as R
+
+M -> N : get_new_page() 分配目的頁（migrate.c:1175）
+M -> U : __unmap_and_move(page, newpage, force, mode)（:1196）
+U -> O : trylock_page()（:1011）\n失敗時：非強制或 MIGRATE_ASYNC 或 PF_MEMALLOC → 放棄\n否則 lock_page() 睡等
+U -> O : 正在回寫？依模式與 force 決定等待或放棄（:1034）
+U -> O : 匿名頁：page_get_anon_vma() 先保住 anon_vma（:1068）
+U -> N : 給 newpage 上鎖（:1079）
+U -> R : page_mapped() → try_to_unmap()（:1109）\n解除所有使用者 PTE（換成遷移用的特殊 PTE）
+U -> N : move_to_new_page(newpage, page, mode)（:1114）
+activate N
+N -> N : 無交換快取的匿名頁 → migrate_page()\n有 a_ops->migratepage → 呼叫它\n否則 fallback_migrate_page()
+N -> N : migrate_page_move_mapping()：複製 index、mapping、PG_swapbacked
+N -> N : copy_highpage()：kmap_atomic 後 copy_page() 複製內容
+N -> N : migrate_page_states()：複製 PG_dirty、PG_active 等
+deactivate N
+U -> R : remove_migration_ptes(page, newpage)\nrmap_walk(new) → remove_migration_pte()
+R -> R : 為每個 VMA 生成指向新頁的 PTE 寫回原位置（:268）\n加入 RMAP（:270）、update_mmu_cache()（:282）
+U -> O : put_anon_vma()（:1126）、解鎖
+U --> M : MIGRATEPAGE_SUCCESS → 釋放舊頁（:1225）\n失敗 → 舊頁放回、釋放新頁（:1237）
+note over M, R : 行程的虛擬位址不變，只是背後的物理頁換了一個
+@enduml

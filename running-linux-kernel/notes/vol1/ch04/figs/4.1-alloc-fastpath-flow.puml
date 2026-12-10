@@ -1,0 +1,69 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam activity {
+  BackgroundColor #eff6ff
+  BorderColor #1d4ed8
+  FontColor #1f2328
+  DiamondBackgroundColor #fef3c7
+  DiamondBorderColor #b45309
+  StartColor #15803d
+  EndColor #b91c1c
+}
+
+title Linux 5.0 頁面分配器快速路徑流程（對應原書圖 4.1、圖 4.3，卷1 p.267–282）
+
+start
+:呼叫 alloc_pages(gfp_mask, order)\n→ __alloc_pages_nodemask();
+
+:初始化 alloc_flags = ALLOC_WMARK_LOW\n檢查 order < MAX_ORDER (11);
+
+:prepare_alloc_pages() 填充 alloc_context (ac)\n• high_zoneidx = gfp_zone(gfp_mask)\n• zonelist = node_zonelist(preferred_nid)\n• migratetype = gfpflags_to_migratetype(gfp_mask);
+
+:finalise_ac() 計算首選 preferred_zoneref\nalloc_flags_nofragment() 評估是否設 ALLOC_NOFRAGMENT;
+
+partition "get_page_from_freelist()（由高端 zone 向低端 zone 掃描）" #f8fafc {
+  repeat
+    :取 zonelist 中下一個有效 zone\n(for_next_zone_zonelist_nodemask);
+
+    :計算水位門檻 mark = wmark_pages(zone, WMARK_LOW)\n(zone->_watermark[LOW] + zone->watermark_boost);
+
+    if (zone_watermark_fast() 通過?\n[order==0 快速檢查 / order>0 走 __zone_watermark_ok]) then (是)
+      :try_this_zone: 呼叫 rmqueue();
+      if (order == 0?) then (是：單頁快速路徑)
+        :rmqueue_pcplist()\n從本地 CPU 的 per_cpu_pages (PCP) 分配\n★ 無需取得 zone->lock;
+      else (否：多頁伙伴系統)
+        :spin_lock_irqsave(&zone->lock)\n呼叫 __rmqueue();
+        if (__rmqueue_smallest() 找到並 expand() 切蛋糕?) then (成功)
+        else (失敗)
+          :__rmqueue_fallback()\n向其他遷移類型備份鏈表借頁\n若觸發外碎片 → 提升 watermark_boost 並設 ZONE_BOOSTED_WATERMARK;
+        endif
+        :check_new_pages() 檢查頁狀態\n更新 NR_FREE_PAGES，釋放 zone->lock;
+        if (ZONE_BOOSTED_WATERMARK 置位?) then (是)
+          :清旗標並提前喚醒 kswapd 回收／規整;
+        endif
+      endif
+      if (成功取得 struct page?) then (是)
+        :prep_new_page()（設 _refcount=1、private=0）\n返回記憶體塊首頁 struct page*;
+        stop
+      endif
+    else (否：低於低水位)
+      if (node_reclaim_mode != 0?) then (開啟)
+        :node_reclaim() 嘗試本地回收;
+      else (預設 0：關閉)
+        :跳至下一個低端 zone;
+      endif
+    endif
+  repeat while (zonelist 仍有可掃描 zone?) is (有)
+}
+
+if (快速路徑分配失敗且曾帶 ALLOC_NOFRAGMENT?) then (可重試一次)
+  :移除防碎片約束，再試一次快速路徑;
+endif
+
+:__alloc_pages_slowpath()\n進入慢速路徑（喚醒 kswapd / 直接回收 / 記憶體規整 / OOM）;
+stop
+@enduml

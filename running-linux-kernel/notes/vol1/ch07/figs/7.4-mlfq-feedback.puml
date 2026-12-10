@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam state {
+  BackgroundColor #f8fafc
+  BorderColor #334155
+  FontColor #1f2328
+  ArrowColor #334155
+  ArrowFontColor #1e293b
+}
+
+title 多級回饋佇列（MLFQ）5 級優先級佇列與規則 1–5 動態回饋流程（對應原書圖 7.15，卷1 p.736–739）
+
+[*] -down-> Q5 : 規則 3：新進程一律放入最高優先級佇列
+
+state "佇列 5（最高優先級）\n短時間片（例：10ms）｜同級輪轉（規則 2）" as Q5 #dbeafe
+state "佇列 4（次高優先級）" as Q4 #eff6ff
+state "佇列 3（中優先級）" as Q3 #fef3c7
+state "佇列 2（次低優先級）" as Q2 #ffedd5
+state "佇列 1（最低優先級）\n長時間片（例：20ms）｜CPU 消耗型落點" as Q1 #fee2e2
+
+Q5 -right-> Q5 : 規則 4b：未耗盡時間片即主動讓出 CPU\n（I/O 消耗型 → 保持原優先級）
+Q5 -down-> Q4 : 規則 4a / 新規則 4：累計用滿時間片 → 降一級
+Q4 -down-> Q3 : 累計用滿時間片 → 降一級
+Q3 -down-> Q2 : 累計用滿時間片 → 降一級
+Q2 -down-> Q1 : 累計用滿時間片 → 降一級
+
+Q1 -up-> Q5 : 規則 5（Priority Boost）：\n每隔週期 S 將全系統進程升至最高級\n（防止低優先級進程「飢餓」）
+
+note right of Q3
+  規則 1：優先級 A > B 時必先選 A。
+  規則 2：同佇列進程採輪轉排程（RR）。
+
+  原始 MLFQ 三大缺陷與改良：
+  1. 飢餓 (Starvation)：大量 I/O 任務佔滿高佇列
+     → 規則 5 每隔週期 S 全局升至最高級。
+  2. 欺騙排程器 (Gaming)：99% 耗盡前假裝發 I/O
+     → 新規則 4 累計用滿時間片一律降級。
+  3. 參數難調優：佇列數、時間片與週期 S 無萬能值。
+end note
+@enduml

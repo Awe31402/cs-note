@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam packageStyle rectangle
+
+title Linux 記憶體管理三層軟體架構全景（對應原書圖 3.5，卷1 p.231–232）
+
+package "使用者空間層 (User Space)" #eff6ff {
+  rectangle "系統管理檢視\nfree -m / /proc/pid/maps / smaps" as U_TOOLS #dbeafe
+  rectangle "C 標準庫封裝 (glibc)\nmalloc() / free() / mmap() / munmap()\nmprotect() / mlock() / madvise() / mremap()" as U_LIBC #dbeafe
+}
+
+package "核心空間層 (Kernel Space)" #f0fdf4 {
+  rectangle "系統呼叫介面層\nsys_brk / sys_mmap / sys_munmap / sys_madvise / sys_mprotect" as K_SYS #dcfce7
+
+  package "虛擬記憶體管理模組" #ffffff {
+    rectangle "VMA 管理\n(mm_struct / vm_area_struct)" as K_VMA #fef3c7
+    rectangle "缺頁異常處理\n(do_page_fault / 按需分配 / COW)" as K_PF #fef3c7
+    rectangle "頁表管理\n(PGD/PUD/PMD/PTE)" as K_PT #fef3c7
+  }
+
+  package "頁面生命週期與回收模組" #ffffff {
+    rectangle "匿名頁面\n(Heap / Stack)" as K_ANON #f3e8ff
+    rectangle "頁面高速快取\n(Page Cache / Buffer)" as K_PC #f3e8ff
+    rectangle "反向映射 RMAP 與\n頁面回收 (kswapd) / 記憶體規整" as K_RECLAIM #f3e8ff
+  }
+
+  package "實體記憶體與核心物件分配層" #ffffff {
+    rectangle "slab 分配器\n(kmem_cache / kmalloc)" as K_SLAB #fee2e2
+    rectangle "vmalloc 分配器\n(虛擬連續、實體離散)" as K_VMALLOC #fee2e2
+    rectangle "伙伴系統與頁面分配器\n(pglist_data / zone / struct page)" as K_BUDDY #fecaca
+  }
+}
+
+package "硬體層 (Hardware)" #f8fafc {
+  rectangle "處理器 MMU\n(TLB + Table Walk Unit)" as H_MMU #e2e8f0
+  rectangle "L1 / L2 / L3 高速快取\n(Cache)" as H_CACHE #e2e8f0
+  rectangle "板載實體記憶體\n(DDR3L / DDR4L / LPDDR3/4)" as H_DDR #cbd5e1
+}
+
+U_TOOLS -[dashed]-> K_VMA : procfs 查詢
+U_LIBC --> K_SYS : SVC / 系統呼叫
+K_SYS --> K_VMA
+K_VMA --> K_PF
+K_PF --> K_ANON
+K_PF --> K_PC
+K_PF --> K_PT
+K_ANON --> K_BUDDY
+K_PC --> K_BUDDY
+K_RECLAIM --> K_ANON
+K_RECLAIM --> K_PC
+K_SLAB --> K_BUDDY : 批發連續實體頁
+K_VMALLOC --> K_BUDDY : 逐頁分配
+K_VMALLOC --> K_PT : 建立核心頁表
+
+K_PT --> H_MMU : TTBR0/TTBR1 與頁表項
+H_MMU --> H_CACHE
+H_CACHE --> H_DDR
+K_BUDDY --> H_DDR : 管理實體頁框 (PFN)
+@enduml

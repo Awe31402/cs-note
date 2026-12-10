@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.3 核心記憶體錯誤排查決策流程（slub_debug vs KASAN）
+
+start
+:系統出現隨機宕機 / 記憶體資料遭莫名改寫\n（疑似越界、UAF、Double Free、棧溢出）;
+
+if (核心 ≥ Linux 4.4 (ARM64)\n且 GCC ≥ 4.9.2？) then (是，優先採用 KASAN)
+  :開啟 CONFIG_KASAN=y\n與 INLINE 或 OUTLINE 模式;
+  :重新編譯核心並執行壓測\n（可載入 test_kasan.ko 驗證功能）;
+  :發生非法讀寫當下觸發\n__asan_store*/load* → kasan_report();
+  :直接依 BUG: KASAN 報告定位\nSLAB / 全局變數 / 堆疊越界或 UAF 函式;
+else (較舊核心或僅排查 SLUB 小塊記憶體)
+  :開啟 CONFIG_SLUB_DEBUG_ON=y\n與 CONFIG_SLUB_STATS=y;
+  :啟動參數加入 slub_debug=UFPZ;
+  :編譯 tools/vm/slabinfo.c 工具;
+  if (是否為明顯 Double Free？) then (是)
+    :核心即時印出\nBUG: Object already free;
+  else (越界寫入或釋放後改寫)
+    :執行 ./slabinfo -v 掃描驗證\n或等待物件重配/釋放觸發檢查;
+    :判讀 Redzone overwritten (0xcc)\n或 Poison overwritten (0x6b)\n並追蹤 Allocated / Freed in 呼叫棧;
+  endif
+endif
+
+stop
+@enduml

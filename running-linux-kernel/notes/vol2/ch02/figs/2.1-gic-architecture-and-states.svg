@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="600" viewBox="0 0 1140 600">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sec { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13.5px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+      .lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 10.5px; fill: #475569; text-anchor: middle; }
+      .mono { font-family: "Noto Sans Mono CJK TC", "Noto Sans CJK TC", monospace; font-size: 10px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; fill: #334155; text-anchor: start; }
+      .note-b { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11px; font-weight: 700; fill: #1f2328; text-anchor: start; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2328"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="600" fill="#ffffff"/>
+  <text x="570" y="32" class="title">ARM GIC-v2 硬體架構（Distributor ＋ CPU Interface）與中斷四態生命週期（對應原書圖 2.1–2.2）</text>
+
+  <!-- Section 1: GIC Architecture -->
+  <text x="36" y="66" class="sec">① GIC-v2 兩大核心模組與三類硬體中斷號分配（0～1019）</text>
+
+  <!-- Interrupt Sources -->
+  <rect x="40" y="84" width="230" height="72" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="155" y="108" class="lbl">SGI（0～15，每核私有）</text>
+  <text x="155" y="128" class="sub">軟體觸發中斷（16 個）</text>
+  <text x="155" y="146" class="mono">Linux 核間中斷 IPI</text>
+
+  <rect x="40" y="168" width="230" height="72" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.3"/>
+  <text x="155" y="192" class="lbl">PPI（16～31，每核私有）</text>
+  <text x="155" y="212" class="sub">私有外設中斷（16 個）</text>
+  <text x="155" y="230" class="mono">如 arch_timer (ID 27)</text>
+
+  <rect x="40" y="252" width="230" height="72" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+  <text x="155" y="276" class="lbl">SPI（32～1019，全核共享）</text>
+  <text x="155" y="296" class="sub">共享外設中斷（最多 988 個）</text>
+  <text x="155" y="314" class="mono">如 UART / RTC / ETH / PCIe</text>
+
+  <!-- Arrows to Distributor -->
+  <line x1="270" y1="120" x2="338" y2="176" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="270" y1="204" x2="338" y2="204" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="270" y1="288" x2="338" y2="232" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Distributor -->
+  <rect x="340" y="102" width="260" height="204" rx="8" fill="#f8fafc" stroke="#1f2328" stroke-width="1.6"/>
+  <text x="470" y="130" class="lbl">GIC 仲裁單元（Distributor）</text>
+  <text x="470" y="152" class="sub">• 偵測中斷訊號（邊沿／電平觸發）</text>
+  <text x="470" y="174" class="sub">• 為每個中斷維護四態狀態機</text>
+  <text x="470" y="196" class="sub">• 依目標 CPU 與優先權仲裁</text>
+  <text x="470" y="218" class="sub">• 挑出 pending 中優先權最高者</text>
+  <rect x="364" y="242" width="212" height="44" rx="4" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.1"/>
+  <text x="470" y="261" class="lbl" style="fill:#991b1b;">支援硬體優先權搶占</text>
+  <text x="470" y="278" class="sub">高優先權 pending 可搶占低優先權 active</text>
+
+  <line x1="600" y1="204" x2="652" y2="204" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <!-- CPU Interface -->
+  <rect x="654" y="102" width="224" height="204" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="766" y="130" class="lbl" style="fill:#1e40af;">CPU Interface 模組</text>
+  <text x="766" y="154" class="sub">• 決定是否送出 nIRQ / nFIQ</text>
+  <text x="766" y="176" class="sub">• 暫存最高優先權中斷 ID</text>
+  <rect x="674" y="194" width="184" height="40" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.1"/>
+  <text x="766" y="212" class="mono">GICC_IAR（讀＝應答）</text>
+  <text x="766" y="228" class="sub">回傳硬體中斷號 (hwirq)</text>
+  <rect x="674" y="244" width="184" height="40" rx="4" fill="#ffffff" stroke="#047857" stroke-width="1.1"/>
+  <text x="766" y="262" class="mono">GICC_EOIR（寫＝結束）</text>
+  <text x="766" y="278" class="sub">送出 EOI 結束中斷服務</text>
+
+  <!-- Arrows to CPU -->
+  <line x1="878" y1="168" x2="934" y2="168" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-b)"/>
+  <line x1="934" y1="242" x2="880" y2="242" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- CPU Core -->
+  <rect x="936" y="122" width="164" height="164" rx="8" fill="#fde68a" stroke="#b45309" stroke-width="1.6"/>
+  <text x="1018" y="160" class="lbl">CPU 核心</text>
+  <text x="1018" y="182" class="sub">進入 IRQ/FIQ 異常</text>
+  <text x="1018" y="206" class="mono">1. 讀 GICC_IAR</text>
+  <text x="1018" y="228" class="mono">2. 執行 ISR</text>
+  <text x="1018" y="250" class="mono">3. 寫 GICC_EOIR</text>
+
+  <!-- Section 2: 4-State Machine & 4-Layer Linux Architecture -->
+  <line x1="36" y1="346" x2="1104" y2="346" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="374" class="sec">② 中斷四態轉換與 Linux 中斷管理四層架構（卷2 p.93–95）</text>
+
+  <!-- 4 states -->
+  <rect x="40" y="394" width="210" height="64" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+  <text x="145" y="418" class="lbl">1. Inactive（不活躍）</text>
+  <text x="145" y="440" class="sub">無中斷請求，處於無效狀態</text>
+
+  <line x1="250" y1="426" x2="296" y2="426" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="298" y="394" width="230" height="64" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+  <text x="413" y="418" class="lbl">2. Pending（等待）</text>
+  <text x="413" y="440" class="sub">GIC 偵測到觸發，等待 CPU 應答</text>
+
+  <line x1="528" y1="426" x2="574" y2="426" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="576" y="394" width="230" height="64" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="691" y="418" class="lbl">3. Active（活躍）</text>
+  <text x="691" y="440" class="sub">CPU 讀 GICC_IAR 正在執行 ISR</text>
+
+  <line x1="806" y1="426" x2="852" y2="426" stroke="#1f2328" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <rect x="854" y="394" width="246" height="64" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="977" y="418" class="lbl">4. Active &amp; Pending</text>
+  <text x="977" y="440" class="sub">處理中同源再次觸發（或電平未復位）</text>
+
+  <!-- Bottom 4-Layer summary -->
+  <rect x="40" y="482" width="1060" height="92" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="58" y="506" class="note-b">Linux 核心中斷管理四層架構（卷2 p.93）：</text>
+  <text x="58" y="530" class="note">① 硬體層（外設 ↔ GIC ↔ CPU 訊號線） → ② 處理器架構管理層（ARM64 異常向量與底層現場保存） →</text>
+  <text x="58" y="554" class="note">③ 中斷控制器管理層（GIC 驅動與 irq_domain 硬體/軟體 IRQ 映射） → ④ Linux 通用中斷處理層（request_irq、irq_desc 與上下半部）。</text>
+</svg>

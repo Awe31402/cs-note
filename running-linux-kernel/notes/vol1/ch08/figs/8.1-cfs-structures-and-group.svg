@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="580" viewBox="0 0 980 580">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="980" height="580" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="490" y="30" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="700" fill="#0f172a">CFS 核心資料結構全景與組調度（task_group）層級關係（對應原書圖 8.2、圖 8.11）</text>
+
+  <!-- Section A: Top half - rq -> cfs_rq -> sched_entity -->
+  <rect x="20" y="48" width="940" height="252" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="70" text-anchor="start" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="700" fill="#1e293b">（上）單核通用就緒佇列 rq 與 CFS 調度實體關聯</text>
+
+  <!-- Per-CPU rq box -->
+  <rect x="40" y="86" width="215" height="196" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <rect x="40" y="86" width="215" height="30" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="147" y="106" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="13" font-weight="700" fill="#1e3a8a">Per-CPU: struct rq</text>
+  <text x="52" y="136" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#1e293b">nr_running / load</text>
+  <rect x="48" y="144" width="199" height="24" rx="3" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="56" y="160" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="700" fill="#1d4ed8">struct cfs_rq cfs</text>
+  <rect x="48" y="172" width="199" height="22" rx="3" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="56" y="187" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#9a3412">struct rt_rq rt / dl_rq dl</text>
+  <text x="52" y="212" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#334155">*curr, *idle, *stop</text>
+  <text x="52" y="232" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#334155">clock / clock_task</text>
+  <text x="52" y="252" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#334155">cpu_capacity / _orig</text>
+  <text x="52" y="272" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#334155">sd / rd / cfs_tasks</text>
+
+  <!-- cfs_rq box -->
+  <rect x="305" y="86" width="245" height="196" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+  <rect x="305" y="86" width="245" height="30" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="427" y="106" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="13" font-weight="700" fill="#134e4a">struct cfs_rq</text>
+  <text x="317" y="136" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#1e293b">struct load_weight load</text>
+  <text x="317" y="156" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#1e293b">nr_running / h_nr_running</text>
+  <rect x="313" y="164" width="229" height="22" rx="3" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="321" y="179" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="700" fill="#0f766e">u64 min_vruntime (單調遞增)</text>
+  <rect x="313" y="191" width="229" height="22" rx="3" fill="#fef3c7" stroke="#fbbf24"/>
+  <text x="321" y="206" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="700" fill="#92400e">tasks_timeline (rb_root_cached)</text>
+  <text x="317" y="232" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#1e293b">*curr, *next, *last, *skip</text>
+  <text x="317" y="252" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#334155">struct sched_avg avg (PELT)</text>
+  <text x="317" y="272" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#334155">exec_clock</text>
+
+  <!-- sched_entity & RB-Tree box -->
+  <rect x="605" y="86" width="335" height="196" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <rect x="605" y="86" width="335" height="30" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="772" y="106" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="13" font-weight="700" fill="#78350f">struct sched_entity（內嵌於 task_struct）</text>
+
+  <!-- Left fields of sched_entity -->
+  <text x="617" y="136" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.2" fill="#1e293b">load { weight, inv_weight }</text>
+  <text x="617" y="156" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.2" fill="#1e293b">rb_node run_node (紅黑樹鍵)</text>
+  <text x="617" y="176" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.2" font-weight="700" fill="#b45309">u64 vruntime (虛擬執行時間)</text>
+  <text x="617" y="196" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.2" fill="#334155">exec_start / sum_exec_runtime</text>
+  <text x="617" y="216" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.2" fill="#334155">on_rq (0/1) / avg (sched_avg)</text>
+
+  <!-- Mini RB-tree visual inside bottom of right box -->
+  <rect x="617" y="226" width="311" height="48" rx="4" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="627" y="244" text-anchor="start" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="700" fill="#92400e">紅黑樹按 vruntime 排序：</text>
+  <text x="627" y="264" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#78350f">rb_leftmost(最小vruntime) → O(1) 挑中下一行程</text>
+
+  <!-- Arrows in Section A -->
+  <line x1="247" y1="156" x2="303" y2="156" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <line x1="542" y1="202" x2="603" y2="156" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-teal)"/>
+  <line x1="542" y1="228" x2="603" y2="196" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+  <!-- Section B: Bottom half - Group Scheduling (task_group on 2 CPUs) -->
+  <rect x="20" y="316" width="940" height="246" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="36" y="338" text-anchor="start" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="700" fill="#1e293b">（下）雙核系統組調度（CONFIG_FAIR_GROUP_SCHED）兩級排程層級</text>
+
+  <!-- task_group box -->
+  <rect x="40" y="368" width="185" height="156" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="40" y="368" width="185" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="132" y="387" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12.5" font-weight="700" fill="#5b21b6">struct task_group</text>
+  <rect x="50" y="406" width="165" height="24" rx="3" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="58" y="422" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#5b21b6">cfs_rq[cpu] (組內佇列)</text>
+  <rect x="50" y="438" width="165" height="24" rx="3" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="58" y="454" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" fill="#5b21b6">se[cpu] (組代表實體)</text>
+  <text x="54" y="484" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#475569">shares (組權重, 預設1024)</text>
+  <text x="54" y="504" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#475569">parent / siblings / children</text>
+
+  <!-- Root rq->cfs boxes -->
+  <rect x="285" y="352" width="175" height="32" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="372" y="373" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#1e3a8a">CPU0: rq[0]-&gt;cfs</text>
+
+  <rect x="495" y="352" width="175" height="32" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="582" y="373" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#1e3a8a">CPU1: rq[1]-&gt;cfs</text>
+
+  <!-- Group cfs_rq[0] & cfs_rq[1] -->
+  <rect x="285" y="410" width="175" height="32" rx="5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="372" y="431" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#134e4a">tg-&gt;cfs_rq[0]</text>
+
+  <rect x="495" y="410" width="175" height="32" rx="5" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.3"/>
+  <text x="582" y="431" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" font-weight="700" fill="#134e4a">tg-&gt;cfs_rq[1]</text>
+
+  <!-- Group se[0] & se[1] -->
+  <rect x="285" y="476" width="175" height="70" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/>
+  <rect x="285" y="476" width="175" height="22" rx="5" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="372" y="491" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="700" fill="#5b21b6">tg-&gt;se[0]</text>
+  <text x="295" y="514" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1d4ed8">cfs_rq → rq[0]-&gt;cfs</text>
+  <text x="295" y="534" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#0f766e">my_q   → tg-&gt;cfs_rq[0]</text>
+
+  <rect x="495" y="476" width="175" height="70" rx="5" fill="#ffffff" stroke="#7c3aed" stroke-width="1.3"/>
+  <rect x="495" y="476" width="175" height="22" rx="5" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="582" y="491" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.5" font-weight="700" fill="#5b21b6">tg-&gt;se[1]</text>
+  <text x="505" y="514" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#1d4ed8">cfs_rq → rq[1]-&gt;cfs</text>
+  <text x="505" y="534" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11" fill="#0f766e">my_q   → tg-&gt;cfs_rq[1]</text>
+
+  <!-- Task inside group (CPU0) -->
+  <rect x="720" y="384" width="220" height="148" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <rect x="720" y="384" width="220" height="28" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="830" y="403" text-anchor="middle" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12.5" font-weight="700" fill="#78350f">組內行程 task_struct p</text>
+  <text x="732" y="432" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.2" font-weight="700" fill="#0f766e">p-&gt;se.cfs_rq → tg-&gt;cfs_rq[0]</text>
+  <text x="732" y="454" text-anchor="start" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="11.2" font-weight="700" fill="#5b21b6">p-&gt;se.parent → tg-&gt;se[0]</text>
+  <rect x="730" y="470" width="200" height="52" rx="4" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="738" y="489" text-anchor="start" font-family="Noto Sans CJK TC, sans-serif" font-size="10.8" fill="#92400e">for_each_sched_entity(se)</text>
+  <text x="738" y="509" text-anchor="start" font-family="Noto Sans CJK TC, sans-serif" font-size="10.8" fill="#78350f">沿 se-&gt;parent 由底向上逐級更新</text>
+
+  <!-- Arrows in Section B -->
+  <line x1="215" y1="418" x2="283" y2="424" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <line x1="215" y1="450" x2="283" y2="500" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- p->se arrows -->
+  <path d="M 720 426 L 688 426 L 688 462 L 468 462 L 468 430 L 462 430" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow-teal)"/>
+  <path d="M 720 450 L 696 450 L 696 554 L 372 554 L 372 548" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <!-- tg->se[0] to rq[0]->cfs and tg->cfs_rq[0] -->
+  <path d="M 285 510 L 266 510 L 266 368 L 283 368" fill="none" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4,2" marker-end="url(#arrow-blue)"/>
+  <line x1="372" y1="476" x2="372" y2="444" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="4,2" marker-end="url(#arrow-teal)"/>
+  <!-- tg->se[1] to rq[1]->cfs and tg->cfs_rq[1] -->
+  <path d="M 495 510 L 478 510 L 478 368 L 493 368" fill="none" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4,2" marker-end="url(#arrow-blue)"/>
+  <line x1="582" y1="476" x2="582" y2="444" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="4,2" marker-end="url(#arrow-teal)"/>
+</svg>

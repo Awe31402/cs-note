@@ -1,0 +1,90 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam sequence {
+  ArrowColor #1f2328
+  LifeLineBorderColor #64748b
+  LifeLineBackgroundColor #f8fafc
+  ParticipantBorderColor #1f2328
+  ParticipantFontColor #1f2328
+  ParticipantFontStyle bold
+  GroupBorderColor #94a3b8
+  GroupBackgroundColor #f8fafc
+}
+
+title _do_fork() 與 copy_process() 進程建立完整呼叫鏈（對應原書圖 7.9–7.12，卷1 p.707–726）
+
+participant "_do_fork()\nkernel/fork.c" as DF #dbeafe
+participant "copy_process()\nkernel/fork.c" as CP #e0e7ff
+participant "dup_task_struct()\n/ sched_fork()" as DTS #ecfdf5
+participant "copy_mm()\n→ dup_mm()\n→ copy_one_pte()" as MM #fef3c7
+participant "copy_thread_tls()\narch/arm64" as CT #f3e8ff
+participant "alloc_pid()\n/ wake_up_new_task()" as PID #fee2e2
+
+DF -> DF : 1. 檢查 ptrace 跟蹤旗標 (trace)
+DF -> CP : 2. copy_process(clone_flags, stack_start, ..., tls, NUMA_NO_NODE)
+activate CP
+
+CP -> CP : 2a. 檢查 CLONE_* 旗標衝突\n(NEWNS/NEWUSER vs FS；THREAD vs SIGHAND；NEWPID vs SIGHAND)
+
+CP -> DTS : 2b. dup_task_struct(current, node)
+activate DTS
+DTS --> CP : 分配 task_struct + 16KB 內核棧\narch_dup_task_struct() + STACK_END_MAGIC
+deactivate DTS
+
+CP -> CP : 2c. 檢查 RLIMIT_NPROC、copy_creds()、檢查 max_threads\n清 PF_SUPERPRIV/PF_WQ_WORKER，設 PF_FORKNOEXEC\n初始化 children / sibling 鏈表
+
+CP -> DTS : 2d. sched_fork(clone_flags, p)
+activate DTS
+DTS --> CP : 設 p->state = TASK_NEW、繼承 normal_prio\n選定 rt/fair_sched_class、__set_task_cpu(smp_wmb)\n呼 task_fork()、初始化 preempt_count
+deactivate DTS
+
+CP -> CP : 2e. copy_files() / copy_fs() / copy_sighand() / copy_signal()
+
+CP -> MM : 2f. copy_mm(clone_flags, p)
+activate MM
+alt 父進程 mm == NULL (核心執行緒)
+  MM --> CP : 直接返回
+else 置位 CLONE_VM (vfork / 執行緒)
+  MM --> CP : 共享父進程 mm 指標（零頁表複製）
+else 一般 fork()
+  MM -> MM : dup_mm()：allocate_mm() + mm_init() → pgd_alloc() 建一級頁表
+  MM -> MM : dup_mmap()：遍歷 VMA → vm_area_dup() + anon_vma_fork() + __vma_link_rb()
+  MM -> MM : copy_page_range() → copy_pte_range() → copy_one_pte()
+  note right of MM
+    COW 精華：非 VM_SHARED 且可寫頁
+    → 父子 PTE 皆設唯讀 (ptep_set_wrprotect)
+    → get_page() 增 _refcount、增 _mapcount
+  end note
+  MM --> CP : 返回新 mm_struct
+end
+deactivate MM
+
+CP -> CP : 2g. copy_namespaces() / copy_io()
+
+CP -> CT : 2h. copy_thread_tls(clone_flags, stack_start, stack_size, p, tls)
+activate CT
+CT --> CP : 用戶進程：複製 pt_regs 並設 regs[0] = 0\n核心執行緒：設 EL1h、x19=fn、x20=arg\n統一設定 cpu_context.pc = ret_from_fork, sp = childregs
+deactivate CT
+
+CP -> PID : 2i. alloc_pid() + pid_nr() + 設定 tgid/group_leader\n掛入 init_task.tasks 與 4 類 PID 雜湊表、nr_threads++
+activate PID
+PID --> CP : 返回就緒的 task_struct *p
+deactivate PID
+
+CP --> DF : 返回子進程指標 p
+deactivate CP
+
+DF -> DF : 3. get_task_pid() + pid_vnr() 取得當前命名空間虛擬 PID (nr)
+opt clone_flags & CLONE_VFORK
+  DF -> DF : 4. init_completion(&vfork)，綁定 p->vfork_done
+end
+DF -> PID : 5. wake_up_new_task(p)（喚醒子進程加入就緒佇列）
+opt clone_flags & CLONE_VFORK
+  DF -> DF : 6. wait_for_vfork_done() 阻塞父進程直到子進程 exec/exit
+end
+DF --> DF : 7. 父進程返回 nr（子 PID）；子進程稍後被排程從 ret_from_fork 返回 0
+@enduml

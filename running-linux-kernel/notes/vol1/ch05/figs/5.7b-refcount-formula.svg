@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .eq { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 17px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .box { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; fill: #57606a; text-anchor: middle; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #1f2328; text-anchor: start; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #b91c1c; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect width="1100" height="420" fill="#ffffff"/>
+  <text x="550" y="28" class="title">write_protect_page() 的「有趣公式」：確認沒有別人拿著這個匿名頁（卷1 p.577–579）</text>
+
+  <text x="550" y="78" class="eq">(page-&gt;_mapcount + 1)  +  1  +  PageSwapCache()   ==   page-&gt;_refcount ?</text>
+
+  <!-- term boxes -->
+  <rect x="90" y="104" width="230" height="86" rx="6" fill="#dcfce7" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="205" y="128" class="box">page_mapcount(page)</text>
+  <text x="205" y="148" class="sub">= _mapcount + 1</text>
+  <text x="205" y="166" class="sub">每個使用者 PTE 映射</text>
+  <text x="205" y="182" class="sub">貢獻 1 個 _refcount</text>
+
+  <rect x="350" y="104" width="200" height="86" rx="6" fill="#fef3c7" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="450" y="128" class="box">+ 1</text>
+  <text x="450" y="148" class="sub">ksmd 自己：</text>
+  <text x="450" y="166" class="sub">scan_get_next_rmap_item() 中</text>
+  <text x="450" y="182" class="sub">follow_page(FOLL_GET) 加的</text>
+
+  <rect x="580" y="104" width="200" height="86" rx="6" fill="#dbeafe" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="680" y="128" class="box">+ swapped</text>
+  <text x="680" y="148" class="sub">在交換快取中？</text>
+  <text x="680" y="166" class="sub">add_to_swap() 會加 1</text>
+  <text x="680" y="182" class="sub">（page-&gt;private 的引用）</text>
+
+  <rect x="810" y="104" width="200" height="86" rx="6" fill="#fecaca" stroke="#1f2328" stroke-width="1.3"/>
+  <text x="910" y="128" class="box">page-&gt;_refcount</text>
+  <text x="910" y="148" class="sub">實際的引用總數</text>
+  <text x="910" y="166" class="sub">（不含頁面快取：</text>
+  <text x="910" y="182" class="sub">KSM 只處理匿名頁）</text>
+
+  <text x="550" y="230" class="warn">左右不相等 → 多出來的引用來自其他核心路徑，write_protect_page() 返回失敗，這個頁不合併</text>
+
+  <text x="60" y="270" class="note">_refcount 的四種來源（原書 5.7.7）：</text>
+  <text x="80" y="292" class="note">① 頁面快取在 radix tree 上（KSM 不考慮）　② 使用者 PTE 引用（_refcount 與 _mapcount 都加）</text>
+  <text x="80" y="314" class="note">③ page-&gt;private（匿名頁在交換快取中）　　④ 核心暫時操作：follow_page()、get_user_pages_fast() 等</text>
+  <text x="60" y="350" class="note">典型的「多出來的引用」：DIRECT_IO。generic_file_direct_write() → … → iov_iter_get_pages() → get_user_pages_fast()</text>
+  <text x="60" y="372" class="note">會讓 _refcount 加 1（筆者補充：裝置可能正對此頁做 DMA，此時換頁會讓資料寫錯地方）。</text>
+  <text x="60" y="400" class="note">檢查放在 ptep_clear_flush_notify() 之後：原書說清空 PTE 並刷新 TLB 是為了「保證沒有 DIRECT_IO 發生」。</text>
+</svg>

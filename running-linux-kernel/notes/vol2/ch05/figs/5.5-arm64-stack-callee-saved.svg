@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <rect width="980" height="560" fill="#FFFFFF"/>
+  <text x="490" y="30" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="bold" fill="#1A237E" text-anchor="middle">5.5 ARM64 (-O2) 雙路反推同一 mmap_sem：本幀保存 vs 跨子棧幀追 Callee-saved x24</text>
+
+  <!-- Left Top: Path A - ps (PID 716) -->
+  <rect x="20" y="54" width="320" height="224" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="180" y="78" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#1B5E20" text-anchor="middle">路徑 A：ps (PID 716) — 本函式棧內找</text>
+  <text x="180" y="96" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#2E7D32" text-anchor="middle">__access_remote_vm()（SP = 0x...b273c00）</text>
+
+  <rect x="34" y="108" width="292" height="58" fill="#FFF8E1" stroke="#F57F17" stroke-width="1.5"/>
+  <text x="180" y="128" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#E65100" text-anchor="middle">[sp+104] = 0xffff00000b273c68</text>
+  <text x="180" y="146" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#4E342E" text-anchor="middle">+56: str x22, [sp, #104]</text>
+  <text x="180" y="160" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#4E342E" text-anchor="middle">+100: mov x0, x22 → bl down_read</text>
+
+  <rect x="34" y="176" width="292" height="32" fill="#C8E6C9" stroke="#388E3C"/>
+  <text x="180" y="196" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#1B5E20" text-anchor="middle">[sp+0..15] FP / LR（0xffff00000b273c00）</text>
+
+  <text x="180" y="232" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238" text-anchor="middle">crash&gt; rd 0xffff00000b273c68</text>
+  <text x="180" y="256" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#C62828" text-anchor="middle">⇒ 0xffff80005f733120 (mmap_sem)</text>
+
+  <!-- Left Bottom: Path B - test (PID 715) across child frame -->
+  <rect x="20" y="298" width="320" height="242" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <text x="180" y="322" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#0D47A1" text-anchor="middle">路徑 B：test (PID 715) — 跨子棧幀追 x24！</text>
+  <text x="180" y="340" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#1565C0" text-anchor="middle">__arm64_sys_brk() 沒把 x24 存進自己棧</text>
+
+  <rect x="34" y="350" width="292" height="54" fill="#E1F5FE" stroke="#0288D1"/>
+  <text x="180" y="368" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#01579B" text-anchor="middle">+68: add x24, x25, #0x60  (x24=&amp;mmap_sem)</text>
+  <text x="180" y="384" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#01579B" text-anchor="middle">+76: mov x0, x24 → bl down_write_killable</text>
+  <text x="180" y="399" font-family="Noto Sans CJK TC, sans-serif" font-size="10" font-weight="bold" fill="#1565C0" text-anchor="middle">↓ 依 AAPCS64，x19–x28 由子函式壓棧保存 ↓</text>
+
+  <rect x="34" y="410" width="292" height="72" fill="#FFF8E1" stroke="#F57F17" stroke-width="1.5"/>
+  <text x="180" y="428" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#E65100" text-anchor="middle">子函式 rwsem_down_write_failed_killable()</text>
+  <text x="180" y="445" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#4E342E" text-anchor="middle">SP = 0xffff00000b26bd20</text>
+  <text x="180" y="461" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" font-weight="bold" fill="#BF360C" text-anchor="middle">+16: stp x23, x24, [sp, #48]</text>
+  <text x="180" y="476" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#4E342E" text-anchor="middle">x24 在 [sp+48+8] = 0xffff00000b26bd58！</text>
+
+  <text x="180" y="504" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238" text-anchor="middle">crash&gt; rd 0xffff00000b26bd58</text>
+  <text x="180" y="526" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#C62828" text-anchor="middle">⇒ 0xffff80005f733120 (同一把鎖！)</text>
+
+  <!-- Center: Linux 5.0 mm_struct (offset 0x60!) -->
+  <rect x="394" y="108" width="276" height="344" rx="8" fill="#FAFAFA" stroke="#37474F" stroke-width="2"/>
+  <text x="532" y="134" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#263238" text-anchor="middle">struct mm_struct (Linux 5.0)</text>
+  <text x="532" y="154" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#1565C0" text-anchor="middle">基址 = 0xffff80005f733120 - 0x60</text>
+  <text x="532" y="172" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#0D47A1" text-anchor="middle">= 0xffff80005f7330c0</text>
+
+  <rect x="410" y="188" width="244" height="52" fill="#ECEFF1" stroke="#78909C"/>
+  <text x="420" y="208" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#37474F">[+0x00 .. +0x5f]</text>
+  <text x="420" y="228" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#D84315">注意：5.0 偏移為 0x60 (非 3.10 的 0x78)</text>
+
+  <rect x="410" y="240" width="244" height="128" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+  <text x="420" y="262" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#B71C1C">[+0x60] struct rw_semaphore</text>
+  <text x="420" y="282" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">位址: 0xffff80005f733120</text>
+  <text x="420" y="302" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">count = 0xffffffff00000001</text>
+  <text x="420" y="322" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#C62828">owner = 0x1（活躍讀者鎖）</text>
+  <text x="420" y="342" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#1565C0">wait_list.next = 0x...0b26bda8</text>
+  <text x="420" y="358" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10.5" fill="#1565C0">wait_list.prev = 0x...0b273bb8</text>
+
+  <rect x="410" y="368" width="244" height="66" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="420" y="390" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#1B5E20">mm_struct.owner</text>
+  <text x="420" y="410" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" fill="#263238">= 0xffff8000613e3900</text>
+  <text x="420" y="426" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#1B5E20">(comm = "test", pid = 715)</text>
+
+  <!-- Right side: Waiters -->
+  <rect x="714" y="138" width="246" height="278" rx="8" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2"/>
+  <text x="837" y="164" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#E65100" text-anchor="middle">wait_list 鏈表遍歷結果</text>
+  <text x="726" y="188" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10" fill="#263238">list -s rwsem_waiter.task,type</text>
+  <text x="726" y="204" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10" fill="#263238">  -h 0xffff00000b26bda8</text>
+
+  <rect x="726" y="220" width="222" height="58" rx="4" fill="#FFFFFF" stroke="#FB8C00"/>
+  <text x="736" y="240" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#C62828">1. test (PID 715)</text>
+  <text x="736" y="258" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10" fill="#4E342E">RWSEM_WAITING_FOR_WRITE</text>
+  <text x="736" y="272" font-family="Noto Sans CJK TC, sans-serif" font-size="10" fill="#546E7A">（卡在 __arm64_sys_brk）</text>
+
+  <rect x="726" y="288" width="222" height="58" rx="4" fill="#FFFFFF" stroke="#FB8C00"/>
+  <text x="736" y="308" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#2E7D32">2. ps (PID 716)</text>
+  <text x="736" y="326" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10" fill="#4E342E">RWSEM_WAITING_FOR_READ</text>
+  <text x="736" y="340" font-family="Noto Sans CJK TC, sans-serif" font-size="10" fill="#546E7A">（卡在 __access_remote_vm）</text>
+
+  <rect x="726" y="356" width="222" height="44" rx="4" fill="#ECEFF1" stroke="#90A4AE"/>
+  <text x="736" y="374" font-family="Noto Sans Mono CJK TC, sans-serif" font-size="10" fill="#546E7A">3. 0xffff80005f733128 (鏈表頭)</text>
+  <text x="736" y="390" font-family="Noto Sans CJK TC, sans-serif" font-size="10" fill="#546E7A">（雙向環狀鏈表回到 wait_list 自身）</text>
+
+  <!-- Arrows -->
+  <path d="M 340 164 L 368 164 L 368 282 L 402 282" fill="none" stroke="#2E7D32" stroke-width="2"/>
+  <polygon points="410,282 399,277 399,287" fill="#2E7D32"/>
+
+  <path d="M 340 450 L 368 450 L 368 328 L 402 328" fill="none" stroke="#1565C0" stroke-width="2"/>
+  <polygon points="410,328 399,323 399,333" fill="#1565C0"/>
+
+  <path d="M 654 346 L 706 346" fill="none" stroke="#EF6C00" stroke-width="2"/>
+  <polygon points="714,346 703,341 703,351" fill="#EF6C00"/>
+</svg>

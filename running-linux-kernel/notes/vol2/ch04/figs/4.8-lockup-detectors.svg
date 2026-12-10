@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470">
+  <rect width="960" height="470" fill="#FFFFFF"/>
+  <text x="480" y="34" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="bold" fill="#1A237E" text-anchor="middle">4.8 Linux 核心三大死鎖與阻塞檢測機制對比（卷2 p.230–232）</text>
+
+  <!-- Column 1: Softlockup -->
+  <rect x="24" y="56" width="292" height="286" rx="10" fill="#E3F2FD" stroke="#1565C0" stroke-width="2"/>
+  <rect x="24" y="56" width="292" height="42" rx="10" fill="#1565C0"/>
+  <rect x="24" y="84" width="292" height="14" fill="#1565C0"/>
+  <text x="170" y="83" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1. Softlockup 機制</text>
+
+  <text x="40" y="122" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#0D47A1">異常現象</text>
+  <text x="40" y="142" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 核心無法排程切換其他進程</text>
+  <text x="40" y="160" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 仍能回應硬體中斷（系統極慢）</text>
+
+  <line x1="40" y1="174" x2="300" y2="174" stroke="#90CAF9" stroke-width="1"/>
+  <text x="40" y="194" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#0D47A1">核心實現（kernel/watchdog.c）</text>
+  <text x="40" y="214" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 每 CPU 建 watchdog/N 核心執行緒</text>
+  <text x="40" y="232" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">  (3.10 為 RT 類；5.0 改為 stop 類)</text>
+  <text x="40" y="250" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 被排程時更新時間戳；hrtimer 到期</text>
+  <text x="40" y="268" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">  檢查若逾時未更新即判定鎖死</text>
+
+  <line x1="40" y1="282" x2="300" y2="282" stroke="#90CAF9" stroke-width="1"/>
+  <text x="40" y="302" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#0D47A1">典型根因</text>
+  <text x="40" y="322" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#B71C1C">核心態關閉搶占／自旋鎖或無超時死循環</text>
+
+  <!-- Column 2: Hardlockup -->
+  <rect x="334" y="56" width="292" height="286" rx="10" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+  <rect x="334" y="56" width="292" height="42" rx="10" fill="#C62828"/>
+  <rect x="334" y="84" width="292" height="14" fill="#C62828"/>
+  <text x="480" y="83" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2. Hardlockup 機制</text>
+
+  <text x="350" y="122" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#8E0000">異常現象</text>
+  <text x="350" y="142" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• CPU 既無法執行其他進程</text>
+  <text x="350" y="160" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 也不再回應一般硬體中斷（含時鐘）</text>
+
+  <line x1="350" y1="174" x2="610" y2="174" stroke="#EF9A9A" stroke-width="1"/>
+  <text x="350" y="194" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#8E0000">核心實現（PMU + NMI Watchdog）</text>
+  <text x="350" y="214" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 依賴 PMU 的 NMI perf 事件</text>
+  <text x="350" y="232" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• NMI 不可屏蔽，關中斷時仍可執行</text>
+  <text x="350" y="250" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 檢查時鐘中斷計數 hrtimer_interrupts</text>
+  <text x="350" y="268" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">  若停滯不動即判定 Hardlockup</text>
+
+  <line x1="350" y1="282" x2="610" y2="282" stroke="#EF9A9A" stroke-width="1"/>
+  <text x="350" y="302" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#8E0000">典型根因</text>
+  <text x="350" y="322" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#B71C1C">長時間關閉本地中斷（如 spin_lock_irq）</text>
+
+  <!-- Column 3: hung_task -->
+  <rect x="644" y="56" width="292" height="286" rx="10" fill="#FFF3E0" stroke="#EF6C00" stroke-width="2"/>
+  <rect x="644" y="56" width="292" height="42" rx="10" fill="#EF6C00"/>
+  <rect x="644" y="84" width="292" height="14" fill="#EF6C00"/>
+  <text x="790" y="83" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3. hung_task 機制</text>
+
+  <text x="660" y="122" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#E65100">異常現象</text>
+  <text x="660" y="142" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 進程長時間停留在 D 狀態</text>
+  <text x="660" y="160" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">  (TASK_UNINTERRUPTIBLE，殺不掉)</text>
+
+  <line x1="660" y1="174" x2="920" y2="174" stroke="#FFCC80" stroke-width="1"/>
+  <text x="660" y="194" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#E65100">核心實現（kernel/hung_task.c）</text>
+  <text x="660" y="214" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 建立普通優先級核心執行緒 khungtaskd</text>
+  <text x="660" y="232" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 定時掃描系統所有進程與執行緒</text>
+  <text x="660" y="250" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">• 發現 D 狀態進程在閾值時間內未發生</text>
+  <text x="660" y="268" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#263238">  任何排程切換，即報警或觸發 panic</text>
+
+  <line x1="660" y1="282" x2="920" y2="282" stroke="#FFCC80" stroke-width="1"/>
+  <text x="660" y="302" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#E65100">典型根因</text>
+  <text x="660" y="322" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#B71C1C">互斥鎖／讀寫信號量交叉等待或忘記解鎖</text>
+
+  <!-- Bottom bar: Activation & Kdump trigger -->
+  <rect x="24" y="360" width="912" height="92" rx="8" fill="#F5F5F5" stroke="#546E7A" stroke-width="1.5"/>
+  <text x="42" y="384" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#263238">開啟檢測並聯動 Kdump 轉儲（須編譯開啟 CONFIG_HARDLOCKUP_DETECTOR）：</text>
+  <text x="42" y="408" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" fill="#1565C0">/proc/sys/kernel/softlockup_panic = 1</text>
+  <text x="352" y="408" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" fill="#C62828">/proc/sys/kernel/hardlockup_panic = 1</text>
+  <text x="662" y="408" font-family="Noto Sans Mono CJK TC, Noto Sans CJK TC, monospace" font-size="12" fill="#E65100">/proc/sys/kernel/hung_task_panic = 1</text>
+  <text x="42" y="434" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#37474F">超時設定：hung_task_timeout_secs（預設 120s，可寫 30 或寫入 /etc/sysctl.conf 後執行 sysctl -p 生效）</text>
+</svg>

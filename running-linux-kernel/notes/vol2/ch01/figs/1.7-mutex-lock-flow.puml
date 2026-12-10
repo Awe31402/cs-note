@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ArrowColor #1E40AF
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+
+title mutex_lock() 申請互斥鎖的流程：快速通道 → 樂觀自旋 → 睡眠迴圈（卷2 p.58–63，對應原書圖 1.13／1.14）
+
+start
+:mutex_lock()：might_sleep();
+if (__mutex_trylock_fast()\ntry_cmpxchg_acquire(owner, 0 → current)?) then (成功)
+  #DCFCE7:快速通道：取得鎖;
+  stop
+else (owner ≠ 0)
+endif
+:<U+005F><U+005F>mutex_lock_slowpath() → <U+005F><U+005F>mutex_lock_common()
+preempt_disable()（mutex.c:924）;
+if (__mutex_trylock() 或 mutex_optimistic_spin() 成功?\n（mutex.c:927–935）) then (是)
+  #DCFCE7:取得鎖（不必睡）;
+  stop
+else (否)
+endif
+partition "樂觀自旋 mutex_optimistic_spin()（1.7.4）" {
+  note right
+    mutex_can_spin_on_owner()：持有者 on_cpu == 1 才自旋
+    osq_lock()：先排 MCS 鎖，同一時間只有一個人自旋
+    迴圈：__mutex_trylock_or_owner() 拿不到就
+    mutex_spin_on_owner() 盯著 owner 變化
+    持有者睡了（on_cpu == 0）或自己該讓出 CPU → 放棄
+  end note
+}
+:spin_lock(&lock->wait_lock)（mutex.c:937）;
+if (第二次 __mutex_trylock()?（mutex.c:941）) then (成功)
+  #DCFCE7:取得鎖;
+  stop
+else (失敗)
+endif
+:__mutex_add_waiter()：mutex_waiter 掛進 wait_list（mutex.c:954）
+waiter.task = current；set_current_state(state)（mutex.c:972–974）;
+repeat
+  if (__mutex_trylock()?) then (成功)
+    break
+  else (失敗)
+  endif
+  :spin_unlock(&lock->wait_lock)
+  schedule_preempt_disabled() 睡眠;
+  :被喚醒;
+  if (自己是 wait_list 第一個?) then (是)
+    :給持有者設 MUTEX_FLAG_HANDOFF
+    要求解鎖時直接交棒給自己;
+    :__mutex_trylock()；仍失敗就再試一次 mutex_optimistic_spin();
+  else (否)
+  endif
+  :spin_lock(&lock->wait_lock);
+repeat while (還沒拿到鎖?) is (是)
+:acquired：__set_current_state(TASK_RUNNING)（mutex.c:1027）
+mutex_remove_waiter()（mutex.c:1040）
+spin_unlock(&lock->wait_lock)；preempt_enable();
+#DCFCE7:取得鎖;
+stop
+@enduml

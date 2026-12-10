@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 1.7.6 案例：四顆 CPU 爭用同一個互斥鎖（卷2 p.65–66，對應原書圖 1.15、章首面試題 21）
+
+participant "CPU0" as C0
+participant "CPU1" as C1
+participant "mutex\n(owner)" as M
+participant "CPU2" as C2
+participant "CPU3" as C3
+
+C0 -> M : T0 快速通道取得鎖
+note over M : owner = CPU0 的行程
+C1 -> M : T1 申請；持有者 on_cpu = 1 → 樂觀自旋
+C2 -> M : T2 申請；同樣想樂觀自旋（osq 只讓一個人真的在盯 owner）
+C0 -> M : T3 離開臨界區，解鎖
+C1 -> M : T3 察覺 owner 變了 → 立刻取得鎖
+note over M : owner = CPU1 的行程
+C1 -> C1 : T4 在臨界區內被搶佔或主動睡眠
+C2 -> C2 : T4 發現持有者不在 CPU 上（on_cpu = 0）\n→ 放棄樂觀自旋，進入睡眠
+C3 -> M : T5 申請；持有者不在 CPU 上 → 不自旋，直接睡眠
+note over M : wait_list：CPU2 → CPU3
+C1 -> C1 : T6 被喚醒，回到臨界區
+C1 -> M : T7 解鎖；有等待者 → 喚醒 wait_list 第一個
+M -> C2 : T7 CPU2 醒來取得鎖
+C2 -> M : T8 解鎖 → 喚醒下一個
+M -> C3 : T8 CPU3 醒來取得鎖
+note over C0, C3
+樂觀自旋只在「持有者正在 CPU 上跑」時才划算；
+持有者一旦睡著，等待者就退回經典的睡眠等待。
+end note
+@enduml

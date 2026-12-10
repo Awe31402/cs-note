@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.6 PAROT 效能優化閉環（對應原書圖 3.20）與 perf 工具工作流
+
+package "一、效能優化方法論：PAROT 五階段模型（二八定律 + 木桶定律）" as Parot #FFFBEB {
+  rectangle "1. Profile\n效能採樣" as P1 #FEF3C7
+  rectangle "2. Analyze\n分析瓶頸與熱點" as P2 #FDE68A
+  rectangle "3. Root\n定位根本原因" as P3 #FCD34D
+  rectangle "4. Optimize\n針對短板優化" as P4 #FBBF24
+  rectangle "5. Test\n驗證優化成效" as P5 #F59E0B
+
+  P1 -right-> P2
+  P2 -right-> P3
+  P3 -right-> P4
+  P4 -right-> P5
+  P5 -left-> P1 : 迭代收斂
+}
+
+package "二、perf 三大事件來源（perf list）" as Sources #EFF6FF {
+  rectangle "Hardware 事件\nCPU PMU（cpu-cycles、L1 快取命中等）" as EvHW #DBEAFE
+  rectangle "Software 事件\n核心計數（context-switches、page-faults、cpu-clock）" as EvSW #BFDBFE
+  rectangle "Tracepoint 事件\n核心靜態追蹤點（如 raw_syscalls:sys_enter）" as EvTP #93C5FD
+
+  EvHW -[hidden]right-> EvSW
+  EvSW -[hidden]right-> EvTP
+}
+
+package "三、perf 自頂向下實戰命令鏈" as Cmds #F0FDF4 {
+  rectangle "1. perf list\n確認當前平台\n支援之事件清單" as C1 #DCFCE7
+  rectangle "2. perf stat\n全局彙總（區分 CPU / I/O-Bound）\n看 IPC、cs、branch-misses" as C2 #BBF7D0
+  rectangle "3. perf top\n即時鎖定可疑行程與熱點函式\n(-U 看核心 / -K -p 看行程)" as C3 #A7F3D0
+  rectangle "4. perf record → report\n離線採樣 perf.data (-e / -g)\n解析 Overhead 與呼叫圖" as C4 #6EE7B7
+
+  C1 -right-> C2
+  C2 -right-> C3
+  C3 -right-> C4
+}
+
+P3 -[hidden]down-> EvSW
+EvSW -down-> C2 : 提供硬體 / 軟體 / 追蹤點計數資料
+
+@enduml

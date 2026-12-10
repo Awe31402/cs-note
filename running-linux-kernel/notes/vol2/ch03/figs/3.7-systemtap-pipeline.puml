@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+title 3.7 SystemTap 交叉編譯（4-Pass）與 QEMU ARM64 執行流程
+
+package "Linux 主機（自編 SystemTap 4.2：修改 buildrun.cxx 棧上限 512→4096B）" as Host #EFF6FF {
+  rectangle Stp #FFFFFF [
+    編寫腳本 hello-world.stp
+    probe oneshot { println("hello world") }
+  ]
+  rectangle P1 #DBEAFE [
+    Pass 1：解析腳本與函式庫
+    (parsed user & library scripts)
+  ]
+  rectangle P2 #BFDBFE [
+    Pass 2：語意分析與安全檢查
+    (analyzed probes & functions)
+  ]
+  rectangle P3 #93C5FD [
+    Pass 3：翻譯為 C 原始碼
+    (translated to hello_world_src.c)
+  ]
+  rectangle P4 #60A5FA [
+    Pass 4：交叉編譯為核心模組
+    stap -a arm64 -r <kernel> -B CROSS_COMPILE=...
+    產出 hello_world.ko
+  ]
+
+  Stp -down-> P1
+  P1 -down-> P2
+  P2 -down-> P3
+  P3 -down-> P4
+}
+
+package "QEMU ARM64 + Debian 虛擬機（apt-get install systemtap）" as Guest #F0FDF4 {
+  rectangle Staprun #DCFCE7 [
+    透過 9P 共享目錄複製至 /mnt
+    執行 staprun hello_world.ko
+  ]
+  rectangle Kprobe #BBF7D0 [
+    載入 .ko 並呼叫 kprobe 介面
+    動態註冊核心探測點（函式／追蹤點）
+  ]
+  rectangle Relay #A7F3D0 [
+    命中探測點觸發處理函式
+    經由 relayfs 介面輸出結果至終端
+  ]
+
+  Staprun -down-> Kprobe
+  Kprobe -down-> Relay
+}
+
+P4 -right-> Staprun : 複製 .ko 至 kmodules/
+
+@enduml

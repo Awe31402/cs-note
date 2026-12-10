@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="510" viewBox="0 0 960 510">
+  <defs>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="510" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="480" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="18" font-weight="bold" fill="#0F172A">Linux 核心記憶體檢測對照：slub_debug 佈局檢測 vs KASAN 動態檢測</text>
+  <text x="480" y="55" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#475569">針對 kmalloc/SLUB 越界、重複釋放、釋放後存取（UAF），以及 KASAN 額外覆蓋的全局變數與堆疊越界</text>
+
+  <!-- Top Half: slub_debug -->
+  <rect x="30" y="72" width="900" height="205" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="50" y="96" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#92400E">一、slub_debug=UFPZ 檢測機制（依原書 3.3.1 實測日誌）</text>
+  <text x="910" y="96" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#B45309">CONFIG_SLUB_DEBUG_ON=y + slabinfo -v</text>
+
+  <!-- SLUB object memory strip -->
+  <rect x="55" y="114" width="120" height="56" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="115" y="138" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#991B1B">左 Redzone</text>
+  <text x="115" y="158" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#B91C1C">預設填充 0xcc</text>
+
+  <rect x="175" y="114" width="290" height="56" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="320" y="136" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E40AF">SLUB 物件區（Object Payload）</text>
+  <text x="320" y="156" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#1D4ED8">配置中：有效資料 / 釋放後填充 Poison 0x6b</text>
+
+  <rect x="465" y="114" width="150" height="56" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="540" y="138" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#991B1B">右 Redzone</text>
+  <text x="540" y="158" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#B91C1C">預設填充 0xcc</text>
+
+  <rect x="615" y="114" width="290" height="56" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="760" y="136" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#312E81">Track 追蹤資訊（U 選項）</text>
+  <text x="760" y="156" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#3730A3">Allocated in / Freed in 呼叫棧、cpu、pid</text>
+
+  <!-- 3 SLUB error cards -->
+  <rect x="55" y="186" width="268" height="76" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="70" y="206" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#B45309">案例 1：越界寫入（slub1.ko）</text>
+  <text x="70" y="224" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#334155">kmalloc(32) → memset(buf, 0x55, 200)</text>
+  <text x="70" y="242" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#DC2626">BUG: Redzone overwritten</text>
+  <text x="70" y="256" font-family="Noto Sans CJK TC, monospace" font-size="10" fill="#64748B">First byte 0x55 instead of 0xcc (slabinfo -v)</text>
+
+  <rect x="342" y="186" width="268" height="76" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="357" y="206" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#B45309">案例 2：重複釋放（slub2.ko）</text>
+  <text x="357" y="224" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#334155">kfree(buf); ... kfree(buf);</text>
+  <text x="357" y="242" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#DC2626">BUG: Object already free</text>
+  <text x="357" y="256" font-family="Noto Sans CJK TC, sans-serif" font-size="10" fill="#64748B">核心即時捕獲（無需執行 slabinfo -v）</text>
+
+  <rect x="629" y="186" width="276" height="76" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="644" y="206" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#B45309">案例 3：釋放後存取（slub3.ko）</text>
+  <text x="644" y="224" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#334155">kfree(buf); memset(buf, 0x55, 32);</text>
+  <text x="644" y="242" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#DC2626">BUG: Poison overwritten</text>
+  <text x="644" y="256" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#64748B">First byte 0x55 instead of 0x6b</text>
+
+  <!-- Bottom Half: KASAN -->
+  <rect x="30" y="294" width="900" height="196" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="50" y="318" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#1E40AF">二、KASAN（Kernel Address Sanitizer）動態檢測範圍與觸發路徑（依原書 3.3.2）</text>
+  <text x="910" y="318" text-anchor="end" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#1D4ED8">Linux 4.4+ (ARM64) / GCC 4.9.2+ / lib/test_kasan.c</text>
+
+  <!-- 5 OOB + UAF/DF boxes -->
+  <rect x="55" y="334" width="160" height="66" rx="6" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="135" y="354" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#1E3A8A">SLAB 右側越界</text>
+  <text x="135" y="372" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#334155">kmalloc_oob_right</text>
+  <text x="135" y="388" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#DC2626">ptr[size] = 'x'</text>
+
+  <rect x="228" y="334" width="160" height="66" rx="6" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="308" y="354" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#1E3A8A">SLAB 左側越界</text>
+  <text x="308" y="372" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#334155">kmalloc_oob_left</text>
+  <text x="308" y="388" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#DC2626">*ptr = *(ptr - 1)</text>
+
+  <rect x="401" y="334" width="165" height="66" rx="6" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="483" y="354" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#1E3A8A">krealloc 擴容越界</text>
+  <text x="483" y="372" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#334155">krealloc(17→19)</text>
+  <text x="483" y="388" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#DC2626">ptr2[size2] = 'x'</text>
+
+  <rect x="579" y="334" width="160" height="66" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+  <text x="659" y="354" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#1E3A8A">全局變數越界 ★</text>
+  <text x="659" y="372" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#334155">kasan_global_oob</text>
+  <text x="659" y="388" text-anchor="middle" font-family="Noto Sans CJK TC, monospace" font-size="10" fill="#1D4ED8">global_array[10+3]</text>
+
+  <rect x="752" y="334" width="153" height="66" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+  <text x="828" y="354" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#1E3A8A">堆疊越界 ★</text>
+  <text x="828" y="372" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#334155">kasan_stack_oob</text>
+  <text x="828" y="388" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="10" fill="#1D4ED8">stack_array[10+0]</text>
+
+  <!-- KASAN runtime call chain strip -->
+  <rect x="55" y="416" width="850" height="58" rx="6" fill="#1E3A8A"/>
+  <text x="72" y="438" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#93C5FD">即時捕獲呼叫鏈（亦涵蓋 UAF 與 Double Free；★ 為 slub_debug 無法檢測的類型）：</text>
+  <text x="72" y="460" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#FFFFFF">非法讀寫指令 → __asan_store1() → kasan_report() → print_address_description() → dump_stack() 精準指出函式與偏移</text>
+</svg>

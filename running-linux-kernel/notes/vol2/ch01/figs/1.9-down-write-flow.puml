@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ArrowColor #1E40AF
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+
+title down_read() 與 down_write() 的申請流程（卷2 p.68–77，對應原書圖 1.17／1.20）
+
+|讀者 down_read()|
+start
+:atomic_long_inc_return_acquire(&count);
+if (結果 > 0 ?) then (是)
+  #DCFCE7:取得讀者鎖;
+  stop
+else (否：有寫者)
+endif
+:rwsem_down_read_failed()
+→ __rwsem_down_read_failed_common()
+adjustment = -1（撤回剛才的 +1）;
+:waiter.type = RWSEM_WAITING_FOR_READ
+佇列為空 → adjustment += WAITING_BIAS
+加到 wait_list 尾端;
+:count += adjustment;
+if (count == WAITING_BIAS\n或（沒有活躍寫者且自己排第一）?) then (是)
+  :__rwsem_mark_wake()：喚醒佇列前面連續的讀者;
+else (否)
+endif
+:while (waiter.task != NULL) schedule()
+被喚醒者的 waiter.task 會被設成 NULL;
+#DCFCE7:取得讀者鎖;
+stop
+
+|寫者 down_write()|
+start
+:atomic_long_add_return_acquire(ACTIVE_WRITE_BIAS, &count);
+if (結果 == ACTIVE_WRITE_BIAS ?) then (是)
+  :rwsem_set_owner()：owner = current;
+  #DCFCE7:取得寫者鎖;
+  stop
+else (否)
+endif
+:rwsem_down_write_failed()
+→ __rwsem_down_write_failed_common()
+撤回剛才加的 ACTIVE_WRITE_BIAS;
+if (rwsem_optimistic_spin()?) then (成功)
+  #DCFCE7:取得寫者鎖（不必睡）;
+  stop
+else (失敗)
+endif
+:waiter.type = RWSEM_WAITING_FOR_WRITE
+加到 wait_list 尾端；佇列原本為空 → count 加 WAITING_BIAS;
+if (count > WAITING_BIAS ?) then (是：寫者已放鎖、讀者搶到了)
+  :__rwsem_mark_wake()：先叫醒佇列前面的讀者;
+else (否)
+endif
+repeat
+  :schedule() 讓出 CPU;
+repeat while (rwsem_try_write_lock() 失敗？\n（讀者還沒全部放鎖）) is (是)
+#DCFCE7:取得寫者鎖;
+stop
+@enduml

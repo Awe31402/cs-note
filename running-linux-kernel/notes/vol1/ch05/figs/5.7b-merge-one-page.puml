@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ArrowColor #1E40AF
+skinparam ActivityDiamondBackgroundColor #FEF3C7
+
+title 把候選頁 page 合併進 kpage：try_to_merge_one_page() 與 write_protect_page()（卷1 p.573–577）
+
+start
+:try_to_merge_with_ksm_page(rmap_item, page, kpage)
+find_mergeable_vma() 找到 VMA;
+partition "try_to_merge_one_page(vma, page, kpage)（mm/ksm.c）" {
+  if (page == kpage?（:1209）) then (是)
+    stop
+  endif
+  if (不是匿名頁?（:1212）) then (是)
+    #FECACA:放棄;
+    stop
+  endif
+  if (trylock_page(page) 失敗?（:1222）) then (是)
+    #FEF3C7:略過，先處理別的頁（不睡等）;
+    stop
+  endif
+  if (透明巨頁?（:1225）) then (是)
+    #FECACA:放棄;
+    stop
+  endif
+  partition "write_protect_page()（:1236）" {
+    :page_address_in_vma() 找虛擬位址
+    mmu_notifier 範圍通知
+    page_vma_mapped_walk() 找到 PTE;
+    :ptep_clear_flush_notify()：清空 PTE、刷新 TLB，取得原 PTE（:1084）;
+    if (mapcount + 1 + swapped != page_count?（:1089）) then (不相等)
+      #FECACA:有人（例如 DIRECT_IO）正在用 → 失敗;
+      stop
+    else (相等)
+    endif
+    :原本是髒的 → set_page_dirty()
+    pte_wrprotect()：設 PTE_RDONLY、清 PTE_WRITE
+    寫回新的唯讀 PTE（:1089–1100）;
+  }
+  if (kpage == NULL?\n（和不穩定樹的頁合併時）) then (是)
+    :把 page 本身設為穩定節點的頁
+    mark_page_accessed()（:1237–1251）;
+  else (否)
+    if (pages_identical(page, kpage)?（:1252）) then (是)
+      :replace_page()：把這個 PTE 改指 kpage;
+    else (否)
+      #FECACA:內容不同 → 失敗;
+    endif
+  endif
+}
+:之後若合併失敗而頁已被寫保護：
+break_cow() → break_ksm() → handle_mm_fault(FAULT_FLAG_WRITE)
+人為觸發一次寫時複製，拿回自己的頁;
+stop
+@enduml

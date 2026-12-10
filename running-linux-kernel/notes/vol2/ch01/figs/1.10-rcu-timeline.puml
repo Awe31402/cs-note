@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title RCU 讀者／寫者時序與寬限期（卷2 p.78–80，對應原書圖 1.21 與 1.10.1 範例）
+
+participant "讀者 1\n（myrcu_reader_thread）" as R1
+participant "g_ptr" as G
+participant "舊資料 old" as O
+participant "新資料 new" as N
+participant "讀者 2" as R2
+participant "寫者\n（myrcu_writer_thread）" as W
+
+R1 -> R1 : rcu_read_lock()
+R1 -> G : p = rcu_dereference(g_ptr)
+G --> R1 : 指向 old
+R1 -> O : 讀 p->a（不加鎖、不用原子操作）
+
+W -> N : new = kmalloc()；*new = *old；new->a = value
+note right of W : Copy：在副本上修改
+W -> G : rcu_assign_pointer(g_ptr, new)
+note right of W : Update：發布新資料
+W -> W : call_rcu(&old->rcu, myrcu_del)\n登記回呼後立即返回
+
+== 寬限期（GP）開始：之前進入讀者臨界區的人可能還拿著 old ==
+
+R2 -> R2 : rcu_read_lock()
+R2 -> G : rcu_dereference(g_ptr)
+G --> R2 : 指向 new（新讀者只會看到新資料）
+R1 -> R1 : rcu_read_unlock()
+note left of R1 : 讀者 1 離開臨界區\n之後該 CPU 經歷靜止狀態 QS\n（例如上下文切換）
+
+== 所有 CPU 都經歷過 QS → 寬限期結束 ==
+
+W -> O : 執行回呼 myrcu_del()：kfree(old)
+note over O #FECACA : 此時已沒有任何讀者引用 old，可以安全釋放
+R2 -> R2 : rcu_read_unlock()
+@enduml

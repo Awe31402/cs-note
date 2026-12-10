@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam ArrowColor #1E40AF
+
+title Linux 記憶體屏障介面的分類與 ARM64 對應（卷2 p.29–32）
+
+rectangle "**編譯器屏障**\nbarrier()\n編譯優化屏障：阻止編譯器為了優化而重排指令" as B #F1F5F9
+
+rectangle "**強制屏障（SMP 與 UP 都生效）**\nmb() → dsb(sy)\nrmb() → dsb(ld)\nwmb() → dsb(st)\n例 1.1 用 wmb() 確保資料寫完才啟動 DMA" as M #FEE2E2
+
+rectangle "**DMA 一致性屏障**\ndma_rmb() → dmb(oshld)\ndma_wmb() → dmb(oshst)" as D #FEF3C7
+
+rectangle "**SMP 屏障**\nsmp_mb() / smp_rmb() / smp_wmb()\nsmp_read_barrier_depends()\nUP 上退化成編譯器屏障" as S #DBEAFE
+
+rectangle "**擴展介面（1.2.2）**\nsmp_store_mb()：寫入後接 __smp_mb()\nsmp_cond_load_relaxed/acquire()：自旋到條件成立\nsmp_mb__before/after_atomic()：補在無返回值原子操作前後" as E #DCFCE7
+
+rectangle "**ARM64 屏障指令（卷1 2.5）**\nDMB：資料記憶體屏障\nDSB：資料同步屏障\nISB：指令同步屏障" as HW #EDE9FE
+
+B -[hidden]right- M
+M --> HW
+D --> HW
+S --> HW
+E --> S : 建立在 SMP 屏障之上
+@enduml

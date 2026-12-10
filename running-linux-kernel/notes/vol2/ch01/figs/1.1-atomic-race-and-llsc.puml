@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title i++ 為何會遺失更新，以及 ldxr/stxr 如何用「重試」保證原子性（卷2 p.21–25）
+
+participant "CPU0" as C0
+participant "記憶體\ni / v->counter" as M
+participant "CPU1" as C1
+
+== ① 普通 i++：讀-改-寫被拆成三步（原書 1.1.1） ==
+C0 -> M : load i（= 0）
+C1 -> M : load i（= 0）
+C0 -> C0 : 暫存器內 i++ → 1
+C1 -> C1 : 暫存器內 i++ → 1
+C0 -> M : store i = 1
+C1 -> M : store i = 1
+note over M #FECACA : 兩次 i++ 結果只有 1：CPU0 的更新被覆蓋
+
+== ② atomic_add()（LL/SC 版，atomic_ll_sc.h） ==
+C0 -> M : ldxr w0, [v]　獨占載入，標記位址為獨占
+C1 -> M : ldxr w0, [v]　也獨占載入同一位址
+C0 -> C0 : add w0, w0, i
+C0 -> M : stxr w1, w0, [v]　成功（w1 = 0）
+note over M : 寫入讓其他 CPU 的獨占標記失效
+C1 -> C1 : add w0, w0, i
+C1 -> M : stxr w1, w0, [v]　失敗（w1 ≠ 0）
+C1 -> C1 : cbnz w1, 1b → 跳回 ldxr 重來
+C1 -> M : ldxr（讀到 CPU0 寫入後的新值）→ add → stxr 成功
+note over M #DCFCE7 : 兩次加法都生效
+
+== ③ atomic_add()（LSE 版，ARMv8.1 atomic_lse.h） ==
+C0 -> M : stadd w0, [v]　一條指令完成讀-改-寫
+note over C0 : 不需重試迴圈；ALTERNATIVE 動態打補丁，依\nARM64_HAS_LSE_ATOMICS 選用 LL/SC 或 LSE
+@enduml

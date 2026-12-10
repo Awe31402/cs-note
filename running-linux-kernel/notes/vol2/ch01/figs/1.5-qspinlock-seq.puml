@@ -1,0 +1,55 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title qspinlock 四 CPU 爭用全流程（卷2 p.44–51，對應原書圖 1.6–1.10；三元組 {tail, pending, locked}，tail 以 cpu+1 表示）
+
+participant "CPU0" as C0
+participant "CPU1" as C1
+participant "lock->val\n（共享鎖字）" as L
+participant "CPU2" as C2
+participant "CPU3" as C3
+
+note over L : 初始 {0, 0, 0}
+
+== 1.5.1 快速申請通道 ==
+C0 -> L : queued_spin_lock()\natomic_try_cmpxchg_acquire(0 → _Q_LOCKED_VAL) 成功
+note over L : {0, 0, 1}
+
+== 1.5.2 中速申請通道（pending） ==
+C1 -> L : 快速通道失敗 → queued_spin_lock_slowpath()\nval 無 pending/tail → queued_fetch_set_pending_acquire()
+note over L : {0, 1, 1}
+C1 -> L : atomic_cond_read_acquire(!(VAL & _Q_LOCKED_MASK))\n自旋等 locked 清零
+
+== 1.5.3 慢速申請通道（MCS 排隊） ==
+C2 -> L : val & <U+007E>_Q_LOCKED_MASK ≠ 0（pending 已被 CPU1 佔）→ goto queue
+C2 -> C2 : node = qnodes[0]；tail = encode_tail(2, 0)\nqueued_spin_trylock() 失敗
+C2 -> L : xchg_tail()：舊 tail = 0（佇列原本為空）
+note over L : {3, 1, 1}
+C2 -> L : atomic_cond_read_acquire(!(VAL & _Q_LOCKED_PENDING_MASK))\n佇列頭：自旋等 locked 與 pending 都清零
+
+C3 -> L : goto queue → xchg_tail()：舊 tail = 3（有前驅 CPU2）
+note over L : {4, 1, 1}
+C3 -> C2 : decode_tail(old) 取得前驅 → WRITE_ONCE(prev->next, node)
+C3 -> C3 : arch_mcs_spin_lock_contended(&node->locked)\n只在自己的 MCS 節點上自旋
+
+== 1.5.4 釋放鎖與鎖的傳遞 ==
+C0 -> L : queued_spin_unlock()\natomic_sub_return_release(_Q_LOCKED_VAL)
+note over L : {4, 1, 0}
+C1 -> L : 看到 locked = 0 → clear_pending_set_locked()
+note over L : {4, 0, 1}　CPU1 持有鎖
+C1 -> L : （臨界區結束）queued_spin_unlock()
+note over L : {4, 0, 0}
+C2 -> L : locked/pending 皆 0 → 進入 locked: 標籤\n(val & _Q_TAIL_MASK) ≠ 自己的 tail（後面還有 CPU3）→ set_locked()
+note over L : {4, 0, 1}　CPU2 持有鎖
+C2 -> C3 : arch_mcs_spin_unlock_contended(&next->locked)\n把「MCS 鎖」傳給 CPU3
+C3 -> L : 成為佇列頭，改在 lock->val 上自旋等 locked/pending 清零
+note over C3 : CPU2 釋放後，CPU3 發現 tail 等於自己\n→ cmpxchg 成 {0, 0, 1}，清空佇列並持有鎖
+@enduml

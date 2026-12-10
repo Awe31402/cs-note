@@ -1,0 +1,34 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 寫者與讀者爭用讀寫信號量時 count 的變化（卷2 p.74–75，對應原書圖 1.19；以 32 位元十進位表示）
+
+participant "寫者 1" as W1
+participant "讀者 1" as R1
+participant "sem->count" as C
+participant "寫者 2" as W2
+participant "讀者 2" as R2
+
+note over C : 初始 0
+W1 -> C : T0 down_write()：+ ACTIVE_WRITE_BIAS（-65535）
+note over C : -65535 = [-1, 1]　寫者 1 持有
+R1 -> C : T1 down_read()：+1 → -65534 ≤ 0，失敗
+R1 -> C : 等待佇列原本為空 → adjustment = -1 + WAITING_BIAS
+note over C : -65534 - 65537 = -131071\n即 ACTIVE_WRITE_BIAS + WAITING_BIAS
+R1 -> R1 : 睡在等待佇列
+W2 -> W2 : T2 down_write() 失敗，樂觀自旋也失敗
+W1 -> C : T3 up_write()：- ACTIVE_WRITE_BIAS（+65535）
+note over C : -65536 = WAITING_BIAS\n沒人持有，但佇列裡有讀者 1
+R2 -> C : T4 down_read() 搶先：+1
+note over C : -65535　讀者 2 持有
+W2 -> C : T5 rwsem_down_write_failed()：\ncount > WAITING_BIAS（-65536）？
+note right of W2 : 是 → 寫者已放鎖，而且有讀者搶到了\n→ __rwsem_mark_wake() 叫醒佇列前面的讀者（讀者 1）\n讓讀者們一起進去，寫者 2 自己去睡
+@enduml

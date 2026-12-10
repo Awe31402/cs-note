@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 為什麼要 spin_lock_irq()：本地中斷搶同一把鎖造成死鎖（卷2 p.36）
+
+participant "CPU0\n行程上下文（驅動 ioctl）" as P
+participant "a_driver_list 的自旋鎖" as L
+participant "CPU0\n中斷處理程序" as I
+participant "CPU1\n中斷處理程序" as I1
+
+== 用 spin_lock()：死鎖 ==
+P -> L : spin_lock() 取得鎖，開始操作鏈表
+I -> P : 外部中斷打斷 CPU0 上的行程
+I -> L : spin_lock() 也要操作鏈表 → 忙等／wfe
+note over P, I #FECACA : 持鎖者被自己 CPU 上的中斷壓住，永遠回不來放鎖\n→ 中斷處理程序永遠等下去：死鎖
+
+== 用 spin_lock_irq()：安全 ==
+P -> P : local_irq_disable() + preempt_disable()
+P -> L : 取得鎖
+note right of P : 本地中斷被關閉，\n中斷要等臨界區結束才會進來
+I1 -> L : CPU1 響應中斷，也要拿鎖 → 自旋等待
+P -> L : 很快離開臨界區，spin_unlock_irq() 放鎖並開中斷
+I1 -> L : CPU1 取得鎖
+note over P, I1 : 別的 CPU 上的中斷只是「等一下」，不會死鎖；\n真正危險的只有「自己 CPU 上的中斷」
+@enduml

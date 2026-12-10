@@ -1,0 +1,44 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam activity {
+  BackgroundColor #eff6ff
+  BorderColor #2563eb
+  FontColor #0f172a
+  DiamondBackgroundColor #fffbeb
+  DiamondBorderColor #d97706
+}
+
+title SMP 週期性負載均衡（load_balance）與喚醒選核（select_task_rq_fair）雙核心流程（對應原書圖 8.23、圖 8.24）
+
+split
+  partition "路徑 A：週期性均衡（SCHED_SOFTIRQ）" #f8fafc {
+    :scheduler_tick() → trigger_load_balance()\n觸發 SCHED_SOFTIRQ → run_rebalance_domains();
+    :rebalance_domains()\nfor_each_domain() 由下而上遍歷調度域 (MC → DIE);
+    if (should_we_balance()?\n本組有空閒核優先空閒核；否則限首個 CPU) then (是)
+      :find_busiest_group()\n• update_sd_lb_stats() 遍歷域內調度組\n• update_sg_lb_stats() 依 runnable_load_avg 算 avg_load\n• group_classify() 判 overloaded / imbalanced / misfit\n• 檢查 local < busiest 且差距逾 imbalance_pct(125%)\n• calculate_imbalance() 計算須遷移負載量;
+      if (找到最繁忙調度組且須遷移?) then (是)
+        :find_busiest_queue()\n比較 weighted_cpuload() 與 capacity_of() 選出 src_rq;
+        :detach_tasks()\ncan_migrate_task() 濾除：\ncpus_allowed 限制 / 執行中 / cache-hot / 半負載>imbalance\n拆出任務設 TASK_ON_RQ_MIGRATING;
+        :attach_tasks()\n把拆出的行程掛入 dst_rq（本 CPU 就緒佇列）;
+      else (否)
+        :跳過本層調度域;
+      endif
+    else (否)
+      :由該組其他代表 CPU 負責，退出;
+    endif
+  }
+split again
+  partition "路徑 B：喚醒選核（wake_up_process）" #f0fdfa {
+    :wake_up_process() → try_to_wake_up()\nrecord_wakee() 更新 last_wakee / wakee_flips\n呼叫 select_task_rq_fair(p, prev_cpu, SD_BALANCE_WAKE);
+    if (同時滿足快速優化路徑 3 條件?\n① SD_BALANCE_WAKE\n② wakeup_cpu 與 prev_cpu 同域\n③ 域含 SD_WAKE_AFFINE) then (是)
+      :wake_affine()：\n先驗 wake_wide(p) 防 1:N 飢餓（引狼入室）\n再比對 wakeup_cpu 與 prev_cpu 負載定 target;
+      :快速路徑：select_idle_sibling(p, prev, target)\n① target 本身空閒 → 選 target\n② prev 與 target 共享快取(sd_llc_id)且空閒 → 選 prev\n③ recent_used_cpu 共享快取且空閒 → 選之\n④ 遍歷 sd_llc：select_idle_core/cpu/smt()\n⑤ 皆忙則回退 target;
+    else (否)
+      :慢速路徑：find_idlest_cpu()\n由上而下遍歷調度域 (DIE → MC)\n• find_idlest_group() 挑最小負載組\n• find_idlest_group_cpu() 挑組內最空閒 CPU;
+    endif
+  }
+end split
+@enduml

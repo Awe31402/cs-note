@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F7FAFC
+skinparam ActivityBorderColor #2B6CB0
+skinparam ActivityDiamondBackgroundColor #FFFBEB
+skinparam ActivityDiamondBorderColor #D69E2E
+skinparam ArrowColor #4A5568
+
+title 核心搶佔對比與新核心執行緒首次起跑流程（對應原書圖 9.16～9.18，卷1 p.937–941）
+
+|時鐘中斷驅動調度（線程 0 死循環中）|
+start
+:線程 0 (start_kernel) 建立線程 1、2 後進入 while(1)
+時鐘中斷發生，硬體自動關中斷並跳至 el1_irq;
+:保存中斷現場至線程 0 核心棧（pt_regs 棧框）;
+:處理中斷並執行 scheduler_tick()
+設置線程 0 的 TIF_NEED_RESCHED 標誌位;
+:發送 EOI（End Of Interrupt）給中斷控制器;
+
+if (核心是否啟用 CONFIG_PREEMPT ?) then (否：不支援核心搶佔，圖 9.16)
+  :el1_irq 不檢查 need_resched;
+  :直接自線程 0 的 pt_regs 恢復現場並開中斷;
+  :線程 0 繼續死循環，線程 1、2 永遠得不到調度！;
+  stop
+else (是：支援核心搶佔，圖 9.17)
+  :el1_irq 返回前檢查 need_resched == 1
+  呼叫 preempt_schedule_irq() -> schedule();
+  :調度器選中新建立的核心執行緒 1
+  呼叫 switch_to() 切換 cpu_context;
+endif
+
+|新核心執行緒 1 首次起跑（圖 9.18）|
+:copy_thread() 預先設定好的暫存器生效：
+pc = ret_from_fork
+sp = childregs (pt_regs)
+x19 = stack_start (回呼函式), x20 = stk_sz (參數);
+:進入 arch/arm64/kernel/entry.S : ret_from_fork;
+:bl schedule_tail
+內部呼叫 finish_lock_switch() -> raw_spin_unlock_irq()
+【幫 prev 線程 0 收尾並開啟本地中斷！】;
+if (cbz x19：x19 == 0 ?) then (是：使用者行程)
+  :get_thread_info tsk -> b ret_to_user
+  從 pt_regs 返回使用者空間;
+else (否：核心執行緒)
+  :mov x0, x20
+  blr x19（直接執行核心執行緒回呼函式，全程開中斷）;
+endif
+note right
+  ※ 線程 0 觸發的中斷現場（pt_regs）
+  依然靜靜保存在線程 0 的核心棧上，
+  待下次調度回線程 0 時才出棧恢復！
+end note
+stop
+@enduml

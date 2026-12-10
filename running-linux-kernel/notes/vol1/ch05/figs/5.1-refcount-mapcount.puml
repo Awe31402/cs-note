@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 一個匿名頁的 _refcount／_mapcount 變化（卷1 p.437–442，依原書 5.1.2／5.1.3 的場景串接）
+
+participant "頁面分配器" as A
+participant "struct page\n(_refcount / _mapcount)" as P
+participant "缺頁處理\ndo_anonymous_page()" as F
+participant "LRU\n(pagevec)" as L
+participant "fork\ncopy_one_pte()" as K
+
+note over P : 空閒頁：_refcount = 0，_mapcount = -1（沒有 PTE 映射）
+A -> P : alloc_pages() → prep_new_page()\n→ set_page_refcounted()
+note over P : _refcount = 1
+F -> P : page_add_new_anon_rmap()\natomic_set(&_mapcount, 0)
+note over P : _mapcount = 0：只有一個（父行程的）PTE 映射
+F -> L : lru_cache_add_active_or_unevictable()\n→ __lru_cache_add()：get_page()
+note over P : _refcount = 2（加入 LRU 過程中防止被釋放）
+L -> P : __pagevec_lru_add() 完成 → release_pages()
+note over P : _refcount = 1
+K -> P : 子行程共享父行程頁面：\nget_page() + page_dup_rmap()
+note over P : _refcount = 2，_mapcount = 1\n（有兩個 PTE 映射；page_mapped() 為 true）
+
+note over A, K
+_refcount：核心有多少地方在「用」這個頁面，降到 0 就釋放（put_page()）
+_mapcount：有多少個使用者 PTE「映射」這個頁面，主要給 RMAP 用
+end note
+@enduml

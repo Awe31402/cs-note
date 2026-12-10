@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+
+title mmap 四類映射矩陣與核心實作流程（對應原書圖 4.30、4.31）
+
+package "1. mmap 四大映射類型（fd × flags）" #F8FAFC {
+  rectangle "私有匿名映射\nfd=-1, MAP_PRIVATE | MAP_ANONYMOUS\n• glibc > 128KB (MMAP_THRESHOLD) 分配大塊\n• 內容初始為 0，寫時複製獨立不共享" as Q1 #DBEAFE
+  rectangle "共享匿名映射\nfd=-1, MAP_SHARED | MAP_ANONYMOUS\n• 呼叫 shmem_zero_setup() 或開啟 /dev/zero\n• 父子行程共享記憶體通訊（底層走 shmem）" as Q2 #DCFCE7
+  rectangle "私有檔案映射\nfd>=0, MAP_PRIVATE\n• 載入動態共享函式庫（.so）與可執行檔\n• 讀共享 Page Cache，寫觸發 COW 不回寫磁碟" as Q3 #FEF3C7
+  rectangle "共享檔案映射\nfd>=0, MAP_SHARED\n• 大檔案讀寫（writeback 同步回磁碟）\n• 無親緣多行程間共享記憶體 IPC" as Q4 #FCE7F3
+}
+
+package "2. Linux 5.0 核心呼叫鏈（sys_mmap_pgoff → mmap_region）" #F1F5F9 {
+  rectangle "sys_mmap_pgoff() / sys_mmap()\n檢查偏移對齊，由 fd 取得 struct file" as S1 #FFFFFF
+  rectangle "vm_mmap_pgoff()\n申請寫者鎖 down_write_killable(&mm->mmap_sem)\n完成後若含 VM_LOCKED 呼叫 mm_populate()" as S2 #FFFFFF
+  rectangle "do_mmap_pgoff() / do_mmap()\n1. get_unmapped_area() 找空閒虛擬區間\n2. 依 prot/flags 計算 vm_flags（VM_READ/WRITE/SHARED 等）\n3. 呼叫 mmap_region()" as S3 #FFFFFF
+  rectangle "mmap_region()（核心落實）\n1. find_vma_links() 檢查位址重疊：\n   若回傳 -ENOMEM（如 MAP_FIXED 重覆映射）→\n   呼叫 do_munmap() 銷毀舊區間並 goto munmap_back！\n2. vma_merge() 嘗試併入相鄰 VMA\n3. 否則 vm_area_alloc() 新建 VMA\n4. 檔案映射：呼叫 file->f_op->mmap()；\n   共享匿名：shmem_zero_setup()\n5. vma_link() 掛入鏈表、紅黑樹與檔案基數樹\n6. vma_set_page_prot() 必要時降級寫權限以追蹤髒頁" as S4 #FEF2F2
+}
+
+Q1 -[hidden]right- Q2
+Q3 -[hidden]right- Q4
+Q1 -[hidden]down- Q3
+Q2 -[hidden]down- Q4
+
+Q3 -down-> S1 : 進入系統呼叫
+S1 -down-> S2
+S2 -down-> S3
+S3 -down-> S4
+
+@enduml

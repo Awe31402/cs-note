@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #334155
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+
+title 例 1.2：睡眠者與喚醒者靠兩道屏障避免「錯過喚醒」（卷2 p.30–31）
+
+participant "CPU1\n睡眠者（wait_event 迴圈）" as S
+participant "記憶體\ncurrent->state / event_indicated" as M
+participant "CPU2\n喚醒者（wake_up）" as W
+
+S -> M : set_current_state(TASK_UNINTERRUPTIBLE)\n即 WRITE_ONCE(current->state, …)
+S -> S : __smp_mb()（smp_store_mb 內建的通用屏障）
+note right of S : 保證下面的 LOAD event_indicated\n不會跑到 STORE state 之前
+W -> M : STORE event_indicated = 1
+W -> W : try_to_wake_up() 開頭 smp_wmb()
+note left of W : 保證 event_indicated 的寫入\n先於 p->state 的寫入被看到
+W -> M : STORE p->state = TASK_RUNNING
+S -> M : LOAD event_indicated
+alt 讀到 1
+  S -> S : break，不睡了
+else 讀到 0（喚醒者還沒寫）
+  S -> S : schedule() 去睡；之後喚醒者改 state 會把它叫醒
+end
+
+note over S, W #FECACA
+（筆者推演）少了睡眠者的 smp_mb()：CPU 可能先讀 event_indicated（得到 0）再寫 state。
+若喚醒者剛好在中間把 state 改回 RUNNING，睡眠者隨後又把 state 寫成睡眠並 schedule()，就永遠睡下去。
+end note
+@enduml
