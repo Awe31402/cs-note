@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+
+title RAG 兩個階段分開做（對應 8.2 → 8.3，p.207–218）
+
+package "階段一：資料準備（8.2，不用框架，自己寫）" #E0E7FF {
+  [Linux 資料\n/var/log/syslog、auth.log\n/etc/ssh/sshd_config\nREADME_OPERATIONS.md] as src
+  [切塊（chunking）\n共 847 塊] as chunk
+  [all-MiniLM-L6-v2\n每塊 → 384 維向量] as emb1
+  database "Milvus\n（向量資料庫，docker）" as db
+  src --> chunk
+  chunk --> emb1
+  emb1 --> db : insert + 建索引
+}
+
+package "階段二：查詢管線（8.3，用 LlamaIndex）" #DCFCE7 {
+  [問題\n"When did the SSH service\nlast start or restart?"] as q
+  [① Retrieval\n問題也轉成向量\n找最像的 top_k=5 塊] as r
+  [② Augmentation\n5 塊＋問題 → 一個 prompt] as a
+  [③ Generation\nLLM 依證據回答] as g
+  [答案\n"…last started on 2026-03-03\nat 21:12:29 …"] as ans
+  q --> r
+  r --> a
+  a --> g
+  g --> ans
+}
+
+db ..> r : 相似度搜尋\n（cosine / inner product）
+note bottom of r
+  先單獨跑 retriever 檢查這一步
+  ＝「先除錯檢索，再管生成」
+end note
+@enduml

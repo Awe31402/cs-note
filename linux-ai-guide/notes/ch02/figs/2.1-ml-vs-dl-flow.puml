@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 同一份 journal，ML 和 DL 怎麼看（p.28–34）
+[journalctl -b\n（最後 45,000 行）] as j
+package "ML：ml_anomaly.py" #E0E7FF {
+  [前處理：文字 → 數字\ntimestamp_sec、pid、temp、port、msg_length] as pre
+  [Isolation Forest\n一行一行看：容易被切出來的點＝異常] as iso
+  [每行加標籤 normal／anomaly\nTotal anomalies detected: 2251] as out1
+  pre --> iso
+  iso --> out1
+}
+package "DL：dl_anomaly.py" #DCFCE7 {
+  [準備序列資料] as seq
+  [LSTM Autoencoder\n看連續 10–20 行的「序列」] as lstm
+  [找出「爆發」\n126 段、最長 87 行連續、共 1,824 行] as out2
+  seq --> lstm
+  lstm --> out2
+}
+j --> pre
+j --> seq
+note bottom of out1 : 只給標籤，\n意思要人自己解讀
+@enduml

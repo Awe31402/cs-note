@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 一個簡單的多 agent log 監控流程（p.37–38）
+rectangle "大腦（LLM）＝會推理\n＋手（工具）＝會動作\n→ agent" as def #F3F4F6
+rectangle "監控 agent\n持續用 journalctl 讀 log\n看到重複錯誤、尖峰" as m #E0E7FF
+rectangle "診斷 agent\n分析相關 log\n判斷：服務壞了？設定錯了？\n決定下一步" as d #FEF3C7
+rectangle "動作 agent\n重啟服務、清磁碟、發告警" as a #FEE2E2
+m --> d : 把可疑的 log 段落交出去
+d --> a : 決定要做的事
+a ..> m : 繼續觀察（依情況調整）
+def ..> m
+@enduml

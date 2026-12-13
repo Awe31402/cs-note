@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title Egress NetworkPolicy：只准連這幾個地方（p.265–266）
+rectangle "inference pod\n（app.kubernetes.io/component: inference）" as P
+rectangle "model-registry namespace\nTCP 5000（讀權重）" as R
+rectangle "vault namespace\nTCP 8200（secret）" as V
+rectangle "monitoring namespace\nTCP 9091（Prometheus push gateway）" as M
+rectangle "DNS\nUDP 53" as D
+rectangle "其他所有目的地\n（例：攻擊者的 webhook）\n→ kernel 直接丟封包" as X
+P --> R
+P --> V
+P --> M
+P --> D
+P ..> X : 被擋
+note bottom of X
+NetworkPolicy 不懂 HTTP，應用層 allow-list 可能被 prompt injection 繞過
+→ 兩個都要；再用 Cilium Hubble／Falco 記錄並告警未核准的連線
+end note
+@enduml

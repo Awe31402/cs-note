@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title GPU 推論該用什麼訊號擴充（p.238）
+rectangle "CPU 使用率\nGPU pod 常常只有 3–8%\nGPU 滿了也不會觸發\n→ 永遠是錯的訊號" as BAD
+rectangle "① infer_queue_depth\n等 GPU 的請求數（最直接）" as G1
+rectangle "② p95 latency\n在 SLO 被打破前就擴充" as G2
+rectangle "③ infer_active_requests\n同時處理中的請求" as G3
+rectangle "GPU 記憶體使用率\n只當安全上限\n（反映容量，不是需求）" as CAP
+rectangle "KEDA ScaledObject\n＋PodDisruptionBudget\n（一次最多拿掉一個 pod）" as K
+G1 --> K
+G2 --> K
+G3 --> K
+CAP ..> K
+BAD -[hidden]right- G1
+@enduml

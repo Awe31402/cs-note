@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 量化＋批次一起量（Llama 3 8B、A10G，p.244）
+rectangle "FP16、不批次\n1.0×（基準）" as A
+rectangle "Q4_K_M、不批次\n2.1×" as B
+rectangle "FP16、batch=8\n5.8×" as C
+rectangle "Q4_K_M、batch=8\n9.3×  ← production 目標" as D
+A -right-> B
+B -right-> C
+C -right-> D
+note bottom
+量化：FP16 約 16 GB VRAM → Q4_K_M 約 5 GB
+批次：20–50 ms 內到的請求一起送進模型
+兩者會互相影響，要同時開著量；每次換格式都要先過品質評估
+end note
+@enduml

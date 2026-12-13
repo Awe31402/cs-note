@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 傳統腳本 vs AI 助理：工作流顛倒過來（p.92–95）
+package "傳統腳本（memory_threshold.py）" #FEE2E2 {
+  [找出重複工作] as a1
+  [設計、考慮 edge case] as a2
+  [寫程式（2–4 小時）] as a3
+  [非 production 測試] as a4
+  [部署，只解這一個問題] as a5
+  a1 --> a2
+  a2 --> a3
+  a3 --> a4
+  a4 --> a5
+}
+package "AI 助理（AI_assistant.py）" #DCFCE7 {
+  [框架先投資（數天）] as b0
+  [用白話描述意圖] as b1
+  [LLM 當場產生指令（數秒）] as b2
+  [安全規則驗證] as b3
+  [人看完整資訊後核准] as b4
+  [執行＋集中稽核 log] as b5
+  b0 --> b1
+  b1 --> b2
+  b2 --> b3
+  b3 --> b4
+  b4 --> b5
+}
+note bottom of a5 : 需求一變就要大改，\n組織累積幾十上百支腳本
+note bottom of b5 : 新需求不用改框架\n（但 production 要換成真的 LLM＋JSON schema＋policy engine）
+@enduml

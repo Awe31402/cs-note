@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 結帳 502：人工 vs LLM（p.14–17）
+actor "使用者" as user
+actor "工程師" as eng
+participant "nginx\naccess.log" as log
+participant "OpenAI API\ngpt-4o-mini" as llm
+user -> eng : Slack：結帳壞了！
+eng -> eng : 自己連網站 → 502 Bad Gateway
+== 傳統做法 ==
+eng -> log : tail -f
+log --> eng : …"GET /checkout" 502 0
+eng -> log : grep " 502 " | awk | sort | uniq -c
+log --> eng : 192.168.10.23  15 次
+eng -> eng : 對時間、IP、endpoint、錯誤碼\n自己拼出假設
+== AI 做法 ==
+eng -> log : 讀整份 log
+eng -> llm : system + user prompt（五項要回答）+ 整份 log
+llm --> eng : 192.168.10.23 打 /checkout 15 次 502\n集中在 14:02–14:17 → 後端掛了\n建議查後端、看 LB log、考慮限流
+note right of eng : 不用先整理資料，\n但 log 一大就塞不進去（第 2 章）
+@enduml

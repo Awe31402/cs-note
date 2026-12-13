@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title Operations RAG：ops-rag 套件的資料流（p.172–179）
+rectangle "ingestion/\nrunbook.py、incident.py、log_ingester.py\n→ Document" as I
+rectangle "chunking/semantic.py\n依句子邊界切＋重疊" as C
+rectangle "embedding/\nlocal.py（all-MiniLM-L6-v2，384 維）\nopenai.py（text-embedding-3-small，1536 維）" as E
+rectangle "store/chroma.py\nChromaDB 持久化在磁碟" as S
+rectangle "retrieval/retriever.py\nBM25＋向量 → RRF 合併" as R
+rectangle "generation/generator.py\n只能根據檢索到的內容回答\nJSON＋Pydantic 驗證" as G
+rectangle "evaluation/evaluator.py\nfaithfulness＋relevance\n（LLM-as-judge）" as EV
+rectangle "telemetry/metrics.py\nPrometheus：延遲、分數、\n索引新鮮度、是否被採用" as T
+actor "工程師問問題\n（query_rag.py／webhook）" as Q
+I --> C
+C --> E
+E --> S
+Q --> R
+S --> R
+R --> G
+G --> Q : 附引用的答案
+G ..> EV
+G ..> T
+R ..> T
+@enduml

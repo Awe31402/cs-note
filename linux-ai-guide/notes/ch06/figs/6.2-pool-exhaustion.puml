@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 連線池耗盡：從症狀到修復（p.125–127）
+start
+:感知：p95 延遲 200 ms → 3000 ms\nsystemd 顯示服務健康\njournalctl 有 DB 連線 timeout\nPostgreSQL 正常;
+:推理：三個假設\n① 連線池耗盡 ② 網路掉封包 ③ 查詢變慢;
+:選 ① 最符合「間歇 timeout＋服務都健康」;
+:規劃：先驗證 → 重啟 → 驗證延遲 → rollback 預備\n檢查維護時段／要不要升級核准;
+:執行層：psql 查詢＝唯讀允許\n重啟要 RBAC 授權 → 先寫稽核;
+:查到 100 條連線全滿，平均佔用 > 10 分鐘;
+:systemctl restart，等到 active;
+:p95 回到 250 ms → 成功;
+:寫入 episodic 記憶;
+stop
+@enduml

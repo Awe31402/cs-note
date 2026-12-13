@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 從 prompt 到安全指令：三道驗證機制（p.99–103）
+rectangle "LLM 產生的指令" as cmd #F3F4F6
+rectangle "① 靜態分析（validation_framework.py）\n不執行，只看結構和內容\n抓：改系統執行檔、刪整棵目錄、改關鍵設定沒備份\n依嚴重度分級 → 風險分數" as s #E0E7FF
+rectangle "② Dry-run（dry_run-validation_framework.py）\n模擬執行，不留下變更\nrsync --dry-run、apt --simulate、ansible --check\n看「在現在的系統狀態下」會做什麼" as d #DCFCE7
+rectangle "③ Diff\n比較現在 vs 執行後的預測狀態\n設定檔逐行、服務狀態、權限、套件差異" as f #FEF3C7
+rectangle "人審：看風險 → 看會做什麼 → 看改了什麼\n→ 核准／要求更高層核准／拒絕" as h #FEE2E2
+cmd --> s
+s --> d : critical → 直接擋
+d --> f
+f --> h
+@enduml

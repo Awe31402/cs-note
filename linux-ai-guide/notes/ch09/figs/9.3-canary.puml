@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title Canary 推出：每一步都查 Prometheus（p.239）
+start
+:新模型版本（tag：git SHA＋模型版本）;
+repeat
+  :流量往新版本加 20%;
+  :查 Prometheus;
+  if (錯誤率 > 1% 連續兩個評估區間？\np95 比 stable 高 20% 以上？\ncanary pod 出現 GPU OOM？) then (有任一個)
+    :標 Degraded、停止推進;
+    :kubectl argo rollouts abort inference-rollout\nkubectl argo rollouts undo inference-rollout;
+    :用稽核 log 裡的 Helm values 快照恢復;
+    stop
+  else (都沒有)
+  endif
+repeat while (到 100% 了？) is (還沒)
+:全量;
+stop
+@enduml

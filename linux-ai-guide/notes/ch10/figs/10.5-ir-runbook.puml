@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title AI-1／AI-2 事故的前 60 分鐘（p.276）
+start
+:T+0 圍堵\nagent Deployment 縮到 0；先存 pod log;
+:T+5 驗鏈\nverify_chain()；斷了 → 立刻找資安（agent 可能在湮滅證據）\nlog 檔改唯讀保存;
+:T+15 評估範圍\n查 last known-good 之後所有 STEP_EXECUTED\n逐一看能不能反轉、有沒有超出範圍;
+:T+30 收證據\n威脅登錄、稽核 log、model card、OPA 決策 log\n每個檔案算 hash 寫進工單;
+:T+45 找根因\n哪一層被繞過：注入偵測、schema、OPA？\n哪個 payload？先寫好回歸測試;
+:T+60 受控重啟\n回歸測試＋全部注入測試通過\n→ 1 個 replica、dry_run 模式觀察 30 分鐘\n→ 才恢復正常;
+stop
+@enduml

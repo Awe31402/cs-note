@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 推論容器：image 裡放什麼、不放什麼（p.231–236）
+rectangle "Container image（< 3 GB）" as IMG {
+  rectangle "多階段 build：builder 裝依賴 → runtime 只複製 venv\n非 root 使用者 inferuser\nsrc/：server.py、health.py、metrics.py、model_loader.py、config.py\nscripts/startup_check.py：先驗 GPU、模型檔、記憶體" as IN
+}
+rectangle "PVC 掛在 /models\n模型權重（10–40 GB）\n不烤進 image" as PVC
+rectangle "執行時注入的 secret\nKubernetes Secrets／Vault／\nAWS Secrets Manager／ExternalSecrets" as SEC
+rectangle "內部 port：/health、/ready、/metrics\n（給 probe 和 Prometheus，不對外）" as RO
+rectangle "API gateway 後面：/v1/inference、/v1/completions\n（JWT 或 mTLS、限速、請求大小上限）" as WR
+PVC --> IMG : 掛載
+SEC --> IMG : 注入
+IMG --> RO
+IMG --> WR
+@enduml

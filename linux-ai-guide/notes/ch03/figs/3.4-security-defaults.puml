@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title AI 工作流的四個安全預設（p.58–59）
+rectangle "資料、模型、算力\n＝要保護的資產" as core #FEE2E2
+rectangle "① 加密\n靜態：LUKS 加密磁碟、gpg -c 檔案\n傳輸：TLS everywhere\n祕密：不進 repo，用環境變數／.env／secret manager" as e #FFFFFF
+rectangle "② 存取控制\n最小權限、不用 root 跑服務\nchmod 640 model.pt\nchown user:ml-team model.pt\ndev／test／prod 分開" as a #FFFFFF
+rectangle "③ 隔離\nvenv 不是安全邊界\n在系統／runtime 層隔離\n定期檢查相依套件漏洞\n限制誰能用加速器" as i #FFFFFF
+rectangle "④ 監控\n記錄存取和執行\n注意異常下載、用量尖峰\njournalctl、auditd、集中式 log" as m #FFFFFF
+core --> e
+core --> a
+core --> i
+core --> m
+@enduml

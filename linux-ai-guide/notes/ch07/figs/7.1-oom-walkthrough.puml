@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title OOMKilled：從告警到驗證過的修復（p.166）
+participant "PagerDuty／儀表板" as PD
+participant "log collector＋chunker" as LC
+participant "prompt＋LLM" as LLM
+participant "唯讀檢查" as RO
+actor "on-call（Slack）" as H
+participant "write 工具" as W
+PD -> LC : 02:17 api-worker OOMKilled\n90 分鐘重啟 0→14 次
+LC -> LLM : kubelet 500 行＋dmesg 200 行\n02:10–02:15 那桶：anon-rss 3821MB、超過 3Gi
+LLM --> LC : JSON（過 HypothesisResponse 驗證）\n① 記憶體洩漏 0.87 ② 流量沒擴充 0.61 ③ 大 payload 0.44
+LC -> RO : kubectl top pod、有沒有 HPA（dry run）
+RO --> LC : 支持假設 ①
+LC -> H : 提案：3Gi→4Gi＋洩漏偵測 sidecar
+H --> LC : 4 分鐘內核准
+LC -> W : kubectl patch\n稽核：操作者、時間、假設內容
+LC -> PD : 觀察 5 分鐘：重啟歸零、RSS 穩在 2.1Gi
+LC -> LC : 寫 episodic 記憶給之後 RAG 用
+@enduml

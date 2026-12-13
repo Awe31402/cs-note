@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 遙測架構（p.149–151）
+rectangle "Agent 實例" as A {
+  rectangle "OpenTelemetry spans\nLLM 呼叫（延遲、token）\n工具執行\n記憶檢索\n驗證次數" as OT
+  rectangle "/metrics endpoint" as ME
+}
+rectangle "Trace 後端\n（取樣 10–20%，出錯時調高）" as TB
+rectangle "Prometheus\nrecording rules＋alerts\n多視窗 burn rate" as PR
+rectangle "Grafana 三種儀表板\n主管：SLO、error budget\n值班：目前任務、完成率、異常\n除錯：trace、錯誤分佈" as GF
+OT --> TB
+PR --> ME : scrape
+PR --> GF
+TB --> GF
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 檢索層是受控的閘門，不是直通的管線（p.220）
+rectangle "Indexing allowlist\n可以：/var/log/syslog、/var/log/auth.log、\n/etc/ssh/sshd_config（先去掉敏感欄位）\n不可以：/etc/shadow、SSH 私鑰、憑證庫" as IN
+rectangle "向量資料庫\n要認證：RBAC 或 API token" as DB
+rectangle "Sanitization filter\n遮掉 IP、使用者名稱、內部 hostname" as SAN
+rectangle "LLM prompt" as P
+IN --> DB : 只索引允許的
+DB --> SAN : 檢索結果
+SAN --> P : 清過的才進 prompt
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 虛擬環境 vs 容器：隔離的範圍不一樣（p.48–51）
+package "虛擬環境（venv）：隔離套件" #DCFCE7 {
+  [專案 A：myenv/\n自己的直譯器＋套件] as va
+  [專案 B：另一個 venv] as vb
+  [系統函式庫、OS\n（venv 不隔離這層）] as sys1
+  va --> sys1
+  vb --> sys1
+}
+package "容器（Docker／Podman）：隔離整個執行環境" #E0E7FF {
+  [Python 本身＋套件\n系統函式庫\n模型、設定\nOS 層相依] as img
+  [container engine] as eng
+  [筆電／雲端 VM／Kubernetes] as k
+  img --> eng
+  eng --> k
+}
+note bottom of sys1 : 輕量，適合開發
+note bottom of k : 到哪裡跑都一樣\n（不再有「我電腦上可以跑」）
+@enduml

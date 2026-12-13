@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 從告警標籤到診斷：dispatcher（p.186–189）
+rectangle "Alertmanager／PagerDuty webhook\n（帶 labels）" as W
+rectangle "dispatcher.py\n依 labels 選 pattern" as D
+rectangle "OOMPattern\nOOMKilled、memory > 90%" as P1
+rectangle "CPUPattern\nCPUThrottlingHigh、load > 2x" as P2
+rectangle "DiskPattern\nPV 快滿、ENOSPC" as P3
+rectangle "NetworkPattern\n掉封包、DNS timeout、TCP 重傳" as P4
+rectangle "CrashPattern\nCrashLoopBackOff、SIGSEGV" as P5
+rectangle "context.py 收集指標、log、k8s\n＋Operations RAG 補 runbook／過去事件\n→ LLM → DiagnosticResult\n（修復步驟 requires_approval: true）\n→ sre_pattern_* 指標" as OUT
+W --> D
+D --> P1
+D --> P2
+D --> P3
+D --> P4
+D --> P5
+P1 --> OUT
+P2 --> OUT
+P3 --> OUT
+P4 --> OUT
+P5 --> OUT
+@enduml

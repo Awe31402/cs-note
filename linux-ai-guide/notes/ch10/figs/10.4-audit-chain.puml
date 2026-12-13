@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 加密串鏈的稽核 log（p.272–273、p.278）
+rectangle "entry 1\n內容 → SHA-256" as E1
+rectangle "entry 2\n內容＋前一筆的 hash\n→ SHA-256" as E2
+rectangle "entry 3\n內容＋前一筆的 hash\n→ SHA-256" as E3
+rectangle "verify_chain()\nKubernetes CronJob 每 15 分鐘\n鏈斷了就告警" as V
+rectangle "即時轉送 append-only SIEM\n（Splunk、OpenSearch write-once、\nCloudTrail 類）\nagent process 碰不到" as S
+E1 -right-> E2
+E2 -right-> E3
+E3 -down-> S
+S -left-> V
+note bottom of E2
+改掉或刪掉任何一筆都偵測得到
+end note
+@enduml

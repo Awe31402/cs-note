@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title LLM 怎麼「寫字」：挑下一個字（p.35）
+rectangle "輸入：the sky is…" as in #FFFFFF
+rectangle "模型算出每個候選字的機率\nblue 機率最高，其他字比較低" as prob #E0E7FF
+rectangle "temperature\n低 → 幾乎都挑最可能的字（穩定）\n高 → 給低機率字機會（多變、有創意）" as t #FEF3C7
+rectangle "top-p（nucleus）\n只從累積機率到門檻（如 90%）的\n一小群字裡挑" as p #FEF3C7
+rectangle "輸出：blue\n（再把它接回輸入，挑下一個字）" as out #DCFCE7
+in --> prob
+prob --> t
+prob --> p
+t --> out
+p --> out
+out -up-> in : 一個字一個字重複
+@enduml

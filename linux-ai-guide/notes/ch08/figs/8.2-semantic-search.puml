@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 語意相似度：不用關鍵字也找得到（p.208–209）
+rectangle "logs（三行）\n① sshd failed to bind port 22\n② disk is full on /dev/sda1\n③ nginx service restarted successfully" as L
+rectangle "query\nWhy can't SSH open port 22?" as Q
+rectangle "all-MiniLM-L6-v2\n每段文字 → 384 維向量" as M
+rectangle "util.cos_sim(query, logs)\n① 0.7183  ← 最像\n② 0.1290\n③ 0.1556" as S
+L --> M
+Q --> M
+M --> S
+note right of S
+沒有 grep "port 22"
+沒有 service = sshd 這種規則
+只是比兩個向量
+end note
+@enduml

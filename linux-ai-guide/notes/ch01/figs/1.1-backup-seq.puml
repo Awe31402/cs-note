@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+
+title 智慧備份排程器一次完整來回（01_automated_backups.py，p.4–8）
+
+participant "/etc\n（kernel inotify）" as fs
+participant "watchdog\nObserver 執行緒" as obs
+participant "主迴圈\n（每 5 秒醒一次）" as loop
+participant "OpenAI API\ngpt-4o-mini" as llm
+actor "工程師" as eng
+
+fs -> obs : 檔案被改（sshd_config、unit 檔…）
+obs -> obs : Handler.on_any_event()\npending_paths.add(path)\nlast_event_time = now
+fs -> obs : 又改一個（短時間連發）
+obs -> obs : 同上，只是加進集合
+loop -> loop : sleep(5)\n距上次事件 < DEBOUNCE_SECONDS → 不動
+loop -> loop : 距上次事件 ≥ DEBOUNCE_SECONDS\n複製並清空 pending_paths
+loop -> loop : 遮蔽路徑 → ssh:sshd_config, nginx:nginx.conf\n（除非 ALLOW_FULL_ETC_PATHS=1）
+loop -> llm : prompt：哪些檔改了，要不要現在備份？\n只回 YES／NO + 理由
+llm --> loop : 建議（例：核心設定檔改了，建議備份）＋理由
+loop -> eng : print(LLM response)\n＝建議，用來觸發備份
+note right of eng : 書：LLM 只給 recommendation，\n要不要真的跑備份由程式／人決定
+@enduml

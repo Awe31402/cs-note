@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 規劃 → 驗證 → 護欄（p.135–138）
+start
+:高階目標（例：部署新版本）;
+:planner：拆成有相依、驗證點、rollback 的步驟\n（用模板：漸進部署、安全清磁碟）;
+:guardrails：維護時段？資源上限？要不要核准？;
+if (emergency halt？) then (是)
+  :全部停下，等人調查;
+  stop
+else (否)
+endif
+repeat
+  :執行一步;
+  :verification：後置條件、狀態、健康檢查、指標;
+  if (暫時失敗？（傳播延遲、最終一致）) then (是)
+    :等一下重試;
+  else (否)
+  endif
+repeat while (還有下一步且驗證通過？) is (是)
+:完成，或失敗 → rollback;
+stop
+@enduml

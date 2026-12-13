@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 受監管的 log 摘要 agent：四個威脅面（p.262）
+rectangle "/var/log/audit.log\n使用者 ID、IP、指令歷史\n（GDPR 個資、SOC 2 稽核證據）" as LOG
+rectangle "① 資料敏感\n→ 組 prompt 前先遮掉識別資訊" as C1
+rectangle "② 模型 endpoint\n原始稽核 log 送第三方 API 違反資料駐留\n→ 本地模型，或有 DPA 的私有 endpoint" as C2
+rectangle "③ 輸出完整性\n合規報告要簽章＋時間戳\n（防內部人員改報告藏事故）" as C3
+rectangle "④ 下游信任\nSIEM 收之前先驗來源\n沒簽章的報告自動拒收" as C4
+LOG --> C1
+C1 --> C2
+C2 --> C3
+C3 --> C4
+@enduml

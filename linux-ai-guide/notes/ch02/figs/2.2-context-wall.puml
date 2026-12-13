@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 整份 log 塞進 prompt：撞上 context window（p.36）
+participant "LLM 範例腳本\n（書沒給檔名）" as s
+participant "OpenAI API" as api
+s -> s : 讀 45,000 行 log，不做前處理
+s -> api : prompt＝分析異常＋45k 行\n≈ 1,333,085 tokens
+api --> s : 429 RateLimitError\nRequest too large
+note right of api : 這個模型的 context window\n約 10k tokens（書上數字）
+s -> s : 改成只送 50 行
+s -> api : prompt＋50 行
+api --> s : 報告：沒看到異常…\n（還附了該注意什麼）
+note right of s : 有解釋，但 50 行\n根本不夠看出模式
+@enduml

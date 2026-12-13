@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 三層核准分級＋預設 dry-run（p.112–113）
+start
+:AI 產生的操作;
+:通過驗證檢查？;
+if (影響程度) then (低：查指標、讀 log、產生文件)
+  :自動執行;
+elseif () then (中：重啟服務、改設定、非關鍵部署)
+  :預設 dry-run 給人看;
+  :發起的工程師自己核准即可;
+else (高：production DB、資安政策、網路設定)
+  :預設 dry-run 給人看;
+  :資深工程師／指定 reviewer 核准\n（職責分離：發起人不能自己核准）;
+endif
+:用最小權限的 service account 執行;
+:稽核 log：意圖、驗證結果、誰核准、結果;
+stop
+@enduml

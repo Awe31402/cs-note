@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 有稽核的 AI ChatOps（p.274）
+actor "SRE 在 #prod-web 打字" as U
+rectangle "AI 解讀白話 → 結構化 tool call" as AI
+rectangle "護欄 stack\n（注入偵測、schema、OPA）" as G
+rectangle "OPA 說要核准 → 在頻道貼計畫（thread）\n授權者按指定 emoji 或回核准指令" as AP
+rectangle "稽核：原始請求、AI 解讀、\npolicy 決定、執行結果" as AU
+rectangle "限速\n每人、每頻道\n（起點：每人每小時 10 個高風險動作）" as RL
+rectangle "範圍綁定\n#prod-web 只能動 web namespace\n絕不能碰 payment" as SB
+U --> AI
+AI --> G
+G --> AP
+AP --> AU
+RL .. AI
+SB .. AI
+@enduml

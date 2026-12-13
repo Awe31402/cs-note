@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 三種失敗與退路（p.134–135）
+rectangle "LLM 推理失敗\n語法對、維運上錯\n（policy 不符、誤解情境）" as F1
+rectangle "工具執行失敗\n錯誤、timeout、輸出格式不對" as F2
+rectangle "部分動作失敗\n第 3 步成功、第 4 步失敗\n（最危險）" as F3
+rectangle "validation 擋下 → 加限制重新描述\n重試一次 → 交給人\nLLM 掛掉 → 降級模式：暫停、排隊、告警" as R1
+rectangle "指數退避重試\n連續失敗 → circuit 打開 → 人工佇列\n只有冪等（唯讀）工具能自動重試" as R2
+rectangle "多步計畫當成原子交易\n每步前重驗前置條件\n失敗 → 放棄剩下步驟、有 rollback 就跑\n沒 rollback → REQUIRES_HUMAN_REVIEW" as R3
+F1 --> R1
+F2 --> R2
+F3 --> R3
+@enduml

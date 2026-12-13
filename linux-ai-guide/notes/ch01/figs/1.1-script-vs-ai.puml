@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+
+title 從 script 到智慧型自動化（對應 1.1 節，p.2–13）
+
+package "傳統：cron + 閾值" #FEE2E2 {
+  [時間到（cron 0 0 * * *）\n或 CPU > 90%] as t1
+  [直接執行\n（tar /etc、systemctl restart nginx）] as t2
+  t1 --> t2 : 不問為什麼
+}
+
+package "智慧型自動化（本節兩個例子）" #DCFCE7 {
+  [① 事件來源\ninotify（watchdog）／psutil] as a1
+  [② 守門員\ndebounce／閾值：要不要叫 LLM] as a2
+  [③ 收集情境\n部署 log、服務狀態、改了哪些檔] as a3
+  [④ 遮蔽＋白名單\n/etc/ssh/sshd_config → ssh:sshd_config] as a4
+  [⑤ LLM（OpenAI API, gpt-4o-mini）\n推理：該不該做？] as a5
+  [⑥ 建議＋理由\n（不是直接執行）] as a6
+  [⑦ 人核准 → 才觸發動作\n（supervised mode）] as a7
+  a1 --> a2
+  a2 --> a3
+  a3 --> a4
+  a4 --> a5
+  a5 --> a6
+  a6 --> a7
+}
+@enduml

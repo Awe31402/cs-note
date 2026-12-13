@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 一個 tool call 要通過的護欄（p.267–272）
+start
+:LLM 回應;
+:injection_detector.py\n輸出分類：有 shell 指令、URL、\n計畫外的工具 → 標記給人看;
+:output_validator.py\nAgentPlan／AgentAction（Pydantic）\n不合 schema 直接拒絕\ndry_run 預設 True;
+:OPA（agent_tool_policy.rego）\n工具在 allow-list？路徑不敏感？\n在維護時段？風險 low/medium？;
+if (OPA 結果) then (allow)
+  :執行（先 dry-run、diff）;
+elseif () then (requires_approval)
+  :等人核准;
+else (deny)
+  :拒絕並記錄理由;
+endif
+stop
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title OpenVINO：轉成 IR＋INT8 量化（p.81–83）
+start
+:PyTorch／TensorFlow／Hugging Face 模型\n（FP32 訓練）;
+:Optimum Intel：OVModelFor…from_pretrained(export=True)\n→ 轉成 OpenVINO IR;
+:準備少量代表性校準資料\n（例：兩行 log）;
+:OVQuantizer.quantize()\nPTQ：訓練後量化 → INT8;
+:IR＋operator fusion、排程最佳化;
+:在 Intel CPU／GPU／NPU 上跑\n同一套 runtime API;
+if (要大規模 serving？) then (要)
+  :OpenVINO Model Server（OVMS）\nDocker／Kubernetes、多模型、版本、監控;
+endif
+stop
+note right
+  FP32 → INT8：最多小約 75%（約 4 倍）
+  FP32 → FP16：約小 50%
+end note
+@enduml

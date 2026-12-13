@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 每個知識庫一個檢索工具（p.218–219）
+actor "任務：Nginx 在 production 節點掛了，查原因" as T
+rectangle "Agent\n每一步決定要叫哪個工具" as A
+rectangle "① 文件知識庫\nrunbook、手冊\n（all-MiniLM-L6-v2＋FAISS／Chroma）" as K1
+rectangle "② log 檢索\nElasticsearch／Loki" as K2
+rectangle "③ 設定庫\n版控／IaC" as K3
+rectangle "④ 歷史指標\nPrometheus／Grafana" as K4
+rectangle "working memory\n每次取回的結果放這裡\n決定下一步" as WM
+T --> A
+A --> K1 : 1 查排障程序
+A --> K2 : 2 查最近錯誤
+A --> K3 : 3 查設定改動
+A --> K4 : 4 查資源耗盡
+K1 --> WM
+K2 --> WM
+K3 --> WM
+K4 --> WM
+WM --> A
+@enduml

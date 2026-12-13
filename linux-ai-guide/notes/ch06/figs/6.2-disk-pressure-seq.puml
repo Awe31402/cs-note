@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 磁碟壓力事件：一次完整的 agent 執行（p.124–125）
+participant "Prometheus" as PR
+participant "感知層" as P
+participant "推理／規劃" as R
+participant "episodic 記憶" as M
+participant "policy engine" as PE
+participant "工具（唯讀/受限）" as T
+actor "on-call 工程師" as H
+PR -> P : /var/log 91%（門檻 85%）\n＋nginx ERROR 爆量
+P -> R : 結構化觀察，嚴重度 MEDIUM
+R -> M : 查類似事件
+M --> R : 14 天前：輪替 7 天以上的壓縮 log
+R -> PE : 三步計畫
+PE --> R : 在 MEDIUM 授權範圍內
+R -> T : ① 列出 /var/log 大檔（唯讀）
+T --> R : 23 GB 超過 7 天的 nginx log
+R -> T : ② 確認都在核准的刪除範圍
+R -> H : ③ 送核准：檔名、大小、年齡、預計回收
+H --> R : 核准
+R -> T : 執行 log 輪替\n（稽核：操作者、時間、檔案 hash）
+R -> PR : 驗證：90 秒內降到 67%，nginx 錯誤率正常
+R -> M : 寫入事件摘要
+@enduml

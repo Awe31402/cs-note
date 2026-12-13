@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 安全工具介面：每次呼叫都走的關卡（p.129–133）
+start
+:agent 要呼叫工具;
+:參數依 schema 驗證;
+if (allow-list 允許？\n（runtime assertion，不是 prompt 指示）) then (否)
+  :拒絕＋稽核;
+  stop
+else (是)
+endif
+if (前置條件成立？\n（例：不是受保護的關鍵服務）) then (否)
+  :拒絕＋稽核;
+  stop
+else (是)
+endif
+:記錄執行前狀態;
+:在 timeout 內執行\n（唯讀約 30 s、寫入約 120 s）;
+:記錄執行後狀態 → state diff;
+:驗證後置條件（真的達到效果？）;
+:稽核 log（成功失敗都記）;
+stop
+note right
+第二層：systemd CapabilityBoundingSet
+或 seccomp，kernel 層的權限分離
+end note
+@enduml

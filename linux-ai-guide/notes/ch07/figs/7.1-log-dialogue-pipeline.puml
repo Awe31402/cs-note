@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title Log dialogue pipeline 的四個階段（p.163–165）
+rectangle "① Collection\nlog_collector.py\n/var/log/syslog、journalctl、\naudit.log、dmesg → 本地 buffer\n（先 redaction：祕密、PII）" as C
+rectangle "② Chunking\nlog_chunker.py\n切成時間窗（例：5 分鐘）\n可設重疊、取 top-k、舊的漸進摘要" as K
+rectangle "③ Prompting\nprompt_templates.py\n角色＋host/service/時間窗\n＋原文 log＋JSON 輸出指令" as P
+rectangle "④ Response handling\ndialogue_engine.py\n解析假設、證據、建議指令\n→ 交給工程師" as R
+actor "on-call 工程師\n（CLI：sre_cli.py／\nwebhook：webhook_server.py）" as E
+C -right-> K
+K -right-> P
+P -down-> R
+R -left-> E
+@enduml

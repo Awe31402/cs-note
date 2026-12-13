@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title AI 加速事故處理的每一段（p.113–115）
+participant "告警" as a
+participant "AI-Incident_response.py" as ai
+actor "SRE" as e
+participant "runbook 庫" as rb
+a -> ai : 事故發生
+ai -> e : 確認後立刻給：整理好的情境\n（log、指標、最近變更的摘要）
+ai -> e : 依歷史事故排出最可能的根因\n→ 調查優先順序
+ai -> e : 針對這個故障的診斷指令
+e -> ai : 執行、回報結果
+ai -> e : 修復計畫：指令＋風險評估＋rollback
+e -> e : 審核、執行
+ai -> rb : 整段過程存成結構化紀錄\n→ 自動產生 runbook 草稿
+note over ai : 每一段都記時間\n→ 比較導入前後的 MTTR
+@enduml

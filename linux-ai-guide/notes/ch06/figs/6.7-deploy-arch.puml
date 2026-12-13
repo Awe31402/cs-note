@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title Agent 部署架構的分層（Figure 6.1 文字描述，p.152–153）
+rectangle "LLM Layer\n推論 endpoint、組 prompt、從記憶組 context、解析回應" as L
+rectangle "Validation Layer\npolicy engine＋風險分類，核准後才放行" as V
+rectangle "Tool Layer\nallow-list、timeout、稽核，才碰主機" as T
+rectangle "Memory Store\n內嵌向量 DB，保留政策、舊資料自動摘要" as M
+rectangle "Audit Pipeline\nappend-only 稽核 log → 儀表板、鑑識" as AU
+rectangle "Human Approval Interface\n高風險升級：動作、證據、風險、一鍵准駁" as H
+rectangle "Linux 主機" as HOST
+L --> V : 計畫
+V --> T : 放行
+V --> H : 高風險
+H --> V : 准／駁
+T --> HOST
+M <--> L
+L --> AU
+V --> AU
+T --> AU
+@enduml

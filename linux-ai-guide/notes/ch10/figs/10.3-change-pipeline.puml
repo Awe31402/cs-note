@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 變更自動化：逐步授權＋停止條件＋補償動作（p.271–272）
+start
+repeat
+  :下一步;
+  :先產生補償動作\n（kubectl apply 記前一版 manifest、\nconfig_write 快照檔案、\nservice_restart 記原本 unit 狀態）;
+  if (OPA DENY？\nOutputValidationError？\ndiff > 50 行？\n300 秒內沒人核准？) then (任一個)
+    :反向執行已完成步驟的補償動作;
+    stop
+  else (都沒有)
+  endif
+  :執行這一步;
+repeat while (還有下一步？) is (有)
+:完成;
+stop
+note right
+沒有可恢復 rollback 的步驟
+→ 不管 OPA 怎麼說都 requires_approval=True
+end note
+@enduml

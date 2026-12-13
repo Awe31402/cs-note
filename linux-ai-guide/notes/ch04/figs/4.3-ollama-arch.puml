@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title Ollama：像一個本地服務，不像研究專案（p.77–80）
+actor "你／腳本" as u
+package "Linux 主機（資料不離開）" #DCFCE7 {
+  [ollama CLI\npull／run／list] as cli
+  [ollama.service（systemd daemon）\nREST API localhost:11434\n/api/generate、/api/chat] as d
+  database "本地模型\nGGUF、量化\nllama3、llama3:8b-instruct…" as models
+  [Python 程式／LangChain／\nLlamaIndex／agent] as app
+}
+u --> cli : tail -n 100 /var/log/syslog | ollama run llama3 "…"
+u --> d : curl /api/generate
+app --> d : HTTP（包成 tool）
+cli --> d
+d --> models
+note bottom of d : 主打方便；不做深度硬體最佳化、\n大規模 serving → 那是 OpenVINO 的事
+@enduml

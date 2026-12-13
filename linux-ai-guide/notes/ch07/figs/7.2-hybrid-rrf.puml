@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 混合檢索：BM25＋向量，用 RRF 合併（p.177）
+rectangle "查詢：「ENOSPC 怎麼處理」" as Q
+rectangle "BM25 關鍵字搜尋\n精確詞擅長：錯誤碼 ENOSPC、\nkernel module 名稱" as B
+rectangle "向量搜尋\n語意擅長：講「disk full」\n但用詞不同的文件" as V
+rectangle "Reciprocal Rank Fusion\n公式 1/(k＋rank)\nk＝60（Cormack et al., 2009）\n不用把兩邊分數正規化" as RRF
+rectangle "合併後的排名 → 給 LLM" as OUT
+Q --> B
+Q --> V
+B --> RRF : 排名清單
+V --> RRF : 排名清單
+RRF --> OUT
+@enduml

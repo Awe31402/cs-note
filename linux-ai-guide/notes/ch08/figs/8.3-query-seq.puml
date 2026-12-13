@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowColor #1E40AF
+
+title rag_pipeline.py 一次查詢（對應原書 Figure 8.3，p.215–217）
+
+actor "工程師" as u
+participant "rag_pipeline.py" as p
+participant "retriever /\nquery_engine\n（LlamaIndex）" as qe
+participant "embedding 模型\nall-MiniLM-L6-v2" as e
+database "Milvus" as m
+participant "LLM\n（書中未提是哪個）" as llm
+
+== 步驟 A：只看檢索（除錯用） ==
+u -> p : question
+p -> qe : index.as_retriever(similarity_top_k=5)\n.retrieve(question)
+qe -> e : 問題 → 384 維向量
+qe -> m : 找最近的 5 個向量
+m --> qe : 5 塊 + score
+qe --> p : node_scores
+p --> u : 印出 source + score + 內容片段\n（sshd_config、auth.log、README…）
+note right of u : 相關資料不在這 5 塊裡\n→ LLM 再強也答不對
+
+== 步驟 B：完整 RAG ==
+p -> qe : index.as_query_engine(similarity_top_k=5)\n.query(question)
+qe -> e : 問題 → 向量
+qe -> m : 找 top 5
+m --> qe : 5 塊
+qe -> llm : prompt = 5 塊 context + 問題
+llm --> qe : 根據證據的答案
+qe --> p : response
+p --> u : "The SSH service last started on\n2026-03-03 at 21:12:29 …"
+@enduml
