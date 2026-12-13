@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 580" width="1140" height="580">
+  <defs>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="m-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF6C00"/>
+    </marker>
+    <marker id="m-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+  </defs>
+
+  <rect width="1140" height="580" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="570" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="20.5" font-weight="bold" fill="#1A1A1A">Complex c3 = c1 + c2; 建構流程與記憶體生命週期比較（Mistake 63）</text>
+
+  <!-- ================= BAND 1: Without RVO (Listing 9.7, C++14 -fno-elide) ================= -->
+  <rect x="24" y="54" width="1092" height="156" rx="10" fill="#FFF8E1" stroke="#F57C00" stroke-width="1.8"/>
+  <rect x="24" y="54" width="1092" height="32" rx="10" fill="#FFE0B2" stroke="#F57C00" stroke-width="1.2"/>
+  <text x="42" y="76" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#BF360C">① 未啟用 RVO／NRVO（Listing 9.7 於 C++14 -fno-elide-constructors）：共 5 次建構（3 次 ctor + 2 次 copy ctor）</text>
+
+  <!-- Step boxes -->
+  <rect x="42" y="102" width="174" height="88" rx="6" fill="#FFFFFF" stroke="#90A4AE" stroke-width="1.4"/>
+  <text x="129" y="124" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#263238">main() 堆疊框</text>
+  <text x="129" y="148" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#1565C0">① c1(-2, 3.3) [x]</text>
+  <text x="129" y="170" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#1565C0">② c2(3, -1)   [x]</text>
+
+  <path d="M 216 146 L 258 146" fill="none" stroke="#EF6C00" stroke-width="2" marker-end="url(#m-orange)"/>
+
+  <rect x="266" y="102" width="218" height="88" rx="6" fill="#FFFFFF" stroke="#EF6C00" stroke-width="1.6"/>
+  <text x="375" y="124" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#BF360C">operator+() 堆疊框</text>
+  <text x="375" y="149" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#E65100">③ Complex sum(1, 2.3)</text>
+  <text x="375" y="173" text-anchor="middle" font-family="Noto Sans CJK TC, monospace" font-size="12" fill="#6D4C41">ctor [x]，return 後銷毀</text>
+
+  <path d="M 484 146 L 544 146" fill="none" stroke="#EF6C00" stroke-width="2" marker-end="url(#m-orange)"/>
+  <text x="514" y="136" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#BF360C">複製 1</text>
+
+  <rect x="552" y="102" width="222" height="88" rx="6" fill="#FFECB3" stroke="#E65100" stroke-width="1.6"/>
+  <text x="663" y="124" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#BF360C">④ 回傳暫時物件 (temp)</text>
+  <text x="663" y="149" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#D84315">copy ctor [y]</text>
+  <text x="663" y="173" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#6D4C41">無謂中繼物件，馬上銷毀</text>
+
+  <path d="M 774 146 L 834 146" fill="none" stroke="#EF6C00" stroke-width="2" marker-end="url(#m-orange)"/>
+  <text x="804" y="136" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#BF360C">複製 2</text>
+
+  <rect x="842" y="102" width="252" height="88" rx="6" fill="#FFFFFF" stroke="#E65100" stroke-width="1.6"/>
+  <text x="968" y="124" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#263238">main() 中的 c3</text>
+  <text x="968" y="149" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#D84315">⑤ copy ctor [y]</text>
+  <text x="968" y="173" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#BF360C">輸出序列：x, x, x, y, y</text>
+
+  <!-- ================= BAND 2: Bad Workaround (Listing 9.9 Returning Local Ref) ================= -->
+  <rect x="24" y="226" width="1092" height="148" rx="10" fill="#FFF5F5" stroke="#C62828" stroke-width="1.8"/>
+  <rect x="24" y="226" width="1092" height="32" rx="10" fill="#FFCDD2" stroke="#C62828" stroke-width="1.2"/>
+  <text x="42" y="248" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#B71C1C">② 錯誤繞路（Listing 9.9 回傳區域變數參考 const Complex&amp;）：懸空參考導致未定義行為（UB）</text>
+
+  <rect x="42" y="272" width="330" height="84" rx="6" fill="#FFEBEE" stroke="#C62828" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <text x="207" y="294" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#B71C1C">operator+() 堆疊框（return 後已回收！）</text>
+  <text x="207" y="319" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#7F0000">Complex cpx(1, 2.3);  →  ~Complex()</text>
+  <text x="207" y="343" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#B71C1C">記憶體失效，內容隨時被後續函式呼叫覆寫</text>
+
+  <path d="M 372 314 L 478 314" fill="none" stroke="#C62828" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#m-red)"/>
+  <text x="425" y="303" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#C62828">懸空參考！</text>
+
+  <rect x="486" y="272" width="608" height="84" rx="6" fill="#FFFFFF" stroke="#C62828" stroke-width="1.6"/>
+  <text x="506" y="297" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#B71C1C">Complex c3 = c1 + c2;  // 讀取已銷毀物件 → UB</text>
+  <text x="506" y="322" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#4E342E">• 編譯器警告：warning: reference to local variable 'cpx' returned [-Wreturn-local-addr]</text>
+  <text x="506" y="345" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#B71C1C">• 本機 g++ 11.4 + ASan/UBSan 實測：reference binding to null pointer → 直接 SEGV 當機</text>
+
+  <!-- ================= BAND 3: RVO / C++17 Guaranteed Copy Elision (Listing 9.10) ================= -->
+  <rect x="24" y="390" width="1092" height="166" rx="10" fill="#F1F8E9" stroke="#2E7D32" stroke-width="2"/>
+  <rect x="24" y="390" width="1092" height="32" rx="10" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.4"/>
+  <text x="42" y="412" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#1B5E20">③ 正確寫法（Listing 9.10 直接回傳 return Complex(...)）：RVO／C++17 強制複製省略 → 僅 3 次建構（0 次複製）</text>
+
+  <rect x="42" y="438" width="218" height="100" rx="6" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.6"/>
+  <text x="151" y="460" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#1B5E20">main() 堆疊框</text>
+  <text x="151" y="484" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#1565C0">① c1(-2, 3.3) [x]</text>
+  <text x="151" y="505" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#1565C0">② c2(3, -1)   [x]</text>
+  <text x="151" y="527" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#2E7D32">預留 c3 空間，傳入 &amp;c3</text>
+
+  <path d="M 260 488 L 344 488" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#m-green)"/>
+  <text x="302" y="478" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1B5E20">隱藏位址 &amp;c3</text>
+
+  <rect x="352" y="438" width="332" height="100" rx="6" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="518" y="460" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#1B5E20">operator+() 函式體</text>
+  <text x="518" y="486" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#2E7D32">return Complex(lhs.r+rhs.r, ...);</text>
+  <text x="518" y="510" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#33691E">不建區域變數，直接呼叫建構子寫入目標槽位</text>
+  <text x="518" y="529" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#1B5E20">C++17 起為標準強制保證（-fno-elide 也關不掉）</text>
+
+  <path d="M 684 488 L 768 488" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#m-green)"/>
+  <text x="726" y="478" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#1B5E20">就地建構</text>
+
+  <rect x="776" y="438" width="318" height="100" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+  <text x="935" y="462" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#1B5E20">main() 中的 c3（已完成！）</text>
+  <text x="935" y="488" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#2E7D32">③ ctor [x] 直接落在 c3 位址</text>
+  <text x="935" y="512" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#1B5E20">輸出序列：x, x, x（0 次複製、0 暫時物件）</text>
+  <text x="935" y="531" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#33691E">即使複製建構子設為 = delete 在 C++17+ 仍能編譯</text>
+</svg>

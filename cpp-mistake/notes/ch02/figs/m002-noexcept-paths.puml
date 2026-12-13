@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam backgroundColor white
+skinparam shadowing false
+title 例外從函式裡丟出來時：一般函式 vs noexcept 函式
+
+start
+:函式內 throw 例外;
+if (函式標了 noexcept？) then (沒有)
+  :堆疊展開（stack unwinding）
+  逐層呼叫區域物件的解構子;
+  :找到 catch，程式繼續;
+  stop
+else (有，但它說謊)
+  #FADBD8:直接呼叫 std::terminate()
+  （GCC：不做堆疊展開）;
+  #FADBD8:解構子不會跑
+  檔案沒 flush、鎖沒放;
+  #FADBD8:abort()，exit code 134;
+  end
+endif
+@enduml

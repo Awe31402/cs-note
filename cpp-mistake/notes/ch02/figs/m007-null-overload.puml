@@ -1,0 +1,18 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam backgroundColor white
+skinparam shadowing false
+title 同一個「空」，三種寫法遇到多載 f(int) / f(char*) 時
+
+rectangle "f(0)\n0 的型別是 int" as Z #FADBD8
+rectangle "f(NULL)\nGCC：NULL 是 __null\n（整數，又能轉成指標）" as N #FCF3CF
+rectangle "f(nullptr)\n型別是 std::nullptr_t\n只能轉成指標" as P #D5F5E3
+
+rectangle "void f(int)" as FI
+rectangle "void f(char*)" as FC
+rectangle "error: call of overloaded\n‘f(NULL)’ is ambiguous" as E #F5B7B1
+
+Z --> FI : 完全符合 → 選它\n（但你想傳的是空指標！）
+N --> E : 兩個一樣好\n編譯器選不出來
+P --> FC : 唯一可行\n→ 選它 ✓
+@enduml

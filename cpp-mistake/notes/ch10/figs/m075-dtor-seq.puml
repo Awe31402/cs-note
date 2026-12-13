@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam sequenceArrowThickness 1.6
+skinparam sequenceParticipantBorderColor #475569
+skinparam sequenceParticipantBackgroundColor #F8FAFC
+skinparam sequenceLifeLineBorderColor #94A3B8
+skinparam noteBackgroundColor #FEF9C3
+skinparam noteBorderColor #EAB308
+
+title Mistake 75："Trouble Ahead" 堆疊展開時序對照（錯誤 vs 修正）
+
+participant "main()\n(try / catch)" as Main
+participant "C++ Runtime\n(Stack Unwinding)" as RT
+participant "Page::<U+007E>Page()" as Dtor
+
+== 1. 錯誤寫法（Listing 10.3，含 noexcept(false) 或 C++98） ==
+Main -> RT : throw "try block"（例外 #1 啟動）
+activate RT #FEE2E2
+RT -> Dtor : 展開堆疊：銷毀局部變數 p
+activate Dtor #FEE2E2
+Dtor -[#DC2626]-> RT : throw "destructor"（例外 #2 逃出解構子！）
+deactivate Dtor
+note over RT #FEE2E2
+  雙重例外衝突（或在 C++11+ 違反 noexcept）
+  無法同時傳遞兩個例外
+end note
+RT -[#DC2626]-> Main : 呼叫 std::terminate() -> std::abort()（程式中止）
+deactivate RT
+
+== 2. 正確寫法（Listing 10.4：解構子內部 try / catch(...)） ==
+Main -> RT : throw "try block"（例外 #1 啟動）
+activate RT #DCFCE7
+RT -> Dtor : 展開堆疊：銷毀局部變數 p
+activate Dtor #DCFCE7
+note over Dtor #DCFCE7
+  try { ... throw "destructor"; }
+  catch (...) { 記錄 ERROR 日誌，不 rethrow }
+end note
+Dtor -[#16A34A]-> RT : 正常返回（零例外逃出）
+deactivate Dtor
+RT -[#16A34A]-> Main : 繼續展開並進入 catch(const std::string& ex)
+deactivate RT
+note over Main #DCFCE7
+  印出：Exception caught: try block
+  程式安全恢復並正常結束
+end note
+@enduml

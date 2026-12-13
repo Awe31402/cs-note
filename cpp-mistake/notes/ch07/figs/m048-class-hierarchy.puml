@@ -1,0 +1,71 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+title Mistake 48：三種類別架構比較（垂直硬繼承 vs 水平分離 vs 抽象介面）
+
+package "錯誤：只為重用程式碼（Listing 7.11）" #FEF2F2 {
+  class "Square (Bad)" as BadSq {
+    - side : double
+    - offset : double
+    + virtual move(int n) : void
+    + getOffset() : double
+    + area() : double
+  }
+  class "Horse (Bad)" as BadHo {
+    + Horse(double height)
+    .. 白白繼承無意義的 area() ..
+    .. 迫使呼叫端寫 dynamic_cast ..
+  }
+  BadSq <|-- BadHo : 偽 is-a（違反 LSP）
+}
+
+package "解法一：水平分離（Listing 7.12）" #F0FDF4 {
+  class "Square (獨立)" as SepSq {
+    - side : double
+    - offset : double
+    + move(int n) : void
+    + getOffset() const : double
+    + area() const : double
+  }
+  class "Horse (獨立)" as SepHo {
+    - height : double
+    - position : double
+    + move(int dist) : void
+    + getPosition() const : double
+  }
+}
+
+package "解法二：純虛擬介面（Listing 7.13 強化）" #EFF6FF {
+  abstract class "Moveable" as Mov {
+    + virtual <U+007E>Moveable() = default
+    + virtual move(int) = 0
+    + virtual getPosition() const = 0
+  }
+  class "Square (實作)" as IntSq {
+    - side : double
+    - offset : double
+    + move(int n) override
+    + getPosition() const override
+    + area() const : double
+  }
+  class "Horse (實作)" as IntHo {
+    - height : double
+    - position : double
+    + move(int dist) override
+    + getPosition() const override
+  }
+  Mov <|-- IntSq
+  Mov <|-- IntHo
+}
+@enduml

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="620" viewBox="0 0 1100 620">
+  <defs>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1565C0"/>
+    </marker>
+  </defs>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="1100" height="620" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="550" y="38" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="21" font-weight="bold" fill="#1A237E">Mistake 68：混型運算觸發隱式轉換建構子（6 次）vs 補齊多載（4 次）</text>
+  <text x="550" y="62" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" fill="#546E7A">同樣 4 行宣告，僅有一個 operator+(Complex, Complex) 時會暗中多建構／解構 2 個暫時物件</text>
+
+  <!-- ==================== LEFT PANEL: Listing 9.20 (6 ctors) ==================== -->
+  <rect x="24" y="84" width="516" height="512" rx="10" fill="#FFF8F8" stroke="#E57373" stroke-width="2"/>
+  <rect x="24" y="84" width="516" height="44" rx="10" fill="#FFEBEE" stroke="#E57373" stroke-width="1.5"/>
+  <text x="282" y="106" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#B71C1C">✗ Listing 9.20：僅有 Complex + Complex</text>
+  <text x="282" y="123" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#C62828">operator+(const Complex&amp;, const Complex&amp;)</text>
+
+  <!-- Line 1 -->
+  <text x="42" y="156" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#212121">1) Complex c1(2.2);</text>
+  <rect x="42" y="166" width="210" height="40" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="147" y="191" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#0D47A1">ctor #1: c1(2.2, 0)</text>
+  <text x="498" y="191" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#546E7A">1 次建構</text>
+
+  <!-- Line 2 -->
+  <text x="42" y="234" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#212121">2) Complex c2 = c1 + 3.14159;</text>
+  <rect x="42" y="244" width="198" height="54" rx="6" fill="#FFEBEE" stroke="#C62828" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="141" y="267" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#B71C1C">ctor #2: tmp(3.14159, 0)</text>
+  <text x="141" y="287" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#C62828">隱式轉換暫時物件（完即解構）</text>
+
+  <line x1="240" y1="271" x2="274" y2="271" stroke="#C62828" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <rect x="280" y="244" width="174" height="54" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="367" y="267" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#0D47A1">ctor #3: c2(5.34, 0)</text>
+  <text x="367" y="287" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1565C0">RVO 直接建構 c2</text>
+  <text x="524" y="276" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#C62828">2 次！</text>
+
+  <!-- Line 3 -->
+  <text x="42" y="330" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#212121">3) Complex c3 = 2.71828 + c1;</text>
+  <rect x="42" y="340" width="198" height="54" rx="6" fill="#FFEBEE" stroke="#C62828" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="141" y="363" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#B71C1C">ctor #4: tmp(2.71828, 0)</text>
+  <text x="141" y="383" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#C62828">隱式轉換暫時物件（完即解構）</text>
+
+  <line x1="240" y1="367" x2="274" y2="367" stroke="#C62828" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <rect x="280" y="340" width="174" height="54" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="367" y="363" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#0D47A1">ctor #5: c3(4.92, 0)</text>
+  <text x="367" y="383" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1565C0">RVO 直接建構 c3</text>
+  <text x="524" y="372" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#C62828">2 次！</text>
+
+  <!-- Line 4 -->
+  <text x="42" y="426" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#212121">4) Complex c4 = 2.71828 + 3.14159;</text>
+  <rect x="42" y="436" width="320" height="44" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="202" y="456" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#0D47A1">ctor #6: c4(5.85987, 0)</text>
+  <text x="202" y="473" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#546E7A">內建 double + double 後單次轉換建構</text>
+  <text x="498" y="463" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#546E7A">1 次建構</text>
+
+  <!-- Summary Left -->
+  <rect x="42" y="502" width="480" height="74" rx="8" fill="#FFCDD2" stroke="#C62828" stroke-width="1.5"/>
+  <text x="282" y="530" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15.5" font-weight="bold" fill="#B71C1C">合計：6 次建構 ＋ 6 次解構（含 2 個多餘暫時物件）</text>
+  <text x="282" y="556" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#424242">對持有堆積資源的大型物件，在迴圈內會造成顯著效能損耗</text>
+
+  <!-- ==================== RIGHT PANEL: Listing 9.21 (4 ctors) ==================== -->
+  <rect x="560" y="84" width="516" height="512" rx="10" fill="#F4FBF5" stroke="#66BB6A" stroke-width="2"/>
+  <rect x="560" y="84" width="516" height="44" rx="10" fill="#E8F5E9" stroke="#66BB6A" stroke-width="1.5"/>
+  <text x="818" y="106" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#1B5E20">✓ Listing 9.21：補齊三組混型 operator+ 多載</text>
+  <text x="818" y="123" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#2E7D32">(Complex, Complex) / (Complex, double) / (double, Complex)</text>
+
+  <!-- Line 1 -->
+  <text x="578" y="156" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#212121">1) Complex c1(2.2);</text>
+  <rect x="578" y="166" width="210" height="40" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="683" y="191" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#1B5E20">ctor #1: c1(2.2, 0)</text>
+  <text x="1034" y="191" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#2E7D32">1 次建構</text>
+
+  <!-- Line 2 -->
+  <text x="578" y="234" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#212121">2) Complex c2 = c1 + 3.14159;</text>
+  <rect x="578" y="244" width="385" height="54" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="770" y="267" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#1B5E20">ctor #2: c2(5.34159, 0)</text>
+  <text x="770" y="287" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#2E7D32">直接匹配 operator+(const Complex&amp;, double) — 0 暫時物件</text>
+  <text x="1058" y="276" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#2E7D32">1 次 ✓</text>
+
+  <!-- Line 3 -->
+  <text x="578" y="330" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#212121">3) Complex c3 = 2.71828 + c1;</text>
+  <rect x="578" y="340" width="385" height="54" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="770" y="363" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#1B5E20">ctor #3: c3(4.91828, 0)</text>
+  <text x="770" y="383" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#2E7D32">直接匹配 operator+(double, const Complex&amp;) — 0 暫時物件</text>
+  <text x="1058" y="372" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#2E7D32">1 次 ✓</text>
+
+  <!-- Line 4 -->
+  <text x="578" y="426" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#212121">4) Complex c4 = 2.71828 + 3.14159;</text>
+  <rect x="578" y="436" width="385" height="44" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="770" y="456" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1B5E20">ctor #4: c4(5.85987, 0)</text>
+  <text x="770" y="473" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#546E7A">內建 double + double（不可也無須多載 double + double）</text>
+  <text x="1058" y="463" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#2E7D32">1 次 ✓</text>
+
+  <!-- Summary Right -->
+  <rect x="578" y="502" width="480" height="74" rx="8" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="818" y="530" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15.5" font-weight="bold" fill="#1B5E20">合計：4 次建構 ＋ 4 次解構（0 個暫時物件，理論下限）</text>
+  <text x="818" y="556" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#2E7D32">若型別根本不該隱式轉換，則在建構子加上 explicit 全面禁止</text>
+</svg>

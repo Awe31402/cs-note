@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 420" width="1040" height="420">
+  <defs>
+    <style>
+      .title { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 19px; font-weight: 700; fill: #0F172A; }
+      .sec { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 15px; font-weight: 700; }
+      .code { font-family: 'Noto Sans Mono CJK TC', monospace; font-size: 13px; fill: #0F172A; }
+      .small { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12.5px; fill: #475569; }
+    </style>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-move" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="420" fill="#FFFFFF"/>
+
+  <text x="32" y="38" class="title">為什麼「借用另一 vector 元素」的指標／參考包裝仍會變成懸置指標（Dangling）？</text>
+  <text x="32" y="62" class="small">一旦底層 std::vector&lt;Employee&gt; 容量不足並重新配置（reallocation），舊記憶體立即歸還，原本保存的位址全部失效</text>
+
+  <!-- Step 1: Before Reallocation -->
+  <rect x="30" y="84" width="465" height="306" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.6"/>
+  <text x="48" y="112" class="sec" fill="#1D4ED8">步驟 1：擴容前（capacity = 1）</text>
+
+  <!-- roster -->
+  <rect x="48" y="132" width="240" height="72" rx="6" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.4"/>
+  <text x="60" y="154" class="code" font-weight="700">vector&lt;Person*&gt; roster</text>
+  <rect x="60" y="164" width="216" height="28" rx="4" fill="#DBEAFE" stroke="#60A5FA"/>
+  <text x="70" y="183" class="code">roster[0] = 0x5040...0010</text>
+
+  <!-- staff old heap -->
+  <rect x="48" y="256" width="428" height="86" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+  <text x="60" y="278" class="code" font-weight="700">staff 舊堆積緩衝區 @ 0x5040...0010（有效）</text>
+  <rect x="60" y="290" width="260" height="38" rx="4" fill="#DCFCE7" stroke="#22C55E"/>
+  <text x="72" y="314" class="code">[0] Employee("Jane", 123.45)</text>
+
+  <!-- Pointer arrow -->
+  <path d="M 168 204 L 168 250" stroke="#2563EB" stroke-width="2.2" fill="none" marker-end="url(#arr-ok)"/>
+  <text x="180" y="232" class="small" fill="#1D4ED8">指向合法物件</text>
+
+  <text x="48" y="370" class="small" fill="#1E40AF">此時呼叫 roster[0]-&gt;toString() 一切正常</text>
+
+  <!-- Transition arrow -->
+  <line x1="502" y1="225" x2="540" y2="225" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-move)"/>
+  <text x="521" y="200" text-anchor="middle" class="small" font-weight="700" fill="#065F46">擴容</text>
+  <text x="521" y="216" text-anchor="middle" class="small" fill="#065F46">emplace</text>
+
+  <!-- Step 2: After Reallocation -->
+  <rect x="548" y="84" width="462" height="306" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.6"/>
+  <text x="566" y="112" class="sec" fill="#991B1B">步驟 2：staff.emplace_back("Bob", ...) 觸發擴容後</text>
+
+  <!-- roster unchanged -->
+  <rect x="566" y="132" width="248" height="72" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="578" y="154" class="code" font-weight="700">vector&lt;Person*&gt; roster</text>
+  <rect x="578" y="164" width="224" height="28" rx="4" fill="#FEE2E2" stroke="#F87171"/>
+  <text x="588" y="183" class="code" fill="#991B1B">roster[0] = 0x5040...0010</text>
+
+  <!-- Freed old heap -->
+  <rect x="566" y="236" width="426" height="58" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="6,4"/>
+  <text x="578" y="259" class="code" font-weight="700" fill="#991B1B">舊緩衝區 @ 0x5040...0010（已 free！）</text>
+  <text x="578" y="281" class="small" fill="#991B1B">ASan 標記為 Freed heap region -&gt; 讀取即 heap-use-after-free</text>
+
+  <!-- New heap -->
+  <rect x="566" y="308" width="426" height="68" rx="6" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
+  <text x="578" y="330" class="code" font-weight="700" fill="#065F46">staff 新堆積緩衝區 @ 0x5080...0100（已搬家）</text>
+  <rect x="578" y="338" width="130" height="28" rx="4" fill="#DCFCE7" stroke="#22C55E"/>
+  <text x="588" y="357" class="code">[0] "Jane"</text>
+  <rect x="716" y="338" width="128" height="28" rx="4" fill="#DCFCE7" stroke="#22C55E"/>
+  <text x="726" y="357" class="code">[1] "Bob"</text>
+  <rect x="852" y="338" width="128" height="28" rx="4" fill="#DCFCE7" stroke="#22C55E"/>
+  <text x="862" y="357" class="code">[2] "Carol"</text>
+
+  <!-- Dangling arrow -->
+  <path d="M 688 204 L 688 232" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-bad)"/>
+  <text x="700" y="224" class="small" font-weight="700" fill="#DC2626">懸置指標（UB）！</text>
+</svg>

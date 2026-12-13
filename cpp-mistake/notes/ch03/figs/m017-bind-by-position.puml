@@ -1,0 +1,38 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam shadowing false
+title auto [name, age, gpa] = s; 是照「位置」綁，不是照「名字」
+
+rectangle "原本：tuple<string, int, double>" as A {
+  rectangle "[0] Susan" as a0 #EAFAF1
+  rectangle "[1] 23 (int)" as a1 #EAFAF1
+  rectangle "[2] 3.85 (double)" as a2 #EAFAF1
+}
+rectangle "有人對調欄位：tuple<string, double, int>" as B {
+  rectangle "[0] Susan" as b0 #EAFAF1
+  rectangle "[1] 3.85 (double)" as b1 #FDEDEC
+  rectangle "[2] 23 (int)" as b2 #FDEDEC
+}
+rectangle "auto [name, age, gpa]" as N {
+  rectangle "name" as n0
+  rectangle "age" as n1
+  rectangle "gpa" as n2
+}
+a0 -[hidden]right- a1
+a1 -[hidden]right- a2
+b0 -[hidden]right- b1
+b1 -[hidden]right- b2
+n0 -[hidden]right- n1
+n1 -[hidden]right- n2
+a0 -down-> n0
+a1 -down-> n1
+a2 -down-> n2
+b0 -up-> n0
+b1 -up-> n1 #c0392b
+b2 -up-> n2 #c0392b
+
+note right of N
+age 的型別跟著第 [1] 欄走：對調後 age 變成 double 3.85，沒有任何轉換、零警告
+實測輸出：student Susan, 3.85 years old, carries a 23
+end note
+@enduml

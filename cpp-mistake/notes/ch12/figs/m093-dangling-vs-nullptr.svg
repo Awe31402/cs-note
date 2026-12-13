@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="650" viewBox="0 0 1140 650">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 22px; font-weight: bold; fill: #1A1A1A; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; fill: #555555; }
+      .panel-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: bold; }
+      .region-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: bold; fill: #455A64; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; fill: #1A1A1A; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; fill: #333333; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: bold; fill: #FFFFFF; }
+    </style>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1565C0"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+  </defs>
+
+  <!-- White Background -->
+  <rect width="1140" height="650" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="570" y="38" text-anchor="middle" class="title">delete 後的記憶體狀態：懸置指標（UB）vs 置空 nullptr ／ std::unique_ptr</text>
+  <text x="570" y="62" text-anchor="middle" class="subtitle">delete 只歸還 Heap 記憶體，不會改寫 Stack 上指標變數的值——未置空會讓 if (ptr) 誤判為有效</text>
+
+  <!-- Column headers -->
+  <text x="172" y="92" text-anchor="middle" class="region-hdr">Stack（區域變數）</text>
+  <text x="530" y="92" text-anchor="middle" class="region-hdr">Heap（動態配置區）</text>
+  <text x="920" y="92" text-anchor="middle" class="region-hdr">後續操作結果</text>
+
+  <!-- ==================== PANEL 1: ALLOCATED (BLUE) ==================== -->
+  <rect x="24" y="104" width="1092" height="156" rx="12" fill="#E3F2FD" stroke="#64B5F6" stroke-width="2"/>
+  <text x="44" y="132" class="panel-title" fill="#0D47A1">階段 1：Person* anne = new Person("Annette", 28);</text>
+
+  <!-- Stack box -->
+  <rect x="44" y="148" width="256" height="92" rx="8" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.8"/>
+  <text x="60" y="174" class="code" font-weight="bold">Person* anne</text>
+  <rect x="60" y="188" width="224" height="36" rx="5" fill="#BBDEFB" stroke="#1565C0" stroke-width="1.2"/>
+  <text x="172" y="211" text-anchor="middle" class="code" font-weight="bold">0x504000000010</text>
+
+  <!-- Arrow Stack -> Heap -->
+  <line x1="300" y1="206" x2="386" y2="206" stroke="#1565C0" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+
+  <!-- Heap box -->
+  <rect x="392" y="148" width="290" height="92" rx="8" fill="#FFFFFF" stroke="#1565C0" stroke-width="1.8"/>
+  <text x="408" y="172" class="code" font-weight="bold" fill="#0D47A1">0x504000000010 [已配置 40B]</text>
+  <text x="408" y="198" class="code">name = "Annette"</text>
+  <text x="408" y="222" class="code">age  = 28</text>
+
+  <!-- Result box -->
+  <rect x="720" y="148" width="376" height="92" rx="8" fill="#1565C0"/>
+  <text x="908" y="178" text-anchor="middle" class="badge">正常狀態</text>
+  <text x="908" y="203" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#E3F2FD">if (anne) == true</text>
+  <text x="908" y="224" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#BBDEFB">安全讀取 anne-&gt;getName() / getAge()</text>
+
+  <!-- ==================== PANEL 2: DANGLING (RED) ==================== -->
+  <rect x="24" y="280" width="1092" height="164" rx="12" fill="#FFF5F5" stroke="#E57373" stroke-width="2"/>
+  <text x="44" y="308" class="panel-title" fill="#B71C1C">階段 2A（錯誤，Listing 12.5）：僅執行 delete anne; 未置空 → 留下懸置指標（Dangling Pointer）</text>
+
+  <!-- Stack box -->
+  <rect x="44" y="324" width="256" height="100" rx="8" fill="#FFFFFF" stroke="#C62828" stroke-width="1.8"/>
+  <text x="60" y="350" class="code" font-weight="bold">Person* anne</text>
+  <rect x="60" y="362" width="224" height="34" rx="5" fill="#FFCDD2" stroke="#C62828" stroke-width="1.2"/>
+  <text x="172" y="384" text-anchor="middle" class="code" font-weight="bold" fill="#B71C1C">0x504000000010（未清！）</text>
+  <text x="172" y="415" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#C62828">仍是非零位址！</text>
+
+  <!-- Dashed red arrow Stack -> Freed Heap -->
+  <line x1="300" y1="379" x2="386" y2="379" stroke="#C62828" stroke-width="2.8" stroke-dasharray="6,4" marker-end="url(#arr-red)"/>
+  <text x="343" y="368" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#C62828">懸置！</text>
+
+  <!-- Freed Heap box -->
+  <rect x="392" y="324" width="290" height="100" rx="8" fill="#EFEFEF" stroke="#B71C1C" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="408" y="348" class="code" font-weight="bold" fill="#B71C1C">0x504000000010 [已釋放 FREED]</text>
+  <text x="408" y="374" class="sub" fill="#616161">解構子已跑完、記憶體歸還配置器</text>
+  <text x="408" y="396" class="sub" fill="#616161">可能殘留舊資料、被覆寫或觸發 SEGV</text>
+  <text x="408" y="414" class="code" fill="#B71C1C">ASan shadow: [fd fd fd fd fd]</text>
+
+  <!-- Result box -->
+  <rect x="720" y="324" width="376" height="100" rx="8" fill="#C62828"/>
+  <text x="908" y="352" text-anchor="middle" class="badge">未定義行為（UB）兩大地雷</text>
+  <text x="908" y="377" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#FFCDD2">if (anne) 仍為 true → heap-use-after-free</text>
+  <text x="908" y="399" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#FFCDD2">再次 delete anne → attempting double-free</text>
+  <text x="908" y="417" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#FFEBEE">（無 ASan 時甚至可能表面「看似正常」）</text>
+
+  <!-- ==================== PANEL 3: NULLPTR / UNIQUE_PTR (GREEN) ==================== -->
+  <rect x="24" y="464" width="1092" height="164" rx="12" fill="#F1F8E9" stroke="#81C784" stroke-width="2"/>
+  <text x="44" y="492" class="panel-title" fill="#1B5E20">階段 2B（修正，Listing 12.6 / Modern C++）：delete 後立刻 anne = nullptr; 或改用 std::unique_ptr</text>
+
+  <!-- Stack box -->
+  <rect x="44" y="508" width="256" height="100" rx="8" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="60" y="534" class="code" font-weight="bold">anne  /  unique_ptr&lt;Person&gt;</text>
+  <rect x="60" y="546" width="224" height="34" rx="5" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.2"/>
+  <text x="172" y="568" text-anchor="middle" class="code" font-weight="bold" fill="#1B5E20">0x0 (nullptr)</text>
+  <text x="172" y="599" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#2E7D32">reset() 會自動釋放並置空</text>
+
+  <!-- Safe disconnection badge -->
+  <line x1="300" y1="563" x2="340" y2="563" stroke="#2E7D32" stroke-width="2.5"/>
+  <line x1="340" y1="548" x2="340" y2="578" stroke="#2E7D32" stroke-width="3"/>
+  <line x1="348" y1="553" x2="348" y2="573" stroke="#2E7D32" stroke-width="2.5"/>
+  <line x1="355" y1="558" x2="355" y2="568" stroke="#2E7D32" stroke-width="2"/>
+  <text x="346" y="538" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#2E7D32">安全切斷</text>
+
+  <!-- Freed Heap box -->
+  <rect x="392" y="508" width="290" height="100" rx="8" fill="#F5F5F5" stroke="#81C784" stroke-width="1.8"/>
+  <text x="408" y="534" class="code" font-weight="bold" fill="#555555">0x504000000010 [已釋放]</text>
+  <text x="408" y="560" class="sub" fill="#555555">已無有效指標指向此區塊</text>
+  <text x="408" y="584" class="sub" fill="#2E7D32">（unique_ptr 亦防範複製出多餘別名）</text>
+
+  <!-- Result box -->
+  <rect x="720" y="508" width="376" height="100" rx="8" fill="#2E7D32"/>
+  <text x="908" y="536" text-anchor="middle" class="badge">安全可預測（ASan 0 錯誤 0 洩漏）</text>
+  <text x="908" y="561" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#C8E6C9">if (anne) == false → 安全略過不存取</text>
+  <text x="908" y="583" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#C8E6C9">delete nullptr → 標準保證安全 no-op</text>
+  <text x="908" y="601" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#E8F5E9">（若仍誤解參考 nullptr，至少立刻明確崩潰）</text>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="630" viewBox="0 0 1140 630">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 22px; font-weight: bold; fill: #1A1A1A; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; fill: #555555; }
+      .lane-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: bold; }
+      .box-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: bold; fill: #1A1A1A; }
+      .box-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; fill: #333333; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; fill: #1A1A1A; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: bold; fill: #FFFFFF; }
+    </style>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E65100"/>
+    </marker>
+  </defs>
+
+  <!-- White Background -->
+  <rect width="1140" height="630" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="570" y="38" text-anchor="middle" class="title">除以零的三條執行路徑：整數 UB vs 事前防禦（C++ 例外）vs IEEE 754 浮點數</text>
+  <text x="570" y="62" text-anchor="middle" class="subtitle">硬體訊號（SIGFPE）、C++ 例外（throw/catch）與 IEEE 754 浮點旗標屬於三個完全不同的機制</text>
+
+  <!-- ==================== LANE 1: RED (Integer UB -> SIGFPE) ==================== -->
+  <rect x="24" y="84" width="1092" height="160" rx="12" fill="#FFF5F5" stroke="#E57373" stroke-width="2"/>
+  <text x="44" y="112" class="lane-title" fill="#B71C1C">路徑 A（錯誤，Listing 12.1）：未檢查整數 / 或 % 除以零 → 作業系統訊號 SIGFPE 繞過 catch(...)</text>
+
+  <!-- Box 1A -->
+  <rect x="44" y="130" width="210" height="92" rx="8" fill="#FFFFFF" stroke="#C62828" stroke-width="1.8"/>
+  <text x="149" y="158" text-anchor="middle" class="code" font-weight="bold">a % 0  /  a / 0</text>
+  <text x="149" y="182" text-anchor="middle" class="box-sub">C++ 標準 [expr.mul]</text>
+  <text x="149" y="204" text-anchor="middle" class="box-sub" fill="#C62828">未定義行為（UB）</text>
+
+  <line x1="254" y1="176" x2="294" y2="176" stroke="#C62828" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+
+  <!-- Box 2A -->
+  <rect x="298" y="130" width="224" height="92" rx="8" fill="#FFFFFF" stroke="#C62828" stroke-width="1.8"/>
+  <text x="410" y="158" text-anchor="middle" class="box-title">CPU 硬體錯誤（#DE）</text>
+  <text x="410" y="182" text-anchor="middle" class="box-sub">x86_64 idiv 指令失敗</text>
+  <text x="410" y="204" text-anchor="middle" class="box-sub">核心送出 SIGFPE (訊號 8)</text>
+
+  <line x1="522" y1="176" x2="562" y2="176" stroke="#C62828" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+
+  <!-- Box 3A -->
+  <rect x="566" y="130" width="244" height="92" rx="8" fill="#FFEBEE" stroke="#C62828" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="688" y="158" text-anchor="middle" class="code" font-weight="bold">catch (...)</text>
+  <text x="688" y="182" text-anchor="middle" class="box-sub" fill="#B71C1C">完全被繞過！不會執行</text>
+  <text x="688" y="204" text-anchor="middle" class="box-sub">OS 訊號不是 C++ 例外</text>
+
+  <line x1="810" y1="176" x2="850" y2="176" stroke="#C62828" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+
+  <!-- Box 4A -->
+  <rect x="854" y="130" width="242" height="92" rx="8" fill="#C62828" stroke="#8E0000" stroke-width="1.8"/>
+  <text x="975" y="158" text-anchor="middle" class="badge">行程強制中止（exit 136）</text>
+  <text x="975" y="182" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#FFCDD2">Floating point exception</text>
+  <text x="975" y="204" text-anchor="middle" font-family="Noto Sans CJK TC, monospace" font-size="12" fill="#FFCDD2">UBSan: division by zero</text>
+
+  <!-- ==================== LANE 2: GREEN (Pre-check -> C++ Exception) ==================== -->
+  <rect x="24" y="264" width="1092" height="160" rx="12" fill="#F1F8E9" stroke="#81C784" stroke-width="2"/>
+  <text x="44" y="292" class="lane-title" fill="#1B5E20">路徑 B（正確，Listing 12.2）：事前檢查除數並主動拋出 C++ 例外 → 正常進入 catch 恢復</text>
+
+  <!-- Box 1B -->
+  <rect x="44" y="310" width="210" height="92" rx="8" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="149" y="338" text-anchor="middle" class="code" font-weight="bold">if (b == 0)</text>
+  <text x="149" y="362" text-anchor="middle" class="code">throw invalid_argument</text>
+  <text x="149" y="384" text-anchor="middle" class="box-sub">在執行除法前攔截</text>
+
+  <line x1="254" y1="356" x2="294" y2="356" stroke="#2E7D32" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <!-- Box 2B -->
+  <rect x="298" y="310" width="224" height="92" rx="8" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="410" y="338" text-anchor="middle" class="box-title">C++ Runtime 堆疊展開</text>
+  <text x="410" y="362" text-anchor="middle" class="box-sub">依序呼叫區域物件解構子</text>
+  <text x="410" y="384" text-anchor="middle" class="box-sub">（維持 RAII 資源安全）</text>
+
+  <line x1="522" y1="356" x2="562" y2="356" stroke="#2E7D32" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <!-- Box 3B -->
+  <rect x="566" y="310" width="244" height="92" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="688" y="338" text-anchor="middle" class="code" font-weight="bold">catch (const ...&amp; ex)</text>
+  <text x="688" y="362" text-anchor="middle" class="box-sub" fill="#1B5E20">以 const 參考安全捕獲</text>
+  <text x="688" y="384" text-anchor="middle" class="box-sub">印出 ex.what() 並記錄錯誤</text>
+
+  <line x1="810" y1="356" x2="850" y2="356" stroke="#2E7D32" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <!-- Box 4B -->
+  <rect x="854" y="310" width="242" height="92" rx="8" fill="#2E7D32" stroke="#1B5E20" stroke-width="1.8"/>
+  <text x="975" y="340" text-anchor="middle" class="badge">程式優雅恢復（exit 0）</text>
+  <text x="975" y="364" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#C8E6C9">無 UB、無資料毀損</text>
+  <text x="975" y="386" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#C8E6C9">亦可依情境改用 assert / optional</text>
+
+  <!-- ==================== LANE 3: AMBER (IEEE 754 Floating-Point) ==================== -->
+  <rect x="24" y="444" width="1092" height="162" rx="12" fill="#FFF8E1" stroke="#FFB74D" stroke-width="2"/>
+  <text x="44" y="472" class="lane-title" fill="#BF360C">路徑 C（容易混淆，IEEE 754）：浮點數除以 0.0 → 預設不發 SIGFPE、不拋例外，靜默產出 inf / -inf / nan</text>
+
+  <!-- Box 1C -->
+  <rect x="44" y="490" width="210" height="94" rx="8" fill="#FFFFFF" stroke="#E65100" stroke-width="1.8"/>
+  <text x="149" y="518" text-anchor="middle" class="code" font-weight="bold">1.0 / 0.0  或  0.0 / 0.0</text>
+  <text x="149" y="542" text-anchor="middle" class="box-sub">IEEE 754 (is_iec559=true)</text>
+  <text x="149" y="564" text-anchor="middle" class="box-sub">FPU 依規範產生特殊值</text>
+
+  <line x1="254" y1="537" x2="294" y2="537" stroke="#E65100" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+
+  <!-- Box 2C -->
+  <rect x="298" y="490" width="224" height="94" rx="8" fill="#FFFFFF" stroke="#E65100" stroke-width="1.8"/>
+  <text x="410" y="518" text-anchor="middle" class="box-title">設定浮點例外狀態旗標</text>
+  <text x="410" y="542" text-anchor="middle" class="code">FE_DIVBYZERO</text>
+  <text x="410" y="564" text-anchor="middle" class="code">FE_INVALID (&lt;cfenv&gt;)</text>
+
+  <line x1="522" y1="537" x2="562" y2="537" stroke="#E65100" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+
+  <!-- Box 3C -->
+  <rect x="566" y="490" width="244" height="94" rx="8" fill="#FFF3E0" stroke="#E65100" stroke-width="1.8"/>
+  <text x="688" y="518" text-anchor="middle" class="code" font-weight="bold">+inf / -inf / nan</text>
+  <text x="688" y="542" text-anchor="middle" class="box-sub">不中止程式、不進 catch</text>
+  <text x="688" y="564" text-anchor="middle" class="box-sub">毒化後續所有算術結果</text>
+
+  <line x1="810" y1="537" x2="850" y2="537" stroke="#E65100" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+
+  <!-- Box 4C -->
+  <rect x="854" y="490" width="242" height="94" rx="8" fill="#E65100" stroke="#BF360C" stroke-width="1.8"/>
+  <text x="975" y="518" text-anchor="middle" class="badge">必須主動檢查或事前防禦</text>
+  <text x="975" y="542" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#FFE0B2">if (denom == 0.0) ...</text>
+  <text x="975" y="564" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#FFE0B2">std::isfinite(result)</text>
+</svg>

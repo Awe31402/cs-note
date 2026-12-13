@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 530" width="960" height="530">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .warn-txt { font-size: 12px; font-weight: 700; fill: #B45309; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="530" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">C++ 建構子兩階段執行時序：本體指定漏初始化 vs 成員初始化串列＋驗證</text>
+  <text x="24" y="55" class="subtitle">類別成員：std::string name（類別型別）與 int age（內建型別）— 進入 { ... } 之前所有成員就已完成第一階段</text>
+
+  <!-- ==================== TOP PANEL: WRONG (LISTING 8.21) ==================== -->
+  <rect x="20" y="72" width="920" height="214" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：Person(const std::string&amp; name) { this-&gt;name = name; }（Listing 8.21）</text>
+
+  <!-- Phase 1 box -->
+  <rect x="36" y="112" width="276" height="156" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <rect x="36" y="112" width="276" height="28" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1.5"/>
+  <text x="174" y="131" text-anchor="middle" class="lbl">階段 ①：進入 { 之前（隱式初始化）</text>
+  <rect x="50" y="152" width="248" height="44" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+  <text x="60" y="170" class="warn-txt mono">name: std::string() → ""</text>
+  <text x="60" y="188" class="small">步驟 1：先預設建構為空字串（白做工）</text>
+  <rect x="50" y="206" width="248" height="48" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="60" y="226" class="bad-txt mono">age: 什麼都不做！[垃圾位元]</text>
+  <text x="60" y="245" class="small">內建型別殘留記憶體亂碼（未定義值）</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="312" y1="190" x2="346" y2="190" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- Phase 2 box -->
+  <rect x="350" y="112" width="276" height="156" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <rect x="350" y="112" width="276" height="28" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1.5"/>
+  <text x="488" y="131" text-anchor="middle" class="lbl">階段 ②：建構子本體 { ... } 內</text>
+  <rect x="364" y="152" width="248" height="44" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+  <text x="374" y="170" class="warn-txt mono">this-&gt;name = name;</text>
+  <text x="374" y="188" class="small">步驟 2：再做一次複製指定（多餘開銷）</text>
+  <rect x="364" y="206" width="248" height="48" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="374" y="226" class="bad-txt mono">age: 仍未被寫入！</text>
+  <text x="374" y="245" class="small">期待呼叫端自己記得呼叫 setAge()</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="626" y1="190" x2="660" y2="190" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- Result box -->
+  <rect x="664" y="112" width="260" height="156" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <rect x="664" y="112" width="260" height="28" rx="8" fill="#FECACA" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="794" y="131" text-anchor="middle" class="bad-txt">結果：無效物件 + UB</text>
+  <text x="678" y="164" class="small">• 建構完畢時類別不變式未成立</text>
+  <text x="678" y="186" class="small">• std::cout &lt;&lt; joey 讀取未初始</text>
+  <text x="690" y="204" class="bad-txt">age → 未定義行為（UB）！</text>
+  <text x="678" y="228" class="small">• g++ -Wall -Wextra 無任何警告</text>
+  <text x="678" y="250" class="small">• Debug 看似為 0、Release 印亂碼</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (LISTING 8.22 / 8.23) ==================== -->
+  <rect x="20" y="302" width="920" height="212" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="326" class="sec-good">✓ 正確：Person(const std::string&amp; name, int age) : name(name), age(validateAge(age)) {}（Listing 8.23）</text>
+
+  <!-- Phase 1 box (Good) -->
+  <rect x="36" y="342" width="336" height="154" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <rect x="36" y="342" width="336" height="28" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="204" y="361" text-anchor="middle" class="lbl">階段 ①：成員初始化串列（進入 { 之前）</text>
+  <rect x="50" y="382" width="308" height="44" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="60" y="400" class="good-txt mono">name(name) → 直接複製建構 ✓</text>
+  <text x="60" y="418" class="small">只需 1 個步驟，跳過無謂的預設建構＋指定</text>
+  <rect x="50" y="436" width="308" height="48" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="60" y="456" class="good-txt mono">age(validateAge(age)) → 驗證＋初始化 ✓</text>
+  <text x="60" y="475" class="small">若 age &lt; 0 立即拋例外，阻止建立無效物件</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="372" y1="419" x2="408" y2="419" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Phase 2 box (Good) -->
+  <rect x="412" y="342" width="214" height="154" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <rect x="412" y="342" width="214" height="28" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="519" y="361" text-anchor="middle" class="lbl">階段 ②：建構子本體 {}</text>
+  <text x="426" y="396" class="good-txt mono">{ /* 空本體 */ }</text>
+  <text x="426" y="422" class="small">進入本體時，所有成員都</text>
+  <text x="426" y="442" class="small">已經處於合法且已初始化</text>
+  <text x="426" y="462" class="small">狀態（零重複指定）。</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="626" y1="419" x2="660" y2="419" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Result box (Good) -->
+  <rect x="664" y="342" width="260" height="154" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <rect x="664" y="342" width="260" height="28" rx="8" fill="#BBF7D0" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="794" y="361" text-anchor="middle" class="good-txt">結果：類別不變式成立 ✓</text>
+  <text x="678" y="394" class="small">• 呼叫端漏傳 age 會編譯失敗</text>
+  <text x="678" y="416" class="small">• 傳入非法值（-5）立刻拋例外</text>
+  <text x="678" y="438" class="small">• const／參考成員也能初始化</text>
+  <text x="678" y="460" class="good-txt">• 正確性、效率與維護性一次到位</text>
+</svg>

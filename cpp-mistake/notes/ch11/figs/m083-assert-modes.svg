@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="530" viewBox="0 0 960 530">
+  <defs>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrRed2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrAmb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="530" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="480" y="36" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="21" font-weight="bold" fill="#0F172A">Mistake 83：assert 執行機制（Debug vs -DNDEBUG）與三道契約防線</text>
+  <text x="480" y="58" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#475569">開發期用 assert 立刻揭露前置／後置條件與不變式違規；正式版以 -DNDEBUG 零成本移除</text>
+
+  <!-- Top Left: Debug Mode -->
+  <rect x="28" y="76" width="444" height="256" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+  <rect x="28" y="76" width="444" height="36" rx="10" fill="#DBEAFE"/>
+  <text x="250" y="99" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#1D4ED8">開發建置（Debug，預設未定義 NDEBUG）</text>
+
+  <rect x="48" y="128" width="160" height="44" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/>
+  <text x="128" y="147" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#0F172A">divides(0, 42)</text>
+  <text x="128" y="164" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#475569">進入函式檢查契約</text>
+
+  <line x1="208" y1="150" x2="246" y2="150" stroke="#334155" stroke-width="1.8" marker-end="url(#arrDark)"/>
+
+  <rect x="250" y="128" width="202" height="44" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="351" y="147" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#1D4ED8">assert(a != 0);</text>
+  <text x="351" y="164" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#DC2626">條件為 false（0 != 0 失敗）</text>
+
+  <line x1="351" y1="172" x2="351" y2="202" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrRed2)"/>
+
+  <rect x="48" y="206" width="404" height="110" rx="7" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="64" y="228" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#B91C1C">立即呼叫 std::abort()（不做 stack unwinding）</text>
+  <text x="64" y="249" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#7F1D1D">m083-debug: m083-assert-divides.cpp:14:</text>
+  <text x="64" y="265" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#7F1D1D">bool divides(int, int): Assertion `a != 0' failed.</text>
+  <text x="64" y="288" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">✓ 現場保留完整堆疊，除錯器（gdb）直接停在肇事點</text>
+  <text x="64" y="305" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">✓ 趁早攔截，防止程式繼續執行觸發除以零 UB</text>
+
+  <!-- Top Right: Release Mode (-DNDEBUG) -->
+  <rect x="488" y="76" width="444" height="256" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+  <rect x="488" y="76" width="444" height="36" rx="10" fill="#FEF3C7"/>
+  <text x="710" y="99" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#B45309">正式建置（Release，編譯旗標加上 -DNDEBUG）</text>
+
+  <rect x="508" y="128" width="188" height="44" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="602" y="147" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#B45309">assert(a != 0);</text>
+  <text x="602" y="164" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#475569">前置處理器展開</text>
+
+  <line x1="696" y1="150" x2="736" y2="150" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrAmb)"/>
+
+  <rect x="740" y="128" width="172" height="44" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/>
+  <text x="826" y="147" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#334155">((void)0);</text>
+  <text x="826" y="164" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#047857">0 執行期成本、無需 #ifdef</text>
+
+  <rect x="508" y="190" width="404" height="126" rx="7" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="522" y="213" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#B45309">⚠ 兩大關鍵鐵律（原書 Recommendations）</text>
+  <text x="522" y="236" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">1. 絕不可在 assert() 內寫入副作用（side effect）：</text>
+  <text x="536" y="254" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#DC2626">assert(++count &gt; 0); // ⚠ -DNDEBUG 下 ++count 直接消失！</text>
+  <text x="522" y="278" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">2. 不要用 assert 取代對外部不可信輸入的正式驗證：</text>
+  <text x="536" y="296" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#475569">若正式版停用 assert，使用者傳入 0 仍會觸發 b % 0（SIGFPE）</text>
+
+  <!-- Bottom Section: Three Defense Layers -->
+  <rect x="28" y="350" width="904" height="162" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="46" y="376" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#0F172A">契約防線分工：編譯期 vs 開發執行期 vs 正式執行期</text>
+
+  <rect x="46" y="390" width="276" height="106" rx="8" fill="#F3E8FF" stroke="#9333EA" stroke-width="1.5"/>
+  <text x="184" y="413" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#7E22CE">① 編譯期常數條件</text>
+  <text x="184" y="434" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#581C87">static_assert(...) (C++11)</text>
+  <text x="60" y="458" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">• 驗證型別大小、樣板約束</text>
+  <text x="60" y="478" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">• 不受 NDEBUG 影響，0 執行成本</text>
+
+  <rect x="342" y="390" width="276" height="106" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="480" y="413" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#1D4ED8">② 開發期內部契約（本篇主角）</text>
+  <text x="480" y="434" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#1E3A8A">assert(...) (&lt;cassert&gt;)</text>
+  <text x="356" y="458" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">• 抓前置／後置條件與不變式 bug</text>
+  <text x="356" y="478" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">• 搭配單元測試提早消滅程式錯誤</text>
+
+  <rect x="638" y="390" width="276" height="106" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <text x="776" y="413" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#047857">③ 正式環境外部錯誤</text>
+  <text x="776" y="434" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#064E3B">if + throw / 錯誤處理 (Ch10, M91)</text>
+  <text x="652" y="458" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">• 處理檔案失敗、非法外部輸入</text>
+  <text x="652" y="478" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">• 正式版永遠啟用，確保可恢復性</text>
+</svg>

@@ -1,0 +1,31 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam backgroundColor white
+skinparam shadowing false
+left to right direction
+title Listing 2.18：Deque 解構後，三個 Node 互相抓著，參考計數永遠到不了 0
+
+package "修正：prev 改成 weak_ptr" #EAFAF1 {
+  rectangle "Node 1\n計數 1→0 釋放" as M1 #D5F5E3
+  rectangle "Node 2\n計數 1→0 釋放" as M2 #D5F5E3
+  rectangle "Node 3\n計數 1→0 釋放" as M3 #D5F5E3
+  M1 --> M2 : next（shared）
+  M2 ..> M1 : prev（weak，不計數）
+  M2 --> M3 : next（shared）
+  M3 ..> M2 : prev（weak，不計數）
+}
+package "原書：prev、next 都是 shared_ptr" #FDEDEC {
+  rectangle "Deque::front\n（已解構）" as F #EEEEEE
+  rectangle "Deque::back\n（已解構）" as B #EEEEEE
+  rectangle "Node 1\n計數 = 1\n（被 Node 2 的 prev 抓著）" as N1 #FADBD8
+  rectangle "Node 2\n計數 = 2" as N2 #FADBD8
+  rectangle "Node 3\n計數 = 1\n（被 Node 2 的 next 抓著）" as N3 #FADBD8
+  N1 --> N2 : next（shared）
+  N2 --> N1 : prev（shared）
+  N2 --> N3 : next（shared）
+  N3 --> N2 : prev（shared）
+  F ..> N1
+  B ..> N3
+}
+
+@enduml

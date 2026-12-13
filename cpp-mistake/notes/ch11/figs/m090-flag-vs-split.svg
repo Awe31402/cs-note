@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
+  <defs>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1565C0"/>
+    </marker>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 18px; font-weight: bold; fill: #1A237E; }
+      .sec-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #B71C1C; }
+      .sec-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #1B5E20; }
+      .sec-blue { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: bold; fill: #0D47A1; }
+      .label { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; fill: #263238; }
+      .label-bold { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: bold; fill: #263238; }
+      .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; fill: #455A64; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #212121; }
+      .code-bad { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; font-weight: bold; fill: #B71C1C; }
+      .code-good { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; font-weight: bold; fill: #1B5E20; }
+      .code-blue { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12px; font-weight: bold; fill: #0D47A1; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <rect width="980" height="560" fill="#FFFFFF"/>
+  <text x="490" y="34" text-anchor="middle" class="title">Mistake 90：布林旗標控制耦合（Listing 11.17）vs 單一職責拆分（Listing 11.18）</text>
+
+  <!-- ==================== LEFT PANEL: BAD ==================== -->
+  <rect x="24" y="54" width="452" height="482" rx="10" fill="#FFF8F8" stroke="#E57373" stroke-width="1.8"/>
+  <text x="250" y="80" text-anchor="middle" class="sec-bad">錯誤寫法：用 bool 旗標身兼兩職（控制耦合）</text>
+
+  <!-- Call sites -->
+  <rect x="46" y="96" width="408" height="74" rx="7" fill="#FFFFFF" stroke="#C62828" stroke-width="1.4"/>
+  <text x="62" y="117" class="label-bold">呼叫端（語意完全不透明）：</text>
+  <text x="62" y="139" class="code-bad">cleanse(values, false);  // ??? 保留正數？刪負數？</text>
+  <text x="62" y="159" class="code-bad">cleanse(values, true);   // 被迫跳去讀函式實作！</text>
+
+  <line x1="250" y1="170" x2="250" y2="202" stroke="#C62828" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <!-- Function body -->
+  <rect x="46" y="206" width="408" height="248" rx="8" fill="#FFFFFF" stroke="#C62828" stroke-width="1.6"/>
+  <rect x="46" y="206" width="408" height="30" rx="8" fill="#FFCDD2"/>
+  <text x="250" y="226" text-anchor="middle" class="code-bad">cleanse(values, bool less_than)</text>
+
+  <rect x="68" y="250" width="364" height="32" rx="5" fill="#ECEFF1" stroke="#78909C" stroke-width="1.2"/>
+  <text x="250" y="271" text-anchor="middle" class="code">for (int i = 0; i &lt; values.size(); ++i)</text>
+
+  <line x1="250" y1="282" x2="250" y2="306" stroke="#C62828" stroke-width="1.6" marker-end="url(#arr-red)"/>
+
+  <!-- Branch diamond/box -->
+  <rect x="136" y="308" width="228" height="34" rx="16" fill="#FFEBEE" stroke="#C62828" stroke-width="1.6"/>
+  <text x="250" y="330" text-anchor="middle" class="code-bad">if (less_than)  // 每次迭代都判斷</text>
+
+  <!-- Two branches -->
+  <line x1="185" y1="342" x2="148" y2="376" stroke="#C62828" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <line x1="315" y1="342" x2="352" y2="376" stroke="#C62828" stroke-width="1.6" marker-end="url(#arr-red)"/>
+  <text x="144" y="362" class="small" fill="#B71C1C">true</text>
+  <text x="344" y="362" class="small" fill="#B71C1C">false</text>
+
+  <rect x="64" y="380" width="170" height="58" rx="6" fill="#FFEBEE" stroke="#E57373" stroke-width="1.2"/>
+  <text x="149" y="403" text-anchor="middle" class="code">if (v &lt; 0)</text>
+  <text x="149" y="423" text-anchor="middle" class="small">push_back(v)（保留負數）</text>
+
+  <rect x="266" y="380" width="170" height="58" rx="6" fill="#FFEBEE" stroke="#E57373" stroke-width="1.2"/>
+  <text x="351" y="403" text-anchor="middle" class="code">if (v &gt; 0)</text>
+  <text x="351" y="423" text-anchor="middle" class="small">push_back(v)（保留正數）</text>
+
+  <rect x="46" y="470" width="408" height="50" rx="6" fill="#C62828"/>
+  <text x="250" y="491" text-anchor="middle" class="badge">為了省一個 for 迴圈，犧牲了可讀性、單測容易度</text>
+  <text x="250" y="510" text-anchor="middle" class="badge">連 push_back 程式碼本身還是重複了！</text>
+
+  <!-- ==================== RIGHT PANEL: GOOD ==================== -->
+  <rect x="504" y="54" width="452" height="482" rx="10" fill="#F4FBF5" stroke="#66BB6A" stroke-width="1.8"/>
+  <text x="730" y="80" text-anchor="middle" class="sec-good">修正寫法：拆為單一職責函式（或樣板注入規則）</text>
+
+  <!-- Two clean call sites -->
+  <rect x="524" y="96" width="198" height="48" rx="7" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="623" y="116" text-anchor="middle" class="small">呼叫端一眼看懂</text>
+  <text x="623" y="135" text-anchor="middle" class="code-good">filter_above(values)</text>
+
+  <rect x="738" y="96" width="198" height="48" rx="7" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+  <text x="837" y="116" text-anchor="middle" class="small">呼叫端一眼看懂</text>
+  <text x="837" y="135" text-anchor="middle" class="code-good">filter_below(values)</text>
+
+  <line x1="623" y1="144" x2="623" y2="178" stroke="#2E7D32" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <line x1="837" y1="144" x2="837" y2="178" stroke="#2E7D32" stroke-width="1.8" marker-end="url(#arr-green)"/>
+
+  <!-- Two single-purpose functions -->
+  <rect x="524" y="182" width="198" height="122" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+  <rect x="524" y="182" width="198" height="28" rx="8" fill="#C8E6C9"/>
+  <text x="623" y="201" text-anchor="middle" class="code-good">filter_above()</text>
+  <text x="538" y="232" class="code">for (double v : values)</text>
+  <text x="538" y="252" class="code">  if (v &gt; 0.0)</text>
+  <text x="538" y="272" class="code">    res.push_back(v);</text>
+  <text x="623" y="294" text-anchor="middle" class="small">單一路徑、無旗標分支</text>
+
+  <rect x="738" y="182" width="198" height="122" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.5"/>
+  <rect x="738" y="182" width="198" height="28" rx="8" fill="#C8E6C9"/>
+  <text x="837" y="201" text-anchor="middle" class="code-good">filter_below()</text>
+  <text x="752" y="232" class="code">for (double v : values)</text>
+  <text x="752" y="252" class="code">  if (v &lt; 0.0)</text>
+  <text x="752" y="272" class="code">    res.push_back(v);</text>
+  <text x="837" y="294" text-anchor="middle" class="small">單一路徑、無旗標分支</text>
+
+  <!-- Advanced C++ extension box -->
+  <rect x="524" y="324" width="412" height="130" rx="8" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="730" y="348" text-anchor="middle" class="sec-blue">進階：原書挑戰題（函式樣板）＆ C++11 std::copy_if</text>
+  <text x="540" y="374" class="code-blue">filter_by(values, std::greater&lt;double&gt;{}, 0.0);</text>
+  <text x="540" y="395" class="code-blue">filter_by(values, std::less&lt;double&gt;{}, 0.0);</text>
+  <text x="540" y="420" class="label">或直接用標準演算法＋lambda（Mistake 23）：</text>
+  <text x="540" y="441" class="code">std::copy_if(..., [](double v){ return v &gt; 0.0; });</text>
+
+  <rect x="524" y="470" width="412" height="50" rx="6" fill="#2E7D32"/>
+  <text x="730" y="491" text-anchor="middle" class="badge">原則：容許重複瑣碎的控制結構（for 迴圈）</text>
+  <text x="730" y="510" text-anchor="middle" class="badge">但隔離業務知識與單一職責，絕不用 bool 硬合併</text>
+</svg>

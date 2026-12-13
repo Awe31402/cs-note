@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-ctor { font-size: 15px; font-weight: 700; fill: #1D4ED8; }
+    .sec-dtor { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .card-hdr { font-size: 13px; font-weight: 700; }
+    .small { font-size: 12px; fill: #334155; }
+    .tiny { font-size: 11px; fill: #475569; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .warn-txt { font-size: 12px; font-weight: 700; fill: #B45309; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="590" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">建構與解構期間 GradStudent 物件的 vptr 切換與成員有效狀態</text>
+  <text x="24" y="55" class="subtitle">物件宣告：GradStudent aimee("Aimee", "second year", true);  —  vptr 隨目前正在執行的建構子／解構子逐層切換</text>
+
+  <!-- ==================== TOP PANEL: CONSTRUCTION (BASE -> DERIVED) ==================== -->
+  <rect x="20" y="72" width="920" height="278" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-ctor">建構順序（由基底到衍生）：vptr 逐層覆寫，呼叫 getHonorific() 不會派發到尚未建構的衍生類別</text>
+
+  <!-- Stage 1: Person() -->
+  <rect x="36" y="112" width="272" height="222" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5"/>
+  <rect x="36" y="112" width="272" height="30" rx="8" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="172" y="132" text-anchor="middle" class="card-hdr">① 執行 Person::Person() 期間</text>
+
+  <rect x="52" y="154" width="240" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="62" y="173" class="warn-txt mono">vptr → Person vtable</text>
+
+  <rect x="52" y="184" width="240" height="30" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="62" y="203" class="small mono">Person::name = "Aimee" ✓</text>
+
+  <rect x="52" y="214" width="240" height="30" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="62" y="233" class="bad-txt mono">Student::year  [尚未建構 ✗]</text>
+
+  <rect x="52" y="244" width="240" height="30" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="62" y="263" class="bad-txt mono">Grad::candidate [尚未建構 ✗]</text>
+
+  <text x="52" y="294" class="small">print() 呼叫：Person::getHonorific()</text>
+  <text x="52" y="314" class="bad-txt mono">輸出："Aimee"（沒有頭銜！）</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="308" y1="220" x2="340" y2="220" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Stage 2: Student() -->
+  <rect x="344" y="112" width="272" height="222" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5"/>
+  <rect x="344" y="112" width="272" height="30" rx="8" fill="#DBEAFE" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="480" y="132" text-anchor="middle" class="card-hdr">② 執行 Student::Student() 期間</text>
+
+  <rect x="360" y="154" width="240" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="370" y="173" class="warn-txt mono">vptr → Student vtable</text>
+
+  <rect x="360" y="184" width="240" height="30" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="370" y="203" class="small mono">Person::name = "Aimee" ✓</text>
+
+  <rect x="360" y="214" width="240" height="30" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="370" y="233" class="small mono">Student::year = "second…" ✓</text>
+
+  <rect x="360" y="244" width="240" height="30" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="370" y="263" class="bad-txt mono">Grad::candidate [尚未建構 ✗]</text>
+
+  <text x="360" y="294" class="small">print() 呼叫：Student::getHonorific()</text>
+  <text x="360" y="314" class="warn-txt mono">輸出："second year Aimee"</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="616" y1="220" x2="648" y2="220" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Stage 3: GradStudent() -->
+  <rect x="652" y="112" width="272" height="222" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <rect x="652" y="112" width="272" height="30" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="788" y="132" text-anchor="middle" class="card-hdr">③ GradStudent() 完成（建構完畢）</text>
+
+  <rect x="668" y="154" width="240" height="30" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="678" y="173" class="good-txt mono">vptr → GradStudent vtable</text>
+
+  <rect x="668" y="184" width="240" height="30" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="678" y="203" class="small mono">Person::name = "Aimee" ✓</text>
+
+  <rect x="668" y="214" width="240" height="30" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="678" y="233" class="small mono">Student::year = "second…" ✓</text>
+
+  <rect x="668" y="244" width="240" height="30" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="678" y="263" class="small mono">Grad::candidate = true ✓</text>
+
+  <text x="668" y="294" class="small">建構完畢後：類別不變式成立 ✓</text>
+  <text x="668" y="314" class="good-txt mono">此時呼叫才安全："candidate Aimee"</text>
+
+  <!-- ==================== BOTTOM PANEL: DESTRUCTION (DERIVED -> BASE) ==================== -->
+  <rect x="20" y="366" width="920" height="206" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="390" class="sec-dtor">解構順序（由衍生回基底）：每退回一層，vptr 就退回該層 vtable，衍生層成員已銷毀不可再用</text>
+
+  <!-- Dtor 1: ~GradStudent() -->
+  <rect x="36" y="406" width="272" height="150" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <rect x="36" y="406" width="272" height="28" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1.5"/>
+  <text x="172" y="425" text-anchor="middle" class="card-hdr">④ 進入 ~GradStudent()</text>
+  <text x="50" y="452" class="small mono">vptr → GradStudent vtable</text>
+  <text x="50" y="474" class="small">執行完本體後銷毀 candidate</text>
+  <text x="50" y="496" class="small">再自動呼叫 ~Student()</text>
+  <text x="50" y="522" class="warn-txt">⚠ 本體內成員狀態可能已清理</text>
+  <text x="50" y="542" class="tiny">實測印出："candidate Aimee"</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="308" y1="482" x2="340" y2="482" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- Dtor 2: ~Student() -->
+  <rect x="344" y="406" width="272" height="150" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <rect x="344" y="406" width="272" height="28" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1.5"/>
+  <text x="480" y="425" text-anchor="middle" class="card-hdr">⑤ 進入 ~Student()</text>
+  <text x="358" y="452" class="warn-txt mono">vptr 退回 → Student vtable</text>
+  <text x="358" y="474" class="bad-txt">GradStudent::candidate 已銷毀 ✗</text>
+  <text x="358" y="496" class="small">執行完本體後銷毀 year，呼叫 ~Person()</text>
+  <text x="358" y="522" class="bad-txt">不會派發到 GradStudent 覆寫！</text>
+  <text x="358" y="542" class="tiny">實測印出："second year Aimee"</text>
+
+  <!-- Arrow 5 -> 6 -->
+  <line x1="616" y1="482" x2="648" y2="482" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+
+  <!-- Dtor 3: ~Person() -->
+  <rect x="652" y="406" width="272" height="150" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <rect x="652" y="406" width="272" height="28" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="788" y="425" text-anchor="middle" class="card-hdr">⑥ 進入 ~Person()</text>
+  <text x="666" y="452" class="bad-txt mono">vptr 退回 → Person vtable</text>
+  <text x="666" y="474" class="bad-txt">year 與 candidate 皆已銷毀 ✗</text>
+  <text x="666" y="496" class="small">僅剩 Person 子物件有效</text>
+  <text x="666" y="522" class="bad-txt">若是純虛擬函式 (=0) → 直接崩潰！</text>
+  <text x="666" y="542" class="tiny">實測印出："Aimee"</text>
+</svg>

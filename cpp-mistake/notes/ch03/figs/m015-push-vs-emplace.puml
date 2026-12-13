@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+title push_back(Resource("r1")) 和 emplace_back("r1") 各做了幾件事
+
+participant "main" as M
+participant "暫時物件 Resource(r1)" as T
+participant "vector 的元素空間" as V
+
+== push_back(Resource("r1")) ==
+M -> T : ① 建構（Resource(const string&)）
+M -> V : push_back(T&&)
+T -> V : ② 搬移建構（有 move 時）\n或 複製建構（沒有 move 時）
+M -> T : ③ 解構暫時物件
+
+== emplace_back("r1") ==
+M -> V : emplace_back("r1")：只把參數轉交過去
+V -> V : ① 就地建構（直接在元素位置呼叫 Resource("r1")）
+
+note over M, V
+實測（m015-emplace.cpp，已 reserve）：push_back ×2 = 建構 2、搬移 2；emplace_back ×2 = 建構 2、搬移 0
+沒有 reserve 時，擴容還會再搬（或複製）既有元素：emplace_back ×5 = 搬移 7
+end note
+@enduml

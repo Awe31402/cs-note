@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #2E7D32
+  LifeLineBorderColor #546E7A
+  LifeLineBackgroundColor #F5F7F8
+  ParticipantBorderColor #2E7D32
+  ParticipantBackgroundColor #E8F5E9
+  ParticipantFontColor #1B5E20
+  NoteBackgroundColor #FFFDE7
+  NoteBorderColor #FBC02D
+}
+
+title Mistake 89：編排函式（Orchestrator）呼叫時序（Listing 11.16）
+
+participant "main()\n(Boss 呼叫端)" as Main #ECEFF1
+participant "std_dev()\n(Orchestrator 編排層)" as Orch #C8E6C9
+participant "cleanse()\n(過濾負數)" as Clean
+participant "arith_mean()\n(算術平均)" as Mean
+participant "std_deviation()\n(樣本標準差)" as Dev
+
+Main -> Orch : std_dev({3.14159, -1.23456, 2.71828})
+activate Orch
+note right of Main
+  Boss 只傳原始資料，
+  不需知道清理與平均細節
+end note
+
+Orch -> Clean : cleanse(values)
+activate Clean
+Clean --> Orch : {3.14159, 2.71828}
+deactivate Clean
+
+Orch -> Mean : arith_mean(new_values)
+activate Mean
+Mean --> Orch : 2.929935
+deactivate Mean
+
+Orch -> Dev : std_deviation(new_values, mean)
+activate Dev
+Dev --> Orch : 0.299325
+deactivate Dev
+
+Orch --> Main : 0.299325
+deactivate Orch
+@enduml

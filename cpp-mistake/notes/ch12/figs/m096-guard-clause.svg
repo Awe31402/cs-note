@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="540" viewBox="0 0 980 540">
+  <defs>
+    <marker id="ar-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="ar-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="ar-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <!-- White Background -->
+  <rect x="0" y="0" width="980" height="540" fill="#FFFFFF"/>
+
+  <!-- Main Title -->
+  <text x="490" y="36" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="20" font-weight="bold" fill="#0F172A">Mistake 96：多餘的 else 鏈 vs 短路護衛子句（Guard Clauses）</text>
+  <text x="490" y="60" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#475569">前一個分支已經 throw 或 return 時，else 完全多餘；移除 else 能壓平縮排並凸顯主計算流程</text>
+
+  <!-- Left Panel: Extraneous else chain -->
+  <rect x="24" y="80" width="454" height="436" rx="12" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="2"/>
+  <rect x="24" y="80" width="454" height="40" rx="12" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="2"/>
+  <rect x="24" y="108" width="454" height="12" fill="#FEE2E2"/>
+  <line x1="24" y1="120" x2="478" y2="120" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="251" y="106" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#991B1B">多餘 else 鏈（Listing 12.11）：主邏輯被埋入縮排</text>
+
+  <!-- Indentation ruler left -->
+  <line x1="48" y1="138" x2="48" y2="416" stroke="#FCA5A5" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <line x1="88" y1="258" x2="88" y2="416" stroke="#F87171" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <line x1="128" y1="316" x2="128" y2="394" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+  <!-- Level 0: if size == 0 -->
+  <rect x="48" y="140" width="410" height="46" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <text x="62" y="160" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#7F1D1D">if (size == 0)</text>
+  <text x="86" y="178" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#B91C1C">throw std::invalid_argument(...);</text>
+
+  <!-- Level 0: else if size == 1 -->
+  <rect x="48" y="198" width="410" height="46" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <text x="62" y="218" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#DC2626">else if (size == 1)  // 多餘的 else</text>
+  <text x="86" y="236" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#7F1D1D">return values[0];</text>
+
+  <!-- Level 0: else { ... } -->
+  <rect x="48" y="256" width="410" height="162" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="62" y="278" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#DC2626">else {  // 多餘的 else 強迫整塊右移縮排</text>
+
+  <!-- Level 1: main computation inside else -->
+  <rect x="88" y="292" width="354" height="110" rx="6" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <text x="102" y="314" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#334155">double sum = 0.0;</text>
+  <text x="102" y="336" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#334155">for (std::size_t i = 0; i &lt; size; ++i)</text>
+  <text x="128" y="358" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#334155">sum += values[i];</text>
+  <text x="102" y="382" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" font-weight="bold" fill="#334155">return sum / size;</text>
+  <text x="62" y="413" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#DC2626">}</text>
+
+  <!-- Left footer -->
+  <rect x="44" y="432" width="414" height="68" rx="8" fill="#FEE2E2"/>
+  <text x="251" y="454" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#991B1B">工作記憶負荷高（縮排層數達 3 層）</text>
+  <text x="251" y="476" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#7F1D1D">短路例外處理與主計算混成一條鏈，</text>
+  <text x="251" y="493" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#7F1D1D">讀者必須記住前面所有條件才能確認主程式何時執行</text>
+
+  <!-- Right Panel: Guard clauses (Short-circuit) -->
+  <rect x="502" y="80" width="454" height="436" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <rect x="502" y="80" width="454" height="40" rx="12" fill="#DCFCE7" stroke="#86EFAC" stroke-width="2"/>
+  <rect x="502" y="108" width="454" height="12" fill="#DCFCE7"/>
+  <line x1="502" y1="120" x2="956" y2="120" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="729" y="106" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#166534">短路護衛子句（Listing 12.12）：平鋪直敘</text>
+
+  <!-- Flat alignment guide -->
+  <line x1="526" y1="138" x2="526" y2="416" stroke="#22C55E" stroke-width="2" stroke-dasharray="4,4"/>
+
+  <!-- Guard 1 -->
+  <rect x="526" y="140" width="290" height="54" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.6"/>
+  <text x="540" y="162" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#92400E">if (size == 0)</text>
+  <text x="564" y="182" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#B45309">throw invalid_argument;</text>
+
+  <line x1="816" y1="167" x2="852" y2="167" stroke="#D97706" stroke-width="2" marker-end="url(#ar-o)"/>
+  <rect x="856" y="147" width="84" height="40" rx="6" fill="#FFEDD5" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="898" y="165" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#9A3412">立即離開</text>
+  <text x="898" y="180" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#9A3412">（可忘記）</text>
+
+  <line x1="671" y1="194" x2="671" y2="216" stroke="#16A34A" stroke-width="2" marker-end="url(#ar-g)"/>
+
+  <!-- Guard 2 -->
+  <rect x="526" y="218" width="290" height="54" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.6"/>
+  <text x="540" y="240" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#92400E">if (size == 1)</text>
+  <text x="564" y="260" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#B45309">return values[0];</text>
+
+  <line x1="816" y1="245" x2="852" y2="245" stroke="#D97706" stroke-width="2" marker-end="url(#ar-o)"/>
+  <rect x="856" y="225" width="84" height="40" rx="6" fill="#FFEDD5" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="898" y="243" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#9A3412">立即返回</text>
+  <text x="898" y="258" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="10.5" fill="#9A3412">（可忘記）</text>
+
+  <line x1="671" y1="272" x2="671" y2="296" stroke="#16A34A" stroke-width="2" marker-end="url(#ar-g)"/>
+  <text x="684" y="289" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#15803D">走到這裡保證 size &gt;= 2</text>
+
+  <!-- Main computation at top level -->
+  <rect x="526" y="298" width="414" height="118" rx="8" fill="#FFFFFF" stroke="#22C55E" stroke-width="2"/>
+  <text x="542" y="320" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#15803D">主計算置於最外層縮排（與 if 對齊）：</text>
+  <text x="542" y="344" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#14532D">double sum = 0.0;</text>
+  <text x="542" y="366" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#14532D">for (double v : values) sum += v;</text>
+  <text x="542" y="392" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#14532D">return sum / static_cast&lt;double&gt;(size);</text>
+
+  <!-- Right footer -->
+  <rect x="522" y="432" width="414" height="68" rx="8" fill="#DCFCE7"/>
+  <text x="729" y="454" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#166534">低縮排、高可讀性（主流程一眼看清）</text>
+  <text x="729" y="476" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#14532D">邊界條件排在最上方逐一排除，通過後即可安心遺忘，</text>
+  <text x="729" y="493" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#14532D">視線沿左側主軸一路直達核心演算法</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 568" width="960" height="568">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .blue-txt { font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="568" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">自我指派（mustang = mustang 或 *p1 = *p2）的 Heap 記憶體變化</text>
+  <text x="24" y="56" class="subtitle">當 this 與 &amp;car 指向同一個 Auto 物件時，this-&gt;engine 與 car.engine 其實是同一塊 Heap 記憶體</text>
+
+  <!-- ==================== TOP PANEL: WRONG (UAF) ==================== -->
+  <rect x="20" y="72" width="920" height="232" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：先 delete engine 再讀取 car.engine-&gt;getVin()（Listing 9.14）— Heap Use-After-Free</text>
+
+  <!-- Step 1 box -->
+  <rect x="36" y="114" width="268" height="172" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="50" y="136" class="lbl">① 進入 operator= 前（同一物件）</text>
+  <rect x="52" y="150" width="112" height="58" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="108" y="170" text-anchor="middle" class="lbl mono">mustang</text>
+  <text x="108" y="188" text-anchor="middle" class="small mono">engine: 0x5030</text>
+  <text x="108" y="226" text-anchor="middle" class="blue-txt mono">this == &amp;car</text>
+  <line x1="164" y1="179" x2="196" y2="179" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <rect x="202" y="150" width="90" height="58" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="247" y="170" text-anchor="middle" class="lbl mono">Engine</text>
+  <text x="247" y="188" text-anchor="middle" class="small mono">vin:"1234.."</text>
+  <text x="247" y="226" text-anchor="middle" class="small">(Heap 0x5030)</text>
+  <text x="50" y="268" class="small">this-&gt;engine 與 car.engine</text>
+  <text x="50" y="282" class="small">指向同一塊有效 Heap 區塊</text>
+
+  <!-- Arrow step 1 -> 2 -->
+  <line x1="304" y1="196" x2="328" y2="196" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Step 2 box -->
+  <rect x="334" y="114" width="276" height="172" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="348" y="136" class="bad-txt">② 執行 delete engine;</text>
+  <rect x="350" y="150" width="112" height="58" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="406" y="170" text-anchor="middle" class="lbl mono">mustang</text>
+  <text x="406" y="188" text-anchor="middle" class="bad-txt mono">engine: 0x5030</text>
+  <text x="406" y="226" text-anchor="middle" class="bad-txt">懸空指標！</text>
+  <line x1="462" y1="179" x2="494" y2="179" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
+  <rect x="500" y="150" width="96" height="58" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="548" y="170" text-anchor="middle" class="bad-txt mono">FREED</text>
+  <text x="548" y="188" text-anchor="middle" class="bad-txt mono">[fd fd fd]</text>
+  <text x="548" y="226" text-anchor="middle" class="bad-txt">(已歸還 OS/Heap)</text>
+  <text x="348" y="264" class="small">delete 把 car.engine 的資料</text>
+  <text x="348" y="280" class="bad-txt">也一併摧毀，指標仍指向舊位址</text>
+
+  <!-- Arrow step 2 -> 3 -->
+  <line x1="610" y1="196" x2="634" y2="196" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Step 3 box -->
+  <rect x="640" y="114" width="284" height="172" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="654" y="136" class="bad-txt">③ 執行 new Engine(car.engine-&gt;getVin())</text>
+  <rect x="654" y="150" width="256" height="58" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="782" y="173" text-anchor="middle" class="bad-txt mono">car.engine-&gt;getVin() 讀取 0x5030</text>
+  <text x="782" y="195" text-anchor="middle" class="bad-txt">→ 存取已釋放記憶體（C++ UB！）</text>
+  <text x="654" y="232" class="bad-txt">本機實測結果：</text>
+  <text x="654" y="252" class="small">• ASan：ERROR heap-use-after-free</text>
+  <text x="654" y="272" class="small">• 無 ASan：std::length_error → Abort</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (TWO SOLUTIONS) ==================== -->
+  <rect x="20" y="322" width="920" height="226" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="346" class="sec-good">✓ 正確做法：自我指派檢查（原書 Listing 9.15）vs Copy-and-Swap 慣用法（進階強例外安全）</text>
+
+  <!-- Left: Solution 1 (this == &car) -->
+  <rect x="36" y="362" width="424" height="170" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="50" y="384" class="good-txt">做法一：入口立即檢查 this == &amp;car（原書 Listing 9.15）</text>
+  <rect x="50" y="396" width="396" height="44" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="62" y="415" class="small mono">if (this == &amp;car) return *this;   // 泛型建議 std::addressof</text>
+  <text x="62" y="432" class="good-txt">→ 自我指派時直接提早返回，0 次 delete、0 次 new！</text>
+  <text x="50" y="462" class="small">• 優點：實作簡單、自我指派零成本（效能佳）</text>
+  <text x="50" y="482" class="small">• 提醒：釋放後將 engine = nullptr; 避免懸空指標</text>
+  <text x="50" y="502" class="bad-txt">• 弱點：若後續 new Engine(...) 拋例外，原 engine 已被刪</text>
+  <text x="50" y="518" class="small">  （僅有基本例外安全，物件會遺失原本的引擎資料）</text>
+
+  <!-- Right: Solution 2 (Copy-and-Swap) -->
+  <rect x="478" y="362" width="446" height="170" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="492" y="384" class="good-txt">做法二（現代推薦）：Copy-and-Swap 慣用法（強例外安全）</text>
+  <rect x="492" y="396" width="418" height="58" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="504" y="414" class="small mono">Auto&amp; operator=(Auto car) noexcept { // ① 先傳值複製新 Engine</text>
+  <text x="504" y="431" class="small mono">    swap(*this, car);                // ② 交換指標（絕不拋例外）</text>
+  <text x="504" y="447" class="small mono">    return *this;                    // ③ 離開時解構舊 Engine</text>
+  <text x="492" y="476" class="good-txt">• 天然抗自我指派：新資源建好後才換手，絕不會讀到已釋放記憶體</text>
+  <text x="492" y="496" class="good-txt">• 強例外安全：若 ① new 失敗，*this 完全不受影響（不變式完好）</text>
+  <text x="492" y="516" class="small">• 實務首選：若資源可改用 std::unique_ptr / 值成員，更達 Rule of Zero</text>
+</svg>

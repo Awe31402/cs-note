@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="580" viewBox="0 0 1120 580">
+  <defs>
+    <marker id="ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="ar-amb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E65100"/>
+    </marker>
+    <marker id="ar-grn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+  </defs>
+
+  <!-- White Background -->
+  <rect width="1120" height="580" fill="#FFFFFF"/>
+
+  <!-- Main Title -->
+  <text x="560" y="36" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="21" font-weight="bold" fill="#1A237E">
+    Mistake 87：依賴函式引數求值順序（以遞減序列 {5, 4, 3, 2, 1}、loc = 0 為例）
+  </text>
+
+  <!-- Expression banner -->
+  <rect x="210" y="52" width="700" height="36" rx="8" fill="#F3E5F5" stroke="#AB47BC" stroke-width="1.5"/>
+  <text x="560" y="75" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="15" font-weight="bold" fill="#4A148C">
+    ⚠ isIncreasing(values[loc], values[++loc])   // C++14 前：UB；C++17 起：不定序（未指定）
+  </text>
+
+  <!-- ================= TOP LEFT: GCC (Right-to-Left) ================= -->
+  <rect x="28" y="104" width="516" height="252" rx="12" fill="#FFF8F8" stroke="#E57373" stroke-width="2"/>
+  <rect x="28" y="104" width="516" height="40" rx="12" fill="#FFEBEE" stroke="#E57373" stroke-width="2"/>
+  <text x="286" y="130" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="16" font-weight="bold" fill="#B71C1C">
+    g++ 11.4（x86-64）：由右到左求值（Right-to-Left）
+  </text>
+
+  <!-- Step 1 GCC -->
+  <rect x="52" y="158" width="468" height="46" rx="6" fill="#FFFFFF" stroke="#EF9A9A" stroke-width="1.5"/>
+  <text x="66" y="177" font-family="Noto Sans CJK TC" font-size="13" font-weight="bold" fill="#C62828">Step 1（先算右引數）</text>
+  <text x="220" y="177" font-family="Noto Sans Mono CJK TC" font-size="13" fill="#212121">values[++loc]</text>
+  <text x="66" y="196" font-family="Noto Sans CJK TC" font-size="12.5" fill="#455A64">loc 從 0 遞增為 1 → b = values[1] = 4</text>
+
+  <line x1="286" y1="204" x2="286" y2="222" stroke="#C62828" stroke-width="2" marker-end="url(#ar-red)"/>
+
+  <!-- Step 2 GCC -->
+  <rect x="52" y="226" width="468" height="46" rx="6" fill="#FFFFFF" stroke="#EF9A9A" stroke-width="1.5"/>
+  <text x="66" y="245" font-family="Noto Sans CJK TC" font-size="13" font-weight="bold" fill="#C62828">Step 2（再算左引數）</text>
+  <text x="220" y="245" font-family="Noto Sans Mono CJK TC" font-size="13" fill="#212121">values[loc]</text>
+  <text x="66" y="264" font-family="Noto Sans CJK TC" font-size="12.5" fill="#455A64">此時 loc 已是 1 → a = values[1] = 4（漏測 values[0]=5！）</text>
+
+  <!-- Result GCC -->
+  <rect x="52" y="286" width="468" height="54" rx="6" fill="#FFCDD2" stroke="#C62828" stroke-width="1.5"/>
+  <text x="286" y="309" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="13.5" font-weight="bold" fill="#B71C1C">
+    呼叫 isIncreasing(4, 4) → 4 &lt;= 4 為 true！
+  </text>
+  <text x="286" y="330" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="12.5" font-weight="bold" fill="#B71C1C">
+    遞減陣列竟然一路比對 (4,4),(3,3),(2,2),(1,1) → 誤判 success！
+  </text>
+
+  <!-- ================= TOP RIGHT: Clang (Left-to-Right) ================= -->
+  <rect x="576" y="104" width="516" height="252" rx="12" fill="#FFFBF2" stroke="#FFB74D" stroke-width="2"/>
+  <rect x="576" y="104" width="516" height="40" rx="12" fill="#FFF3E0" stroke="#FFB74D" stroke-width="2"/>
+  <text x="834" y="130" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="16" font-weight="bold" fill="#E65100">
+    clang++ 14（x86-64）：由左到右求值（Left-to-Right）
+  </text>
+
+  <!-- Step 1 Clang -->
+  <rect x="600" y="158" width="468" height="46" rx="6" fill="#FFFFFF" stroke="#FFCC80" stroke-width="1.5"/>
+  <text x="614" y="177" font-family="Noto Sans CJK TC" font-size="13" font-weight="bold" fill="#E65100">Step 1（先算左引數）</text>
+  <text x="768" y="177" font-family="Noto Sans Mono CJK TC" font-size="13" fill="#212121">values[loc]</text>
+  <text x="614" y="196" font-family="Noto Sans CJK TC" font-size="12.5" fill="#455A64">loc 仍為 0 → a = values[0] = 5</text>
+
+  <line x1="834" y1="204" x2="834" y2="222" stroke="#E65100" stroke-width="2" marker-end="url(#ar-amb)"/>
+
+  <!-- Step 2 Clang -->
+  <rect x="600" y="226" width="468" height="46" rx="6" fill="#FFFFFF" stroke="#FFCC80" stroke-width="1.5"/>
+  <text x="614" y="245" font-family="Noto Sans CJK TC" font-size="13" font-weight="bold" fill="#E65100">Step 2（再算右引數）</text>
+  <text x="768" y="245" font-family="Noto Sans Mono CJK TC" font-size="13" fill="#212121">values[++loc]</text>
+  <text x="614" y="264" font-family="Noto Sans CJK TC" font-size="12.5" fill="#455A64">loc 從 0 遞增為 1 → b = values[1] = 4</text>
+
+  <!-- Result Clang -->
+  <rect x="600" y="286" width="468" height="54" rx="6" fill="#FFE0B2" stroke="#EF6C00" stroke-width="1.5"/>
+  <text x="834" y="309" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="13.5" font-weight="bold" fill="#BF360C">
+    呼叫 isIncreasing(5, 4) → 5 &lt;= 4 為 false
+  </text>
+  <text x="834" y="330" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="12.5" fill="#BF360C">
+    「碰巧」印出 failure —— 換編譯器或開啟最佳化隨時可能失效！
+  </text>
+
+  <!-- ================= BOTTOM PANEL: GOOD (Listing 11.12) ================= -->
+  <rect x="28" y="376" width="1064" height="184" rx="12" fill="#F6FBF7" stroke="#66BB6A" stroke-width="2"/>
+  <rect x="28" y="376" width="1064" height="38" rx="12" fill="#E8F5E9" stroke="#66BB6A" stroke-width="2"/>
+  <text x="560" y="401" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="16" font-weight="bold" fill="#1B5E20">
+    ✓ 修正寫法（Listing 11.12）：將副作用拆成獨立語句，再傳純值進函式
+  </text>
+
+  <!-- Three sequential boxes -->
+  <rect x="54" y="432" width="276" height="62" rx="8" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="192" y="456" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="14" font-weight="bold" fill="#1B5E20">int x = values[loc];</text>
+  <text x="192" y="479" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="12.5" fill="#37474F">固定先讀 x = 5（loc 仍為 0）</text>
+
+  <line x1="330" y1="463" x2="394" y2="463" stroke="#2E7D32" stroke-width="2.4" marker-end="url(#ar-grn)"/>
+  <text x="362" y="452" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="11.5" font-weight="bold" fill="#2E7D32">分號</text>
+  <text x="362" y="481" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="11" fill="#2E7D32">定序點</text>
+
+  <rect x="398" y="432" width="294" height="62" rx="8" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="545" y="456" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="14" font-weight="bold" fill="#1B5E20">int y = values[++loc];</text>
+  <text x="545" y="479" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="12.5" fill="#37474F">保證隨後才遞增 loc=1，讀 y = 4</text>
+
+  <line x1="692" y1="463" x2="756" y2="463" stroke="#2E7D32" stroke-width="2.4" marker-end="url(#ar-grn)"/>
+  <text x="724" y="452" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="11.5" font-weight="bold" fill="#2E7D32">分號</text>
+  <text x="724" y="481" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="11" fill="#2E7D32">定序點</text>
+
+  <rect x="760" y="432" width="306" height="62" rx="8" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="913" y="456" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="14" font-weight="bold" fill="#1B5E20">isIncreasing(x, y)</text>
+  <text x="913" y="479" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="12.5" font-weight="bold" fill="#1B5E20">引數無副作用 → 跨編譯器 100% 一致</text>
+
+  <text x="560" y="534" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="13.5" fill="#1B5E20">
+    g++ 11.4 與 clang++ 14 皆零警告、皆呼叫 isIncreasing(5, 4) → failure（更佳：直接使用 std::is_sorted）
+  </text>
+</svg>

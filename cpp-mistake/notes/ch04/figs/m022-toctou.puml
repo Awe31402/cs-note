@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam shadowing false
+title TOCTOU：檢查（check）和使用（use）之間有空檔
+
+participant "我們的程式" as A
+participant "檔案系統" as FS
+participant "別的行程／執行緒" as B
+
+== 原書 Listing 4.12 ==
+A -> FS : fs::exists("race.txt")
+FS --> A : false（不存在）
+note over A, B #FDEDEC : 空檔：任何人都可以在這裡動手
+B -> FS : 建立 race.txt，寫入 IMPORTANT DATA
+A -> FS : std::ofstream("race.txt")
+FS --> A : 檔案已存在 → 清空（truncate）
+A -> FS : 寫入 Hello, world!
+note right of FS : IMPORTANT DATA 不見了（實測模擬）
+
+== 筆者：檢查和建立合成一步 ==
+A -> FS : open(..., O_CREAT | O_EXCL)
+FS --> A : 已存在 → 失敗 EEXIST，不碰原檔
+note right of FS : C++23：std::ofstream(p, std::ios::noreplace)
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #64748B
+  LifeLineBackgroundColor #F8FAFC
+  ParticipantBorderColor #2563EB
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantFontColor #0F172A
+  BoxBorderColor #94A3B8
+  BoxBackgroundColor #F8FAFC
+}
+
+title Mistake 44：建構子與修改器共用單一驗證來源的執行流程
+
+actor "呼叫端 (Client)" as Client
+participant "SafePerson\n(建構子 / 修改器)" as Person
+participant "validateAge()\n(靜態驗證函式)" as Val
+
+== 情境 A：合法建立與非法更新攔截 ==
+Client -> Person : SafePerson("Bob", 30)
+activate Person
+Person -> Val : validateAge(30)
+activate Val
+Val --> Person : 回傳 30 (驗證通過)
+deactivate Val
+Person --> Client : 建立完成（不變式成立：age = 30）
+deactivate Person
+
+Client -> Person : bob.setAge(-5)
+activate Person
+Person -> Val : validateAge(-5)
+activate Val
+Val --x Person : 拋出 std::out_of_range
+deactivate Val
+Person --x Client : 例外往外傳遞（bob.age 仍保持 30）
+deactivate Person
+
+== 情境 B：建構期遇非法參數 ==
+Client -> Person : SafePerson("Floyd", -1)
+activate Person
+Person -> Val : validateAge(-1)
+activate Val
+Val --x Person : 拋出 std::out_of_range
+deactivate Val
+Person --x Client : 建構中止（物件不曾存在，無殘缺實例）
+deactivate Person
+@enduml

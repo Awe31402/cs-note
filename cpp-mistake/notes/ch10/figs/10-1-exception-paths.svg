@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="600" viewBox="0 0 1120 600">
+  <defs>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    .title { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+    .subtitle { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 13px; fill: #475569; }
+    .panel-title-bad { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 16px; font-weight: 700; fill: #991B1B; }
+    .panel-title-good { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 16px; font-weight: 700; fill: #166534; }
+    .box-title { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 14px; font-weight: 700; fill: #1E293B; }
+    .text { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12.5px; fill: #334155; }
+    .mono { font-family: 'Noto Sans Mono CJK TC', monospace; font-size: 12px; fill: #1E293B; }
+    .badge-bad { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .badge-good { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12px; font-weight: 700; fill: #15803D; }
+    .badge-blue { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+    .site-tag { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 11.5px; font-weight: 700; fill: #FFFFFF; }
+  </style>
+
+  <!-- White Background -->
+  <rect x="0" y="0" width="1120" height="600" fill="#FFFFFF"/>
+
+  <!-- Main Header -->
+  <text x="560" y="34" text-anchor="middle" class="title">10.1 傳統錯誤碼 vs 例外處理：三大時空節點與控制路徑對照</text>
+  <text x="560" y="56" text-anchor="middle" class="subtitle">三個時空節點（按時間順序）：① 函式呼叫端（Calling Site）→ ② 錯誤偵測點（Detection Site）→ ③ 錯誤恢復點（Recovery Site）</text>
+
+  <!-- ==================== LEFT PANEL: Classic Return Codes ==================== -->
+  <rect x="24" y="76" width="520" height="500" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="284" y="106" text-anchor="middle" class="panel-title-bad">傳統錯誤碼（回傳哨兵值）— 路徑交錯、可被忽略</text>
+
+  <!-- Site 1: Calling site (Left) -->
+  <rect x="48" y="126" width="472" height="96" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <rect x="58" y="136" width="132" height="22" rx="4" fill="#DC2626"/>
+  <text x="124" y="152" text-anchor="middle" class="site-tag">① 呼叫端 + ③ 恢復點</text>
+  <text x="200" y="152" class="box-title">main()：正常流程與檢查擠在同一條路徑</text>
+  <text x="64" y="178" class="mono">int age = loadUserAgeErrorCode("2a");</text>
+  <text x="64" y="198" class="mono" fill="#B91C1C">// 忘了寫 if (age &lt; 0) -> 直接印出「-2 歲」！</text>
+  <text x="64" y="214" class="text">編譯器不強制檢查，錯誤悄無聲息地變成資料汙染。</text>
+
+  <!-- Arrow 1->2 down & up -->
+  <line x1="170" y1="222" x2="170" y2="262" stroke="#334155" stroke-width="2" marker-end="url(#arrow-dark)"/>
+  <text x="180" y="246" class="text">呼叫</text>
+  <line x1="380" y1="262" x2="380" y2="222" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <text x="390" y="246" class="badge-bad">回傳 -2（int）</text>
+
+  <!-- Mid layer (Left) -->
+  <rect x="48" y="266" width="472" height="82" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <text x="64" y="290" class="box-title">中介層：loadUserAgeErrorCode()</text>
+  <text x="64" y="312" class="mono">int age = parseAgeErrorCode(raw);</text>
+  <text x="64" y="332" class="mono" fill="#B91C1C">if (age &lt; 0) return age;  // 每層都要重複搬運錯誤碼</text>
+
+  <!-- Arrow 2->3 down & up -->
+  <line x1="170" y1="348" x2="170" y2="388" stroke="#334155" stroke-width="2" marker-end="url(#arrow-dark)"/>
+  <text x="180" y="372" class="text">呼叫</text>
+  <line x1="380" y1="388" x2="380" y2="348" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <text x="390" y="372" class="badge-bad">回傳 -2（哨兵值）</text>
+
+  <!-- Site 2: Detection site (Left) -->
+  <rect x="48" y="392" width="472" height="82" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <rect x="58" y="402" width="110" height="22" rx="4" fill="#DC2626"/>
+  <text x="113" y="418" text-anchor="middle" class="site-tag">② 錯誤偵測點</text>
+  <text x="178" y="418" class="box-title">parseAgeErrorCode()：借用回傳型別</text>
+  <text x="64" y="444" class="mono">return -1; // 空字串  |  return -2; // 非數字  |  return -3; // 越界</text>
+  <text x="64" y="464" class="text">正常值與錯誤值共用 int 型別，無額外診斷訊息。</text>
+
+  <!-- Summary Footer (Left) -->
+  <rect x="48" y="492" width="472" height="66" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1.2"/>
+  <text x="64" y="514" class="badge-bad">主要缺點（§10.1.1 / §10.1.4 / §10.1.5 / §10.1.6）</text>
+  <text x="64" y="534" class="text">• 正常路徑與錯誤處理交織，主邏輯被層層 if 淹沒</text>
+  <text x="64" y="551" class="text">• 哨兵值語意模糊、型別不區分、漏檢也不會中斷程式</text>
+
+  <!-- ==================== RIGHT PANEL: C++ Exceptions ==================== -->
+  <rect x="576" y="76" width="520" height="500" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="836" y="106" text-anchor="middle" class="panel-title-good">例外處理（C++ Exceptions）— 路徑分離、不可忽略</text>
+
+  <!-- Site 1 (Happy Path) & Site 3 (Recovery Path) side by side -->
+  <rect x="596" y="126" width="230" height="104" rx="8" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5"/>
+  <rect x="606" y="136" width="96" height="22" rx="4" fill="#16A34A"/>
+  <text x="654" y="152" text-anchor="middle" class="site-tag">① 函式呼叫端</text>
+  <text x="606" y="176" class="box-title">Happy Path（try）</text>
+  <text x="606" y="196" class="mono">age = loadUserAge(...);</text>
+  <text x="606" y="216" class="text">正常邏輯直線閱讀、無雜訊</text>
+
+  <rect x="844" y="126" width="232" height="104" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="854" y="136" width="96" height="22" rx="4" fill="#2563EB"/>
+  <text x="902" y="152" text-anchor="middle" class="site-tag">③ 錯誤恢復點</text>
+  <text x="854" y="176" class="box-title">Recovery（catch）</text>
+  <text x="854" y="196" class="mono">catch(const RecordError&amp;)</text>
+  <text x="854" y="216" class="text">不處理則觸發 terminate()</text>
+
+  <!-- Arrows top <-> mid -->
+  <line x1="710" y1="230" x2="710" y2="270" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="618" y="255" class="badge-good">正常呼叫</text>
+  <line x1="960" y1="270" x2="960" y2="230" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="970" y="255" class="badge-blue">RecordError</text>
+
+  <!-- Mid layer (Right) -->
+  <rect x="596" y="274" width="480" height="82" rx="8" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="612" y="298" class="box-title">中介層：loadUserAgeException()（可選擇轉譯例外 §10.1.8）</text>
+  <text x="612" y="320" class="mono">catch (const std::logic_error&amp; ex) {</text>
+  <text x="612" y="340" class="mono" fill="#1D4ED8">    throw RecordError("record #102 ... (" + ex.what() + ")"); }</text>
+
+  <!-- Arrows mid <-> detection -->
+  <line x1="710" y1="356" x2="710" y2="394" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="618" y="380" class="badge-good">正常呼叫</text>
+  <line x1="960" y1="394" x2="960" y2="356" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="970" y="380" class="badge-blue">invalid_arg</text>
+
+  <!-- Site 2: Detection site (Right) -->
+  <rect x="596" y="398" width="480" height="82" rx="8" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5"/>
+  <rect x="606" y="408" width="110" height="22" rx="4" fill="#0F766E"/>
+  <text x="661" y="424" text-anchor="middle" class="site-tag">② 錯誤偵測點</text>
+  <text x="726" y="424" class="box-title">parseAgeException()：純粹回傳 int</text>
+  <text x="612" y="450" class="mono">throw std::invalid_argument("non-digit character: '2a'");</text>
+  <text x="612" y="470" class="text">無法維持前／不變／後置條件時才拋出；回傳型別零汙染。</text>
+
+  <!-- Summary Footer (Right) -->
+  <rect x="596" y="492" width="480" height="66" rx="8" fill="#DCFCE7" stroke="#22C55E" stroke-width="1.2"/>
+  <text x="612" y="514" class="badge-good">核心優勢（§10.1.1 / §10.1.4–1.6 / §10.1.8–1.9）</text>
+  <text x="612" y="534" class="text">• 關注點分離：正常路徑與恢復路徑互不干擾，易於分工維護</text>
+  <text x="612" y="551" class="text">• 型別獨立、自帶診斷文字、跨層自動冒泡且可中途轉譯語意</text>
+</svg>

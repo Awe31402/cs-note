@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="530" viewBox="0 0 1080 530">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="1080" height="530" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="540" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="20" font-weight="bold" fill="#0F172A">Mistake 78：動態資源指標的演進比較（裸指標 → auto_ptr → Boost → Modern C++）</text>
+  <text x="540" y="56" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#475569">不要再手寫重複的 delete 清理路徑，也絕不使用已移除的 std::auto_ptr；優先使用 std::unique_ptr／std::shared_ptr</text>
+
+  <!-- Card 1: Raw Pointer -->
+  <rect x="28" y="78" width="500" height="202" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <rect x="28" y="78" width="500" height="38" rx="10" fill="#DC2626"/>
+  <rect x="28" y="102" width="500" height="14" fill="#DC2626"/>
+  <text x="48" y="103" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#FFFFFF">1. 裸指標 Student*（Listing 10.10 — 避免）</text>
+
+  <text x="48" y="142" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">Student* sammy = new Student(...);</text>
+  <text x="48" y="164" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#991B1B">• 正常路徑與 catch 區塊都必須重複手寫 delete</text>
+  <text x="48" y="188" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#991B1B">• 任何提早 return 或新增拋出點都極易造成記憶體洩漏</text>
+  <text x="48" y="212" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#991B1B">• 所有權語意不明：閱讀者無法從型別看出誰該負責 delete</text>
+  <text x="48" y="242" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#7F1D1D">結論：僅用於「非擁有觀察指標」，絕不拿來管理資源生命週期</text>
+
+  <!-- Card 2: std::auto_ptr -->
+  <rect x="552" y="78" width="500" height="202" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+  <rect x="552" y="78" width="500" height="38" rx="10" fill="#D97706"/>
+  <rect x="552" y="102" width="500" height="14" fill="#D97706"/>
+  <text x="572" y="103" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#FFFFFF">2. std::auto_ptr（Listing 10.11 — C++11 棄用／C++17 移除）</text>
+
+  <text x="572" y="142" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">std::auto_ptr&lt;Student&gt; p2 = p1;  // p1 悄悄變 nullptr！</text>
+  <text x="572" y="164" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#92400E">• 陷阱 1：複製語法竟暗中奪走所有權並清空來源指標</text>
+  <text x="572" y="188" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#92400E">• 陷阱 2：違反可複製需求，放進 STL 容器會導致嚴重錯誤</text>
+  <text x="572" y="212" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#92400E">• 陷阱 3：解構只呼叫 delete，管理陣列會觸發未定義行為</text>
+  <text x="572" y="242" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#B45309">結論：歷史設計失誤，新舊專案皆應立刻淘汰</text>
+
+  <!-- Card 3: boost::scoped_ptr -->
+  <rect x="28" y="304" width="500" height="202" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <rect x="28" y="304" width="500" height="38" rx="10" fill="#2563EB"/>
+  <rect x="28" y="328" width="500" height="14" fill="#2563EB"/>
+  <text x="48" y="329" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#FFFFFF">3. boost::scoped_ptr（Listing 10.12 — Classic C++ 過渡解）</text>
+
+  <text x="48" y="368" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">boost::scoped_ptr&lt;Student&gt; sammy(new Student(...));</text>
+  <text x="48" y="390" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#1E3A8A">• 嚴格獨佔、完全禁止複製與指派（編譯期擋掉誤用）</text>
+  <text x="48" y="414" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#1E3A8A">• 離開作用域（正常或例外）自動依反序呼叫 delete</text>
+  <text x="48" y="438" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#1E3A8A">• 需要共享所有權時，可改用 boost::shared_ptr</text>
+  <text x="48" y="468" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E40AF">結論：受限於 C++98/03 無法升級現代標準時的可靠選擇</text>
+
+  <!-- Card 4: std::unique_ptr / std::shared_ptr -->
+  <rect x="552" y="304" width="500" height="202" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="2"/>
+  <rect x="552" y="304" width="500" height="38" rx="10" fill="#16A34A"/>
+  <rect x="552" y="328" width="500" height="14" fill="#16A34A"/>
+  <text x="572" y="329" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#FFFFFF">4. std::unique_ptr（C++11/14 — 現代 C++ 首選 ✓）</text>
+
+  <text x="572" y="368" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">auto p1 = std::make_unique&lt;Student&gt;("Samuel", 3.75);</text>
+  <text x="572" y="390" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#166534">• 禁止隱式複製；須明確寫 std::move(p1) 移轉獨佔所有權</text>
+  <text x="572" y="414" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#166534">• 完整支援 STL 容器、陣列特化 unique_ptr&lt;T[]&gt;、自訂刪除器</text>
+  <text x="572" y="438" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#166534">• 零額外執行期開銷；共享所有權改用 std::shared_ptr</text>
+  <text x="572" y="468" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#15803D">結論：C++11 以上直接內建於 &lt;memory&gt;，無需外部依賴</text>
+</svg>

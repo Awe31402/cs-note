@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #64748B
+  LifeLineBackgroundColor #F8FAFC
+  ParticipantBorderColor #334155
+  ParticipantBackgroundColor #F1F5F9
+  GroupBorderColor #94A3B8
+  GroupBackgroundColor #F8FAFC
+}
+
+title 呼叫端介面比較：直接暴露遞迴細節 vs 透過 Helper Function 封裝
+
+participant "呼叫端\n(main / Client)" as Client
+participant "對外 Helper\nbin_search(vec, key)" as Helper #DCFCE7
+participant "內部遞迴實作\nbin_search_impl(..., start, end)" as Impl #FEF3C7
+
+group [錯誤寫法] 沒有 Helper Function（Listing 12.13）
+  Client -> Impl : bin_search(values, 55, 0, 99)
+  note right of Client #FEE2E2
+    呼叫端被迫知道實作細節：
+    1. 結束索引是 size 還是 size-1？
+    2. 容器大小改動，硬編碼 99 立刻失效
+    3. 改用迭代或 std::binary_search 會破壞所有呼叫端
+  end note
+  Impl -> Impl : 遞迴呼叫 (start, end)
+  Impl --> Client : bool
+end
+
+group [正確寫法] 以 Helper Function 隱藏實作細節（Listing 12.14）
+  Client -> Helper : bin_search(values, 55)
+  note right of Helper #DCFCE7
+    最小必要介面：只傳容器與目標值
+    由 Helper 計算 0 與 ssize(values) - 1
+  end note
+  Helper -> Impl : bin_search_impl(values, 55, 0, last)
+  Impl -> Impl : 遞迴縮減 [mid+1..end] 或 [start..mid-1]
+  Impl --> Helper : bool
+  Helper --> Client : bool
+end
+
+@enduml

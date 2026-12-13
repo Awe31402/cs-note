@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="750" viewBox="0 0 1080 750">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #475569; }
+      .row-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #b91c1c; }
+      .row-warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #b45309; }
+      .row-ok { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #15803d; }
+      .label { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; fill: #1e293b; }
+      .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 11.5px; fill: #334155; }
+      .mono { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12px; fill: #0f172a; }
+      .mono-bold { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; font-weight: 700; fill: #0f172a; }
+      .col-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #475569; }
+    </style>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1080" height="750" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="32" y="40" class="title">Mistake 81：四種例外拋出與捕捉方式的記憶體生命週期與物件切片比較</text>
+  <text x="32" y="64" class="subtitle">DerivedException 繼承 std::exception 並覆寫 what()，比較傳指標、傳值捕捉與「傳值拋出＋const&amp; 捕捉」</text>
+
+  <!-- Column headers -->
+  <text x="165" y="96" text-anchor="middle" class="col-hdr">拋出端（throw 站點）</text>
+  <text x="480" y="96" text-anchor="middle" class="col-hdr">傳輸／執行期狀態</text>
+  <text x="845" y="96" text-anchor="middle" class="col-hdr">捕捉端（catch 參數）與結果</text>
+
+  <!-- ==================== ROW 1: Local Pointer ==================== -->
+  <rect x="28" y="108" width="1024" height="142" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="46" y="132" class="row-bad">1. 拋出區域指標（最危險：懸置指標 UB）</text>
+
+  <!-- Throw box -->
+  <rect x="46" y="146" width="238" height="86" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="58" y="168" class="mono">DerivedException de;</text>
+  <text x="58" y="188" class="mono-bold" fill="#b91c1c">throw &amp;de;</text>
+  <text x="58" y="216" class="small" fill="#b91c1c">離開函式時 de 立刻被解構！</text>
+
+  <!-- Arrow 1 -->
+  <line x1="286" y1="189" x2="346" y2="189" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <!-- Middle box -->
+  <rect x="354" y="146" width="252" height="86" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="480" y="172" text-anchor="middle" class="label" fill="#991b1b">複製「位址」本身（8 bytes）</text>
+  <text x="480" y="196" text-anchor="middle" class="mono" fill="#991b1b">ptr -&gt; 已釋放的堆疊框</text>
+  <text x="480" y="218" text-anchor="middle" class="small" fill="#991b1b">內部 std::string 緩衝區已 delete</text>
+
+  <!-- Arrow 2 -->
+  <line x1="608" y1="189" x2="668" y2="189" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <!-- Catch box -->
+  <rect x="676" y="146" width="358" height="86" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="690" y="168" class="mono-bold">catch (std::exception* ex)</text>
+  <text x="690" y="192" class="mono" fill="#b91c1c">ex-&gt;what()  // 存取懸置指標！</text>
+  <text x="690" y="218" class="small" fill="#b91c1c">結果：SEGV 當機 / ASan heap-use-after-free</text>
+
+  <!-- ==================== ROW 2: Heap Pointer ==================== -->
+  <rect x="28" y="264" width="1024" height="142" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="46" y="288" class="row-warn">2. 拋出堆積指標（所有權不明：極易記憶體洩漏或雙重釋放）</text>
+
+  <rect x="46" y="302" width="238" height="86" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="58" y="324" class="mono">auto* de = new Derived();</text>
+  <text x="58" y="344" class="mono-bold" fill="#b45309">throw de;</text>
+  <text x="58" y="372" class="small">物件活在 heap，不會自動銷毀</text>
+
+  <line x1="286" y1="345" x2="346" y2="345" stroke="#475569" stroke-width="2" marker-end="url(#arr-dark)"/>
+
+  <rect x="354" y="302" width="252" height="86" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="480" y="328" text-anchor="middle" class="label" fill="#92400e">Heap 物件（40B + string 17B）</text>
+  <text x="480" y="352" text-anchor="middle" class="small" fill="#92400e">若 catch 後還要重拋（rethrow）</text>
+  <text x="480" y="374" text-anchor="middle" class="small" fill="#92400e">呼叫端根本不知道誰該 delete！</text>
+
+  <line x1="608" y1="345" x2="668" y2="345" stroke="#475569" stroke-width="2" marker-end="url(#arr-dark)"/>
+
+  <rect x="676" y="302" width="358" height="86" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="690" y="324" class="mono-bold">catch (std::exception* ex)</text>
+  <text x="690" y="348" class="mono">ex-&gt;what() -&gt; "DerivedException"</text>
+  <text x="690" y="374" class="small" fill="#b45309">結果：漏寫 delete 即洩漏（LSan: 57 B leaked）</text>
+
+  <!-- ==================== ROW 3: Throw by Value, Catch by Value (Slicing!) ==================== -->
+  <rect x="28" y="420" width="1024" height="146" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="46" y="444" class="row-bad">3. 傳值拋出卻「傳值捕捉」（物件切片 + 多一次隱藏複製）</text>
+
+  <rect x="46" y="458" width="238" height="90" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="58" y="480" class="mono">DerivedException de;</text>
+  <text x="58" y="500" class="mono-bold">throw de;</text>
+  <text x="58" y="530" class="small">第 1 次複製/移動至例外緩衝區</text>
+
+  <line x1="286" y1="503" x2="346" y2="503" stroke="#475569" stroke-width="2" marker-end="url(#arr-dark)"/>
+
+  <!-- Exception object in runtime buffer -->
+  <rect x="354" y="458" width="252" height="90" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="480" y="478" text-anchor="middle" class="small" fill="#1d4ed8">執行期例外物件（完整 Derived）</text>
+  <rect x="368" y="486" width="106" height="48" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="421" y="506" text-anchor="middle" class="mono">vptr (Der)</text>
+  <text x="421" y="524" text-anchor="middle" class="small">基底部分</text>
+  <rect x="478" y="486" width="114" height="48" rx="4" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="535" y="506" text-anchor="middle" class="mono">message</text>
+  <text x="535" y="524" text-anchor="middle" class="small">衍生獨有欄位</text>
+
+  <!-- Slicing Arrow -->
+  <line x1="608" y1="503" x2="668" y2="503" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+  <text x="638" y="492" text-anchor="middle" class="small" fill="#b91c1c">切片!</text>
+
+  <!-- Sliced Catch box -->
+  <rect x="676" y="458" width="358" height="90" rx="6" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="690" y="478" class="mono-bold">catch (std::exception ex)</text>
+  <rect x="690" y="486" width="136" height="30" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="758" y="506" text-anchor="middle" class="mono" fill="#991b1b">vptr (Base)</text>
+  <rect x="832" y="486" width="186" height="30" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="925" y="506" text-anchor="middle" class="small" fill="#64748b">message 已遭截斷丟棄</text>
+  <text x="690" y="538" class="small" fill="#b91c1c">ex.what() 印出 "std::exception"（多型失效 + 第 2 次複製）</text>
+
+  <!-- ==================== ROW 4: Throw by Value, Catch by const Reference (BEST!) ==================== -->
+  <rect x="28" y="580" width="1024" height="146" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="46" y="604" class="row-ok">4. 推薦：傳值拋出＋以 const 參考捕捉（零額外複製、保留多型、自動釋放）</text>
+
+  <rect x="46" y="618" width="238" height="90" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="58" y="642" class="mono-bold" fill="#15803d">throw DerivedException();</text>
+  <text x="58" y="666" class="small">直接於例外緩衝區建構</text>
+  <text x="58" y="688" class="small" fill="#15803d">（copy=0, move=0，無需 new）</text>
+
+  <line x1="286" y1="663" x2="346" y2="663" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <rect x="354" y="618" width="252" height="90" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="480" y="638" text-anchor="middle" class="small" fill="#15803d">執行期例外物件（由 runtime 託管）</text>
+  <rect x="368" y="646" width="106" height="48" rx="4" fill="#bbf7d0" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="421" y="666" text-anchor="middle" class="mono">vptr (Der)</text>
+  <text x="421" y="684" text-anchor="middle" class="small">完整保留</text>
+  <rect x="478" y="646" width="114" height="48" rx="4" fill="#86efac" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="535" y="666" text-anchor="middle" class="mono">message</text>
+  <text x="535" y="684" text-anchor="middle" class="small">完整保留</text>
+
+  <line x1="608" y1="663" x2="668" y2="663" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-green)"/>
+  <text x="638" y="652" text-anchor="middle" class="small" fill="#15803d">綁定</text>
+
+  <rect x="676" y="618" width="358" height="90" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="690" y="640" class="mono-bold" fill="#15803d">catch (const std::exception&amp; ex)</text>
+  <text x="690" y="664" class="mono" fill="#15803d">ex.what() -&gt; "DerivedException"</text>
+  <text x="690" y="690" class="small" fill="#15803d">零切片、零額外複製；自動解構，throw; 保留動態型別</text>
+</svg>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#FFFFFF"/>
+  <style>
+    .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: bold; fill: #1E293B; }
+    .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #475569; }
+    .section-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #B91C1C; }
+    .section-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #15803D; }
+    .label { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #1E293B; }
+    .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #334155; }
+    .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #991B1B; }
+    .ok { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #166534; }
+    .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #0F172A; }
+    .step { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #FFFFFF; }
+  </style>
+
+  <!-- Title -->
+  <text x="480" y="34" text-anchor="middle" class="title">Mistake 41：成員初始化順序由「宣告順序」決定，而非「初始化串列順序」</text>
+  <text x="480" y="56" text-anchor="middle" class="subtitle">C++ 強制依成員宣告順序建構（並以嚴格反序解構），即使建構子初始化串列把 full 寫在最後，仍會最先執行</text>
+
+  <!-- Top Panel: Bad Order (Listing 6.11) -->
+  <rect x="28" y="74" width="904" height="252" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.8"/>
+  <text x="48" y="100" class="section-bad">錯誤寫法（Listing 6.11）：宣告順序與初始化串列順序不一致 -> 讀取未建構的 std::string！</text>
+
+  <!-- Left: Declaration Order -->
+  <rect x="48" y="114" width="234" height="194" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3"/>
+  <text x="62" y="136" class="label" font-weight="bold">類別宣告順序（編譯器依據）</text>
+  <rect x="62" y="146" width="206" height="26" rx="4" fill="#FEE2E2" stroke="#DC2626"/>
+  <text x="72" y="164" class="code" font-weight="bold">1. std::string full;  ← 最先!</text>
+  <rect x="62" y="178" width="206" height="24" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="72" y="195" class="code">2. std::string first;</text>
+  <rect x="62" y="208" width="206" height="24" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="72" y="225" class="code">3. std::string middle;</text>
+  <rect x="62" y="238" width="206" height="24" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="72" y="255" class="code">4. std::string last;</text>
+  <rect x="62" y="268" width="206" height="24" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="72" y="285" class="code">5. std::string title;</text>
+
+  <!-- Middle: Programmer's Initializer List -->
+  <rect x="302" y="114" width="268" height="194" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+  <text x="316" y="136" class="label" font-weight="bold">開發者寫的初始化串列（被忽略順序）</text>
+  <text x="316" y="162" class="code">: first(f),</text>
+  <text x="316" y="184" class="code">  middle(m),</text>
+  <text x="316" y="206" class="code">  last(l),</text>
+  <text x="316" y="228" class="code">  title(t),</text>
+  <text x="316" y="250" class="warn">  full(title + ' ' + first + ...)</text>
+  <text x="316" y="278" class="small">開發者誤以為 full 會最後執行</text>
+  <text x="316" y="296" class="warn">g++ -Wall 警告：[-Wreorder]</text>
+
+  <!-- Right: Actual Execution Timeline -->
+  <rect x="590" y="114" width="324" height="194" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>
+  <text x="604" y="136" class="warn">實際執行時序（第 1 步即爆炸）</text>
+
+  <circle cx="618" cy="162" r="11" fill="#DC2626"/>
+  <text x="618" y="166" text-anchor="middle" class="step">1</text>
+  <text x="636" y="160" class="warn">先初始化 full(title + ' ' + first + ...)</text>
+  <text x="636" y="177" class="small">此時 title / first / middle / last 尚未建構</text>
+  <text x="636" y="194" class="small">其指標與長度皆為未初始化堆疊垃圾值（???）</text>
+
+  <rect x="604" y="206" width="296" height="44" rx="6" fill="#FEE2E2" stroke="#DC2626"/>
+  <text x="752" y="224" text-anchor="middle" class="warn">未定義行為（UB）！</text>
+  <text x="752" y="242" text-anchor="middle" class="small">實測拋出 std::bad_alloc / UBSan 指標溢位</text>
+
+  <circle cx="618" cy="274" r="11" fill="#94A3B8"/>
+  <text x="618" y="278" text-anchor="middle" class="step">2~5</text>
+  <text x="636" y="272" class="small">first → middle → last → title</text>
+  <text x="636" y="290" class="small">（還沒跑到這裡程式就已例外中止或崩潰）</text>
+
+  <!-- Bottom Panel: Fixed Order (Listing 6.13) -->
+  <rect x="28" y="342" width="904" height="174" rx="10" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.8"/>
+  <text x="48" y="368" class="section-good">正確做法（Listing 6.13）：將 full 移到宣告最後，讓「宣告順序 == 初始化串列順序」</text>
+
+  <!-- Sequence boxes -->
+  <rect x="48" y="388" width="126" height="48" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="111" y="408" text-anchor="middle" class="ok">1. first(f)</text>
+  <text x="111" y="426" text-anchor="middle" class="small">直接初始化</text>
+
+  <line x1="174" y1="412" x2="196" y2="412" stroke="#16A34A" stroke-width="2"/>
+  <polygon points="200,412 191,407 191,417" fill="#16A34A"/>
+
+  <rect x="200" y="388" width="126" height="48" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="263" y="408" text-anchor="middle" class="ok">2. middle(m)</text>
+  <text x="263" y="426" text-anchor="middle" class="small">直接初始化</text>
+
+  <line x1="326" y1="412" x2="348" y2="412" stroke="#16A34A" stroke-width="2"/>
+  <polygon points="352,412 343,407 343,417" fill="#16A34A"/>
+
+  <rect x="352" y="388" width="126" height="48" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="415" y="408" text-anchor="middle" class="ok">3. last(l)</text>
+  <text x="415" y="426" text-anchor="middle" class="small">直接初始化</text>
+
+  <line x1="478" y1="412" x2="500" y2="412" stroke="#16A34A" stroke-width="2"/>
+  <polygon points="504,412 495,407 495,417" fill="#16A34A"/>
+
+  <rect x="504" y="388" width="126" height="48" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="567" y="408" text-anchor="middle" class="ok">4. title(t)</text>
+  <text x="567" y="426" text-anchor="middle" class="small">直接初始化</text>
+
+  <line x1="630" y1="412" x2="652" y2="412" stroke="#16A34A" stroke-width="2"/>
+  <polygon points="656,412 647,407 647,417" fill="#16A34A"/>
+
+  <rect x="656" y="388" width="256" height="48" rx="6" fill="#BBF7D0" stroke="#15803D" stroke-width="1.8"/>
+  <text x="784" y="408" text-anchor="middle" class="ok">5. full(title + ' ' + first + ...)</text>
+  <text x="784" y="426" text-anchor="middle" class="small">前 4 個成員皆已就緒，安全組裝！</text>
+
+  <!-- Explanation strip at bottom -->
+  <rect x="48" y="452" width="864" height="48" rx="6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="64" y="472" class="small"><tspan font-weight="bold">為什麼 C++ 規定要照宣告順序？</tspan>因為一個類別可有多個建構子（初始化串列順序各異），但只有唯一一個解構子；</text>
+  <text x="64" y="490" class="small">為確保解構嚴格依照建構的反序（5→4→3→2→1）進行，語言必須固定以類別成員宣告順序為準。</text>
+</svg>

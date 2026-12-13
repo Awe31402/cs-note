@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="590" viewBox="0 0 1140 590">
+  <defs>
+    <marker id="m-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="m-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    .title { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+    .sub { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 13px; fill: #475569; }
+    .col-h-red { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 15px; font-weight: 700; fill: #991B1B; }
+    .col-h-amb { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 15px; font-weight: 700; fill: #92400E; }
+    .col-h-grn { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 15px; font-weight: 700; fill: #166534; }
+    .box-h { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 13px; font-weight: 700; fill: #1E293B; }
+    .txt { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12.2px; fill: #334155; }
+    .mono { font-family: 'Noto Sans Mono CJK TC', monospace; font-size: 11.8px; fill: #0F172A; }
+    .crash { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 14.5px; font-weight: 700; fill: #FFFFFF; }
+    .crash-sub { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12.2px; fill: #FEE2E2; }
+    .ok { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 14.5px; font-weight: 700; fill: #FFFFFF; }
+    .ok-sub { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12.2px; fill: #DCFCE7; }
+  </style>
+
+  <!-- White Background -->
+  <rect x="0" y="0" width="1140" height="590" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="570" y="34" text-anchor="middle" class="title">Mistake 75：解構子拋出例外的兩條致命路徑 vs 正確內部捕獲</text>
+  <text x="570" y="56" text-anchor="middle" class="sub">無論是 C++11+ 預設 noexcept(true) 或堆疊展開期間的雙重例外，例外一旦逃出解構子就會立刻呼叫 std::terminate()</text>
+
+  <!-- ==================== COLUMN 1: C++11+ implicit noexcept(true) ==================== -->
+  <rect x="24" y="76" width="350" height="492" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="199" y="104" text-anchor="middle" class="col-h-red">路徑 A：C++11/20 預設 noexcept</text>
+  <text x="199" y="124" text-anchor="middle" class="sub">（Listing 10.3 直接用 -std=c++20 編譯）</text>
+
+  <rect x="44" y="142" width="310" height="72" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.4"/>
+  <text x="56" y="164" class="box-h">1. 離開第一個 try 區塊（正常退出）</text>
+  <text x="56" y="184" class="mono">Page p("Catching Up");</text>
+  <text x="56" y="202" class="txt">目前<tspan font-weight="700">沒有</tspan>其他進行中的例外</text>
+
+  <line x1="199" y1="214" x2="199" y2="246" stroke="#DC2626" stroke-width="2" marker-end="url(#m-red)"/>
+
+  <rect x="44" y="252" width="310" height="92" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
+  <text x="56" y="274" class="box-h">2. 呼叫 ~Page()（隱含 noexcept(true)）</text>
+  <text x="56" y="294" class="mono" fill="#B91C1C">throw std::string("destructor");</text>
+  <text x="56" y="314" class="txt">g++ 編譯期已警告 <tspan class="mono">-Wterminate</tspan></text>
+  <text x="56" y="332" class="txt">例外企圖離開 noexcept 函式邊界</text>
+
+  <line x1="199" y1="344" x2="199" y2="378" stroke="#DC2626" stroke-width="2" marker-end="url(#m-red)"/>
+
+  <rect x="44" y="384" width="310" height="76" rx="8" fill="#B91C1C"/>
+  <text x="199" y="410" text-anchor="middle" class="crash">立即呼叫 std::terminate()</text>
+  <text x="199" y="432" text-anchor="middle" class="crash-sub">→ std::abort()（exit code 134）</text>
+  <text x="199" y="450" text-anchor="middle" class="crash-sub">第一段 catch 根本沒機會執行！</text>
+
+  <rect x="44" y="476" width="310" height="74" rx="8" fill="#FEE2E2" stroke="#F87171" stroke-width="1"/>
+  <text x="56" y="498" class="box-h" fill="#991B1B">原書差異提醒（C++11+ 勘誤）</text>
+  <text x="56" y="518" class="txt">原書假設第一段能印出 Exception caught，</text>
+  <text x="56" y="536" class="txt">那是 C++98 行為；C++11 起第一段就秒崩。</text>
+
+  <!-- ==================== COLUMN 2: Stack Unwinding Double Exception ==================== -->
+  <rect x="395" y="76" width="350" height="492" rx="12" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2"/>
+  <text x="570" y="104" text-anchor="middle" class="col-h-amb">路徑 B：堆疊展開雙重例外</text>
+  <text x="570" y="124" text-anchor="middle" class="sub">（C++98 或刻意寫 ~Page() noexcept(false)）</text>
+
+  <rect x="415" y="142" width="310" height="72" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="427" y="164" class="box-h">1. 第二個 try 區塊拋出例外 #1</text>
+  <text x="427" y="184" class="mono">throw std::string("try block");</text>
+  <text x="427" y="202" class="txt">進入堆疊展開（stack unwinding）</text>
+
+  <line x1="570" y1="214" x2="570" y2="246" stroke="#D97706" stroke-width="2" marker-end="url(#m-amber)"/>
+
+  <rect x="415" y="252" width="310" height="92" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6"/>
+  <text x="427" y="274" class="box-h">2. 展開銷毀 p，~Page() 拋出例外 #2</text>
+  <text x="427" y="294" class="mono" fill="#B45309">throw std::string("destructor");</text>
+  <text x="427" y="314" class="txt">此時已有 2 個未捕獲例外同時活躍！</text>
+  <text x="427" y="332" class="txt">C++ 執行期無法決定該傳遞哪一個</text>
+
+  <line x1="570" y1="344" x2="570" y2="378" stroke="#D97706" stroke-width="2" marker-end="url(#m-amber)"/>
+
+  <rect x="415" y="384" width="310" height="76" rx="8" fill="#B91C1C"/>
+  <text x="570" y="410" text-anchor="middle" class="crash">立即呼叫 std::terminate()</text>
+  <text x="570" y="432" text-anchor="middle" class="crash-sub">→ std::abort()，不繼續展開堆疊</text>
+  <text x="570" y="450" text-anchor="middle" class="crash-sub">外層 catch 永遠收不到 "try block"！</text>
+
+  <rect x="415" y="476" width="310" height="74" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+  <text x="427" y="498" class="box-h" fill="#92400E">為何 noexcept(false) 也救不了？</text>
+  <text x="427" y="518" class="txt">第一段雖「碰巧」能跑過，反而埋下定時炸彈；</text>
+  <text x="427" y="536" class="txt">只要任一處拋例外觸發展開，立刻引爆崩潰。</text>
+
+  <!-- ==================== COLUMN 3: Safe catch inside dtor ==================== -->
+  <rect x="766" y="76" width="350" height="492" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="941" y="104" text-anchor="middle" class="col-h-grn">路徑 C：解構子內捕獲（Listing 10.4）</text>
+  <text x="941" y="124" text-anchor="middle" class="sub">（可「在內部」拋，絕不「往外」拋）</text>
+
+  <rect x="786" y="142" width="310" height="72" rx="8" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.4"/>
+  <text x="798" y="164" class="box-h">1. 正常退出或例外 #1 展開堆疊</text>
+  <text x="798" y="184" class="mono">throw std::string("try block");</text>
+  <text x="798" y="202" class="txt">堆疊展開安全呼叫 <tspan class="mono">~Page()</tspan></text>
+
+  <line x1="941" y1="214" x2="941" y2="246" stroke="#16A34A" stroke-width="2" marker-end="url(#m-green)"/>
+
+  <rect x="786" y="252" width="310" height="92" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="798" y="274" class="box-h">2. ~Page() noexcept 內部 try/catch(...)</text>
+  <text x="798" y="294" class="mono">try { /* 清理程式碼 */ }</text>
+  <text x="798" y="312" class="mono" fill="#15803D">catch (...) { /* 記錄日誌，不 rethrow */ }</text>
+  <text x="798" y="332" class="txt">確保<tspan font-weight="700" fill="#15803D">零例外逃出</tspan>解構子函式體</text>
+
+  <line x1="941" y1="344" x2="941" y2="378" stroke="#16A34A" stroke-width="2" marker-end="url(#m-green)"/>
+
+  <rect x="786" y="384" width="310" height="76" rx="8" fill="#15803D"/>
+  <text x="941" y="410" text-anchor="middle" class="ok">安全完成堆疊展開 ✓</text>
+  <text x="941" y="432" text-anchor="middle" class="ok-sub">外層 catch 成功接住 "try block"</text>
+  <text x="941" y="450" text-anchor="middle" class="ok-sub">程式可依設計優雅恢復，不崩潰</text>
+
+  <rect x="786" y="476" width="310" height="74" rx="8" fill="#DCFCE7" stroke="#22C55E" stroke-width="1"/>
+  <text x="798" y="498" class="box-h" fill="#166534">實務進階：兩階段清理（close/flush）</text>
+  <text x="798" y="518" class="txt">把可能失敗的清理放進公開 <tspan class="mono">flush()/close()</tspan>，</text>
+  <text x="798" y="536" class="txt">讓呼叫端主動處理；解構子僅做 noexcept 兜底。</text>
+</svg>

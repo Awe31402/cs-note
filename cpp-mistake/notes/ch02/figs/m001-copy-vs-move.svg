@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Noto Sans CJK TC" font-size="14">
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+    <marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c0392b"/></marker>
+  </defs>
+  <rect width="900" height="520" fill="#fff"/>
+  <text x="450" y="28" text-anchor="middle" font-size="18" font-weight="bold">Page p2 = p1：複製 vs 移動（stack 上的 Page 只有兩個指標，資料在 heap）</text>
+
+  <!-- column titles -->
+  <text x="150" y="62" text-anchor="middle" font-weight="bold">① 之前</text>
+  <text x="450" y="62" text-anchor="middle" font-weight="bold">② Listing 2.1：複製再刪來源</text>
+  <text x="750" y="62" text-anchor="middle" font-weight="bold">③ Listing 2.2：std::move</text>
+  <line x1="300" y1="45" x2="300" y2="500" stroke="#ccc" stroke-dasharray="4 4"/>
+  <line x1="600" y1="45" x2="600" y2="500" stroke="#ccc" stroke-dasharray="4 4"/>
+
+  <!-- region labels -->
+  <text x="14" y="100" font-size="12" fill="#666">stack</text>
+  <text x="14" y="330" font-size="12" fill="#666">heap</text>
+  <line x1="10" y1="250" x2="890" y2="250" stroke="#999"/>
+
+  <!-- ① before -->
+  <rect x="80" y="85" width="140" height="70" fill="#eaf2fb" stroke="#2c6fb7"/>
+  <text x="150" y="103" text-anchor="middle" font-weight="bold">p1</text>
+  <text x="150" y="125" text-anchor="middle">headers</text>
+  <text x="150" y="145" text-anchor="middle">body</text>
+  <rect x="80" y="290" width="140" height="90" fill="#fdf2e0" stroke="#d68910"/>
+  <text x="150" y="330" text-anchor="middle">TextSection</text>
+  <text x="150" y="352" text-anchor="middle" font-size="12">（64 MiB 資料）</text>
+  <line x1="150" y1="155" x2="150" y2="288" stroke="#333" marker-end="url(#a)"/>
+
+  <!-- ② listing 2.1 -->
+  <rect x="320" y="85" width="120" height="70" fill="#eaf2fb" stroke="#2c6fb7"/>
+  <text x="380" y="103" text-anchor="middle" font-weight="bold">p1</text>
+  <text x="380" y="135" text-anchor="middle">body = 0</text>
+  <rect x="460" y="85" width="120" height="70" fill="#eaf2fb" stroke="#2c6fb7"/>
+  <text x="520" y="103" text-anchor="middle" font-weight="bold">p2</text>
+  <text x="520" y="135" text-anchor="middle">body</text>
+  <rect x="320" y="290" width="120" height="90" fill="#f4f4f4" stroke="#c0392b" stroke-dasharray="6 4"/>
+  <text x="380" y="330" text-anchor="middle" fill="#c0392b">原本那塊</text>
+  <text x="380" y="352" text-anchor="middle" fill="#c0392b" font-size="12">delete 掉了</text>
+  <rect x="460" y="290" width="120" height="90" fill="#fdf2e0" stroke="#d68910"/>
+  <text x="520" y="330" text-anchor="middle">新的一份</text>
+  <text x="520" y="352" text-anchor="middle" font-size="12">（逐位元組複製）</text>
+  <line x1="520" y1="155" x2="520" y2="288" stroke="#333" marker-end="url(#a)"/>
+  <path d="M440,335 L458,335" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+  <text x="450" y="420" text-anchor="middle" fill="#c0392b">先複製 64 MiB，再丟掉舊的</text>
+  <text x="450" y="442" text-anchor="middle" fill="#c0392b">本機實測約 21 ms</text>
+
+  <!-- ③ move -->
+  <rect x="620" y="85" width="120" height="70" fill="#eaf2fb" stroke="#2c6fb7"/>
+  <text x="680" y="103" text-anchor="middle" font-weight="bold">p1</text>
+  <text x="680" y="135" text-anchor="middle">body = nullptr</text>
+  <rect x="760" y="85" width="120" height="70" fill="#eaf2fb" stroke="#2c6fb7"/>
+  <text x="820" y="103" text-anchor="middle" font-weight="bold">p2</text>
+  <text x="820" y="135" text-anchor="middle">body</text>
+  <rect x="680" y="290" width="140" height="90" fill="#fdf2e0" stroke="#d68910"/>
+  <text x="750" y="330" text-anchor="middle">原本那塊</text>
+  <text x="750" y="352" text-anchor="middle" font-size="12">（一個位元組都沒動）</text>
+  <line x1="820" y1="155" x2="790" y2="288" stroke="#333" marker-end="url(#a)"/>
+  <text x="750" y="420" text-anchor="middle" fill="#1e8449">只搬兩個指標，來源設 nullptr</text>
+  <text x="750" y="442" text-anchor="middle" fill="#1e8449">本機實測約 0.001 ms</text>
+
+  <text x="450" y="495" text-anchor="middle" font-size="12" fill="#666">headers 指標兩邊都是「照抄」，圖中省略；只有 body 擁有 heap 上的資料</text>
+</svg>

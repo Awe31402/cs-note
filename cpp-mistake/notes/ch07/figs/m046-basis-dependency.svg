@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="540" viewBox="0 0 1120 540">
+  <defs>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+    </marker>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; fill: #475569; }
+      .hdr-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #991B1B; }
+      .hdr-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #166534; }
+      .sec-lbl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #334155; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; fill: #1E293B; }
+      .code-bad { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #991B1B; }
+      .code-good { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; fill: #14532D; font-weight: 700; }
+      .note-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #B91C1C; font-weight: 700; }
+      .note-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #15803D; font-weight: 700; }
+      .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #475569; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="540" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="560" y="38" text-anchor="middle" class="title">Mistake 46：建立類別方法的基底集合（Cylinder 依賴結構對照）</text>
+  <text x="560" y="62" text-anchor="middle" class="sub">DRY 的核心是「不要重複知識（knowledge）」：把核心邏輯收斂到最小基底集合，其他方法建立其上</text>
+
+  <!-- Left panel: Bad -->
+  <rect x="30" y="84" width="510" height="428" rx="12" fill="#FFF5F5" stroke="#DC2626" stroke-width="1.6"/>
+  <rect x="30" y="84" width="510" height="40" rx="12" fill="#FEE2E2"/>
+  <text x="285" y="110" text-anchor="middle" class="hdr-bad">無基底設計：Listing 7.5（多處複製同一份知識）</text>
+
+  <!-- 3 duplicated ctors -->
+  <rect x="52" y="142" width="466" height="84" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="68" y="164" class="code">Cylinder()</text>
+  <text x="68" y="186" class="code-bad">radius = 1; height = 1;</text>
+  <text x="68" y="208" class="code-bad">area = PI; volume = PI;  // 寫死特例公式</text>
+
+  <rect x="52" y="240" width="466" height="84" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="68" y="262" class="code">Cylinder(double h)</text>
+  <text x="68" y="284" class="code-bad">radius = 1; height = h;</text>
+  <text x="68" y="306" class="code-bad">area = PI; volume = PI * h;  // 又寫一次</text>
+
+  <rect x="52" y="338" width="466" height="92" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="68" y="360" class="code">Cylinder(double r, double h)</text>
+  <text x="68" y="382" class="code-bad">radius = r; height = h;</text>
+  <text x="68" y="404" class="code-bad">area = PI * r * r;         // 公式第 1 次</text>
+  <text x="68" y="422" class="code-bad">volume = PI * r * r * h;   // 公式第 2 次重複！</text>
+
+  <rect x="52" y="446" width="466" height="48" rx="8" fill="#FEE2E2" stroke="#EF4444" stroke-width="1"/>
+  <text x="285" y="468" text-anchor="middle" class="note-bad">風險：新增檢核（如 r &gt; 0）或改公式時，</text>
+  <text x="285" y="486" text-anchor="middle" class="note-bad">漏改任一處即產生「程式碼分歧（divergence）」</text>
+
+  <!-- Right panel: Good -->
+  <rect x="575" y="84" width="515" height="428" rx="12" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6"/>
+  <rect x="575" y="84" width="515" height="40" rx="12" fill="#DCFCE7"/>
+  <text x="832" y="110" text-anchor="middle" class="hdr-good">建立基底設計：Listing 7.6 &amp; C++11 委託建構子</text>
+
+  <!-- Construction basis group -->
+  <text x="598" y="150" class="sec-lbl">A. 建構基底（Construction Basis）</text>
+
+  <rect x="598" y="164" width="185" height="44" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="690" y="191" text-anchor="middle" class="code">Cylinder()</text>
+
+  <rect x="598" y="220" width="185" height="44" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="690" y="247" text-anchor="middle" class="code">Cylinder(double h)</text>
+
+  <!-- Arrows to basis ctor / init -->
+  <line x1="783" y1="186" x2="844" y2="206" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="783" y1="242" x2="844" y2="222" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <rect x="852" y="166" width="218" height="96" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+  <text x="961" y="190" text-anchor="middle" class="code-good">基底：init(r, h)</text>
+  <text x="961" y="212" text-anchor="middle" class="code-good">或 Cylinder(r, h)</text>
+  <text x="961" y="236" text-anchor="middle" class="small">唯一初始化與驗證入口</text>
+  <text x="961" y="252" text-anchor="middle" class="small">（C++11 委託建構子）</text>
+
+  <!-- Computation basis group -->
+  <text x="598" y="298" class="sec-lbl">B. 計算基底（Computation Basis）</text>
+
+  <rect x="598" y="314" width="205" height="74" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="700" y="340" text-anchor="middle" class="code">volume() const</text>
+  <text x="700" y="364" text-anchor="middle" class="small">return baseArea() * height;</text>
+
+  <line x1="803" y1="351" x2="844" y2="351" stroke="#15803D" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <rect x="852" y="314" width="218" height="74" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="2"/>
+  <text x="961" y="340" text-anchor="middle" class="code-good">基底：baseArea() const</text>
+  <text x="961" y="364" text-anchor="middle" class="small">PI * radius * radius（唯一公式）</text>
+
+  <!-- Summary badge -->
+  <rect x="598" y="408" width="472" height="86" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+  <text x="834" y="432" text-anchor="middle" class="note-good">單一真相來源（Single Source of Truth）</text>
+  <text x="834" y="456" text-anchor="middle" class="small">• 類別縮小：移除快取 area/volume 與非 static PI（40B → 16B）</text>
+  <text x="834" y="478" text-anchor="middle" class="small">• 驗證與計算皆集中於最小基底，零重複知識、不隨改動分歧</text>
+</svg>

@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="610" viewBox="0 0 1120 610">
+  <defs>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    .title { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+    .subtitle { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 13px; fill: #475569; }
+    .sec-bad { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 16px; font-weight: 700; fill: #991B1B; }
+    .sec-good { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 16px; font-weight: 700; fill: #166534; }
+    .box-h { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 13.5px; font-weight: 700; fill: #1E293B; }
+    .txt { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12.5px; fill: #334155; }
+    .mono { font-family: 'Noto Sans Mono CJK TC', monospace; font-size: 12px; fill: #0F172A; }
+    .red { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .green { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12px; font-weight: 700; fill: #15803D; }
+    .step-badge { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12px; font-weight: 700; fill: #FFFFFF; }
+  </style>
+
+  <!-- White Background -->
+  <rect x="0" y="0" width="1120" height="610" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="560" y="34" text-anchor="middle" class="title">Mistake 74：部分初始化殭屍物件 vs 建構子驗證並拋出例外</text>
+  <text x="560" y="56" text-anchor="middle" class="subtitle">類別不變式：name 非空且 age ≥ 0 —— 物件只能「完整合法誕生」或「拋出例外不誕生」，不允許中間態</text>
+
+  <!-- ==================== TOP PANEL: BAD (Listing 10.1) ==================== -->
+  <rect x="24" y="74" width="1072" height="236" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="46" y="102" class="sec-bad">✗ 錯誤寫法（Listing 10.1）：允許部分初始化與非法參數，事後靠 isValid() 補救</text>
+
+  <!-- Zombie 1: sally -->
+  <rect x="46" y="118" width="490" height="172" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <text x="64" y="142" class="mono" font-weight="700">Person sally("Sally");</text>
+  <text x="278" y="142" class="red">（部分初始化建構子）</text>
+
+  <!-- Memory block for sally -->
+  <rect x="64" y="156" width="210" height="44" fill="#F1F5F9" stroke="#64748B" stroke-width="1.2"/>
+  <text x="74" y="174" class="mono">name: std::string</text>
+  <text x="74" y="192" class="mono" fill="#15803D">"Sally" (已初始化)</text>
+
+  <rect x="274" y="156" width="244" height="44" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="284" y="174" class="mono">age: int（未初始化！）</text>
+  <text x="284" y="192" class="mono" fill="#B91C1C">0x41E30D88 = 1105366664 (UB)</text>
+
+  <text x="64" y="226" class="txt">• 讀取 age 屬於<tspan font-weight="700" fill="#B91C1C">未定義行為（UB）</tspan></text>
+  <text x="64" y="248" class="txt">• 若記憶體殘留值剛好為正數，連 <tspan class="mono">sally.isValid()</tspan> 都會誤判為 <tspan font-weight="700" fill="#B91C1C">true</tspan>！</text>
+  <text x="64" y="270" class="txt">• 本機 g++ 11.4 實測印出：<tspan class="mono">Sally is 1105366664 years old (isValid=true)</tspan></text>
+
+  <!-- Zombie 2: brian -->
+  <rect x="560" y="118" width="514" height="172" rx="8" fill="#FFFFFF" stroke="#F87171" stroke-width="1.5"/>
+  <text x="578" y="142" class="mono" font-weight="700">Person brian("Brian", -1);</text>
+  <text x="802" y="142" class="red">（非法狀態進入物件）</text>
+
+  <!-- Memory block for brian -->
+  <rect x="578" y="156" width="210" height="44" fill="#F1F5F9" stroke="#64748B" stroke-width="1.2"/>
+  <text x="588" y="174" class="mono">name: std::string</text>
+  <text x="588" y="192" class="mono" fill="#15803D">"Brian"</text>
+
+  <rect x="788" y="156" width="268" height="44" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="798" y="174" class="mono">age: int（違反不變式）</text>
+  <text x="798" y="192" class="mono" fill="#B91C1C">-1 （無效殭屍物件已誕生）</text>
+
+  <text x="578" y="226" class="txt">• 第一次呼叫端記得 <tspan class="mono">if (brian.isValid())</tspan> → 攔截成功</text>
+  <text x="578" y="248" class="txt">• 下一次呼叫端<tspan font-weight="700" fill="#B91C1C">忘了檢查</tspan> → 直接印出 <tspan class="mono">Brian is -1 years old</tspan></text>
+  <text x="578" y="270" class="txt">• 無法在語言層強制每個使用點都檢查有效旗標（valid bit）</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (Listing 10.2) ==================== -->
+  <rect x="24" y="330" width="1072" height="258" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="2"/>
+  <text x="46" y="358" class="sec-good">✓ 正確寫法（Listing 10.2）：移除部分建構子，在成員初始化清單驗證並拋出例外</text>
+
+  <!-- Step 1 -->
+  <rect x="46" y="376" width="210" height="122" rx="8" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5"/>
+  <rect x="56" y="386" width="54" height="22" rx="4" fill="#16A34A"/>
+  <text x="83" y="402" text-anchor="middle" class="step-badge">步驟 1</text>
+  <text x="118" y="402" class="box-h">驗證 name</text>
+  <text x="56" y="428" class="mono">validateName("Brian")</text>
+  <text x="56" y="450" class="green">非空 ✓ 通過</text>
+  <text x="56" y="472" class="txt">成員 <tspan class="mono">name</tspan> 建構完成</text>
+  <text x="56" y="490" class="txt">（持有 std::string 資源）</text>
+
+  <line x1="256" y1="437" x2="288" y2="437" stroke="#475569" stroke-width="2" marker-end="url(#arr-gray)"/>
+
+  <!-- Step 2 -->
+  <rect x="294" y="376" width="222" height="122" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <rect x="304" y="386" width="54" height="22" rx="4" fill="#DC2626"/>
+  <text x="331" y="402" text-anchor="middle" class="step-badge">步驟 2</text>
+  <text x="366" y="402" class="box-h">驗證 age</text>
+  <text x="304" y="428" class="mono">validateAge(-1)</text>
+  <text x="304" y="450" class="red">age &lt; 0 ✗ 失敗！</text>
+  <text x="304" y="472" class="mono" fill="#B91C1C">throw std::out_of_range</text>
+  <text x="304" y="490" class="txt">立即中止建構流程</text>
+
+  <line x1="516" y1="437" x2="548" y2="437" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <!-- Step 3 -->
+  <rect x="554" y="376" width="256" height="122" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <rect x="564" y="386" width="54" height="22" rx="4" fill="#2563EB"/>
+  <text x="591" y="402" text-anchor="middle" class="step-badge">步驟 3</text>
+  <text x="626" y="402" class="box-h">C++ 自動展開清理</text>
+  <text x="564" y="428" class="txt">• 自動呼叫已建構成員的解構子</text>
+  <text x="564" y="448" class="mono" fill="#1D4ED8">  → ~string() 釋放 name</text>
+  <text x="564" y="470" class="txt">• <tspan class="mono">~Person()</tspan> <tspan font-weight="700">不會</tspan>執行</text>
+  <text x="564" y="490" class="txt">• 物件生命從未開始，零殭屍！</text>
+
+  <line x1="810" y1="437" x2="842" y2="437" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <!-- Step 4 -->
+  <rect x="848" y="376" width="226" height="122" rx="8" fill="#FFFFFF" stroke="#22C55E" stroke-width="1.5"/>
+  <rect x="858" y="386" width="54" height="22" rx="4" fill="#16A34A"/>
+  <text x="885" y="402" text-anchor="middle" class="step-badge">步驟 4</text>
+  <text x="920" y="402" class="box-h">恢復點處理</text>
+  <text x="858" y="428" class="mono">catch(const out_of_range&amp;)</text>
+  <text x="858" y="450" class="green">強制呼叫端處理 ✓</text>
+  <text x="858" y="472" class="txt">後續任何存活的 <tspan class="mono">Person</tspan></text>
+  <text x="858" y="490" class="txt">物件 100% 滿足不變式</text>
+
+  <!-- Bottom takeaway bar -->
+  <rect x="46" y="516" width="1028" height="56" rx="8" fill="#DCFCE7" stroke="#22C55E" stroke-width="1.2"/>
+  <text x="64" y="538" class="green">雙重防線結論：</text>
+  <text x="164" y="538" class="txt">1) 編譯期擋掉參數不全的建構（<tspan class="mono">Person sally("Sally");</tspan> 直接編譯錯誤）；</text>
+  <text x="164" y="560" class="txt">2) 執行期以建構子例外擋掉非法值（<tspan class="mono">Person brian("Brian", -1);</tspan>），徹底消滅半初始化物件與多餘的 <tspan class="mono">isValid()</tspan> 檢查。</text>
+</svg>

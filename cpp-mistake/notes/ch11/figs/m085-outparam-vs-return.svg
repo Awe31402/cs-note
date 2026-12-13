@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="540" viewBox="0 0 1120 540">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#455A64"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+  </defs>
+
+  <!-- White Background -->
+  <rect width="1120" height="540" fill="#FFFFFF"/>
+
+  <!-- Main Title -->
+  <text x="560" y="38" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="22" font-weight="bold" fill="#1A237E">
+    Mistake 85：輸出參數（Output Parameter）vs 結構化回傳值資料流比較
+  </text>
+
+  <!-- ================= LEFT PANEL: BAD (Output Parameter) ================= -->
+  <rect x="28" y="60" width="516" height="456" rx="12" fill="#FFF8F8" stroke="#E57373" stroke-width="2"/>
+  <rect x="28" y="60" width="516" height="44" rx="12" fill="#FFEBEE" stroke="#E57373" stroke-width="2"/>
+  <text x="286" y="89" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="17" font-weight="bold" fill="#B71C1C">
+    ⚠ 錯誤示範：使用輸出參數（Listing 11.7）
+  </text>
+
+  <!-- Caller Box Left -->
+  <rect x="52" y="122" width="468" height="140" rx="8" fill="#FFFFFF" stroke="#90A4AE" stroke-width="1.5"/>
+  <text x="68" y="146" font-family="Noto Sans CJK TC" font-size="14" font-weight="bold" fill="#37474F">呼叫端 main() 堆疊框（Caller Stack）</text>
+
+  <rect x="68" y="160" width="110" height="42" rx="6" fill="#ECEFF1" stroke="#607D8B" stroke-width="1.5"/>
+  <text x="123" y="186" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="14" fill="#263238">x = 42</text>
+
+  <rect x="192" y="160" width="104" height="42" rx="6" fill="#ECEFF1" stroke="#607D8B" stroke-width="1.5"/>
+  <text x="244" y="186" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="14" fill="#263238">y = 4</text>
+
+  <rect x="312" y="160" width="192" height="42" rx="6" fill="#FFCDD2" stroke="#C62828" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="408" y="186" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="13.5" font-weight="bold" fill="#B71C1C">r = ??? (未初始化)</text>
+
+  <text x="68" y="232" font-family="Noto Sans Mono CJK TC" font-size="14" fill="#212121">int q = divide(x, y, r);</text>
+  <text x="68" y="252" font-family="Noto Sans CJK TC" font-size="12.5" fill="#C62828">▲ 從呼叫點完全看不出 r 是輸入還是輸出！</text>
+
+  <!-- Callee Box Left -->
+  <rect x="52" y="316" width="468" height="114" rx="8" fill="#FFFFFF" stroke="#E57373" stroke-width="1.5"/>
+  <text x="68" y="340" font-family="Noto Sans Mono CJK TC" font-size="13.5" font-weight="bold" fill="#B71C1C">int divide(int value, int divisor, int&amp; remainder)</text>
+  <text x="68" y="368" font-family="Noto Sans Mono CJK TC" font-size="13.5" fill="#C62828">  remainder = value % divisor;  // 透過別名偷改 r</text>
+  <text x="68" y="394" font-family="Noto Sans Mono CJK TC" font-size="13.5" fill="#263238">  return value / divisor;       // 僅回傳商 q = 10</text>
+  <text x="68" y="418" font-family="Noto Sans CJK TC" font-size="12.5" fill="#5D4037">結果拆成兩條路徑：回傳值（商）＋ 副作用改寫參考（餘數）</text>
+
+  <!-- Arrows Left -->
+  <line x1="160" y1="262" x2="160" y2="312" stroke="#455A64" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <text x="170" y="294" font-family="Noto Sans CJK TC" font-size="12" fill="#455A64">傳入 x, y</text>
+
+  <!-- Return arrow Left -->
+  <line x1="92" y1="316" x2="92" y2="266" stroke="#455A64" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <text x="58" y="294" font-family="Noto Sans CJK TC" font-size="12" fill="#455A64">q=10</text>
+
+  <!-- Side-effect red dashed arrow Left -->
+  <path d="M 412 316 L 412 206" fill="none" stroke="#C62828" stroke-width="2.4" stroke-dasharray="6,4" marker-end="url(#arrow-red)"/>
+  <rect x="336" y="274" width="160" height="24" rx="4" fill="#FFEBEE" stroke="#E57373" stroke-width="1"/>
+  <text x="416" y="290" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="12" font-weight="bold" fill="#B71C1C">隱性副作用：改寫 r = 2</text>
+
+  <!-- Footer summary Left -->
+  <rect x="52" y="444" width="468" height="56" rx="6" fill="#FFEBEE"/>
+  <text x="68" y="468" font-family="Noto Sans CJK TC" font-size="13" fill="#B71C1C">• 強迫呼叫端先宣告未初始化變數，違反「宣告即初始化」原則</text>
+  <text x="68" y="489" font-family="Noto Sans CJK TC" font-size="13" fill="#B71C1C">• 參考看不出會被修改；改用指標又多出 nullptr 檢查與 * 雜訊</text>
+
+  <!-- ================= RIGHT PANEL: GOOD (Return Value / Structured Binding) ================= -->
+  <rect x="576" y="60" width="516" height="456" rx="12" fill="#F6FBF7" stroke="#66BB6A" stroke-width="2"/>
+  <rect x="576" y="60" width="516" height="44" rx="12" fill="#E8F5E9" stroke="#66BB6A" stroke-width="2"/>
+  <text x="834" y="89" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="17" font-weight="bold" fill="#1B5E20">
+    ✓ 建議寫法：回傳 pair / struct / tuple（Listing 11.8 + C++17）
+  </text>
+
+  <!-- Caller Box Right -->
+  <rect x="600" y="122" width="468" height="140" rx="8" fill="#FFFFFF" stroke="#81C784" stroke-width="1.5"/>
+  <text x="616" y="146" font-family="Noto Sans CJK TC" font-size="14" font-weight="bold" fill="#2E7D32">呼叫端 main() 堆疊框（Caller Stack）</text>
+
+  <rect x="616" y="160" width="102" height="42" rx="6" fill="#ECEFF1" stroke="#607D8B" stroke-width="1.5"/>
+  <text x="667" y="186" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="14" fill="#263238">x = 42</text>
+
+  <rect x="730" y="160" width="96" height="42" rx="6" fill="#ECEFF1" stroke="#607D8B" stroke-width="1.5"/>
+  <text x="778" y="186" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="14" fill="#263238">y = 4</text>
+
+  <rect x="840" y="160" width="212" height="42" rx="6" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="946" y="186" text-anchor="middle" font-family="Noto Sans Mono CJK TC" font-size="13.5" font-weight="bold" fill="#1B5E20">[q=10, r=2] 一次初始化</text>
+
+  <text x="616" y="232" font-family="Noto Sans Mono CJK TC" font-size="14" fill="#1B5E20">auto [q, r] = divide(x, y);</text>
+  <text x="616" y="252" font-family="Noto Sans CJK TC" font-size="12.5" fill="#2E7D32">▲ 輸入與輸出完全隔離，一眼看懂 q、r 皆來自回傳值</text>
+
+  <!-- Callee Box Right -->
+  <rect x="600" y="316" width="468" height="114" rx="8" fill="#FFFFFF" stroke="#66BB6A" stroke-width="1.5"/>
+  <text x="616" y="340" font-family="Noto Sans Mono CJK TC" font-size="13.5" font-weight="bold" fill="#1B5E20">DivResult divide(int value, int divisor)</text>
+  <text x="616" y="368" font-family="Noto Sans Mono CJK TC" font-size="13.5" fill="#2E7D32">  return {value / divisor, value % divisor};</text>
+  <text x="616" y="394" font-family="Noto Sans CJK TC" font-size="13" fill="#37474F">或 std::pair / std::tuple（C++98 / C++11）</text>
+  <text x="616" y="418" font-family="Noto Sans CJK TC" font-size="12.5" fill="#2E7D32">純函式（Pure Function）：零副作用，可配合 const 與 RVO</text>
+
+  <!-- Input arrow Right -->
+  <line x1="710" y1="262" x2="710" y2="312" stroke="#455A64" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <text x="614" y="294" font-family="Noto Sans CJK TC" font-size="12" fill="#455A64">純輸入 x, y</text>
+
+  <!-- Clean return arrow Right -->
+  <path d="M 946 316 L 946 206" fill="none" stroke="#2E7D32" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <rect x="836" y="274" width="222" height="24" rx="4" fill="#E8F5E9" stroke="#66BB6A" stroke-width="1"/>
+  <text x="947" y="290" text-anchor="middle" font-family="Noto Sans CJK TC" font-size="12" font-weight="bold" fill="#1B5E20">單一出口回傳（C++17 RVO 零複製）</text>
+
+  <!-- Footer summary Right -->
+  <rect x="600" y="444" width="468" height="56" rx="6" fill="#E8F5E9"/>
+  <text x="616" y="468" font-family="Noto Sans CJK TC" font-size="13" fill="#1B5E20">• 可直接宣告 const auto [q, r]，消除未初始化變數風險</text>
+  <text x="616" y="489" font-family="Noto Sans CJK TC" font-size="13" fill="#1B5E20">• 兩個值可用 pair 或具名 struct；三個以上優先具名 struct 或 tuple</text>
+</svg>

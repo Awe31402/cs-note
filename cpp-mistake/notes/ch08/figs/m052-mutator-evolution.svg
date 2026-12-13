@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 572" width="960" height="572">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 14.5px; font-weight: 700; fill: #B91C1C; }
+    .sec-warn { font-size: 14.5px; font-weight: 700; fill: #B45309; }
+    .sec-good { font-size: 14.5px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 12.5px; font-weight: 700; }
+    .small { font-size: 11.8px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .warn-txt { font-size: 12px; font-weight: 700; fill: #B45309; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="572" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">Mistake 52：修改器設計的三階段演進（Listing 8.3 → 8.4 → 8.5）</text>
+  <text x="24" y="55" class="subtitle">從「無驗證平凡 setter」到「單一驗證知識來源」與「優先不可變設計」</text>
+
+  <!-- ==================== STAGE 1: BAD (Listing 8.3) ==================== -->
+  <rect x="20" y="70" width="920" height="146" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="93" class="sec-bad">✗ 階段 1：平凡修改器（Listing 8.3）— 無驗證、全面可變、直接破壞不變式</text>
+
+  <!-- Callers -->
+  <rect x="36" y="108" width="218" height="42" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="48" y="127" class="small mono">Circle(double r)</text>
+  <text x="48" y="143" class="bad-txt">無檢查直接寫入 radius</text>
+
+  <rect x="36" y="158" width="218" height="44" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="48" y="177" class="small mono">setRadius(-1)</text>
+  <text x="48" y="194" class="bad-txt">無檢查直接寫入 radius</text>
+
+  <!-- Direct arrows bypassing any gate -->
+  <line x1="254" y1="129" x2="432" y2="146" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="254" y1="180" x2="432" y2="164" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <text x="342" y="122" text-anchor="middle" class="bad-txt">完全無把關！</text>
+
+  <!-- State -->
+  <rect x="438" y="118" width="190" height="72" rx="7" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="533" y="143" text-anchor="middle" class="lbl mono">Circle::radius</text>
+  <text x="533" y="167" text-anchor="middle" class="bad-txt mono">= -1.0  ✗ 狀態損毀！</text>
+
+  <!-- Summary -->
+  <rect x="652" y="108" width="272" height="94" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="664" y="129" class="bad-txt">三大致命傷：</text>
+  <text x="664" y="149" class="small">1. 接受負半徑，不變式被悄悄破壞</text>
+  <text x="664" y="169" class="small">2. 強迫每個欄位都可變（其實不必）</text>
+  <text x="664" y="189" class="small">3. 呼叫端被迫自己記住合法範圍</text>
+
+  <!-- ==================== STAGE 2: INTERMEDIATE (Listing 8.4) ==================== -->
+  <rect x="20" y="232" width="920" height="148" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="36" y="255" class="sec-warn">△ 階段 2：各自加驗證（Listing 8.4）— 擋住非法值，但產生「驗證知識重複」</text>
+
+  <!-- Ctor with own check -->
+  <rect x="36" y="270" width="356" height="44" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+  <text x="48" y="289" class="small mono">Circle(double r) { if (r &lt; 0) throw ...; }</text>
+  <text x="48" y="306" class="warn-txt">規則副本 A（與修改器重複）</text>
+
+  <!-- Setter with own check -->
+  <rect x="36" y="322" width="356" height="44" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+  <text x="48" y="341" class="small mono">setRadius(double r) { if (r &lt; 0) throw ...; }</text>
+  <text x="48" y="358" class="warn-txt">規則副本 B（與建構子重複）</text>
+
+  <line x1="392" y1="292" x2="434" y2="310" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <line x1="392" y1="344" x2="434" y2="326" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+
+  <!-- State -->
+  <rect x="438" y="284" width="190" height="68" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <text x="533" y="309" text-anchor="middle" class="lbl mono">Circle::radius</text>
+  <text x="533" y="331" text-anchor="middle" class="warn-txt">目前合法，但規則分散</text>
+
+  <!-- Summary -->
+  <rect x="652" y="270" width="272" height="96" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+  <text x="664" y="291" class="warn-txt">尚未解決的問題：</text>
+  <text x="664" y="311" class="small">• 違反 DRY（知識重複）：若日後改成</text>
+  <text x="664" y="328" class="small">  radius &lt;= 0 禁用，容易只改一處漏一處</text>
+  <text x="664" y="350" class="small">• 仍未評估 radius 是否真的該可變</text>
+
+  <!-- ==================== STAGE 3: GOOD (Listing 8.5) ==================== -->
+  <rect x="20" y="396" width="920" height="158" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="419" class="sec-good">✓ 階段 3：單一驗證來源 ＋ 優先不可變（Listing 8.5）— 安全、單一真理、易維護</text>
+
+  <!-- Entry points -->
+  <rect x="36" y="434" width="218" height="46" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="48" y="454" class="small mono">Circle(double r)</text>
+  <text x="48" y="471" class="good-txt mono">: radius(validateRadius(r))</text>
+
+  <rect x="36" y="490" width="218" height="48" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="48" y="509" class="small mono">setRadius(double r) [選配]</text>
+  <text x="48" y="527" class="small">不需可變就直接刪除此方法</text>
+
+  <!-- Arrows to Gatekeeper -->
+  <line x1="254" y1="457" x2="298" y2="476" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <line x1="254" y1="514" x2="298" y2="496" stroke="#16A34A" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-green)"/>
+
+  <!-- Single Gatekeeper -->
+  <rect x="304" y="440" width="234" height="92" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="421" y="462" text-anchor="middle" class="good-txt mono">static validateRadius(r)</text>
+  <text x="421" y="482" text-anchor="middle" class="small">單一驗證知識來源（private）</text>
+  <text x="421" y="502" text-anchor="middle" class="small mono">if (r &lt; 0) throw invalid_arg;</text>
+  <text x="421" y="520" text-anchor="middle" class="small mono">return r;</text>
+
+  <line x1="538" y1="486" x2="578" y2="486" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Protected state -->
+  <rect x="584" y="446" width="136" height="80" rx="7" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="652" y="476" text-anchor="middle" class="lbl mono">Circle::radius</text>
+  <text x="652" y="498" text-anchor="middle" class="good-txt">✓ 永遠合法</text>
+  <text x="652" y="516" text-anchor="middle" class="small">(不變式受保障)</text>
+
+  <!-- Summary -->
+  <rect x="734" y="434" width="190" height="104" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="746" y="455" class="good-txt">一次解決三個問題：</text>
+  <text x="746" y="476" class="small">✓ 非法值立刻拋例外</text>
+  <text x="746" y="495" class="small">✓ 驗證邏輯只寫一處</text>
+  <text x="746" y="514" class="small">✓ 優先不可變，減少</text>
+  <text x="746" y="530" class="small">  不必要修改器</text>
+</svg>

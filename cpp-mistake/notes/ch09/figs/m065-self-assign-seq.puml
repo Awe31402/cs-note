@@ -1,0 +1,68 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam BoxPadding 10
+skinparam ParticipantPadding 16
+
+skinparam participant {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #94A3B8
+  GroupBackgroundColor #F1F5F9
+  GroupBorderColor #64748B
+  NoteBackgroundColor #FFFBEB
+  NoteBorderColor #D97706
+}
+
+title 自我指派與例外安全比較（Auto::operator=）
+
+participant "呼叫端\n(mustang = alias)" as Caller
+participant "Auto::operator=" as OpEq
+participant "Heap\n(舊 Engine)" as OldHeap
+participant "Heap\n(新 Engine)" as NewHeap
+
+group #FEF2F2 錯誤：未檢查自我指派（Listing 9.14）
+  Caller -> OpEq : operator=(car)（this == &car）
+  OpEq -> OldHeap : delete engine（釋放舊 Engine）
+  OpEq -> OldHeap : car.engine->getVin()
+  note right of OldHeap #FEE2E2
+    ⚠ Heap Use-After-Free（UB）！
+    ASan 立即中止程式
+  end note
+end
+
+group #EFF6FF 解法一：入口檢查 this == &car（Listing 9.15）
+  Caller -> OpEq : operator=(car)
+  alt this == &car（自我指派）
+    OpEq --> Caller : 直接 return *this（0 delete / 0 new）
+  else this != &car（一般指派）
+    OpEq -> OldHeap : delete engine; engine = nullptr;
+    OpEq -> NewHeap : new Engine(car.engine->getVin())
+    note right of NewHeap #FEF3C7
+      若此處 new 拋例外：
+      舊 Engine 已被刪，物件變成空殼
+    end note
+    OpEq --> Caller : return *this
+  end
+end
+
+group #F0FDF4 解法二：Copy-and-Swap（強例外安全）
+  Caller -> NewHeap : 傳值參數 Auto car（先配置並複製新 Engine）
+  note right of NewHeap #DCFCE7
+    若配置拋例外：尚未動到 *this，
+    原物件狀態完好無損！
+  end note
+  Caller -> OpEq : operator=(Auto car) noexcept
+  OpEq -> OpEq : swap(this->engine, car.engine)（noexcept）
+  OpEq -> OldHeap : 函式結束，參數 car 解構安全釋放舊 Engine
+  OpEq --> Caller : return *this
+end
+@enduml

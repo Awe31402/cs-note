@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam BoxPadding 10
+skinparam ParticipantPadding 16
+
+skinparam participant {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #94A3B8
+  GroupBackgroundColor #F1F5F9
+  GroupBorderColor #64748B
+  NoteBackgroundColor #FFFBEB
+  NoteBorderColor #D97706
+}
+
+title jane.setAge(-26) 執行流程比較（類別不變式：age >= 0）
+
+participant "main()" as Main
+participant "Student\n(衍生類別)" as Stu
+participant "Person\n(基底類別)" as Per
+
+group #FEF2F2 錯誤：protected int age（Listing 8.6）
+  Main -> Stu : Student jane("Jane", 26, 3.85)
+  Stu -> Per : Person("Jane", 26)
+  Per --> Stu : 通過建構子檢查（age = 26）
+  Main -> Stu : jane.setAge(-26)
+  activate Stu #FECACA
+  Stu -> Per : 直接寫入 protected 成員 age = -26\n⚠ 完全繞過 Person 驗證邏輯！
+  Stu --> Main : 靜默成功
+  deactivate Stu
+  note over Per #FEE2E2
+    age 變成 -26，類別不變式遭破壞！
+    編譯器與 sanitizer 皆無任何警告
+  end note
+end
+
+group #F0FDF4 正確：private int age + 基底驗證 mutator（Listing 8.7）
+  Main -> Stu : Student jane("Jane", 26, 3.85)
+  Stu -> Per : Person("Jane", 26) → 呼叫 setAge(26)
+  Per --> Stu : 通過檢查（age = 26）
+  Main -> Per : jane.setAge(-26)（繼承自 Person::setAge）
+  activate Per #BBF7D0
+  Per -> Per : 檢查 if (age < 0) → 為真！
+  Per --> Main : throw std::invalid_argument("negative age")
+  deactivate Per
+  note over Per #DCFCE7
+    age 保持 26，不變式完好無損！
+    若僅允許衍生類別修改，可將 setAge 設為 protected
+  end note
+end
+@enduml

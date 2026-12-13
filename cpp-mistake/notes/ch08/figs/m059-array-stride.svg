@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .tiny { font-size: 11px; fill: #475569; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="560" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">衍生類別陣列傳入基底參數的步幅（stride）錯位示意（sizeof(B)=4B vs sizeof(D)=8B）</text>
+  <text x="24" y="55" class="subtitle">陣列索引 a[i] 本質是 *(a + i)，位址偏移 = i × sizeof(靜態元素型別)；基底指標步幅 4B 無法對齊衍生元素 8B</text>
+
+  <!-- ==================== TOP PANEL: WRONG (POLYMORPHIC ARRAY) ==================== -->
+  <rect x="20" y="72" width="920" height="266" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：將 D* ds = new D[4] 傳給 printArray(const B a[]) / deleteArray(const B a[])（Listing 8.19）</text>
+
+  <!-- Top annotation: Actual Heap Memory Layout -->
+  <text x="36" y="122" class="lbl">實際 Heap 配置的記憶體（共 40 bytes = 8B array cookie + 4 個 D 物件 × 8B）：</text>
+
+  <!-- Array Cookie (8B) -->
+  <rect x="36" y="132" width="84" height="56" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>
+  <text x="78" y="156" text-anchor="middle" class="tiny mono">cookie=4</text>
+  <text x="78" y="174" text-anchor="middle" class="tiny">(8B)</text>
+
+  <!-- D[0] -->
+  <rect x="120" y="132" width="100" height="56" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="170" y="154" text-anchor="middle" class="small mono">ds[0].n = 0</text>
+  <text x="170" y="174" text-anchor="middle" class="tiny mono">+0 (4B)</text>
+  <rect x="220" y="132" width="100" height="56" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="270" y="154" text-anchor="middle" class="small mono">ds[0].m = 1</text>
+  <text x="270" y="174" text-anchor="middle" class="tiny mono">+4 (4B)</text>
+
+  <!-- D[1] -->
+  <rect x="320" y="132" width="100" height="56" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="370" y="154" text-anchor="middle" class="small mono">ds[1].n = 0</text>
+  <text x="370" y="174" text-anchor="middle" class="tiny mono">+8 (4B)</text>
+  <rect x="420" y="132" width="100" height="56" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="470" y="154" text-anchor="middle" class="small mono">ds[1].m = 1</text>
+  <text x="470" y="174" text-anchor="middle" class="tiny mono">+12 (4B)</text>
+
+  <!-- D[2] -->
+  <rect x="520" y="132" width="100" height="56" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="570" y="154" text-anchor="middle" class="tiny mono">ds[2].n = 0</text>
+  <text x="570" y="174" text-anchor="middle" class="tiny mono">+16 (4B)</text>
+  <rect x="620" y="132" width="100" height="56" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="670" y="154" text-anchor="middle" class="tiny mono">ds[2].m = 1</text>
+  <text x="670" y="174" text-anchor="middle" class="tiny mono">+20 (4B)</text>
+
+  <!-- D[3] -->
+  <rect x="720" y="132" width="100" height="56" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="770" y="154" text-anchor="middle" class="tiny mono">ds[3].n = 0</text>
+  <text x="770" y="174" text-anchor="middle" class="tiny mono">+24 (4B)</text>
+  <rect x="820" y="132" width="100" height="56" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="870" y="154" text-anchor="middle" class="tiny mono">ds[3].m = 1</text>
+  <text x="870" y="174" text-anchor="middle" class="tiny mono">+28 (4B)</text>
+
+  <!-- Brackets under ds[0]..ds[3] vs a[0]..a[3] arrows -->
+  <!-- Arrows pointing UP from a[0..3] -->
+  <line x1="170" y1="226" x2="170" y2="192" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="170" y="242" text-anchor="middle" class="good-txt mono">a[0] (+0B)</text>
+  <text x="170" y="258" text-anchor="middle" class="tiny">讀到 0（巧合）</text>
+
+  <line x1="270" y1="226" x2="270" y2="192" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="270" y="242" text-anchor="middle" class="bad-txt mono">a[1] (+4B)</text>
+  <text x="270" y="258" text-anchor="middle" class="bad-txt" style="font-size:11px">誤讀 ds[0].m=1</text>
+
+  <line x1="370" y1="226" x2="370" y2="192" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="370" y="242" text-anchor="middle" class="bad-txt mono">a[2] (+8B)</text>
+  <text x="370" y="258" text-anchor="middle" class="bad-txt" style="font-size:11px">誤讀 ds[1].n=0</text>
+
+  <line x1="470" y1="226" x2="470" y2="192" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="470" y="242" text-anchor="middle" class="bad-txt mono">a[3] (+12B)</text>
+  <text x="470" y="258" text-anchor="middle" class="bad-txt" style="font-size:11px">誤讀 ds[1].m=1</text>
+
+  <!-- Skipped region bracket -->
+  <path d="M 524 196 L 524 208 L 916 208 L 916 196" fill="none" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="720" y="228" text-anchor="middle" class="bad-txt">ds[2] 與 ds[3] 完全沒被存取也沒被解構！</text>
+  <text x="720" y="248" text-anchor="middle" class="small">delete[] a 僅以 sizeof(B)=4B 走 4 次並歸還 24B（≠ 40B）</text>
+
+  <!-- Summary callout inside top panel -->
+  <rect x="36" y="274" width="884" height="50" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="52" y="296" class="bad-txt">為什麼連 virtual ~B() 都救不了？</text>
+  <text x="248" y="296" class="small">根源是指標算術步幅 sizeof(B) ≠ sizeof(D)；就算有 virtual，a[1] 指向的仍不是合法物件開頭（UB）！</text>
+  <text x="52" y="315" class="small">本機實測：無編譯器警告、不當機、輸出 0, 1, 0, 1；開啟 ASan 後在 delete[] 立即抓出 new-delete-type-mismatch（40B vs 24B）。</text>
+
+  <!-- ==================== BOTTOM PANEL: FIXED (TEMPLATE / STD::ARRAY / UNIQUE_PTR) ==================== -->
+  <rect x="20" y="356" width="920" height="186" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="380" class="sec-good">✓ 正確：保留精確元素型別（函式樣板／std::array），或改用「基底指標容器」實現真正多型</text>
+
+  <!-- Left box: Template / std::array -->
+  <rect x="36" y="396" width="440" height="130" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="52" y="418" class="good-txt">方案 A：函式樣板（Listing 8.20）／std::array&lt;D, 4&gt;</text>
+
+  <!-- D[0]..D[3] aligned blocks -->
+  <rect x="52" y="430" width="94" height="32" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+  <text x="99" y="451" text-anchor="middle" class="tiny mono">D[0] {1,2}</text>
+  <rect x="152" y="430" width="94" height="32" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+  <text x="199" y="451" text-anchor="middle" class="tiny mono">D[1] {1,2}</text>
+  <rect x="252" y="430" width="94" height="32" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+  <text x="299" y="451" text-anchor="middle" class="tiny mono">D[2] {1,2}</text>
+  <rect x="352" y="430" width="94" height="32" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+  <text x="399" y="451" text-anchor="middle" class="tiny mono">D[3] {1,2}</text>
+
+  <text x="52" y="484" class="small">• 步幅永遠是精確的 sizeof(D) = 8B，逐一讀取與解構 ~D() → ~B()</text>
+  <text x="52" y="504" class="small">• std::array&lt;D, 4&gt; 無法隱式轉為 std::array&lt;B, 4&gt;（編譯期防呆）</text>
+
+  <!-- Right box: vector<unique_ptr<Base>> -->
+  <rect x="492" y="396" width="432" height="130" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="508" y="418" class="lbl" fill="#1D4ED8">方案 B：真正異質多型 — vector&lt;unique_ptr&lt;PolyBase&gt;&gt;</text>
+
+  <!-- Pointer array (uniform 8B pointers) -->
+  <rect x="508" y="430" width="84" height="28" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.3"/>
+  <text x="550" y="449" text-anchor="middle" class="tiny mono">ptr[0] (8B)</text>
+  <rect x="600" y="430" width="84" height="28" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.3"/>
+  <text x="642" y="449" text-anchor="middle" class="tiny mono">ptr[1] (8B)</text>
+
+  <!-- Arrows to heap objects -->
+  <line x1="684" y1="444" x2="722" y2="444" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <rect x="728" y="428" width="182" height="32" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="819" y="448" text-anchor="middle" class="tiny mono">Heap 上各自獨立配置物件</text>
+
+  <text x="508" y="484" class="small">• 容器內每個元素都是相同大小的指標（8B），步幅完全一致</text>
+  <text x="508" y="504" class="small">• 搭配 virtual 解構子，可安全混放不同衍生類別（零 UB、零洩漏）</text>
+</svg>

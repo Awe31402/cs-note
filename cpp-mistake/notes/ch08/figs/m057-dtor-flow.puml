@@ -1,0 +1,62 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam BoxPadding 10
+skinparam ParticipantPadding 16
+
+skinparam participant {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #94A3B8
+  GroupBackgroundColor #F1F5F9
+  GroupBorderColor #64748B
+  NoteBackgroundColor #FFFBEB
+  NoteBorderColor #D97706
+}
+
+title delete s 呼叫流程比較（Shape* s = new Square(2.5, 0, 0)）
+
+participant "main()" as Main
+participant "Square vtable" as Vtbl
+participant "Square\n(衍生類別)" as Sq
+participant "Shape\n(基底類別)" as Sh
+participant "operator delete" as OpDel
+
+group #FEF2F2 錯誤：Shape::<U+007E>Shape() 非 virtual（靜態繫結 → UB）
+  Main -> Sh : delete s（依靜態型別 Shape* 直接呼叫 Shape::<U+007E>Shape()）
+  activate Sh #FECACA
+  note over Sq #FEE2E2
+    Square::<U+007E>Square() 完全被跳過！
+    double* side（8 bytes）記憶體洩漏
+  end note
+  Sh -> Sh : delete location（釋放 Point）
+  Sh --> Main : 僅印出 <U+007E>Shape
+  deactivate Sh
+  Main -> OpDel : operator delete(s, 16)\n⚠ 傳入 sizeof(Shape)=16 ≠ sizeof(Square)=24（UB）
+end
+
+group #F0FDF4 正確：virtual Shape::<U+007E>Shape()（動態派發 → 完整解構）
+  Main -> Vtbl : delete s（經由 s->vptr 查詢解構子槽位）
+  activate Vtbl #BBF7D0
+  Vtbl -> Sq : 動態派發呼叫 Square::<U+007E>Square()
+  deactivate Vtbl
+  activate Sq #BBF7D0
+  Sq -> Sq : delete side（釋放 8-byte double）\n印出 <U+007E>Square
+  Sq -> Sh : 自動連鎖呼叫 Shape::<U+007E>Shape()
+  activate Sh #DCFCE7
+  Sh -> Sh : delete location（釋放 Point）\n印出 <U+007E>Shape
+  Sh --> Sq
+  deactivate Sh
+  Sq -> OpDel : operator delete(s, 24)\n✓ 正確釋放整個 Square（24 bytes）
+  Sq --> Main
+  deactivate Sq
+end
+@enduml

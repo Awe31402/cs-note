@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .blue-txt { font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="590" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">淺層複製災難（Listing 8.8）vs. 深層複製建構子與複製指定運算子語意對比</text>
+  <text x="24" y="55" class="subtitle">核心差異：複製建構子面對「未初始化的空白記憶體」；operator= 面對「已初始化、已持有資源的既有物件」</text>
+
+  <!-- ==================== TOP PANEL: WRONG (SHALLOW COPY) ==================== -->
+  <rect x="20" y="72" width="920" height="236" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：未實作複製操作 → 預設淺層複製（Listing 8.8）：三物件共用同一陣列、資料互蓋＋重複釋放</text>
+
+  <!-- ir1 -->
+  <rect x="36" y="114" width="194" height="50" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="48" y="134" class="lbl mono">ir1 (count = 2)</text>
+  <text x="48" y="153" class="bad-txt mono">filenames = 0x50f0...040</text>
+
+  <!-- ir2 -->
+  <rect x="36" y="176" width="194" height="50" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="48" y="196" class="lbl mono">ir2 (count = 2)</text>
+  <text x="48" y="215" class="bad-txt mono">filenames = 0x50f0...040</text>
+
+  <!-- ir3 -->
+  <rect x="36" y="238" width="194" height="50" rx="5" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="48" y="258" class="lbl mono">ir3 (count = 3)</text>
+  <text x="48" y="277" class="bad-txt mono">filenames = 0x50f0...040</text>
+
+  <!-- Arrows all pointing to ONE shared heap array -->
+  <path d="M 230 139 L 296 139 L 296 184 L 332 184" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <line x1="230" y1="201" x2="332" y2="201" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <path d="M 230 263 L 296 263 L 296 218 L 332 218" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="278" y="128" text-anchor="middle" class="bad-txt">全部指向</text>
+  <text x="278" y="284" text-anchor="middle" class="bad-txt">同一位址！</text>
+
+  <!-- Shared Heap Array -->
+  <rect x="340" y="114" width="320" height="174" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="352" y="135" class="bad-txt mono">Heap 唯一陣列 std::string[5] @ 0x50f0...040</text>
+
+  <rect x="352" y="146" width="296" height="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="362" y="165" class="small mono">[0] "statistics.txt"</text>
+
+  <rect x="352" y="178" width="296" height="36" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.6"/>
+  <text x="362" y="195" class="bad-txt mono">[1] "questions.txt"</text>
+  <text x="362" y="210" class="bad-txt">⚠ 覆蓋了 ir2 寫入的 "numbers.txt"！</text>
+
+  <rect x="352" y="218" width="296" height="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="362" y="237" class="small mono">[2] "categories.txt"</text>
+
+  <rect x="352" y="250" width="296" height="28" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="362" y="269" class="small mono">[3..4] "" (空字串)</text>
+
+  <!-- Consequences box -->
+  <rect x="676" y="114" width="248" height="174" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="688" y="136" class="bad-txt">兩大致命後果</text>
+  <text x="688" y="159" class="small">1. 靜默資料損毀：</text>
+  <text x="688" y="177" class="small">   ir1 寫入 [1] 蓋掉 ir2/ir3 的</text>
+  <text x="688" y="195" class="small">   "numbers.txt"</text>
+  <text x="688" y="220" class="bad-txt">2. 離開 main() 重複 delete[]：</text>
+  <text x="688" y="239" class="small">   ~ir3() 釋放 0x50f0...040</text>
+  <text x="688" y="257" class="bad-txt">   ~ir2() 再次 delete[] →</text>
+  <text x="688" y="275" class="bad-txt">   Segfault / ASan UAF (UB)</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (COPY CTOR vs OPERATOR=) ==================== -->
+  <rect x="20" y="324" width="920" height="248" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="348" class="sec-good">✓ 正確：各自擁有獨立 Heap 陣列（Listing 8.9 / 8.10）— 區分「建立新物件」與「覆寫舊物件」</text>
+
+  <!-- Left Sub-panel: Copy Constructor -->
+  <rect x="36" y="364" width="434" height="192" rx="7" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="50" y="386" class="good-txt">① 複製建構子 Copy Constructor</text>
+  <text x="50" y="406" class="small mono">InputReader ir2(ir1);   // 直接初始化</text>
+  <text x="50" y="424" class="blue-txt mono">InputReader ir3 = ir2;  // 複製初始化（仍是建構子！）</text>
+
+  <rect x="50" y="438" width="166" height="58" rx="5" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="60" y="458" class="lbl">目標物件狀態：</text>
+  <text x="60" y="476" class="small">尚未初始化的原始記憶體</text>
+  <text x="60" y="491" class="small">（沒有舊資源需要釋放）</text>
+
+  <line x1="216" y1="467" x2="250" y2="467" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <rect x="256" y="438" width="200" height="58" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="266" y="458" class="good-txt">必須做的事：</text>
+  <text x="266" y="476" class="small">1. new 配置獨立陣列</text>
+  <text x="266" y="491" class="small">2. 逐元素複製內容與 count</text>
+
+  <text x="50" y="520" class="good-txt">結果：ir1、ir2、ir3 指向三塊不同記憶體位址</text>
+  <text x="50" y="540" class="small">各自修改互不干擾，解構時各自安全 delete[]</text>
+
+  <!-- Right Sub-panel: Copy Assignment Operator -->
+  <rect x="490" y="364" width="434" height="192" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="504" y="386" class="blue-txt">② 複製指定運算子 Copy Assignment (operator=)</text>
+  <text x="504" y="406" class="small mono">InputReader ir4;        // 已先建構完成</text>
+  <text x="504" y="424" class="blue-txt mono">ir4 = ir3;              // 真正呼叫 operator=！</text>
+
+  <rect x="504" y="438" width="166" height="58" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="514" y="458" class="lbl">目標物件狀態：</text>
+  <text x="514" y="476" class="small">已初始化的活物件</text>
+  <text x="514" y="491" class="small">（已持有舊陣列資源！）</text>
+
+  <line x1="670" y1="467" x2="704" y2="467" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="710" y="438" width="200" height="58" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="720" y="458" class="blue-txt">必須做的事：</text>
+  <text x="720" y="476" class="small">1. 處理自我指定 (this == &amp;r)</text>
+  <text x="720" y="491" class="small">2. 覆寫或安全替換舊陣列</text>
+
+  <text x="504" y="520" class="blue-txt">固定容量可直接覆寫；可變容量須先安全配置再釋放舊緩衝</text>
+  <text x="504" y="540" class="small">（推薦 copy-and-swap 同時確保自我指定安全與強例外安全）</text>
+</svg>

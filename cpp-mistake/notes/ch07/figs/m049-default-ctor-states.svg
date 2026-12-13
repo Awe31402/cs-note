@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-warn { font-size: 15px; font-weight: 700; fill: #B45309; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .warn-txt { font-size: 12px; font-weight: 700; fill: #B45309; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="540" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">Mistake 49：預設建構子造成的無效狀態 vs 無預設建構子 + std::vector</text>
+  <text x="24" y="55" class="subtitle">類別不變式要求物件「誕生當下即有效」：不要為了配合 C 陣列而硬塞沒有意義的預設建構子</text>
+
+  <!-- ==================== PANEL 1: IMPLICIT DEFAULT CTOR ==================== -->
+  <rect x="20" y="72" width="920" height="126" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤 A：依賴編譯器隱含產生的預設建構子（Listing 7.14）— 未初始化成員導致 UB</text>
+
+  <rect x="36" y="110" width="166" height="68" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="119" y="135" text-anchor="middle" class="lbl mono">Person p1;</text>
+  <text x="119" y="158" text-anchor="middle" class="small">(呼叫隱含預設建構子)</text>
+
+  <line x1="202" y1="144" x2="246" y2="144" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="252" y="110" width="214" height="34" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="262" y="132" class="small mono">name = ""   (空字串，無意義)</text>
+  <rect x="252" y="144" width="214" height="34" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="262" y="166" class="bad-txt mono">age = ???   (垃圾值 → UB!)</text>
+
+  <rect x="492" y="110" width="430" height="68" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="506" y="132" class="bad-txt">致命問題：本機實測 g++ / clang++ -Wall -Wextra -O2 皆 0 警告！</text>
+  <text x="506" y="152" class="small">• 類別型別成員（std::string）會預設建構，內建型別（int）完全不初始化</text>
+  <text x="506" y="170" class="small">• 實測輸出 age=874680520 / -433942904（未定義行為）</text>
+
+  <!-- ==================== PANEL 2: EXPLICIT DUMMY DEFAULT CTOR + ARRAY ==================== -->
+  <rect x="20" y="214" width="920" height="136" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="36" y="238" class="sec-warn">⚠ 錯誤 B：補上「假預設值」以配合 C 陣列（Listing 7.15 上半部）— 破壞不變式</text>
+
+  <rect x="36" y="254" width="178" height="74" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="125" y="278" text-anchor="middle" class="lbl mono">Person people[2];</text>
+  <text x="125" y="298" text-anchor="middle" class="small">陣列迫使每個元素</text>
+  <text x="125" y="316" text-anchor="middle" class="small">必須預設建構</text>
+
+  <line x1="214" y1="291" x2="252" y2="291" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Array slots -->
+  <rect x="258" y="254" width="150" height="74" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="333" y="273" text-anchor="middle" class="lbl mono">people[0]</text>
+  <text x="270" y="295" class="small mono">name = ""</text>
+  <text x="270" y="315" class="small mono">age  = 0 (無效人)</text>
+
+  <rect x="414" y="254" width="150" height="74" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="489" y="273" text-anchor="middle" class="lbl mono">people[1]</text>
+  <text x="426" y="295" class="small mono">name = ""</text>
+  <text x="426" y="315" class="small mono">age  = 0 (無效人)</text>
+
+  <rect x="582" y="254" width="340" height="74" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="596" y="276" class="warn-txt">雖避開未初始化 UB，仍破壞類別不變式：</text>
+  <text x="596" y="296" class="small">• 兩階段初始化：全靠呼叫端記得補 setter</text>
+  <text x="596" y="315" class="small">• 一旦漏設，程式會默默處理 "" / 0 殭屍物件</text>
+
+  <!-- ==================== PANEL 3: NO DEFAULT CTOR + VECTOR ==================== -->
+  <rect x="20" y="366" width="920" height="154" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="390" class="sec-good">✓ 正確：移除無意義的預設建構子，改用 std::vector 搭配帶參建構（Listing 7.15 進階）</text>
+
+  <rect x="36" y="408" width="218" height="90" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="145" y="430" text-anchor="middle" class="lbl mono">std::vector&lt;Person&gt;</text>
+  <text x="50" y="452" class="small mono">size = 2, cap = 2</text>
+  <text x="50" y="471" class="small mono">data ──┐ (僅一層間接)</text>
+  <text x="50" y="489" class="good-txt">不要求預設建構子！</text>
+
+  <line x1="254" y1="454" x2="294" y2="454" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Vector heap buffer -->
+  <rect x="300" y="410" width="154" height="86" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="377" y="430" text-anchor="middle" class="lbl mono">peeps[0]</text>
+  <text x="312" y="454" class="good-txt mono">name = "Susan"</text>
+  <text x="312" y="476" class="good-txt mono">age  = 21  ✓</text>
+
+  <rect x="460" y="410" width="154" height="86" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="537" y="430" text-anchor="middle" class="lbl mono">peeps[1]</text>
+  <text x="472" y="454" class="good-txt mono">name = "Jason"</text>
+  <text x="472" y="476" class="good-txt mono">age  = 25  ✓</text>
+
+  <rect x="632" y="410" width="290" height="86" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="646" y="432" class="good-txt">編譯期與執行期雙重保障：</text>
+  <text x="646" y="453" class="small">• Person p; 直接編譯失敗（阻絕空殼）</text>
+  <text x="646" y="472" class="small">• emplace_back("Susan", 21) 原地建構</text>
+  <text x="646" y="490" class="small">• 每個物件自誕生起即滿足類別不變式</text>
+</svg>

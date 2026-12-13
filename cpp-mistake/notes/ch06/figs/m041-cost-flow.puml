@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantBackgroundColor #F8FAFC
+skinparam ParticipantBorderColor #64748B
+skinparam NoteBackgroundColor #FFFBEB
+skinparam NoteBorderColor #D97706
+
+title Mistake 41：建構子本體賦值（Listing 6.12）vs 初始化串列（Listing 6.13）
+
+participant "呼叫端\nmain()" as Main
+participant "Listing 6.12\n建構子本體賦值" as Body
+participant "Listing 6.13\n對齊初始化串列" as Init
+
+== 方案 A：放進建構子本體（兩倍成本） ==
+Main -> Body : Person(f, m, l, t)
+activate Body #FEE2E2
+Body -> Body : 隱含初始化串列：\n5 個成員全數先呼叫 default ctor
+Body -> Body : 進入建構子本體：\nfirst=f; middle=m; last=l; title=t;\nfull = 暫時字串 (4 次 copy assign + 1 次 move assign)
+note right of Body
+  合計 11 次建構／指定操作
+  （且無法初始化 const 與參考成員）
+end note
+Body --> Main : 完成建構
+deactivate Body
+
+== 方案 B：調整宣告順序並使用初始化串列（單次到位） ==
+Main -> Init : Person(f, m, l, t)
+activate Init #DCFCE7
+Init -> Init : 依宣告順序直接建構：\nfirst(f), middle(m), last(l), title(t), full(...)
+note right of Init
+  合計 5 次直接建構，0 次 default ctor、0 次 assign
+  （效能最佳，也支援 const／參考／無預設建構子成員）
+end note
+Init --> Main : 完成建構
+deactivate Init
+@enduml

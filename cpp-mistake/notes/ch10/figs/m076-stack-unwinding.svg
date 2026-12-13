@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="540" viewBox="0 0 1040 540">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <!-- White background -->
+  <rect width="1040" height="540" fill="#FFFFFF"/>
+
+  <!-- Main Title -->
+  <text x="520" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="20" font-weight="bold" fill="#0F172A">Mistake 76：建構子拋出例外時的堆疊展開與記憶體洩漏（Listing 10.5）</text>
+  <text x="520" y="56" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#475569">只有「已完整建構」的物件會在堆疊展開（stack unwinding）時呼叫解構子；建構中斷的物件不會執行 ~OneLiner()</text>
+
+  <!-- Left Column: Stack -->
+  <rect x="28" y="76" width="470" height="316" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="48" y="102" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#1E293B">堆疊（Stack）：Page::Page() 的 try 區塊</text>
+
+  <!-- head object (completed) -->
+  <rect x="48" y="118" width="430" height="114" rx="8" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="64" y="140" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#166534">1. head（OneLiner）— 建構已完成 ✓</text>
+  <rect x="64" y="150" width="185" height="32" rx="4" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="74" y="171" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">filename: "header.txt"</text>
+  <rect x="260" y="150" width="202" height="32" rx="4" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="270" y="171" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">char* text ────────▶</text>
+  <text x="64" y="210" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#15803D">堆疊展開時呼叫 ~OneLiner() → 執行 delete[] text</text>
+
+  <!-- foot object (partially constructed) -->
+  <rect x="48" y="246" width="430" height="132" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="64" y="268" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#991B1B">2. foot（OneLiner）— 建構中拋例外 ✗</text>
+  <rect x="64" y="278" width="185" height="32" rx="4" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="74" y="299" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">filename: "footer.txt"</text>
+  <rect x="260" y="278" width="202" height="32" rx="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="270" y="299" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#991B1B">char* text ────────▶</text>
+  <text x="64" y="334" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#15803D">• 子成員 filename（std::string）已建構 → 自動解構 ✓</text>
+  <text x="64" y="356" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#B91C1C">• ~OneLiner() 不會被呼叫 → 裸指標 text 沒人 delete[]！</text>
+
+  <!-- Right Column: Heap -->
+  <rect x="562" y="76" width="450" height="316" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="582" y="102" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#1E293B">堆積（Heap）：動態配置的 char[64]</text>
+
+  <!-- Heap block 1 (freed) -->
+  <rect x="582" y="132" width="410" height="84" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="600" y="158" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#166534">new char[64]  （header.txt 緩衝區）</text>
+  <text x="600" y="182" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#166534">狀態：已由 head.~OneLiner() 釋放（64 bytes 歸還）</text>
+  <text x="600" y="203" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#475569">註：Listing 10.5 中 Page::header 仍留存此舊位址 → 懸置指標</text>
+
+  <!-- Heap block 2 (LEAKED) -->
+  <rect x="582" y="256" width="410" height="104" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="600" y="282" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#991B1B">new char[64]  （footer.txt 緩衝區）</text>
+  <text x="600" y="306" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#DC2626">狀態：孤立洩漏！無指標指向、永遠無法釋放</text>
+  <text x="600" y="329" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#7F1D1D">LeakSanitizer: Direct leak of 64 byte(s)</text>
+  <text x="600" y="348" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#7F1D1D">in 1 object(s) from OneLiner::OneLiner()</text>
+
+  <!-- Arrows from Stack to Heap -->
+  <line x1="466" y1="166" x2="578" y2="166" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <line x1="466" y1="294" x2="578" y2="294" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <text x="522" y="284" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#DC2626">斷鏈洩漏</text>
+
+  <!-- Bottom comparison: Two Fixes -->
+  <rect x="28" y="408" width="470" height="110" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="48" y="432" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#92400E">解法 A（原書 Listing 10.6）：拋例外前手動清理</text>
+  <text x="48" y="456" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">if (file.fail()) { delete[] text; throw ...; }</text>
+  <text x="48" y="480" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#78350F">• 可止血，但建構子有多筆資源或多個拋出點時，</text>
+  <text x="48" y="500" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#78350F">  清理邏輯會重複且極易遺漏。</text>
+
+  <rect x="520" y="408" width="492" height="110" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="540" y="432" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#1E40AF">解法 B（Modern C++ RAII，推薦）：交給成員物件管理</text>
+  <text x="540" y="456" font-family="Noto Sans Mono CJK TC, monospace" font-size="12" fill="#1E293B">std::unique_ptr&lt;char[]&gt; text = std::make_unique&lt;char[]&gt;(64);</text>
+  <text x="540" y="480" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#1E3A8A">• 成員 text 本身已完整建構，即使 OneLiner 建構子拋例外，</text>
+  <text x="540" y="500" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#1E3A8A">  堆疊展開也會自動呼叫 ~unique_ptr() → 0 洩漏、免手動 delete[]。</text>
+</svg>

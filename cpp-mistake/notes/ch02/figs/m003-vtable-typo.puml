@@ -1,0 +1,36 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+title 打錯字的 aria() 不會進 vtable：shapes[i]->area() 仍然叫到 Shape::area()
+
+class "Shape" as S {
+  + virtual area() const → 0
+}
+class "Square（沒寫 override）" as Q #FADBD8 {
+  + area() 沒有改寫 → 用 Shape 的
+  + aria() const ← 普通新函式，不是 virtual
+}
+class "Circle" as C #D5F5E3 {
+  + area() const → πr²（有改寫）
+}
+S <|-- Q
+S <|-- C
+
+class "Square 的 vtable" as VQ #FADBD8 {
+  [area] = &Shape::area  （錯：回傳 0）
+}
+class "Circle 的 vtable" as VC #D5F5E3 {
+  [area] = &Circle::area  ✓
+}
+Q .. VQ
+C .. VC
+
+note bottom of Q
+  加上 override：
+  error: 'double Square::aria() const'
+  marked 'override', but does not override
+end note
+@enduml

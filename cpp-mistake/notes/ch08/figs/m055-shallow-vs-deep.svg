@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" width="960" height="680">
+  <defs>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .sec-blue { font-size: 15px; font-weight: 700; fill: #1D4ED8; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .blue-txt { font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="680" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">淺拷貝（別名與資源衝突）vs 深拷貝（獨立複製）vs 所有權轉移（獨佔資源）</text>
+  <text x="24" y="55" class="subtitle">當類別持有「動態指標」或「獨佔型別資源（如 socket）」時，成員逐一複製會破壞類別不變式</text>
+
+  <!-- ==================== PANEL 1: SHALLOW COPY (WRONG) ==================== -->
+  <rect x="20" y="72" width="920" height="196" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 淺拷貝（Shallow Copy）— 指標別名造成雙重釋放；獨佔資源被兩物件共用</text>
+
+  <!-- Stack objects -->
+  <rect x="36" y="112" width="212" height="64" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="48" y="131" class="lbl">物件 one（stack）</text>
+  <text x="48" y="150" class="small mono">payload = 0x5030...40</text>
+  <text x="48" y="168" class="bad-txt mono">socket  = 1</text>
+
+  <rect x="36" y="188" width="212" height="64" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="48" y="207" class="lbl">物件 two（stack，淺拷貝）</text>
+  <text x="48" y="226" class="bad-txt mono">payload = 0x5030...40</text>
+  <text x="48" y="244" class="bad-txt mono">socket  = 1</text>
+
+  <!-- Aliasing arrows -->
+  <path d="M 248 145 L 364 145" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <path d="M 248 221 C 296 221, 310 160, 364 156" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+
+  <path d="M 248 164 C 296 164, 310 212, 364 218" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <path d="M 248 240 L 364 232" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+
+  <!-- Shared Heap & Shared Resource -->
+  <rect x="372" y="116" width="248" height="58" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="384" y="137" class="bad-txt">Heap 單一物件（0x5030...40）</text>
+  <text x="384" y="158" class="small mono">std::string("Corrupted") ⚠ 共用</text>
+
+  <rect x="372" y="192" width="248" height="58" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="384" y="213" class="bad-txt">獨佔系統資源：Socket #1</text>
+  <text x="384" y="234" class="small">one 與 two 同時持有（Listing 8.11）</text>
+
+  <!-- Callout -->
+  <rect x="642" y="112" width="282" height="140" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="654" y="134" class="bad-txt">出事原因與後果</text>
+  <text x="654" y="156" class="small">1. 指標別名：改 two 連帶汙染 one</text>
+  <text x="654" y="177" class="small">2. 解構時兩物件都 delete 同位址</text>
+  <text x="654" y="198" class="bad-txt">   → heap-use-after-free / double free</text>
+  <text x="654" y="220" class="small">3. 獨佔 socket 被重複操作或關兩次</text>
+  <text x="654" y="241" class="bad-txt">   → 破壞類別不變式（UB／端點失效）</text>
+
+  <!-- ==================== PANEL 2: DEEP COPY (GOOD) ==================== -->
+  <rect x="20" y="284" width="920" height="178" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="308" class="sec-good">✓ 深拷貝（Deep Copy）— 動態資料配置獨立記憶體，兩物件生命週期互不干擾</text>
+
+  <!-- Stack objects -->
+  <rect x="36" y="324" width="212" height="54" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="48" y="344" class="lbl">物件 a（stack）</text>
+  <text x="48" y="364" class="good-txt mono">payload = 0x1000...10</text>
+
+  <rect x="36" y="392" width="212" height="54" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="48" y="412" class="lbl">物件 b（stack，深拷貝）</text>
+  <text x="48" y="432" class="good-txt mono">payload = 0x2000...80</text>
+
+  <!-- Independent arrows -->
+  <line x1="248" y1="351" x2="364" y2="351" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="248" y1="419" x2="364" y2="419" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Independent heap blocks -->
+  <rect x="372" y="324" width="248" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="384" y="344" class="good-txt">Heap 物件 A（0x1000...10）</text>
+  <text x="384" y="364" class="small mono">std::string("Hello")   ✓ 獨立</text>
+
+  <rect x="372" y="392" width="248" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="384" y="412" class="good-txt">Heap 物件 B（0x2000...80）</text>
+  <text x="384" y="432" class="small mono">std::string("Updated") ✓ 獨立</text>
+
+  <!-- Callout -->
+  <rect x="642" y="324" width="282" height="122" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="654" y="346" class="good-txt">適用情境：可複製的動態資料</text>
+  <text x="654" y="368" class="small">1. 目標配置全新 heap 空間再複製內容</text>
+  <text x="654" y="390" class="small">2. 修改 b 不影響 a，解構各自釋放</text>
+  <text x="654" y="412" class="good-txt">3. 現代 C++：搭配 unique_ptr /</text>
+  <text x="654" y="432" class="good-txt">   std::string、std::vector 自動完成</text>
+
+  <!-- ==================== PANEL 3: OWNERSHIP TRANSFER (UNIQUE RESOURCE) ==================== -->
+  <rect x="20" y="478" width="920" height="184" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="36" y="502" class="sec-blue">✓ 所有權轉移（Ownership Transfer）— 獨佔資源不可共用，來源須設為無效值（Listing 8.12 / Move）</text>
+
+  <!-- Source (moved-from) -->
+  <rect x="36" y="518" width="212" height="60" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="48" y="537" class="lbl" fill="#64748B">來源 one（轉移後已清空）</text>
+  <text x="48" y="555" class="small mono">messages = [ ] (0 則)</text>
+  <text x="48" y="572" class="blue-txt mono">socket   = 0 (無效哨兵)</text>
+
+  <!-- Target (owner) -->
+  <rect x="36" y="590" width="212" height="60" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="48" y="609" class="lbl">目標 two（唯一擁有者）</text>
+  <text x="48" y="627" class="blue-txt mono">messages = [M1..M4]</text>
+  <text x="48" y="644" class="blue-txt mono">socket   = 3 (全新端點)</text>
+
+  <!-- Arrows -->
+  <line x1="248" y1="548" x2="356" y2="548" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="302" y="542" text-anchor="middle" class="small" fill="#64748B">已解除擁有</text>
+  <text x="364" y="553" class="small mono" fill="#64748B">∅ nullptr / invalid</text>
+
+  <line x1="248" y1="620" x2="364" y2="620" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Target owned resources -->
+  <rect x="372" y="586" width="248" height="64" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="384" y="607" class="blue-txt">two 獨佔所有資源</text>
+  <text x="384" y="625" class="small mono">unique_ptr&lt;Message&gt; × 4</text>
+  <text x="384" y="642" class="small mono">Socket #3（唯一端點，無共用）</text>
+
+  <!-- Callout -->
+  <rect x="642" y="518" width="282" height="132" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="654" y="540" class="blue-txt">適用情境：獨佔／唯一資源</text>
+  <text x="654" y="562" class="small">1. 資源只能被單一物件擁有（socket 等）</text>
+  <text x="654" y="583" class="small">2. 轉移後來源歸零：指標設 nullptr，</text>
+  <text x="654" y="603" class="small">   值型別設「不與合法值衝突」的無效值</text>
+  <text x="654" y="625" class="blue-txt">3. C++11+：用 operator=(T&amp;&amp;) 表達移動，</text>
+  <text x="654" y="643" class="blue-txt">   並 = delete 複製運算子防呆</text>
+</svg>

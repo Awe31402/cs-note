@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1565C0"/>
+    </marker>
+  </defs>
+
+  <!-- White background -->
+  <rect width="1120" height="560" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="560" y="36" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="21" font-weight="bold" fill="#1A1A1A">變數遮蔽（Variable Shadowing）作用域查表比較：Listing 9.1 vs Listing 9.3</text>
+
+  <!-- ================= LEFT PANEL: BAD (Listing 9.1) ================= -->
+  <rect x="24" y="56" width="524" height="480" rx="10" fill="#FFF8F8" stroke="#E57373" stroke-width="2"/>
+  <rect x="24" y="56" width="524" height="38" rx="10" fill="#FFEBEE" stroke="#E57373" stroke-width="1.5"/>
+  <text x="286" y="81" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="16" font-weight="bold" fill="#B71C1C">⚠ 錯誤寫法（Listing 9.1）：同名 rad 層層遮蔽</text>
+
+  <!-- Global Scope Box -->
+  <rect x="44" y="110" width="484" height="328" rx="8" fill="#F5F5F5" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="58" y="133" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#424242">全域作用域（Global Scope）</text>
+  <rect x="278" y="116" width="234" height="28" rx="5" fill="#EEEEEE" stroke="#757575" stroke-width="1.2"/>
+  <text x="395" y="135" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" fill="#616161">double rad = 1.0;  (被遮蔽)</text>
+
+  <!-- Class Scope Box -->
+  <rect x="64" y="156" width="444" height="266" rx="8" fill="#FFF3E0" stroke="#FB8C00" stroke-width="1.8"/>
+  <text x="78" y="179" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#E65100">類別作用域（class Circle）</text>
+  <rect x="278" y="162" width="214" height="28" rx="5" fill="#FFE0B2" stroke="#EF6C00" stroke-width="1.2"/>
+  <text x="385" y="181" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#BF360C">double rad = 3.0; (成員)</text>
+
+  <!-- Method 1: sum() -->
+  <rect x="84" y="202" width="404" height="84" rx="7" fill="#FFFFFF" stroke="#E53935" stroke-width="1.5"/>
+  <text x="98" y="224" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#1A1A1A">double sum() const</text>
+  <text x="98" y="248" font-family="Noto Sans Mono CJK TC, monospace" font-size="13.5" fill="#C62828">return rad + rad;</text>
+  <text x="98" y="272" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#B71C1C">查表停在類別成員 rad → 回傳 3.0 + 3.0 = 6.0（預期 4.0）</text>
+  <!-- Arrow from sum() to class rad -->
+  <path d="M 355 242 C 420 242, 430 210, 415 192" fill="none" stroke="#C62828" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Method 2: setRadius(double rad) -->
+  <rect x="84" y="298" width="404" height="110" rx="7" fill="#FFEBEE" stroke="#C62828" stroke-width="1.8"/>
+  <text x="98" y="320" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#1A1A1A">void setRadius(double rad)  // 參數 rad = 5.0</text>
+  <rect x="98" y="332" width="160" height="28" rx="5" fill="#FFCDD2" stroke="#C62828" stroke-width="1.2"/>
+  <text x="178" y="351" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13.5" font-weight="bold" fill="#B71C1C">rad = rad;</text>
+  <!-- Self-loop arrow -->
+  <path d="M 262 346 C 310 330, 310 364, 262 350" fill="none" stroke="#C62828" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="316" y="350" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#B71C1C">自我指派（無效！）</text>
+  <text x="98" y="390" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#B71C1C">參數遮蔽了成員 rad → this-&gt;rad 仍停在 3.0，-Wall 零警告</text>
+
+  <!-- Summary badge left -->
+  <rect x="44" y="452" width="484" height="68" rx="6" fill="#FFCDD2" stroke="#C62828" stroke-width="1.2"/>
+  <text x="60" y="476" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#B71C1C">結果：編譯期靜默通過，執行期邏輯雙重錯誤</text>
+  <text x="60" y="502" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#7F0000">c.sum() == 6 (錯!) ｜ c.setRadius(5) 後 c.getRadius() == 3 (錯!)</text>
+
+  <!-- ================= RIGHT PANEL: GOOD (Listing 9.3 + radius_) ================= -->
+  <rect x="572" y="56" width="524" height="480" rx="10" fill="#F6FBF7" stroke="#66BB6A" stroke-width="2"/>
+  <rect x="572" y="56" width="524" height="38" rx="10" fill="#E8F5E9" stroke="#66BB6A" stroke-width="1.5"/>
+  <text x="834" y="81" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="16" font-weight="bold" fill="#1B5E20">✔ 正確寫法（Listing 9.3＋命名區分）：作用域界線清晰</text>
+
+  <!-- Namespace global Box -->
+  <rect x="592" y="110" width="484" height="68" rx="8" fill="#E3F2FD" stroke="#1E88E5" stroke-width="1.8"/>
+  <text x="608" y="133" font-family="Noto Sans Mono CJK TC, monospace" font-size="13.5" font-weight="bold" fill="#0D47A1">namespace global { double radius = 1.0; }</text>
+  <text x="608" y="159" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#1565C0">必須透過 global::radius 存取，不可能與區域或成員名稱混淆</text>
+
+  <!-- Class Circle Box -->
+  <rect x="592" y="194" width="484" height="244" rx="8" fill="#FFFFFF" stroke="#43A047" stroke-width="1.8"/>
+  <text x="608" y="218" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#1B5E20">類別作用域（class Circle）</text>
+  <rect x="786" y="200" width="248" height="28" rx="5" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.2"/>
+  <text x="910" y="219" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#1B5E20">double radius_ = 3.0; (成員)</text>
+
+  <!-- Method 1: sum() -->
+  <rect x="612" y="242" width="444" height="82" rx="7" fill="#F1F8E9" stroke="#558B2F" stroke-width="1.4"/>
+  <text x="626" y="264" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#1A1A1A">double sum() const</text>
+  <text x="626" y="288" font-family="Noto Sans Mono CJK TC, monospace" font-size="13.5" font-weight="bold" fill="#2E7D32">return radius_ + global::radius;</text>
+  <text x="626" y="311" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#33691E">一眼看懂：成員 radius_ (3.0) ＋ 全域 global::radius (1.0) = 4.0</text>
+  <!-- Arrows to namespace & member -->
+  <path d="M 885 274 C 930 265, 945 245, 935 230" fill="none" stroke="#2E7D32" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <path d="M 970 274 C 1048 274, 1068 230, 1052 180" fill="none" stroke="#1565C0" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Method 2: setRadius -->
+  <rect x="612" y="336" width="444" height="88" rx="7" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.6"/>
+  <text x="626" y="358" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#1A1A1A">void setRadius(double radius)  // 參數 radius = 5.0</text>
+  <text x="626" y="382" font-family="Noto Sans Mono CJK TC, monospace" font-size="13.5" font-weight="bold" fill="#2E7D32">radius_ = radius;  // 或 this-&gt;radius = radius;</text>
+  <text x="626" y="408" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#1B5E20">正確寫入成員變數；搭配後綴底線連 -Wshadow 也完全零警告</text>
+
+  <!-- Summary badge right -->
+  <rect x="592" y="452" width="484" height="68" rx="6" fill="#C8E6C9" stroke="#2E7D32" stroke-width="1.2"/>
+  <text x="608" y="476" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#1B5E20">結果：-Wall -Wextra -Wshadow 零警告，行為完全正確</text>
+  <text x="608" y="502" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" fill="#1B5E20">c.sum() == 4 (✔) ｜ c.setRadius(5) 後 c.getRadius() == 5 (✔)</text>
+</svg>

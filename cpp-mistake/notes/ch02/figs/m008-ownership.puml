@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam backgroundColor white
+skinparam shadowing false
+title 交出所有權：複製 raw pointer vs 移動 unique_ptr
+
+package "① Listing 2.15：Buffer* b2 = b1;" as P1 #FDEDEC {
+  rectangle "b1（Buffer*）" as R1
+  rectangle "b2（Buffer*）" as R2
+  rectangle "heap 上的 Buffer\n（裡面還有 int[10]）" as H1 #FADBD8
+  R1 --> H1 : delete b1（第 1 次）
+  R2 --> H1 : delete b2（第 2 次）\n同一塊再 delete\n→ 未定義行為
+}
+
+package "② Listing 2.16：auto b2 = std::move(b1);" as P2 #EAFAF1 {
+  rectangle "b1（unique_ptr）\n現在是 nullptr" as U1
+  rectangle "b2（unique_ptr）" as U2
+  rectangle "heap 上的 Buffer\n（int[10] 也由 unique_ptr 管）" as H2 #D5F5E3
+  rectangle "auto b3 = b2;\n→ 編譯錯誤\n（unique_ptr 不能複製）" as N2 #FCF3CF
+  U2 --> H2 : 唯一的主人\n離開範圍時 delete 一次
+  U1 -[hidden]-> N2
+}
+H1 -[hidden]right- U1
+@enduml

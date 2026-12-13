@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" width="940" height="540">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .amber-txt { font-size: 12px; font-weight: 700; fill: #B45309; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+  </style>
+
+  <rect x="0" y="0" width="940" height="540" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">封裝強度的實務指標：直接存取私有成員的函式數量（Date 底層改為 epoch seconds 的衝擊半徑）</text>
+  <text x="24" y="55" class="subtitle">當 Date 內部從 {year, month, day} 改為 {long seconds}，能直接碰觸 private 的函式越少，需要重寫的程式碼就越少</text>
+
+  <!-- ==================== TOP PANEL: BAD (5 functions hit) ==================== -->
+  <rect x="20" y="72" width="900" height="214" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：把輔助操作寫成成員函式與 friend（Listing 9.30）— 5 個函式直闖 private，全部受波及</text>
+
+  <!-- Private box -->
+  <rect x="36" y="122" width="188" height="136" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="130" y="146" text-anchor="middle" class="bad-txt">Date::private（已改動！）</text>
+  <line x1="48" y1="155" x2="212" y2="155" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="50" y="178" class="small mono" text-decoration="line-through">int year, month, day;</text>
+  <text x="50" y="204" class="bad-txt mono">→ long seconds;</text>
+  <text x="50" y="232" class="small">底層結構改變，所有直連</text>
+  <text x="50" y="249" class="small">函式通通編譯失敗或失效</text>
+
+  <!-- 5 arrows crossing boundary -->
+  <line x1="224" y1="140" x2="310" y2="124" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="224" y1="164" x2="310" y2="156" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="224" y1="188" x2="310" y2="188" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="224" y1="212" x2="310" y2="220" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="224" y1="236" x2="310" y2="252" stroke="#DC2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+  <!-- 5 affected functions -->
+  <rect x="316" y="110" width="318" height="26" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="328" y="128" class="small mono">1. int getYear()</text>
+  <text x="538" y="128" class="bad-txt">✗ 必須改寫</text>
+
+  <rect x="316" y="142" width="318" height="26" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="328" y="160" class="small mono">2. int getMonth()</text>
+  <text x="538" y="160" class="bad-txt">✗ 必須改寫</text>
+
+  <rect x="316" y="174" width="318" height="26" rx="4" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="328" y="192" class="small mono">3. int getDay()</text>
+  <text x="538" y="192" class="bad-txt">✗ 必須改寫</text>
+
+  <rect x="316" y="206" width="318" height="26" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.6"/>
+  <text x="328" y="224" class="small mono">4. Date::formatUS()</text>
+  <text x="538" y="224" class="bad-txt">✗ 額外改寫！</text>
+
+  <rect x="316" y="238" width="318" height="26" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.6"/>
+  <text x="328" y="256" class="small mono">5. friend operator&lt;&lt;()</text>
+  <text x="538" y="256" class="bad-txt">✗ 額外改寫！</text>
+
+  <!-- Summary right (bad) -->
+  <rect x="654" y="114" width="250" height="150" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="668" y="138" class="bad-txt">衝擊半徑 = 5 個函式</text>
+  <text x="668" y="162" class="small">• 若新增 formatISO / formatEU…</text>
+  <text x="668" y="182" class="small">  每次改底層都要全部重寫！</text>
+  <text x="668" y="206" class="bad-txt">• friend 函式等同「破窗」：</text>
+  <text x="668" y="226" class="small">  雖非成員，仍直接依賴私有欄位</text>
+  <text x="668" y="246" class="small">  且可能意外修改物件狀態</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (3 basis + 2 immune) ==================== -->
+  <rect x="20" y="302" width="900" height="218" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="326" class="sec-good">✓ 正確：保留最小基底成員集合 + 非成員非 friend 函式（Listing 9.31）— 輔助函式零修改</text>
+
+  <!-- Private box -->
+  <rect x="36" y="352" width="188" height="140" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="130" y="376" text-anchor="middle" class="amber-txt">Date::private</text>
+  <line x1="48" y1="385" x2="212" y2="385" stroke="#FCD34D" stroke-width="1"/>
+  <text x="50" y="408" class="lbl mono">long seconds;</text>
+  <text x="50" y="434" class="small">私有狀態被嚴格隔離在</text>
+  <text x="50" y="452" class="small">最小基底成員之後，</text>
+  <text x="50" y="470" class="small">外部完全看不到它</text>
+
+  <!-- 3 amber arrows to basis -->
+  <line x1="224" y1="384" x2="294" y2="372" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <line x1="224" y1="422" x2="294" y2="422" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+  <line x1="224" y1="460" x2="294" y2="472" stroke="#D97706" stroke-width="1.8" marker-end="url(#arrow-amber)"/>
+
+  <!-- 3 basis member methods -->
+  <rect x="300" y="344" width="218" height="156" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="409" y="362" text-anchor="middle" class="amber-txt">最小基底集合（僅此 3 個改寫）</text>
+
+  <rect x="312" y="372" width="194" height="32" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.3"/>
+  <text x="409" y="393" text-anchor="middle" class="small mono">int getYear() const</text>
+
+  <rect x="312" y="412" width="194" height="32" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.3"/>
+  <text x="409" y="433" text-anchor="middle" class="small mono">int getMonth() const</text>
+
+  <rect x="312" y="452" width="194" height="32" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.3"/>
+  <text x="409" y="473" text-anchor="middle" class="small mono">int getDay() const</text>
+
+  <!-- Public interface arrows to nonmembers -->
+  <line x1="518" y1="398" x2="594" y2="384" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="518" y1="446" x2="594" y2="458" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="556" y="376" text-anchor="middle" class="good-txt">公開介面</text>
+  <text x="556" y="476" text-anchor="middle" class="good-txt">公開介面</text>
+
+  <!-- Nonmember non-friend functions -->
+  <rect x="600" y="346" width="304" height="68" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="614" y="368" class="good-txt mono">operator&lt;&lt;(ostream&amp;, const Date&amp;)</text>
+  <text x="614" y="388" class="small">非成員、非 friend → 呼叫 getYear/Month/Day</text>
+  <text x="614" y="405" class="good-txt">✓ 底層改動時 0 行修改！</text>
+
+  <rect x="600" y="428" width="304" height="68" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="614" y="450" class="good-txt mono">std::string formatUS(const Date&amp;)</text>
+  <text x="614" y="470" class="small">非成員、非 friend → 呼叫 getYear/Month/Day</text>
+  <text x="614" y="487" class="good-txt">✓ 底層改動時 0 行修改！（可擴充各國格式）</text>
+</svg>

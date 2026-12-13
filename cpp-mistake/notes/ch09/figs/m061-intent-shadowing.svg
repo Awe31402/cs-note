@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 420" width="1040" height="420">
+  <defs>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1565C0"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="420" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="520" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="20" font-weight="bold" fill="#1A1A1A">意圖遮蔽（Shadowing of Intent）：Listing 9.2 的語意誤用</text>
+  <text x="520" y="57" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" fill="#555555">兩個變數名稱不同（values vs array），-Wshadow 抓不到，但開發者把「輸入參數」誤當成「複製後的成員資料」</text>
+
+  <!-- Left box: SearchAnalyzer ctor -->
+  <rect x="28" y="80" width="350" height="224" rx="8" fill="#F5F7FA" stroke="#546E7A" stroke-width="1.8"/>
+  <text x="44" y="106" font-family="Noto Sans Mono CJK TC, monospace" font-size="13.5" font-weight="bold" fill="#263238">SearchAnalyzer(int* values, int sz)</text>
+
+  <!-- Param values -->
+  <rect x="44" y="124" width="318" height="44" rx="6" fill="#FFEBEE" stroke="#C62828" stroke-width="1.5"/>
+  <text x="58" y="144" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#B71C1C">int* values</text>
+  <text x="58" y="162" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#7F0000">建構子參數（指向 main 的原始陣列）</text>
+
+  <!-- Member array -->
+  <rect x="44" y="182" width="318" height="44" rx="6" fill="#E3F2FD" stroke="#1565C0" stroke-width="1.5"/>
+  <text x="58" y="202" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#0D47A1">int* array  (Analyzer protected 成員)</text>
+  <text x="58" y="220" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#1565C0">由 cloneValues(values, sz) 複製出來</text>
+
+  <!-- Bug line -->
+  <rect x="44" y="240" width="318" height="50" rx="6" fill="#FFF3E0" stroke="#EF6C00" stroke-width="1.5"/>
+  <text x="58" y="261" font-family="Noto Sans Mono CJK TC, monospace" font-size="12.5" font-weight="bold" fill="#BF360C">⚠ selection_sort(values, size);</text>
+  <text x="58" y="281" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#E65100">誤排了外部的 values，忘記排自己的 array！</text>
+
+  <!-- Right Top: Original heap array -->
+  <rect x="486" y="88" width="522" height="96" rx="8" fill="#FFF8E1" stroke="#FFA000" stroke-width="1.8"/>
+  <text x="504" y="113" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#E65100">原始陣列 numbers（main 所持有）</text>
+  <rect x="504" y="126" width="290" height="36" rx="5" fill="#FFFFFF" stroke="#FFB300" stroke-width="1.3"/>
+  <text x="649" y="149" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13.5" fill="#333333">[ 2, 17, 45, 88, 129, ... ]</text>
+  <rect x="808" y="126" width="184" height="36" rx="5" fill="#FFECB3" stroke="#FF8F00" stroke-width="1.2"/>
+  <text x="900" y="149" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#BF360C">已被排序，卻沒被搜尋！</text>
+
+  <!-- Right Bottom: Cloned heap array -->
+  <rect x="486" y="204" width="522" height="100" rx="8" fill="#FFEBEE" stroke="#C62828" stroke-width="2"/>
+  <text x="504" y="229" font-family="Noto Sans CJK TC, sans-serif" font-size="14" font-weight="bold" fill="#B71C1C">複製陣列 array（SearchAnalyzer 實際搜尋目標）</text>
+  <rect x="504" y="242" width="290" height="36" rx="5" fill="#FFFFFF" stroke="#E57373" stroke-width="1.3"/>
+  <text x="649" y="265" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13.5" fill="#B71C1C">[ 88, 2, 129, 45, 17, ... ]</text>
+  <rect x="808" y="242" width="184" height="36" rx="5" fill="#FFCDD2" stroke="#C62828" stroke-width="1.2"/>
+  <text x="900" y="265" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#B71C1C">仍是亂序 → 二分搜尋失敗</text>
+
+  <!-- Arrows -->
+  <path d="M 362 146 L 480 146" fill="none" stroke="#C62828" stroke-width="2.2" marker-end="url(#arr-red)"/>
+  <text x="422" y="137" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#C62828">誤排序目標</text>
+
+  <path d="M 362 204 C 415 204, 425 256, 480 256" fill="none" stroke="#1565C0" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="424" y="274" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#1565C0">analyze() 搜尋</text>
+
+  <!-- Bottom Fix Bar -->
+  <rect x="28" y="328" width="980" height="72" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.8"/>
+  <text x="48" y="356" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#1B5E20">✔ 修正方式：將建構子內改為 selection_sort(array, size);（並以成員命名慣例如 array_ 清楚區分外部參數）</text>
+  <text x="48" y="384" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" fill="#2E7D32">本機實測（seed=42, SIZE=1000）：錯誤版 → 0 random values found. ｜ 修正版 → 40 random values found.</text>
+</svg>

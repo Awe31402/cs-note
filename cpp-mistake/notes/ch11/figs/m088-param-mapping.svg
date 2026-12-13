@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="640" viewBox="0 0 980 640">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C62828"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#546E7A"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E7D32"/>
+    </marker>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 18px; font-weight: bold; fill: #1A237E; }
+      .sec-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #B71C1C; }
+      .sec-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #1B5E20; }
+      .label-bold { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: bold; fill: #263238; }
+      .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #455A64; }
+      .small-red { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #B71C1C; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #212121; }
+      .code-bad { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; font-weight: bold; fill: #B71C1C; }
+      .code-good { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; font-weight: bold; fill: #1B5E20; }
+      .badge { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <rect width="980" height="640" fill="#FFFFFF"/>
+  <text x="490" y="34" text-anchor="middle" class="title">Mistake 88：過多同型別位置參數的靜默錯位 vs 參數物件具名傳遞</text>
+
+  <!-- ==================== TOP SECTION: BAD ==================== -->
+  <rect x="24" y="52" width="932" height="296" rx="10" fill="#FFF8F8" stroke="#E57373" stroke-width="1.8"/>
+  <text x="44" y="78" class="sec-bad">錯誤寫法（Listing 11.13）：6 個位置參數，相鄰同型別導致靜默錯位（0 編譯警告）</text>
+
+  <!-- Type group brackets ABOVE call-site boxes (no crossing arrows!) -->
+  <text x="362" y="102" text-anchor="middle" class="small-red">三個連續 const std::string&amp;（型別完全相同）</text>
+  <path d="M 176 112 L 176 107 L 548 107 L 548 112" fill="none" stroke="#C62828" stroke-width="1.3"/>
+  <text x="750" y="102" text-anchor="middle" class="small-red">三個連續 int（型別完全相同）</text>
+  <path d="M 576 112 L 576 107 L 924 107 L 924 112" fill="none" stroke="#C62828" stroke-width="1.3"/>
+
+  <!-- Call site row -->
+  <text x="44" y="138" class="label-bold">呼叫端直覺傳入：</text>
+  <rect x="172" y="118" width="120" height="32" rx="5" fill="#FFEBEE" stroke="#90A4AE" stroke-width="1.2"/>
+  <text x="232" y="139" text-anchor="middle" class="code">"Ann"</text>
+  <rect x="302" y="118" width="120" height="32" rx="5" fill="#FFCDD2" stroke="#C62828" stroke-width="1.5"/>
+  <text x="362" y="139" text-anchor="middle" class="code-bad">"A." (middle)</text>
+  <rect x="432" y="118" width="120" height="32" rx="5" fill="#FFCDD2" stroke="#C62828" stroke-width="1.5"/>
+  <text x="492" y="139" text-anchor="middle" class="code-bad">"Konda" (last)</text>
+  <rect x="572" y="118" width="110" height="32" rx="5" fill="#FFEBEE" stroke="#90A4AE" stroke-width="1.2"/>
+  <text x="627" y="139" text-anchor="middle" class="code">2000 (year)</text>
+  <rect x="692" y="118" width="110" height="32" rx="5" fill="#FFCDD2" stroke="#C62828" stroke-width="1.5"/>
+  <text x="747" y="139" text-anchor="middle" class="code-bad">3 (month)</text>
+  <rect x="812" y="118" width="116" height="32" rx="5" fill="#FFCDD2" stroke="#C62828" stroke-width="1.5"/>
+  <text x="870" y="139" text-anchor="middle" class="code-bad">14 (day)</text>
+
+  <!-- Straight arrows down to constructor signature -->
+  <line x1="232" y1="150" x2="232" y2="180" stroke="#546E7A" stroke-width="1.6" marker-end="url(#arrow-gray)"/>
+  <line x1="362" y1="150" x2="362" y2="180" stroke="#C62828" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="492" y1="150" x2="492" y2="180" stroke="#C62828" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="627" y1="150" x2="627" y2="180" stroke="#546E7A" stroke-width="1.6" marker-end="url(#arrow-gray)"/>
+  <line x1="747" y1="150" x2="747" y2="180" stroke="#C62828" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <line x1="870" y1="150" x2="870" y2="180" stroke="#C62828" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+  <!-- Constructor signature row -->
+  <text x="44" y="204" class="label-bold">建構子實際順序：</text>
+  <rect x="172" y="184" width="120" height="32" rx="5" fill="#ECEFF1" stroke="#607D8B" stroke-width="1.2"/>
+  <text x="232" y="205" text-anchor="middle" class="code">f (first)</text>
+  <rect x="302" y="184" width="120" height="32" rx="5" fill="#FFEBEE" stroke="#C62828" stroke-width="1.5"/>
+  <text x="362" y="205" text-anchor="middle" class="code-bad">l (last!)</text>
+  <rect x="432" y="184" width="120" height="32" rx="5" fill="#FFEBEE" stroke="#C62828" stroke-width="1.5"/>
+  <text x="492" y="205" text-anchor="middle" class="code-bad">m (middle!)</text>
+  <rect x="572" y="184" width="110" height="32" rx="5" fill="#ECEFF1" stroke="#607D8B" stroke-width="1.2"/>
+  <text x="627" y="205" text-anchor="middle" class="code">y (year)</text>
+  <rect x="692" y="184" width="110" height="32" rx="5" fill="#FFEBEE" stroke="#C62828" stroke-width="1.5"/>
+  <text x="747" y="205" text-anchor="middle" class="code-bad">d (day!)</text>
+  <rect x="812" y="184" width="116" height="32" rx="5" fill="#FFEBEE" stroke="#C62828" stroke-width="1.5"/>
+  <text x="870" y="205" text-anchor="middle" class="code-bad">mo (month!)</text>
+
+  <!-- Crossing arrows from constructor to members -->
+  <line x1="232" y1="216" x2="232" y2="264" stroke="#546E7A" stroke-width="1.6" marker-end="url(#arrow-gray)"/>
+  <line x1="362" y1="216" x2="486" y2="264" stroke="#C62828" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <line x1="492" y1="216" x2="368" y2="264" stroke="#C62828" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <line x1="627" y1="216" x2="627" y2="264" stroke="#546E7A" stroke-width="1.6" marker-end="url(#arrow-gray)"/>
+  <line x1="747" y1="216" x2="864" y2="264" stroke="#C62828" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <line x1="870" y1="216" x2="753" y2="264" stroke="#C62828" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Member values row -->
+  <text x="44" y="288" class="label-bold">物件成員結果：</text>
+  <rect x="172" y="268" width="120" height="34" rx="5" fill="#FFFFFF" stroke="#90A4AE" stroke-width="1.2"/>
+  <text x="232" y="290" text-anchor="middle" class="code">first="Ann"</text>
+  <rect x="302" y="268" width="120" height="34" rx="5" fill="#FFCDD2" stroke="#B71C1C" stroke-width="1.8"/>
+  <text x="362" y="290" text-anchor="middle" class="code-bad">mid="Konda"</text>
+  <rect x="432" y="268" width="120" height="34" rx="5" fill="#FFCDD2" stroke="#B71C1C" stroke-width="1.8"/>
+  <text x="492" y="290" text-anchor="middle" class="code-bad">last="A."</text>
+  <rect x="572" y="268" width="110" height="34" rx="5" fill="#FFFFFF" stroke="#90A4AE" stroke-width="1.2"/>
+  <text x="627" y="290" text-anchor="middle" class="code">year=2000</text>
+  <rect x="692" y="268" width="110" height="34" rx="5" fill="#FFCDD2" stroke="#B71C1C" stroke-width="1.8"/>
+  <text x="747" y="290" text-anchor="middle" class="code-bad">month=14 !</text>
+  <rect x="812" y="268" width="116" height="34" rx="5" fill="#FFCDD2" stroke="#B71C1C" stroke-width="1.8"/>
+  <text x="870" y="290" text-anchor="middle" class="code-bad">day=3 !</text>
+
+  <!-- Bottom note for BAD -->
+  <rect x="172" y="312" width="756" height="26" rx="5" fill="#C62828"/>
+  <text x="550" y="330" text-anchor="middle" class="badge">後果：姓名變成「Ann Konda A.」、生日變成「2000 年 14 月 3 日」，-Wall -Wextra 全程零警告！</text>
+
+  <!-- ==================== BOTTOM SECTION: GOOD ==================== -->
+  <rect x="24" y="364" width="932" height="256" rx="10" fill="#F4FBF5" stroke="#66BB6A" stroke-width="1.8"/>
+  <text x="44" y="390" class="sec-good">修正寫法（Listing 11.14 參數物件 ＋ C++20 概念分組與建構子驗證）：按欄位名稱傳遞</text>
+
+  <!-- Left box: Parameter Object -->
+  <rect x="44" y="408" width="330" height="158" rx="8" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+  <rect x="44" y="408" width="330" height="28" rx="8" fill="#E8F5E9"/>
+  <text x="209" y="427" text-anchor="middle" class="label-bold">呼叫端：具名欄位賦值（順序自由或明確）</text>
+  <text x="58" y="456" class="code">personPOD pp;</text>
+  <text x="58" y="474" class="code-good">pp.month = 3;   pp.day = 14;</text>
+  <text x="58" y="492" class="code-good">pp.year = 2000; pp.last = "Konda";</text>
+  <text x="58" y="510" class="code-good">pp.first = "Ann"; pp.middle = "A.";</text>
+  <text x="58" y="532" class="small">或 C++20 指定初始化器（依宣告順序具名）：</text>
+  <text x="58" y="550" class="code">BirthDate{.year=2000, .month=3, .day=14}</text>
+
+  <!-- Arrow 1 -->
+  <line x1="374" y1="487" x2="430" y2="487" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="402" y="475" text-anchor="middle" class="small">單一參數</text>
+
+  <!-- Middle box: Constructor + Validation -->
+  <rect x="434" y="408" width="222" height="158" rx="8" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+  <rect x="434" y="408" width="222" height="28" rx="8" fill="#E8F5E9"/>
+  <text x="545" y="427" text-anchor="middle" class="label-bold">建構子提取與防呆</text>
+  <text x="448" y="456" class="code">Person(const personPOD&amp; pp)</text>
+  <text x="448" y="478" class="small">1. 依欄位名稱一一對應提取</text>
+  <text x="448" y="498" class="small">2. 避免 6 個位置參數混淆</text>
+  <rect x="446" y="510" width="198" height="44" rx="5" fill="#FFF3E0" stroke="#EF6C00" stroke-width="1.2"/>
+  <text x="545" y="528" text-anchor="middle" class="small" fill="#E65100">注意：struct 本身不保證全填</text>
+  <text x="545" y="545" text-anchor="middle" class="small" fill="#E65100">須給預設初值＋建構子驗證</text>
+
+  <!-- Arrow 2 -->
+  <line x1="656" y1="487" x2="710" y2="487" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="683" y="475" text-anchor="middle" class="small">具名映射</text>
+
+  <!-- Right box: Person Object -->
+  <rect x="714" y="408" width="224" height="158" rx="8" fill="#FFFFFF" stroke="#2E7D32" stroke-width="1.5"/>
+  <rect x="714" y="408" width="224" height="28" rx="8" fill="#E8F5E9"/>
+  <text x="826" y="427" text-anchor="middle" class="label-bold">Person 成員（全部正確）</text>
+  <text x="732" y="456" class="code-good">first  = "Ann"</text>
+  <text x="732" y="474" class="code-good">middle = "A."</text>
+  <text x="732" y="492" class="code-good">last   = "Konda"</text>
+  <text x="732" y="514" class="code-good">year   = 2000</text>
+  <text x="732" y="532" class="code-good">month  = 3</text>
+  <text x="732" y="550" class="code-good">day    = 14</text>
+
+  <!-- Bottom note for GOOD -->
+  <rect x="44" y="578" width="894" height="28" rx="5" fill="#2E7D32"/>
+  <text x="491" y="597" text-anchor="middle" class="badge">優勢：呼叫端語意自明、不再記參數順序；若進一步拆成 FullName ＋ BirthDate，連型別也能隔離防呆！</text>
+</svg>

@@ -1,0 +1,71 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam BoxPadding 10
+skinparam ParticipantPadding 14
+
+skinparam participant {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #94A3B8
+  GroupBackgroundColor #F1F5F9
+  GroupBorderColor #64748B
+  NoteBackgroundColor #FFFBEB
+  NoteBorderColor #D97706
+}
+
+title GradStudent 建構呼叫順序：建構子內呼叫 print() vs 建構完成後呼叫
+
+participant "main()" as Main
+participant "GradStudent\n建構子" as Grad
+participant "Student\n建構子" as Stu
+participant "Person\n建構子" as Per
+
+group #FEF2F2 錯誤：在各層建構子中呼叫 print()（Listing 8.17）
+  Main -> Grad : GradStudent aimee("Aimee", "second year", true)
+  activate Grad #FEE2E2
+  Grad -> Stu : 先呼叫基底建構子 Student(name, year)
+  activate Stu #FEF3C7
+  Stu -> Per : 先呼叫最上層基底建構子 Person(name)
+  activate Per #DBEAFE
+  Per -> Per : 設定 vptr = Person vtable\n初始化 name = "Aimee"
+  Per -> Per : print() → 呼叫 Person::getHonorific()\n⚠ 印出 "Aimee"（非預期！）
+  Per --> Stu : Person 子物件完成
+  deactivate Per
+  Stu -> Stu : 改寫 vptr = Student vtable\n初始化 year = "second year"
+  Stu -> Stu : print() → 呼叫 Student::getHonorific()\n⚠ 印出 "second year Aimee"（非預期！）
+  Stu --> Grad : Student 子物件完成
+  deactivate Stu
+  Grad -> Grad : 改寫 vptr = GradStudent vtable\n初始化 candidate = true
+  Grad -> Grad : print() → 呼叫 GradStudent::getHonorific()\n印出 "candidate Aimee"
+  Grad --> Main : 建構完成（已多印兩行錯誤結果）
+  deactivate Grad
+end
+
+group #F0FDF4 正確：建構子只做初始化，建構完成後再呼叫 print()（Listing 8.18）
+  Main -> Grad : GradStudent aimee("Aimee", "second year", true)
+  activate Grad #DCFCE7
+  Grad -> Stu : Student(name, year)
+  activate Stu #DCFCE7
+  Stu -> Per : Person(name)（僅初始化 name）
+  activate Per #DCFCE7
+  Per --> Stu
+  deactivate Per
+  Stu --> Grad : 僅初始化 year
+  deactivate Stu
+  Grad --> Main : 初始化 candidate，vptr = GradStudent vtable ✓
+  deactivate Grad
+  Main -> Grad : aimee.print()（此時物件已完整建立）
+  activate Grad #BBF7D0
+  Grad --> Main : 動態派發至 GradStudent::getHonorific() → "candidate Aimee" ✓
+  deactivate Grad
+end
+@enduml

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="620" viewBox="0 0 1140 620">
+  <defs>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; fill: #475569; }
+      .panel-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: 700; fill: #991B1B; }
+      .panel-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: 700; fill: #166534; }
+      .panel-move { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: 700; fill: #1E40AF; }
+      .obj-hdr { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .field { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #334155; }
+      .heap-txt { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #0F172A; }
+      .lbl-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #B91C1C; }
+      .lbl-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #15803D; }
+      .lbl-blue { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #1D4ED8; }
+      .note { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1140" height="620" fill="#FFFFFF"/>
+
+  <!-- Main Title -->
+  <text x="570" y="36" text-anchor="middle" class="title">Mistake 47：動態資源所有權演進（淺複製災難 vs Big 3 深複製 vs Big 5 搬移）</text>
+  <text x="570" y="60" text-anchor="middle" class="sub">Page 的 headers 為共享頁首，body 為獨佔堆積資源（TextSection*）；淺複製會讓兩個物件爭奪同一塊堆積</text>
+
+  <!-- ================= PANEL 1: Shallow Copy Disaster ================= -->
+  <rect x="28" y="80" width="1084" height="162" rx="10" fill="#FFF5F5" stroke="#DC2626" stroke-width="1.5"/>
+  <rect x="28" y="80" width="1084" height="34" rx="10" fill="#FEE2E2"/>
+  <text x="46" y="102" class="panel-bad">1. 漏寫 Big 3／淺複製（Listing 7.7）：兩個 Page 指向同一塊 body</text>
+
+  <!-- p1 stack box -->
+  <rect x="50" y="128" width="170" height="96" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <rect x="50" y="128" width="170" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="135" y="145" text-anchor="middle" class="obj-hdr">Stack: p1</text>
+  <text x="64" y="176" class="field">headers: 0x100</text>
+  <text x="64" y="206" class="field">body:    0x5030</text>
+
+  <!-- p2 stack box -->
+  <rect x="255" y="128" width="170" height="96" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <rect x="255" y="128" width="170" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="340" y="145" text-anchor="middle" class="obj-hdr">Stack: p2 = p1</text>
+  <text x="269" y="176" class="field">headers: 0x100</text>
+  <text x="269" y="206" class="field">body:    0x5030</text>
+
+  <!-- Shared heap block (bad!) -->
+  <rect x="515" y="138" width="230" height="76" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="630" y="164" text-anchor="middle" class="obj-hdr">Heap: TextSection (0x5030)</text>
+  <text x="630" y="188" text-anchor="middle" class="lbl-bad">同時被 p1 與 p2 指向！</text>
+
+  <!-- Arrows from p1.body and p2.body to same heap -->
+  <path d="M 220 202 C 250 232, 465 232, 508 190" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-red)"/>
+  <line x1="425" y1="202" x2="508" y2="178" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <!-- Consequence box -->
+  <rect x="775" y="128" width="318" height="96" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="792" y="152" class="lbl-bad">三大後果：</text>
+  <text x="792" y="174" class="note">• 改 p2.body 會意外汙染 p1.body</text>
+  <text x="792" y="194" class="note">• 沒寫 ~Page() → Memory Leak（LSan）</text>
+  <text x="792" y="214" class="note">• 只寫 ~Page() → Use-After-Free / Double-Free</text>
+
+  <!-- ================= PANEL 2: Classic Big 3 Deep Copy ================= -->
+  <rect x="28" y="258" width="1084" height="166" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+  <rect x="28" y="258" width="1084" height="34" rx="10" fill="#DCFCE7"/>
+  <text x="46" y="280" class="panel-good">2. Classic Big 3（深複製：複製建構子 + 複製指定 + 解構子）：各自擁有獨立 body</text>
+
+  <!-- p1 -->
+  <rect x="50" y="306" width="170" height="98" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <rect x="50" y="306" width="170" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="135" y="323" text-anchor="middle" class="obj-hdr">Stack: p1</text>
+  <text x="64" y="354" class="field">headers: 0x100</text>
+  <text x="64" y="384" class="field">body:    0x5030</text>
+
+  <!-- p2 -->
+  <rect x="255" y="306" width="170" height="98" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <rect x="255" y="306" width="170" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="340" y="323" text-anchor="middle" class="obj-hdr">Stack: p2 = p1</text>
+  <text x="269" y="354" class="field">headers: 0x100</text>
+  <text x="269" y="384" class="field">body:    0x5090</text>
+
+  <!-- Heap 1 -->
+  <rect x="515" y="306" width="230" height="44" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="630" y="333" text-anchor="middle" class="heap-txt">Heap #1: 0x5030 (p1 獨佔)</text>
+
+  <!-- Heap 2 -->
+  <rect x="515" y="362" width="230" height="44" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="630" y="389" text-anchor="middle" class="heap-txt">Heap #2: 0x5090 (p2 獨佔)</text>
+
+  <!-- Arrows -->
+  <path d="M 220 392 C 250 420, 440 420, 466 380 S 486 334, 508 330" fill="none" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-green)"/>
+  <line x1="425" y1="382" x2="508" y2="384" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <!-- Notes -->
+  <rect x="775" y="306" width="318" height="98" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="792" y="330" class="lbl-good">Big 3 協同運作：</text>
+  <text x="792" y="352" class="note">• Copy Ctor：new 一份全新 TextSection</text>
+  <text x="792" y="372" class="note">• Copy Assign：先防自我指定，再安全替換</text>
+  <text x="792" y="392" class="note">• Destructor：各釋放自己的 body，零衝突</text>
+
+  <!-- ================= PANEL 3: Modern Big 5 Move / Rule of 0 ================= -->
+  <rect x="28" y="440" width="1084" height="158" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <rect x="28" y="440" width="1084" height="34" rx="10" fill="#DBEAFE"/>
+  <text x="46" y="462" class="panel-move">3. Modern Big 5（noexcept 搬移）或 Rule of 0（值語意 + 智慧指標）：所有權轉移與零手動管理</text>
+
+  <!-- m1 (moved-from) -->
+  <rect x="50" y="488" width="170" height="94" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <rect x="50" y="488" width="170" height="24" rx="6" fill="#E2E8F0"/>
+  <text x="135" y="505" text-anchor="middle" class="obj-hdr">m1 (moved-from)</text>
+  <text x="64" y="536" class="field">headers: nullptr</text>
+  <text x="64" y="564" class="field">body:    nullptr</text>
+
+  <!-- m2 (moved-to) -->
+  <rect x="255" y="488" width="195" height="94" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <rect x="255" y="488" width="195" height="24" rx="6" fill="#DBEAFE"/>
+  <text x="352" y="505" text-anchor="middle" class="obj-hdr">m2 = std::move(m1)</text>
+  <text x="269" y="536" class="field">headers: 0x100</text>
+  <text x="269" y="564" class="field">body:    0x5030</text>
+
+  <!-- Heap 1 transferred -->
+  <rect x="515" y="504" width="230" height="62" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="630" y="530" text-anchor="middle" class="obj-hdr">Heap #1: 0x5030</text>
+  <text x="630" y="552" text-anchor="middle" class="lbl-blue">原封不動接管，無額外 new</text>
+
+  <line x1="450" y1="558" x2="508" y2="540" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Notes -->
+  <rect x="775" y="488" width="318" height="94" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="792" y="512" class="lbl-blue">現代 C++ 最佳實務：</text>
+  <text x="792" y="534" class="note">• Big 5 搬移須標 noexcept 並將來源歸零</text>
+  <text x="792" y="554" class="note">• 優先採用 Rule of 0：直接用值成員與</text>
+  <text x="792" y="572" class="note">  std::shared_ptr / unique_ptr，0 個手寫 Big 5</text>
+</svg>

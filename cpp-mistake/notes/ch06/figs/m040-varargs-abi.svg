@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#FFFFFF"/>
+  <style>
+    .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: bold; fill: #1E293B; }
+    .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #475569; }
+    .section-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #B91C1C; }
+    .section-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #15803D; }
+    .label { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #1E293B; }
+    .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #334155; }
+    .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #991B1B; }
+    .ok { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #166534; }
+    .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #0F172A; }
+    .reg { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12px; font-weight: bold; fill: #1E293B; }
+  </style>
+
+  <!-- Title -->
+  <text x="480" y="34" text-anchor="middle" class="title">Mistake 40：C varargs 暫存器錯位與無型別檢查 vs C++ 型別安全替代方案</text>
+  <text x="480" y="56" text-anchor="middle" class="subtitle">ellipsis (...) 關閉了編譯器對參數型別與數量的所有驗證；傳錯型別在 x86-64 上甚至零警告靜默讀出垃圾值</text>
+
+  <!-- Top Panel: Bad Varargs ABI mismatch -->
+  <rect x="28" y="74" width="904" height="234" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.8"/>
+  <text x="48" y="100" class="section-bad">錯誤做法（Listing 6.9）：sum(3, 0, 1.5, 2.5, 3.5) —— x86-64 SysV ABI 實際發生什麼事？</text>
+
+  <!-- Caller Box -->
+  <rect x="48" y="116" width="268" height="174" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3"/>
+  <text x="62" y="138" class="label" font-weight="bold">呼叫端（Caller）傳入參數</text>
+  <text x="62" y="162" class="code">sum(3, 0, 1.5, 2.5, 3.5);</text>
+  <text x="62" y="186" class="small">• 具名參數：len=3 (RDI), initial=0 (RSI)</text>
+  <text x="62" y="206" class="small">• 可變參數為 double：</text>
+  <text x="74" y="224" class="small">編譯器將 1.5, 2.5, 3.5</text>
+  <text x="74" y="242" class="small">放進浮點暫存器 XMM0–XMM2</text>
+  <text x="62" y="270" class="warn">編譯器 0 錯誤、0 警告！</text>
+
+  <!-- Middle: Register Banks -->
+  <!-- Floating-point registers (where doubles actually go) -->
+  <rect x="348" y="116" width="268" height="76" rx="8" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="362" y="136" class="label" font-weight="bold">浮點暫存器（實際資料在此）</text>
+  <rect x="362" y="146" width="74" height="34" rx="4" fill="#FFFFFF" stroke="#3B82F6"/>
+  <text x="399" y="160" text-anchor="middle" class="reg">XMM0</text>
+  <text x="399" y="175" text-anchor="middle" class="code">1.5</text>
+  <rect x="444" y="146" width="74" height="34" rx="4" fill="#FFFFFF" stroke="#3B82F6"/>
+  <text x="481" y="160" text-anchor="middle" class="reg">XMM1</text>
+  <text x="481" y="175" text-anchor="middle" class="code">2.5</text>
+  <rect x="526" y="146" width="74" height="34" rx="4" fill="#FFFFFF" stroke="#3B82F6"/>
+  <text x="563" y="160" text-anchor="middle" class="reg">XMM2</text>
+  <text x="563" y="175" text-anchor="middle" class="code">3.5</text>
+
+  <!-- Integer registers (where va_arg(args, int) reads!) -->
+  <rect x="348" y="206" width="268" height="84" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="362" y="226" class="warn">整數暫存器（va_arg(args, int) 讀這裡！）</text>
+  <rect x="362" y="236" width="74" height="42" rx="4" fill="#FFFFFF" stroke="#EF4444"/>
+  <text x="399" y="252" text-anchor="middle" class="reg">RDX</text>
+  <text x="399" y="270" text-anchor="middle" class="warn">垃圾值</text>
+  <rect x="444" y="236" width="74" height="42" rx="4" fill="#FFFFFF" stroke="#EF4444"/>
+  <text x="481" y="252" text-anchor="middle" class="reg">RCX</text>
+  <text x="481" y="270" text-anchor="middle" class="warn">垃圾值</text>
+  <rect x="526" y="236" width="74" height="42" rx="4" fill="#FFFFFF" stroke="#EF4444"/>
+  <text x="563" y="252" text-anchor="middle" class="reg">R8</text>
+  <text x="563" y="270" text-anchor="middle" class="warn">垃圾值</text>
+
+  <!-- Arrows -->
+  <line x1="316" y1="154" x2="344" y2="154" stroke="#2563EB" stroke-width="2.2"/>
+  <polygon points="348,154 338,149 338,159" fill="#2563EB"/>
+
+  <line x1="650" y1="248" x2="620" y2="248" stroke="#DC2626" stroke-width="2.2"/>
+  <polygon points="616,248 626,243 626,253" fill="#DC2626"/>
+
+  <!-- Callee Box -->
+  <rect x="650" y="116" width="264" height="174" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.3"/>
+  <text x="664" y="138" class="label" font-weight="bold">被呼叫端（Callee）三大陷阱</text>
+  <text x="664" y="162" class="code">va_start(args, len); // 錯:應為 initial</text>
+  <text x="664" y="182" class="code">sum += va_arg(args, int);</text>
+  <text x="664" y="208" class="warn">1. 讀錯暫存器組 -> 靜默回傳垃圾總和</text>
+  <text x="664" y="228" class="warn">2. len 寫太大 -> 越界讀堆疊／暫存器</text>
+  <text x="664" y="248" class="warn">3. 非 trivial 物件 -> 條件支援或 UB</text>
+  <text x="664" y="274" class="small">實測回傳：-1946009744（未當機更難查）</text>
+
+  <!-- Bottom Panel: Type-Safe C++ Alternatives -->
+  <rect x="28" y="324" width="904" height="192" rx="10" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.8"/>
+  <text x="48" y="350" class="section-good">型別安全的 C++ 替代方案（編譯期即攔截型別錯誤，免傳長度 len）</text>
+
+  <!-- Card 1: std::vector -->
+  <rect x="48" y="366" width="276" height="132" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>
+  <text x="62" y="388" class="ok">1. std::vector&lt;T&gt;（原書 Listing 6.10）</text>
+  <text x="62" y="410" class="code">template &lt;typename T&gt;</text>
+  <text x="62" y="428" class="code">T sum(T init, const vector&lt;T&gt;&amp; v);</text>
+  <text x="62" y="454" class="small">• C++98 可用；適合執行期動態長度資料</text>
+  <text x="62" y="474" class="small">• 容器自帶 size()，不會傳錯 len</text>
+
+  <!-- Card 2: std::initializer_list -->
+  <rect x="342" y="366" width="276" height="132" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>
+  <text x="356" y="388" class="ok">2. std::initializer_list&lt;T&gt;（C++11）</text>
+  <text x="356" y="410" class="code">sum(0, {1, 2, 3, 4, 5});</text>
+  <text x="356" y="428" class="code">// sum(0, {1.5, 2.5}) -&gt; 編譯期報錯！</text>
+  <text x="356" y="454" class="small">• 輕量唯讀檢視、無 heap 配置</text>
+  <text x="356" y="474" class="small">• 大括號初始化自動擋下窄化轉換</text>
+
+  <!-- Card 3: Variadic Templates + Fold -->
+  <rect x="636" y="366" width="278" height="132" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>
+  <text x="650" y="388" class="ok">3. Variadic Templates（C++11／17）</text>
+  <text x="650" y="410" class="code">template &lt;typename T, typename... A&gt;</text>
+  <text x="650" y="428" class="code">auto sum(T init, A... args) {</text>
+  <text x="650" y="446" class="code">  return (init + ... + args); // C++17</text>
+  <text x="650" y="464" class="code">}</text>
+  <text x="650" y="484" class="small">• 支援異質型別、完全型別安全、零開銷</text>
+</svg>

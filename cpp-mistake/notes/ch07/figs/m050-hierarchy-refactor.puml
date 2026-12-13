@@ -1,0 +1,75 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+title Mistake 50：直覺分類踩雷（LSP 失敗）vs 抽象基底兄弟架構（LSP 成立）
+
+package "直覺陷阱 1：幾何繼承（Listing 7.16）" #FEF2F2 {
+  class "Rectangle (Bad)" as BadRect {
+    - height : double
+    - width : double
+    + setHeight(double h)
+    + setWidth(double w)
+    + virtual validate()
+  }
+  class "Square (Bad)" as BadSq {
+    + Square(double s)
+    + validate() override
+    .. 要求 height == width ..
+    .. 被 setHeight 破壞！ ..
+  }
+  BadRect <|-- BadSq : 破壞契約
+}
+
+package "直覺陷阱 2：生物分類" #FEF2F2 {
+  class "Bird" as Bird {
+    + virtual fly()
+  }
+  class "Ostrich (鴕鳥)" as Ostrich {
+    .. 鴕鳥是鳥，但不會飛！ ..
+    .. 無法替換會飛的 Bird ..
+  }
+  Bird <|-- Ostrich : 違反行為契約
+}
+
+package "正確設計：兄弟類別共用抽象基底（Listing 7.17 強化）" #F0FDF4 {
+  abstract class "Shape" as Shape {
+    + virtual <U+007E>Shape() = default
+    + virtual area() const = 0
+    + virtual perimeter() const = 0
+    + virtual validate() const = 0
+  }
+  class "Rectangle" as GoodRect {
+    - height : double
+    - width : double
+    + area() const override
+    + perimeter() const override
+    + validate() const override
+  }
+  class "Square" as GoodSq {
+    - side : double
+    + area() const override
+    + perimeter() const override
+    + validate() const override
+  }
+  class "Triangle (可平滑擴充)" as GoodTri {
+    - a, b, c : double
+    + area() const override
+    + perimeter() const override
+    + validate() const override
+  }
+  Shape <|-- GoodRect
+  Shape <|-- GoodSq
+  Shape <|-- GoodTri
+}
+@enduml

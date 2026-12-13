@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="540" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">連鎖指派 c1 = c2 = c3 的物件流向：回傳值 vs 回傳參考</text>
+  <text x="24" y="56" class="subtitle">operator= 為右結合（right-to-left）：編譯器解析為 c1.operator=( c2.operator=(c3) )</text>
+
+  <!-- ==================== TOP PANEL: WRONG (BY VALUE) ==================== -->
+  <rect x="20" y="72" width="920" height="224" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：Complex operator=(const Complex&amp; o) 回傳值（Listing 9.11）— 產生多餘暫時物件</text>
+
+  <!-- Step 1: c3 -->
+  <rect x="36" y="122" width="118" height="56" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="95" y="144" text-anchor="middle" class="lbl mono">c3</text>
+  <text x="95" y="164" text-anchor="middle" class="small mono">(1.0, 1.0)</text>
+
+  <!-- Arrow c3 -> c2.operator= -->
+  <line x1="154" y1="150" x2="196" y2="150" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="175" y="142" text-anchor="middle" class="small">傳入 o</text>
+
+  <!-- Step 2: c2.operator=(c3) -->
+  <rect x="202" y="110" width="210" height="82" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="307" y="130" text-anchor="middle" class="lbl mono">c2.operator=(c3)</text>
+  <rect x="216" y="140" width="182" height="22" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="307" y="155" text-anchor="middle" class="bad-txt mono">建構暫時 cpx #4 (ctor)</text>
+  <text x="307" y="182" text-anchor="middle" class="small">更新 c2，卻回傳 cpx 副本</text>
+
+  <!-- Arrow temp1 -> c1.operator= -->
+  <line x1="412" y1="150" x2="468" y2="150" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <text x="440" y="136" text-anchor="middle" class="bad-txt">暫時物件</text>
+  <text x="440" y="168" text-anchor="middle" class="small">(非 c2)</text>
+
+  <!-- Step 3: c1.operator=(temp) -->
+  <rect x="474" y="110" width="210" height="82" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="579" y="130" text-anchor="middle" class="lbl mono">c1.operator=(temp)</text>
+  <rect x="488" y="140" width="182" height="22" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="579" y="155" text-anchor="middle" class="bad-txt mono">建構暫時 cpx #5 (ctor)</text>
+  <text x="579" y="182" text-anchor="middle" class="small">更新 c1，回傳後立刻丟棄</text>
+
+  <!-- Arrow -> discarded -->
+  <line x1="684" y1="150" x2="726" y2="150" stroke="#DC2626" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+
+  <!-- Summary box (bad) -->
+  <rect x="732" y="110" width="192" height="170" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="744" y="132" class="bad-txt">效能與語意雙重問題</text>
+  <text x="744" y="156" class="small">1. 建構子共呼叫 5 次</text>
+  <text x="744" y="174" class="small">   (無 NRVO 達 7 次)</text>
+  <text x="744" y="196" class="small">2. c1 取值自暫時副本</text>
+  <text x="744" y="214" class="small">   而非真正的 c2 本身</text>
+  <text x="744" y="238" class="bad-txt">3. 破壞內建左值語意：</text>
+  <text x="744" y="256" class="small mono">(c1 = c2) = c4;</text>
+  <text x="744" y="272" class="bad-txt">改到暫時物件，c1 不變！</text>
+
+  <!-- Bottom note inside top panel -->
+  <rect x="36" y="210" width="648" height="70" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="50" y="232" class="lbl">為什麼呼叫這麼多次？</text>
+  <text x="50" y="252" class="small">c1, c2, c3 建構（3 次）＋ c2 = c3 內部建立 cpx（第 4 次）＋ c1 = temp 內部建立 cpx（第 5 次）</text>
+  <text x="50" y="270" class="small">若關閉 NRVO（-fno-elide-constructors），兩次 return cpx 還會再多觸發 2 次 copy ctor（共 7 次）！</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (BY REFERENCE) ==================== -->
+  <rect x="20" y="314" width="920" height="206" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="338" class="sec-good">✓ 正確：Complex&amp; operator=(const Complex&amp; cpx) 回傳 *this 參考（Listing 9.12）— 零暫時物件</text>
+
+  <!-- Step 1: c3 -->
+  <rect x="36" y="366" width="118" height="56" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="95" y="388" text-anchor="middle" class="lbl mono">c3</text>
+  <text x="95" y="408" text-anchor="middle" class="small mono">(1.0, 1.0)</text>
+
+  <!-- Arrow c3 -> c2.operator= -->
+  <line x1="154" y1="394" x2="196" y2="394" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="175" y="386" text-anchor="middle" class="small">const&amp;</text>
+
+  <!-- Step 2: c2.operator=(c3) -->
+  <rect x="202" y="354" width="210" height="80" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="307" y="376" text-anchor="middle" class="lbl mono">c2.operator=(c3)</text>
+  <text x="307" y="398" text-anchor="middle" class="small">直接寫入 c2.real / c2.imag</text>
+  <text x="307" y="418" text-anchor="middle" class="good-txt mono">return *this;  (Complex&amp;)</text>
+
+  <!-- Arrow Complex& -> c1.operator= -->
+  <line x1="412" y1="394" x2="468" y2="394" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="440" y="380" text-anchor="middle" class="good-txt">直接參考</text>
+  <text x="440" y="412" text-anchor="middle" class="good-txt mono">c2 本身</text>
+
+  <!-- Step 3: c1.operator=(c2) -->
+  <rect x="474" y="354" width="210" height="80" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="579" y="376" text-anchor="middle" class="lbl mono">c1.operator=(c2)</text>
+  <text x="579" y="398" text-anchor="middle" class="small">直接寫入 c1.real / c1.imag</text>
+  <text x="579" y="418" text-anchor="middle" class="good-txt mono">return *this;  (Complex&amp;)</text>
+
+  <!-- Arrow -> result -->
+  <line x1="684" y1="394" x2="726" y2="394" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Summary box (good) -->
+  <rect x="732" y="354" width="192" height="148" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="744" y="376" class="good-txt">效能與語意完全一致</text>
+  <text x="744" y="400" class="small">1. 額外建構子：0 次</text>
+  <text x="744" y="420" class="small">2. 額外解構子：0 次</text>
+  <text x="744" y="440" class="small">3. 直接傳遞 c2 / c1 參考</text>
+  <text x="744" y="464" class="good-txt">4. 與 int 行為一致：</text>
+  <text x="744" y="484" class="small mono">operator+= 亦同此慣例</text>
+
+  <!-- Bottom note inside bottom panel -->
+  <rect x="36" y="452" width="648" height="50" rx="6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="50" y="473" class="good-txt">關鍵口訣：指派運算子（=、+=、-=、*= 等）一律回傳 *this 的非常數參考（T&amp;）</text>
+  <text x="50" y="492" class="small">不僅消除所有不必要的暫時物件，也完整支援 c1 = c2 = c3、c1 += c2 += c3 與 (c1 = c2) = c4</text>
+</svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="560" viewBox="0 0 1060 560">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: bold; fill: #1E293B; }
+      .card-hdr { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: bold; fill: #FFFFFF; }
+      .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; font-weight: bold; fill: #0F172A; }
+      .mem-lbl { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #1E293B; }
+      .body { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; fill: #334155; }
+      .bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: bold; fill: #B91C1C; }
+      .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: bold; fill: #B45309; }
+      .ok { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: bold; fill: #047857; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1060" height="560" fill="#FFFFFF"/>
+
+  <text x="530" y="34" text-anchor="middle" class="title">Mistake 44：四種物件建立方式的記憶體狀態與類別不變式對照</text>
+
+  <!-- Row 1 Left: Case 1 (Listing 7.1 p1) -->
+  <rect x="28" y="58" width="490" height="224" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+  <rect x="28" y="58" width="490" height="32" rx="10" fill="#DC2626"/>
+  <rect x="28" y="78" width="490" height="12" fill="#DC2626"/>
+  <text x="273" y="80" text-anchor="middle" class="card-hdr">1. Listing 7.1：Default-Initialization（未初始化垃圾值）</text>
+
+  <text x="48" y="114" class="code">Person p1;</text>
+  <!-- Memory box -->
+  <rect x="48" y="128" width="210" height="54" rx="6" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="153" y="150" text-anchor="middle" class="mem-lbl" style="fill:#991B1B;font-weight:bold;">int age = ??? (垃圾值)</text>
+  <text x="153" y="170" text-anchor="middle" class="body" style="fill:#991B1B;">實測 -O2: -188572064</text>
+
+  <rect x="274" y="128" width="224" height="54" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+  <text x="386" y="150" text-anchor="middle" class="mem-lbl">std::string name = ""</text>
+  <text x="386" y="170" text-anchor="middle" class="body">呼叫 std::string 預設建構子</text>
+
+  <text x="48" y="210" class="bad">✕ 不變式破裂 + 未定義行為（UB）</text>
+  <text x="48" y="232" class="body">• 編譯器合成預設建構子不會清零內建型別 int</text>
+  <text x="48" y="252" class="body">• -O0 下偶爾巧合印 0，換組態即爆出垃圾值</text>
+  <text x="48" y="272" class="body">• g++ -Wall -Wextra 甚至完全不發警告</text>
+
+  <!-- Row 1 Right: Case 2 (Listing 7.1 p2) -->
+  <rect x="542" y="58" width="490" height="224" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <rect x="542" y="58" width="490" height="32" rx="10" fill="#D97706"/>
+  <rect x="542" y="78" width="490" height="12" fill="#D97706"/>
+  <text x="787" y="80" text-anchor="middle" class="card-hdr">2. Listing 7.1：Value-Initialization（清零但無意義）</text>
+
+  <text x="562" y="114" class="code">Person p2 = Person();</text>
+  <!-- Memory box -->
+  <rect x="562" y="128" width="210" height="54" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <text x="667" y="150" text-anchor="middle" class="mem-lbl">int age = 0</text>
+  <text x="667" y="170" text-anchor="middle" class="body">value-init 先執行 zero-init</text>
+
+  <rect x="788" y="128" width="224" height="54" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+  <text x="900" y="150" text-anchor="middle" class="mem-lbl">std::string name = ""</text>
+  <text x="900" y="170" text-anchor="middle" class="body">空字串（誰叫 ""？）</text>
+
+  <text x="562" y="210" class="warn">△ 無 UB，但語意不變式仍失敗</text>
+  <text x="562" y="232" class="body">• 名字為空、年齡為 0 不代表任何真實的人</text>
+  <text x="562" y="252" class="body">• 即使自訂預設值（如 "Joey", 21）仍屬假資料</text>
+  <text x="562" y="272" class="body">• 只要呼叫端忘記事後補填，無效物件即流出</text>
+
+  <!-- Row 2 Left: Case 3 (Valid parameterized ctor) -->
+  <rect x="28" y="304" width="490" height="232" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <rect x="28" y="304" width="490" height="32" rx="10" fill="#059669"/>
+  <rect x="28" y="324" width="490" height="12" fill="#059669"/>
+  <text x="273" y="326" text-anchor="middle" class="card-hdr">3. 參數化建構子 + 驗證（合法輸入）</text>
+
+  <text x="48" y="360" class="code">SafePerson annie("Annette", 25);</text>
+  <rect x="48" y="374" width="210" height="54" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+  <text x="153" y="396" text-anchor="middle" class="mem-lbl" style="fill:#065F46;font-weight:bold;">private int age = 25</text>
+  <text x="153" y="416" text-anchor="middle" class="ok">✓ validateAge(25) 通過</text>
+
+  <rect x="274" y="374" width="224" height="54" rx="6" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+  <text x="386" y="396" text-anchor="middle" class="mem-lbl" style="fill:#065F46;font-weight:bold;">private name = "Annette"</text>
+  <text x="386" y="416" text-anchor="middle" class="ok">✓ validateName() 通過</text>
+
+  <text x="48" y="456" class="ok">✓ 類別不變式成立且受封裝保護</text>
+  <text x="48" y="478" class="body">• 取消預設建構子：迫使呼叫端提供完整資料</text>
+  <text x="48" y="498" class="body">• private 成員：防止外部直接改壞欄位</text>
+  <text x="48" y="518" class="body">• 建構子與 setAge() 共用同一驗證邏輯</text>
+
+  <!-- Row 2 Right: Case 4 (Invalid parameterized ctor -> throws) -->
+  <rect x="542" y="304" width="490" height="232" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="542" y="304" width="490" height="32" rx="10" fill="#2563EB"/>
+  <rect x="542" y="324" width="490" height="12" fill="#2563EB"/>
+  <text x="787" y="326" text-anchor="middle" class="card-hdr">4. 參數化建構子 + 驗證（非法輸入 -&gt; 拋例外）</text>
+
+  <text x="562" y="360" class="code">SafePerson floyd("Floyd", -1);</text>
+  <rect x="562" y="374" width="450" height="54" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="787" y="396" text-anchor="middle" class="code" style="fill:#991B1B;">throw std::out_of_range("age must be non-negative")</text>
+  <text x="787" y="416" text-anchor="middle" class="bad">物件建構中止 —— floyd 在記憶體中從未存在！</text>
+
+  <text x="562" y="456" class="ok">✓ 寧可拋例外，絕不產出殘缺物件</text>
+  <text x="562" y="478" class="body">• 建構子沒有回傳值，無法靠回傳錯誤碼安全拒絕</text>
+  <text x="562" y="498" class="body">• 拋出例外迫使呼叫端處理「物件不存在」的情境</text>
+  <text x="562" y="518" class="body">• 系統中永遠不會流竄違反不變式的活體實例</text>
+</svg>

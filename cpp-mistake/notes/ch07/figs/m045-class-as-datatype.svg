@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="580" viewBox="0 0 1120 580">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 22px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; fill: #475569; }
+      .col-hdr-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #991B1B; }
+      .col-hdr-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 17px; font-weight: 700; fill: #166534; }
+      .row-label { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: 700; fill: #1E293B; }
+      .row-sub { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #64748B; }
+      .code-bad { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; fill: #7F1D1D; }
+      .code-good { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; fill: #14532D; }
+      .desc { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #334155; }
+      .badge-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #B91C1C; }
+      .badge-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; fill: #15803D; }
+    </style>
+  </defs>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="1120" height="580" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="560" y="38" text-anchor="middle" class="title">Mistake 45：把類別當作「資料型別」設計（Rational 改寫前後對照）</text>
+  <text x="560" y="62" text-anchor="middle" class="subtitle">好的類別應像內建型別（int / double）一樣：表示正確、守住不變式、運算直覺、通用串流</text>
+
+  <!-- Column headers -->
+  <rect x="195" y="82" width="420" height="42" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="405" y="109" text-anchor="middle" class="col-hdr-bad">錯誤設計：Listing 7.3（零散函式箱）</text>
+
+  <rect x="665" y="82" width="425" height="42" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="877" y="109" text-anchor="middle" class="col-hdr-good">正確設計：Listing 7.4（直覺資料型別）</text>
+
+  <!-- Row 1: Interpretation / Data representation -->
+  <rect x="30" y="142" width="148" height="90" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="104" y="178" text-anchor="middle" class="row-label">1. 內部表示</text>
+  <text x="104" y="200" text-anchor="middle" class="row-sub">Interpretation</text>
+
+  <rect x="195" y="142" width="420" height="90" rx="8" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="212" y="168" class="code-bad">double num; double den;</text>
+  <text x="212" y="192" class="desc">有理數本質是「整數比」，用 double 違反數學定義</text>
+  <text x="212" y="214" class="badge-bad">問題：傳進 gcd(int, int) 發生隱含截斷</text>
+
+  <line x1="622" y1="187" x2="656" y2="187" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="665" y="142" width="425" height="90" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="682" y="168" class="code-good">int num; int den;</text>
+  <text x="682" y="192" class="desc">分子與分母皆為整數，符合有理數（ratio）本質</text>
+  <text x="682" y="214" class="badge-good">優點：型別精準表達語意，無浮點誤差</text>
+
+  <!-- Row 2: Range of values & Class invariant -->
+  <rect x="30" y="248" width="148" height="90" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="104" y="284" text-anchor="middle" class="row-label">2. 不變式保護</text>
+  <text x="104" y="306" text-anchor="middle" class="row-sub">Range of values</text>
+
+  <rect x="195" y="248" width="420" height="90" rx="8" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="212" y="274" class="code-bad">Rational(1, 0);  r.setDenominator(0);</text>
+  <text x="212" y="298" class="desc">無分母檢查且提供無驗證 mutator，隨時可造出 n/0</text>
+  <text x="212" y="320" class="badge-bad">問題：除以零未定義狀態，數值可被任意改壞</text>
+
+  <line x1="622" y1="293" x2="656" y2="293" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="665" y="248" width="425" height="90" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="682" y="274" class="code-good">den(validate(d)) // d==0 拋出 invalid_argument</text>
+  <text x="682" y="298" class="desc">移除 setter（不可變值型別），建構即強制驗證 d != 0</text>
+  <text x="682" y="320" class="badge-good">優點：絕不誕生非法物件，全程維持類別不變式</text>
+
+  <!-- Row 3: Set of operations -->
+  <rect x="30" y="354" width="148" height="90" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="104" y="390" text-anchor="middle" class="row-label">3. 運算介面</text>
+  <text x="104" y="412" text-anchor="middle" class="row-sub">Set of operations</text>
+
+  <rect x="195" y="354" width="420" height="90" rx="8" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="212" y="380" class="code-bad">Rational r3 = r1.plus(r2).times(r4);</text>
+  <text x="212" y="404" class="desc">必須讀實作才知 plus/times 是否會修改 r1 本身</text>
+  <text x="212" y="426" class="badge-bad">問題：閱讀成本高、無法融入數學運算式</text>
+
+  <line x1="622" y1="399" x2="656" y2="399" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="665" y="354" width="425" height="90" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="682" y="380" class="code-good">Rational r3 = (r1 + r2) * r4;</text>
+  <text x="682" y="404" class="desc">多載 operator+ / operator*，自然不改動左運算元</text>
+  <text x="682" y="426" class="badge-good">優點：符合直覺語意與運算子優先順序</text>
+
+  <!-- Row 4: Encapsulation & Stream generality -->
+  <rect x="30" y="460" width="148" height="90" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="104" y="496" text-anchor="middle" class="row-label">4. 串流與封裝</text>
+  <text x="104" y="518" text-anchor="middle" class="row-sub">Generality</text>
+
+  <rect x="195" y="460" width="420" height="90" rx="8" fill="#FFF5F5" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="212" y="486" class="code-bad">r3.print();  // 綁死 std::cout；公開 gcd/reduce</text>
+  <text x="212" y="510" class="desc">無法輸出至檔案或 stringstream，洩露內部輔助函式</text>
+  <text x="212" y="532" class="badge-bad">問題：介面僵化，難以串接標準函式庫</text>
+
+  <line x1="622" y1="505" x2="656" y2="505" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <rect x="665" y="460" width="425" height="90" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="682" y="486" class="code-good">out &lt;&lt; r1 + r2;  // friend operator&lt;&lt;；私有 gcd/reduce</text>
+  <text x="682" y="510" class="desc">支援 std::cout / ofstream / ostringstream，隱藏實作細節</text>
+  <text x="682" y="532" class="badge-good">優點：像內建型別一樣串聯輸出與封裝</text>
+</svg>

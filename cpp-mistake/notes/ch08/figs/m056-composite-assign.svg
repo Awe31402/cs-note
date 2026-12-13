@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 536" width="940" height="536">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .blue-txt { font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="940" height="536" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">衍生類別組合物件指定（louise = thelma;）的記憶體狀態比較</text>
+  <text x="24" y="55" class="subtitle">Student 繼承自 Person，物件由「基底子物件 Person::name（private）」與「衍生欄位 Student::gpa」組合而成</text>
+
+  <!-- ==================== TOP PANEL: WRONG ==================== -->
+  <rect x="20" y="72" width="900" height="214" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：自訂 Student::operator= 漏呼叫 Person::operator=(o)（Listing 8.13）— 部分複製</text>
+
+  <!-- Source: thelma -->
+  <text x="38" y="122" class="lbl">來源：thelma（Student）</text>
+  <rect x="38" y="130" width="196" height="52" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="48" y="150" class="blue-txt">Person 基底子物件（private）</text>
+  <text x="48" y="170" class="small mono">name = "Thelma"</text>
+  <rect x="38" y="182" width="196" height="52" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="48" y="202" class="lbl">Student 衍生欄位</text>
+  <text x="48" y="222" class="small mono">gpa  = 3.85</text>
+
+  <!-- Arrows (top: skipped, bottom: copied) -->
+  <line x1="234" y1="156" x2="394" y2="156" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,4"/>
+  <rect x="256" y="140" width="124" height="30" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="318" y="160" text-anchor="middle" class="bad-txt">✗ 跳過未複製！</text>
+
+  <line x1="234" y1="208" x2="394" y2="208" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="316" y="200" text-anchor="middle" class="good-txt mono">gpa = o.gpa;</text>
+
+  <!-- Target: louise (corrupted hybrid) -->
+  <text x="404" y="122" class="lbl">目標：louise（指定後狀態）</text>
+  <rect x="404" y="130" width="222" height="52" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="414" y="150" class="bad-txt">Person 基底子物件（未更新！）</text>
+  <text x="414" y="170" class="bad-txt mono">name = "Louise"  ← 殘留舊值</text>
+  <rect x="404" y="182" width="222" height="52" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="414" y="202" class="good-txt">Student 衍生欄位（已更新）</text>
+  <text x="414" y="222" class="small mono">gpa  = 3.85      ← Thelma 的</text>
+
+  <!-- Callout -->
+  <rect x="646" y="128" width="256" height="140" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="658" y="150" class="bad-txt">為什麼特別危險？</text>
+  <text x="658" y="172" class="small">• 編譯期：0 錯誤、0 警告</text>
+  <text x="658" y="193" class="small">• 執行期：完全不崩潰</text>
+  <text x="658" y="214" class="bad-txt">• 實際結果：混合（拼裝）物件</text>
+  <text x="658" y="235" class="small mono">  louise → {"Louise", 3.85}</text>
+  <text x="658" y="256" class="small">（放進容器指定時幾乎查無蹤跡）</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD ==================== -->
+  <rect x="20" y="302" width="900" height="214" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="326" class="sec-good">✓ 正確：先呼叫 Person::operator=(o)，再複製衍生欄位（Listing 8.14）— 完整複製</text>
+
+  <!-- Source: thelma -->
+  <text x="38" y="352" class="lbl">來源：thelma（Student）</text>
+  <rect x="38" y="360" width="196" height="52" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="48" y="380" class="blue-txt">Person 基底子物件（private）</text>
+  <text x="48" y="400" class="small mono">name = "Thelma"</text>
+  <rect x="38" y="412" width="196" height="52" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="48" y="432" class="lbl">Student 衍生欄位</text>
+  <text x="48" y="452" class="small mono">gpa  = 3.85</text>
+
+  <!-- Arrows (Step 1 Base, Step 2 Derived) -->
+  <line x1="234" y1="386" x2="394" y2="386" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="314" y="378" text-anchor="middle" class="blue-txt mono">① Person::operator=(o);</text>
+
+  <line x1="234" y1="438" x2="394" y2="438" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="314" y="430" text-anchor="middle" class="good-txt mono">② gpa = o.gpa;</text>
+
+  <!-- Target: louise (complete copy) -->
+  <text x="404" y="352" class="lbl">目標：louise（指定後狀態）</text>
+  <rect x="404" y="360" width="222" height="52" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="414" y="380" class="good-txt">Person 基底子物件（✓ 已更新）</text>
+  <text x="414" y="400" class="good-txt mono">name = "Thelma"</text>
+  <rect x="404" y="412" width="222" height="52" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="414" y="432" class="good-txt">Student 衍生欄位（✓ 已更新）</text>
+  <text x="414" y="452" class="good-txt mono">gpa  = 3.85</text>
+
+  <!-- Callout -->
+  <rect x="646" y="358" width="256" height="140" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="658" y="380" class="good-txt">繼承階層的固定順序原則</text>
+  <text x="658" y="402" class="small">• 建構子：最上層 Base → Derived</text>
+  <text x="658" y="423" class="small">• 運算子：最上層 Base → Derived</text>
+  <text x="658" y="444" class="small">• 解構子：Derived → 最上層 Base</text>
+  <text x="658" y="467" class="good-txt">• 實際結果：{"Thelma", 3.85}</text>
+  <text x="658" y="487" class="small">（若無客製需求，用 = default 最安全）</text>
+</svg>

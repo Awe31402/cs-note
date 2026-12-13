@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="720" viewBox="0 0 1060 720">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #475569; }
+      .sec-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .label { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #1e293b; }
+      .label-bold { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; font-weight: 700; fill: #1e293b; }
+      .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #334155; }
+      .mono { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #0f172a; }
+      .mono-bold { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .ok-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #15803d; }
+      .bad-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #b91c1c; }
+      .warn-title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 14px; font-weight: 700; fill: #b45309; }
+    </style>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <!-- White Background -->
+  <rect x="0" y="0" width="1060" height="720" fill="#FFFFFF"/>
+
+  <!-- Main Header -->
+  <text x="32" y="40" class="title">Mistake 79：new / new[] 與 delete / delete[] 記憶體佈局與混用後果</text>
+  <text x="32" y="64" class="subtitle">以 Linux x86-64 Itanium C++ ABI 為例，比較「具非平凡解構子類別」與「平凡型別 double」的堆積配置差異</text>
+
+  <!-- ==================== SECTION A: Non-trivial class with Array Cookie ==================== -->
+  <rect x="28" y="84" width="1004" height="390" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="112" class="sec-title">A. 具非平凡解構子類別：ScoreItem* items = new ScoreItem[3];（配置器多配置 8-byte Array Cookie）</text>
+
+  <!-- Memory Bar for new ScoreItem[3] -->
+  <!-- Base address label -->
+  <text x="64" y="142" class="mono" fill="#64748b">實際 malloc 起始位址</text>
+  <text x="64" y="158" class="mono-bold">0x...040</text>
+  <line x1="96" y1="164" x2="96" y2="180" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow-dark)"/>
+
+  <!-- Returned pointer items -->
+  <text x="242" y="142" class="mono-bold" fill="#1d4ed8">回傳指標 items（偏移 +8）</text>
+  <text x="242" y="158" class="mono-bold" fill="#1d4ed8">0x...048</text>
+  <line x1="252" y1="164" x2="252" y2="180" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-dark)"/>
+
+  <!-- Blocks -->
+  <!-- Array Cookie -->
+  <rect x="64" y="184" width="188" height="62" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="158" y="210" text-anchor="middle" class="label-bold" fill="#92400e">Array Cookie（8 B）</text>
+  <text x="158" y="232" text-anchor="middle" class="mono" fill="#92400e">count = 3</text>
+
+  <!-- items[0] -->
+  <rect x="252" y="184" width="248" height="62" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="376" y="210" text-anchor="middle" class="mono-bold">items[0]</text>
+  <text x="376" y="232" text-anchor="middle" class="small">ScoreItem（"quiz1"）</text>
+
+  <!-- items[1] -->
+  <rect x="500" y="184" width="248" height="62" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="624" y="210" text-anchor="middle" class="mono-bold">items[1]</text>
+  <text x="624" y="232" text-anchor="middle" class="small">ScoreItem（"quiz2"）</text>
+
+  <!-- items[2] -->
+  <rect x="748" y="184" width="248" height="62" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="872" y="210" text-anchor="middle" class="mono-bold">items[2]</text>
+  <text x="872" y="232" text-anchor="middle" class="small">ScoreItem（"quiz3"）</text>
+
+  <!-- Left box: Correct delete[] items -->
+  <rect x="48" y="272" width="468" height="182" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="68" y="300" class="ok-title">正確：delete[] items;（成對使用）</text>
+  <text x="68" y="328" class="label">1. 往回偏移 -8 bytes（0x...040）讀出 Array Cookie：count = 3</text>
+  <text x="68" y="354" class="label">2. 依逆序完整呼叫全部解構子：</text>
+  <text x="88" y="378" class="mono">~ScoreItem()[2]  →  ~ScoreItem()[1]  →  ~ScoreItem()[0]</text>
+  <text x="68" y="406" class="label">3. 將真正的區塊起點 <tspan class="mono-bold">0x...040</tspan> 傳給 <tspan class="mono">operator delete[]</tspan></text>
+  <text x="68" y="434" class="small" fill="#15803d">結果：所有物件與內部 std::string 資源完整歸還，0 洩漏、0 錯誤。</text>
+
+  <!-- Right box: Wrong delete items -->
+  <rect x="544" y="272" width="468" height="182" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="564" y="300" class="bad-title">錯誤：delete items;（混用單一物件形式）</text>
+  <text x="564" y="328" class="label">1. 以為只指向單一物件，完全不讀取 Array Cookie</text>
+  <text x="564" y="354" class="label">2. 只呼叫 <tspan class="mono">items[0].~ScoreItem()</tspan>，跳過 [1] 與 [2]（洩漏！）</text>
+  <text x="564" y="382" class="label">3. 把偏移後的位址 <tspan class="mono-bold" fill="#b91c1c">0x...048</tspan> 傳給 <tspan class="mono">operator delete</tspan></text>
+  <text x="564" y="410" class="mono" fill="#b91c1c">glibc: munmap_chunk(): invalid pointer (SIGABRT)</text>
+  <text x="564" y="434" class="small" fill="#b91c1c">ASan: attempting free on address 8 bytes inside 128-byte region</text>
+
+  <!-- ==================== SECTION B: Trivial Type & Reverse Mismatch ==================== -->
+  <!-- Left Card: Trivial Type double[] (Listing 10.13) -->
+  <rect x="28" y="494" width="490" height="200" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="48" y="522" class="warn-title">B. 平凡型別陣列（原書 Listing 10.13：new double[3]）</text>
+  <text x="48" y="546" class="small">double 無需呼叫解構子，Itanium ABI 省略 Array Cookie（直接 24 bytes）</text>
+
+  <rect x="48" y="560" width="144" height="44" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="120" y="587" text-anchor="middle" class="mono">scores[0] (8B)</text>
+  <rect x="192" y="560" width="144" height="44" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="264" y="587" text-anchor="middle" class="mono">scores[1] (8B)</text>
+  <rect x="336" y="560" width="144" height="44" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="408" y="587" text-anchor="middle" class="mono">scores[2] (8B)</text>
+
+  <text x="48" y="628" class="label">誤寫 <tspan class="mono-bold">delete scores;</tspan>：無 sanitizer 時表面可能「正常跑完」</text>
+  <text x="48" y="652" class="label">實則呼叫 <tspan class="mono">operator delete(p, 8)</tspan> 而非 <tspan class="mono">operator delete[]</tspan>（UB）</text>
+  <text x="48" y="676" class="mono" fill="#b91c1c">ASan: alloc-dealloc-mismatch (new[] vs delete)</text>
+
+  <!-- Right Card: Reverse Mismatch new T + delete[] -->
+  <rect x="542" y="494" width="490" height="200" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="562" y="522" class="bad-title">C. 反向混用：ScoreItem* p = new ScoreItem; delete[] p;</text>
+  <text x="562" y="546" class="small">單一物件前沒有 Array Cookie，delete[] 往回讀出未定義垃圾值</text>
+
+  <rect x="562" y="560" width="166" height="44" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="645" y="587" text-anchor="middle" class="mono" fill="#991b1b">p - 8（未知記憶體）</text>
+  <rect x="728" y="560" width="280" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="868" y="587" text-anchor="middle" class="mono">p 指向的單一 ScoreItem</text>
+
+  <text x="562" y="628" class="label"><tspan class="mono-bold">delete[] p;</tspan> 把 <tspan class="mono">*(p - 8)</tspan> 誤當元素數量（可能是天文數字）</text>
+  <text x="562" y="652" class="label">對越界記憶體狂呼解構子並釋放錯誤起點 <tspan class="mono">p - 8</tspan></text>
+  <text x="562" y="676" class="small" fill="#b91c1c">結果：立刻記憶體損毀、越界讀寫或直接當機（嚴重 UB）。</text>
+</svg>

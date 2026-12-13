@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 564" width="960" height="564">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .blue-txt { font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="564" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">前置 ++cpx 與後置 cpx++：回傳型別、暫時物件與雙重遞增行為比較</text>
+  <text x="24" y="56" class="subtitle">初始狀態：Complex cpx(2.2, -1)   ｜   前置＝先更新再取值（update-then-evaluate）；後置＝先取值再更新（evaluate-then-update）</text>
+
+  <!-- ==================== TOP PANEL: WRONG (LISTING 9.16) ==================== -->
+  <rect x="20" y="72" width="920" height="206" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：前置與後置皆寫成 Complex operator++(...) 回傳非 const 副本（Listing 9.16）</text>
+
+  <!-- Original cpx -->
+  <rect x="36" y="124" width="144" height="72" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="108" y="146" text-anchor="middle" class="lbl mono">原物件 cpx</text>
+  <text x="108" y="166" text-anchor="middle" class="small mono">起始 (3.2, -1)</text>
+  <text x="108" y="185" text-anchor="middle" class="bad-txt mono">第1次後 → (4.2, -1)</text>
+
+  <!-- Arrow 1st ++ -->
+  <line x1="180" y1="160" x2="254" y2="160" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="217" y="144" text-anchor="middle" class="small">第 1 次 ++</text>
+  <text x="217" y="178" text-anchor="middle" class="bad-txt">回傳值副本</text>
+
+  <!-- Temp 1 -->
+  <rect x="256" y="124" width="180" height="72" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="346" y="146" text-anchor="middle" class="bad-txt mono">暫時副本 temp1</text>
+  <text x="346" y="166" text-anchor="middle" class="small mono">非 const (4.2, -1)</text>
+  <text x="346" y="185" text-anchor="middle" class="bad-txt">可再呼叫 ++（漏攔截！）</text>
+
+  <!-- Arrow 2nd ++ -->
+  <line x1="436" y1="160" x2="526" y2="160" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="481" y="144" text-anchor="middle" class="small">第 2 次 ++</text>
+  <text x="481" y="178" text-anchor="middle" class="bad-txt">改到 temp1！</text>
+
+  <!-- Temp 2 -->
+  <rect x="532" y="124" width="150" height="72" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="607" y="146" text-anchor="middle" class="bad-txt mono">暫時副本 temp2</text>
+  <text x="607" y="166" text-anchor="middle" class="small mono">(5.2, -1)</text>
+  <text x="607" y="185" text-anchor="middle" class="small">敘述結束立刻丟棄</text>
+
+  <!-- Problem summary -->
+  <rect x="700" y="112" width="224" height="150" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="712" y="134" class="bad-txt">四大致命缺陷</text>
+  <text x="712" y="156" class="small">1. cpx++ 回傳「新值」而非舊值</text>
+  <text x="712" y="176" class="small">2. cpx++++ 編得過但只加 1 次</text>
+  <text x="712" y="196" class="small">   (第 2 次改到短命 temp1)</text>
+  <text x="712" y="216" class="small">3. ++++cpx 也因傳值只加 1 次</text>
+  <text x="712" y="240" class="bad-txt">4. 重複寫 real += 1，未共用</text>
+  <text x="712" y="256" class="small">   operator+= 單一事實來源</text>
+
+  <!-- Bottom line in top panel -->
+  <rect x="36" y="210" width="646" height="52" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="50" y="232" class="bad-txt">結果：原本 cpx 只遞增 1 次（4.2），使用者卻以為 cpx++++ 與 ++++cpx 各自加了 2！</text>
+  <text x="50" y="251" class="small">完整跑完 Listing 9.16 後 cpx 實部為 6.2（應被攔下 cpx++++，且 ++++cpx 應加 2）</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (LISTING 9.17) ==================== -->
+  <rect x="20" y="294" width="920" height="250" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="318" class="sec-good">✓ 正確：區分前置（回傳參考）與後置（回傳 const 舊值副本），並委派給 operator+=（Listing 9.17）</text>
+
+  <!-- Left box: Prefix -->
+  <rect x="36" y="334" width="432" height="194" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="50" y="356" class="good-txt mono">前置：Complex&amp; operator++()</text>
+  <rect x="50" y="366" width="404" height="40" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="62" y="384" class="small mono">return *this += 1;  // 直接修改自身並回傳參考</text>
+  <text x="62" y="400" class="good-txt">語意：先更新，再取值（update-then-evaluate）</text>
+
+  <!-- Mini flow for prefix -->
+  <rect x="52" y="418" width="128" height="44" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="116" y="437" text-anchor="middle" class="lbl mono">cpx (4.2 → 5.2)</text>
+  <text x="116" y="454" text-anchor="middle" class="small">原地更新</text>
+
+  <line x1="180" y1="440" x2="234" y2="440" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="207" y="432" text-anchor="middle" class="good-txt">回傳 &amp;</text>
+
+  <rect x="240" y="418" width="212" height="44" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="346" y="437" text-anchor="middle" class="good-txt mono">Complex&amp;（指向同一個 cpx）</text>
+  <text x="346" y="454" text-anchor="middle" class="small">++++cpx 兩次皆作用於 cpx 本身</text>
+
+  <text x="50" y="486" class="good-txt">• 效能最佳：0 次複製建構、0 次暫時解構</text>
+  <text x="50" y="506" class="small">• 迴圈（for / 迭代器）中永遠優先寫 ++it / ++i</text>
+
+  <!-- Right box: Postfix -->
+  <rect x="488" y="334" width="436" height="194" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="502" y="356" class="blue-txt mono">後置：const Complex operator++(int)</text>
+  <rect x="502" y="366" width="408" height="40" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="514" y="384" class="small mono">Complex temp(*this); ++(*this); return temp;</text>
+  <text x="514" y="400" class="blue-txt">語意：先備份舊值，再遞增（evaluate-then-update）</text>
+
+  <!-- Mini flow for postfix -->
+  <rect x="504" y="418" width="132" height="44" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="570" y="437" text-anchor="middle" class="lbl mono">temp (2.2, -1)</text>
+  <text x="570" y="454" text-anchor="middle" class="small">拷貝舊值（1 copy）</text>
+
+  <line x1="636" y1="440" x2="684" y2="440" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="660" y="432" text-anchor="middle" class="blue-txt">傳值</text>
+
+  <rect x="690" y="418" width="218" height="44" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="799" y="437" text-anchor="middle" class="blue-txt mono">const Complex（舊值副本）</text>
+  <text x="799" y="454" text-anchor="middle" class="bad-txt">cpx++++ → 編譯期直接報錯攔截！</text>
+
+  <text x="502" y="486" class="small">• 絕不能回傳區域變數 temp 的參考（懸空參考，Mistake 84）</text>
+  <text x="502" y="506" class="small">• 每次呼叫必付 1 次複製＋1 次解構；不需舊值時改用前置</text>
+</svg>

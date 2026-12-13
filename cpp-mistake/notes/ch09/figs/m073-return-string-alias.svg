@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="940" height="520">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .blue-txt { font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+  </style>
+
+  <rect x="0" y="0" width="940" height="520" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">存取子回傳 std::string 的別名效應與封裝保護（Person::getName）</text>
+  <text x="24" y="55" class="subtitle">C++ 的 std::string 是可變型別（mutable），參考（reference）是同一物件的別名而非複本</text>
+
+  <!-- ==================== TOP PANEL: BAD ==================== -->
+  <rect x="20" y="72" width="900" height="174" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：std::string&amp; getName()（Listing 9.32）— 回傳可變別名，繞過 private 直接竄改</text>
+
+  <!-- Person sam -->
+  <rect x="36" y="114" width="244" height="114" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="48" y="136" class="lbl mono">Person sam（private 成員）</text>
+  <rect x="48" y="146" width="220" height="38" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="58" y="164" class="bad-txt mono">name: "Samantha" → "Samanthax"</text>
+  <text x="58" y="179" class="small mono">位址: 0x7fff...da0</text>
+  <rect x="48" y="190" width="220" height="28" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="58" y="209" class="small mono">age : 26</text>
+
+  <!-- Alias arrow (pointing cleanly to right edge of Person sam box at x=280) -->
+  <line x1="398" y1="165" x2="284" y2="165" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arrow-red)"/>
+  <text x="342" y="154" text-anchor="middle" class="bad-txt">直接綁定同位址</text>
+  <text x="342" y="182" text-anchor="middle" class="small">（可讀可寫別名）</text>
+
+  <!-- Caller code (bad) -->
+  <rect x="404" y="114" width="256" height="114" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
+  <text x="418" y="136" class="lbl">main() 呼叫端</text>
+  <line x1="416" y1="145" x2="648" y2="145" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="418" y="166" class="small mono">std::string&amp; name = sam.getName();</text>
+  <rect x="418" y="176" width="228" height="26" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="426" y="194" class="bad-txt mono">name += "x";  // 0 警告編譯通過！</text>
+  <text x="418" y="219" class="small">以為改區域複本，實改 sam.name</text>
+
+  <!-- Outcome (bad) -->
+  <rect x="676" y="114" width="228" height="114" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="690" y="136" class="bad-txt">後果</text>
+  <text x="690" y="160" class="small">• 私有成員形同 public</text>
+  <text x="690" y="181" class="small">• 類別不變式可遭任意破壞</text>
+  <text x="690" y="202" class="bad-txt">• 省了複製，卻毀了正確性</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD ==================== -->
+  <rect x="20" y="262" width="900" height="240" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="286" class="sec-good">✓ 正確：const std::string&amp; getName() const（Listing 9.33）— 零複製唯讀，需改動則明確複製</text>
+
+  <!-- Person sam (good) -->
+  <rect x="36" y="308" width="244" height="122" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="48" y="330" class="lbl mono">Person sam（private 保護中）</text>
+  <rect x="48" y="342" width="220" height="40" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+  <text x="58" y="360" class="good-txt mono">name: "Samantha"（唯讀鎖定）</text>
+  <text x="58" y="376" class="small mono">位址: 0x7fff...da0</text>
+  <rect x="48" y="388" width="220" height="28" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="58" y="407" class="small mono">age : 26</text>
+
+  <!-- Arrow 1: const ref (zero copy) -->
+  <line x1="398" y1="346" x2="284" y2="354" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="342" y="335" text-anchor="middle" class="good-txt">零複製唯讀別名</text>
+
+  <!-- Arrow 2: explicit copy -->
+  <line x1="284" y1="372" x2="398" y2="410" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-blue)"/>
+  <text x="338" y="428" text-anchor="middle" class="blue-txt">明確複製新物件</text>
+
+  <!-- Option A: const ref -->
+  <rect x="404" y="306" width="276" height="72" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.6"/>
+  <text x="418" y="326" class="good-txt">情境 A：純讀取（推薦，零配置）</text>
+  <text x="418" y="346" class="small mono">const std::string&amp; name = sam.getName();</text>
+  <text x="418" y="366" class="bad-txt mono">name += "x";  // ✗ 編譯期立刻攔截！</text>
+
+  <!-- Option B: explicit local copy -->
+  <rect x="404" y="388" width="276" height="62" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="418" y="408" class="blue-txt">情境 B：呼叫端需要修改本地複本</text>
+  <text x="418" y="428" class="small mono">std::string copy = sam.getName();</text>
+  <text x="418" y="444" class="small mono">copy += "x";  // ✓ 不影響 sam.name</text>
+
+  <!-- Caution box on right -->
+  <rect x="694" y="306" width="210" height="144" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="706" y="328" class="lbl" fill="#B45309">⚠ 生命週期提醒（§4.5）</text>
+  <text x="706" y="352" class="small">回傳參考不可活得比物件久：</text>
+  <text x="706" y="374" class="bad-txt mono">const auto&amp; r =</text>
+  <text x="706" y="392" class="bad-txt mono">  makePerson().getName();</text>
+  <text x="706" y="414" class="small">暫時物件分號後即解構，</text>
+  <text x="706" y="434" class="bad-txt">r 變成懸空參考（UB！）</text>
+
+  <!-- Bottom note -->
+  <text x="36" y="482" class="small">※ 同理適用於任何非基本型別成員（如 std::vector、自訂類別）；C++17 亦可視情況評估 std::string_view。</text>
+</svg>

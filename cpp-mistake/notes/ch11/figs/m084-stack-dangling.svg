@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="570" viewBox="0 0 960 570">
+  <defs>
+    <marker id="arrRed3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrGreen3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrBlue3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="570" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="480" y="36" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="21" font-weight="bold" fill="#0F172A">Mistake 84：回傳區域物件參考／指標的堆疊懸垂 vs 傳值回傳（NRVO）</text>
+  <text x="480" y="58" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#475569">區域變數的生命週期隨著函式堆疊框架（stack frame）彈出而終結，回傳其位址必然造成未定義行為</text>
+
+  <!-- LEFT PANEL: BUGGY (Listing 11.5) -->
+  <rect x="24" y="76" width="452" height="474" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.8"/>
+  <rect x="24" y="76" width="452" height="36" rx="10" fill="#FEE2E2"/>
+  <text x="250" y="99" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#B91C1C">⚠ 錯誤：回傳 const std::string&amp; / *（Listing 11.5）</text>
+
+  <!-- Step 1: During call -->
+  <text x="40" y="132" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E293B">① 呼叫期間（框架有效）</text>
+
+  <!-- Stack frame main -->
+  <rect x="40" y="142" width="194" height="58" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+  <text x="50" y="160" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1D4ED8">main() frame</text>
+  <text x="50" y="177" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#334155">msg1 = "Hello, "</text>
+  <text x="50" y="192" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#334155">msg2 = "world!"</text>
+
+  <!-- Stack frame catenate (alive) -->
+  <rect x="40" y="206" width="194" height="70" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="50" y="224" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#047857">catenate() frame (活動中)</text>
+  <text x="50" y="242" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#0F172A">std::string combined:</text>
+  <text x="50" y="259" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" font-weight="bold" fill="#065F46">"Hello, world!" @ 0x7ff..130</text>
+
+  <!-- Arrow from Step 1 to Step 2 -->
+  <line x1="238" y1="206" x2="262" y2="206" stroke="#DC2626" stroke-width="2" marker-end="url(#arrRed3)"/>
+
+  <!-- Step 2: After return -->
+  <text x="262" y="132" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#B91C1C">② 返回後（框架回收＋解構！）</text>
+
+  <!-- Stack frame main with dangling ref -->
+  <rect x="262" y="142" width="192" height="72" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+  <text x="272" y="160" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1D4ED8">main() frame</text>
+  <text x="272" y="178" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#B91C1C" font-weight="bold">懸垂參考 / 指標：</text>
+  <text x="272" y="196" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#B91C1C">指向 0x7ff..130（已失效）</text>
+
+  <!-- Popped stack frame -->
+  <rect x="262" y="226" width="192" height="82" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="272" y="246" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#991B1B">已回收堆疊區域（無效）</text>
+  <text x="272" y="264" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#7F1D1D">• ~string() 已執行並釋放緩衝</text>
+  <text x="272" y="281" font-family="Noto Sans CJK TC, sans-serif" font-size="11" fill="#7F1D1D">• 空間隨時被後續函式覆寫</text>
+  <text x="272" y="298" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#991B1B">殘骸："Hello, w   " / 亂碼</text>
+
+  <!-- Dangling pointer arrow -->
+  <path d="M 454 192 C 470 192, 470 264, 456 264" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#arrRed3)"/>
+
+  <!-- Failure outcomes box -->
+  <rect x="40" y="326" width="420" height="206" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="54" y="349" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#991B1B">執行期後果（皆屬未定義行為 UB）</text>
+  <text x="54" y="374" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">1. 幸運情況（直接回傳）：g++ 11.4 發出 -Wreturn-local-addr</text>
+  <text x="70" y="392" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#475569">並回傳空位址 → 執行期立即 SEGV 暴露問題</text>
+  <text x="54" y="418" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">2. 不幸情況（間接轉發參考）：逃過編譯器警告，無當機！</text>
+  <text x="70" y="436" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#DC2626">實測印出被覆寫一半的亂碼 "Hello, w     " 且 exit=0</text>
+  <text x="54" y="462" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">3. ASan 偵測（ASAN_OPTIONS=detect_stack_use_after_return=1）：</text>
+  <text x="70" y="482" font-family="Noto Sans Mono CJK TC, monospace" font-size="10.5" fill="#B91C1C">ERROR: AddressSanitizer: stack-use-after-return</text>
+  <text x="70" y="500" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#475569">精準抓出越界讀取已返回函式的 'combined' 區域變數</text>
+
+  <!-- RIGHT PANEL: GOOD (Listing 11.6) -->
+  <rect x="492" y="76" width="444" height="474" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+  <rect x="492" y="76" width="444" height="36" rx="10" fill="#D1FAE5"/>
+  <text x="714" y="99" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="14.5" font-weight="bold" fill="#065F46">✓ 正確：傳值回傳 std::string（Listing 11.6）</text>
+
+  <!-- Step 1: NRVO slot -->
+  <text x="508" y="132" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#1E293B">① 呼叫 catenate()：於呼叫端保留回傳槽（NRVO）</text>
+
+  <rect x="508" y="142" width="412" height="92" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.4"/>
+  <text x="520" y="160" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#1D4ED8">main() frame（呼叫端擁有完整生命週期）</text>
+  <text x="520" y="178" font-family="Noto Sans Mono CJK TC, monospace" font-size="11" fill="#334155">msg1 = "Hello, "   ｜   msg2 = "world!"</text>
+  <rect x="520" y="188" width="388" height="36" rx="5" fill="#D1FAE5" stroke="#059669" stroke-width="1.5"/>
+  <text x="532" y="210" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#065F46">回傳物件槽位：combined 直接原地建構於此（0 複製、0 移動）</text>
+
+  <rect x="508" y="254" width="412" height="54" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="520" y="274" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" font-weight="bold" fill="#475569">catenate() frame（返回後安全彈出）</text>
+  <text x="520" y="294" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">透過隱藏指標在呼叫端槽位組裝 "Hello, world!"，無懸垂風險</text>
+
+  <!-- Arrow pointing up from catenate to return slot -->
+  <line x1="714" y1="254" x2="714" y2="226" stroke="#059669" stroke-width="2" marker-end="url(#arrGreen3)"/>
+
+  <!-- Benefits box -->
+  <rect x="508" y="326" width="412" height="206" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.4"/>
+  <text x="522" y="349" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#065F46">為什麼「傳值回傳」又安全又快？</text>
+  <text x="522" y="374" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">1. 零未定義行為：回傳物件由呼叫端持有與銷毀</text>
+  <text x="522" y="398" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">2. NRVO（具名回傳值最佳化，見 Mistake 63）：</text>
+  <text x="538" y="416" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#047857">實測只呼叫 1 次 ctor、0 次 copy、0 次 move！</text>
+  <text x="522" y="442" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">3. C++11 隱式移動（Implicit Move）兜底：</text>
+  <text x="538" y="460" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#334155">即使無法觸發 NRVO，仍優先以 move 而非深複製交出</text>
+  <text x="522" y="486" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#1E293B">4. 避免改用 new 回傳裸指標：</text>
+  <text x="538" y="504" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" fill="#475569">會把 delete 責任甩給呼叫端，埋下記憶體洩漏風險（M78）</text>
+</svg>

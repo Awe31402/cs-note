@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="530" viewBox="0 0 1020 530">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: 700; fill: #1e293b; }
+      .sec-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: 700; fill: #b91c1c; }
+      .sec-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 16px; font-weight: 700; fill: #0f766e; }
+      .mono { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13px; fill: #0f172a; }
+      .mono-bold { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 13.5px; font-weight: 700; fill: #1e293b; }
+      .label { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #334155; }
+      .label-sm { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #475569; }
+      .bad-big { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: 700; fill: #b91c1c; }
+      .good-big { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: 700; fill: #0f766e; }
+      .zone { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; font-weight: 700; fill: #64748b; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+  </defs>
+
+  <!-- White Background -->
+  <rect width="1020" height="530" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="510" y="34" text-anchor="middle" class="title">Mistake 37：std::endl vs '\n' — 緩衝區與系統呼叫（syscall）次數差異</text>
+
+  <!-- Column headers (User space vs Kernel space) -->
+  <text x="155" y="64" text-anchor="middle" class="zone">應用程式（User Space）</text>
+  <text x="465" y="64" text-anchor="middle" class="zone">串流緩衝區（streambuf，約 8 KiB）</text>
+  <text x="845" y="64" text-anchor="middle" class="zone">作業系統核心 / 磁碟（Kernel Space）</text>
+
+  <!-- Vertical dashed boundary between User Space and Kernel Space -->
+  <line x1="650" y1="54" x2="650" y2="510" stroke="#94A3B8" stroke-width="2" stroke-dasharray="7,5"/>
+  <rect x="582" y="270" width="136" height="26" rx="5" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="650" y="288" text-anchor="middle" class="label-sm">User / Kernel 邊界</text>
+
+  <!-- ==================== TOP PANEL: std::endl (BAD) ==================== -->
+  <rect x="24" y="78" width="972" height="184" rx="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.8"/>
+  <text x="44" y="104" class="sec-bad">過度使用 std::endl（每行 = 寫入 '\n' + 強制 flush()）</text>
+
+  <!-- App box -->
+  <rect x="44" y="120" width="222" height="122" rx="8" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="58" y="146" class="mono-bold">for (i = 0; i &lt; 100000)</text>
+  <text x="58" y="170" class="mono">  out &lt;&lt; i &lt;&lt; std::endl;</text>
+  <text x="58" y="198" class="label">每次迴圈只產出 2~6 bytes</text>
+  <text x="58" y="220" class="label">卻強迫立即清空緩衝區</text>
+
+  <!-- Arrow app -> buffer -->
+  <line x1="266" y1="181" x2="318" y2="181" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+
+  <!-- Buffer box (nearly empty!) -->
+  <rect x="326" y="120" width="276" height="122" rx="8" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="342" y="144" class="label-sm">8 KiB 緩衝區幾乎永遠是空的：</text>
+  <rect x="342" y="156" width="244" height="30" rx="4" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <rect x="342" y="156" width="18" height="30" rx="4" fill="#EF4444"/>
+  <text x="368" y="176" class="mono">0\n（僅數 bytes 就 flush!）</text>
+  <text x="342" y="210" class="label">緩衝最佳化完全失效</text>
+  <text x="342" y="230" class="label">每行一次 context switch</text>
+
+  <!-- Multiple red arrows crossing boundary -->
+  <line x1="602" y1="146" x2="700" y2="146" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <line x1="602" y1="168" x2="700" y2="168" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <line x1="602" y1="190" x2="700" y2="190" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <line x1="602" y1="212" x2="700" y2="212" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <text x="651" y="236" text-anchor="middle" class="bad-big">× 100,002 次</text>
+
+  <!-- Kernel result box -->
+  <rect x="708" y="120" width="268" height="122" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="724" y="146" class="bad-big">write() 呼叫 100,002 次</text>
+  <text x="724" y="172" class="label">本機實測（100,000 行寫檔）：</text>
+  <text x="724" y="198" class="bad-big">耗時 72.19 ms</text>
+  <text x="724" y="224" class="label-sm">總資料量 588,900 bytes（慢 29 倍）</text>
+
+  <!-- ==================== BOTTOM PANEL: '\n' (GOOD) ==================== -->
+  <rect x="24" y="308" width="972" height="196" rx="12" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.8"/>
+  <text x="44" y="334" class="sec-good">改用 '\n' 搭配緩衝（最後需要時再 flush 一次）</text>
+
+  <!-- App box -->
+  <rect x="44" y="350" width="222" height="134" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+  <text x="58" y="376" class="mono-bold">for (i = 0; i &lt; 100000)</text>
+  <text x="58" y="400" class="mono">  out &lt;&lt; i &lt;&lt; '\n';</text>
+  <text x="58" y="424" class="mono">out &lt;&lt; "finished!" &lt;&lt; endl;</text>
+  <text x="58" y="454" class="label">僅寫入記憶體緩衝區</text>
+  <text x="58" y="474" class="label">不觸發立即系統呼叫</text>
+
+  <!-- Arrow app -> buffer -->
+  <line x1="266" y1="417" x2="318" y2="417" stroke="#0d9488" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Buffer box (FULL 8 KiB batch!) -->
+  <rect x="326" y="350" width="276" height="134" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>
+  <text x="342" y="374" class="label-sm">8 KiB 緩衝區填滿才整批寫出：</text>
+  <rect x="342" y="386" width="244" height="32" rx="4" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.4"/>
+  <text x="464" y="407" text-anchor="middle" class="mono-bold">0\n1\n2\n ... 1398\n1399\n（滿 8 KiB）</text>
+  <text x="342" y="442" class="label">每次整批送出 ~1,400 行</text>
+  <text x="342" y="464" class="label">大幅減少進入核心的次數</text>
+
+  <!-- Single fat arrow crossing boundary -->
+  <line x1="602" y1="408" x2="700" y2="408" stroke="#0d9488" stroke-width="4" marker-end="url(#arr-teal)"/>
+  <text x="651" y="438" text-anchor="middle" class="good-big">僅 73 次</text>
+
+  <!-- Kernel result box -->
+  <rect x="708" y="350" width="268" height="134" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8"/>
+  <text x="724" y="376" class="good-big">71 次 writev + 2 次 write</text>
+  <text x="724" y="404" class="label">本機實測（同 100,000 行）：</text>
+  <text x="724" y="430" class="good-big">耗時 2.49 ms（快 29.0x）</text>
+  <text x="724" y="456" class="label-sm">系統呼叫次數減少約 1,370 倍</text>
+  <text x="724" y="474" class="label-sm">檔案內容與大小（588,900 B）完全相同</text>
+</svg>

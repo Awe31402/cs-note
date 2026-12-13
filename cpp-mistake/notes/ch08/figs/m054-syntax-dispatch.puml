@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam BoxPadding 10
+skinparam ParticipantPadding 16
+
+skinparam participant {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #94A3B8
+  GroupBackgroundColor #F1F5F9
+  GroupBorderColor #64748B
+  NoteBackgroundColor #FFFBEB
+  NoteBorderColor #D97706
+}
+
+title 語法與真實呼叫目標對照：看到 "=" 不一定是 operator=！
+
+participant "main()" as Main
+participant "InputReader\n(Copy Ctor)" as CCtor
+participant "InputReader\n(operator=)" as OpEq
+participant "Heap 陣列" as Heap
+
+group #F0FDF4 情境 A：宣告並初始化新物件（目標尚未初始化）
+  Main -> CCtor : InputReader ir2(ir1);（直接初始化）
+  activate CCtor #BBF7D0
+  CCtor -> Heap : new std::string[5] + 複製元素
+  CCtor --> Main : ir2 建立完成
+  deactivate CCtor
+
+  Main -> CCtor : InputReader ir3 = ir2;（複製初始化）
+  activate CCtor #BBF7D0
+  note right of CCtor #FEF3C7
+    ⚠ 原書 Listing 8.8/8.9 勘誤：
+    雖然寫了 "="，但 ir3 正在宣告新建，
+    C++ 呼叫的是 Copy Constructor，不是 operator=！
+  end note
+  CCtor -> Heap : new std::string[5] + 複製元素
+  CCtor --> Main : ir3 建立完成
+  deactivate CCtor
+end
+
+group #EFF6FF 情境 B：覆寫已存在的物件（目標已初始化）
+  Main -> Main : InputReader ir4;（先由預設建構子建立）
+  Main -> OpEq : ir4 = ir3;（這才是 copy assignment！）
+  activate OpEq #BFDBFE
+  OpEq -> OpEq : 檢查自我指定 if (this == &r) return *this;
+  OpEq -> Heap : 固定容量直接覆寫；可變容量採 copy-and-swap
+  OpEq --> Main : return *this
+  deactivate OpEq
+end
+@enduml

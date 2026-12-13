@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="940" height="520">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+    .blue-txt { font-size: 12px; font-weight: 700; fill: #1D4ED8; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="940" height="520" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">protected 實例變數 vs. private 成員＋驗證閘門（類別不變式：age ≥ 0）</text>
+  <text x="24" y="55" class="subtitle">Student 繼承 Person：當 age 為 protected 時，衍生類別可繞過基底驗證直接寫入非法狀態</text>
+
+  <!-- ==================== TOP PANEL: WRONG (protected age) ==================== -->
+  <rect x="20" y="72" width="900" height="202" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：protected int age（Listing 8.6）— 衍生類別直接繞過驗證，破壞基底不變式</text>
+
+  <!-- Caller -->
+  <rect x="36" y="130" width="166" height="68" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="119" y="152" text-anchor="middle" class="lbl">外部呼叫端 main()</text>
+  <text x="119" y="173" text-anchor="middle" class="small mono">jane.setAge(-26);</text>
+  <text x="119" y="190" text-anchor="middle" class="small">（傳入負數年齡）</text>
+
+  <line x1="202" y1="164" x2="246" y2="164" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Student box -->
+  <rect x="252" y="114" width="234" height="106" rx="7" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="266" y="136" class="bad-txt">Student（衍生類別）</text>
+  <text x="266" y="158" class="small mono">void setAge(int age) {</text>
+  <text x="266" y="177" class="bad-txt mono">    this-&gt;age = age; // 無驗證！</text>
+  <text x="266" y="196" class="small mono">}</text>
+  <text x="266" y="213" class="small">直接碰觸 protected 成員</text>
+
+  <!-- Bypass arrow (dashed red going around gate straight into age) -->
+  <path d="M 486 164 L 548 164 L 548 214 L 584 214" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <text x="537" y="153" text-anchor="middle" class="bad-txt">繞過檢查！</text>
+
+  <!-- Person box (bad) -->
+  <rect x="590" y="110" width="310" height="148" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="604" y="131" class="lbl">Person（基底類別）</text>
+
+  <!-- Ctor gate (bypassed) -->
+  <rect x="604" y="140" width="282" height="44" rx="5" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="616" y="158" class="small mono">Person(name, age) 驗證閘門</text>
+  <text x="616" y="175" class="small mono">if (age &lt; 0) throw ...（只在建構時執行）</text>
+
+  <!-- Protected member box -->
+  <rect x="604" y="194" width="282" height="52" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="616" y="214" class="bad-txt mono">protected: int age = -26;  ✗</text>
+  <text x="616" y="235" class="bad-txt">類別不變式（age ≥ 0）遭靜默破壞！</text>
+
+  <!-- Note at bottom-left of top panel -->
+  <text x="36" y="256" class="bad-txt">編譯期 0 警告、執行期不丟例外 → 印出 "Jane is -26 years old"；若在 Student 補檢查則違反 DRY</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (private age) ==================== -->
+  <rect x="20" y="292" width="900" height="210" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="316" class="sec-good">✓ 正確：private int age ＋ 基底統一驗證 mutator（Listing 8.7）— 單一真相來源</text>
+
+  <!-- Caller / Derived -->
+  <rect x="36" y="336" width="218" height="60" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="145" y="357" text-anchor="middle" class="lbl">外部呼叫端 main()</text>
+  <text x="145" y="378" text-anchor="middle" class="small mono">jane.setAge(-26);</text>
+
+  <rect x="36" y="408" width="218" height="68" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="145" y="429" text-anchor="middle" class="blue-txt">Student（衍生類別）</text>
+  <text x="145" y="449" text-anchor="middle" class="small">無法直接存取 private age</text>
+  <text x="145" y="466" text-anchor="middle" class="small">（只能透過基底方法修改）</text>
+
+  <!-- Arrows into Person::setAge -->
+  <path d="M 254 366 L 298 366 L 298 394 L 334 394" fill="none" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <path d="M 254 442 L 298 442 L 298 412 L 334 412" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Person box (good) -->
+  <rect x="340" y="332" width="560" height="154" rx="7" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="356" y="354" class="good-txt">Person（基底類別：唯一負責維護 age 不變式的權威）</text>
+
+  <!-- Single Validation Gate -->
+  <rect x="356" y="366" width="268" height="104" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="368" y="388" class="good-txt">唯一驗證閘門（public 或 protected）</text>
+  <text x="368" y="409" class="small mono">void setAge(int age) {</text>
+  <text x="368" y="427" class="good-txt mono">  if (age &lt; 0) throw ...;</text>
+  <text x="368" y="445" class="small mono">  this-&gt;age = age;</text>
+  <text x="368" y="461" class="small mono">}  // 建構子也呼叫此函式</text>
+
+  <!-- Arrow from gate to private member -->
+  <line x1="624" y1="418" x2="664" y2="418" stroke="#16A34A" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+
+  <!-- Private member box -->
+  <rect x="670" y="366" width="214" height="104" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="684" y="390" class="blue-txt mono">private: int age;</text>
+  <text x="684" y="414" class="good-txt">✓ 永遠滿足 age ≥ 0</text>
+  <text x="684" y="436" class="small">傳入 -26 → 立即拋出</text>
+  <text x="684" y="454" class="small mono">std::invalid_argument</text>
+</svg>

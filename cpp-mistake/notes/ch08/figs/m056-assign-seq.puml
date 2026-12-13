@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam BoxPadding 10
+skinparam ParticipantPadding 16
+
+skinparam participant {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  FontColor #0F172A
+}
+
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #94A3B8
+  GroupBackgroundColor #F1F5F9
+  GroupBorderColor #64748B
+  NoteBackgroundColor #FFFBEB
+  NoteBorderColor #D97706
+}
+
+title louise = thelma; 呼叫流程比較（自訂衍生類別 operator=）
+
+participant "main()" as Main
+participant "Student::operator=\n(衍生類別)" as Stu
+participant "Person::operator=\n(基底類別)" as Per
+
+group #FEF2F2 錯誤：未呼叫基底類別運算子（Listing 8.13）
+  Main -> Stu : louise.operator=(thelma)
+  activate Stu #FECACA
+  Stu -> Stu : 自我指定檢查 if (this == &o)
+  note over Per #FEE2E2
+    Person::operator= 完全沒被呼叫！
+    private 成員 name 維持 "Louise"
+  end note
+  Stu -> Stu : gpa = o.gpa（3.85）
+  Stu --> Main : 回傳 *this（混合狀態：Louise 3.85）
+  deactivate Stu
+end
+
+group #F0FDF4 正確：先呼叫基底類別運算子（Listing 8.14）
+  Main -> Stu : louise.operator=(thelma)
+  activate Stu #BBF7D0
+  Stu -> Stu : 自我指定檢查 if (this == &o)
+  Stu -> Per : ① Person::operator=(o)
+  activate Per #DCFCE7
+  Per -> Per : name = o.name（"Thelma"）
+  Per --> Stu : 回傳 *this
+  deactivate Per
+  Stu -> Stu : ② gpa = o.gpa（3.85）
+  Stu --> Main : 回傳 *this（完整一致：Thelma 3.85）
+  deactivate Stu
+end
+@enduml

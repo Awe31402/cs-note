@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="510" viewBox="0 0 980 510">
+  <defs>
+    <style>
+      .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #475569; }
+      .lvl { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .flags { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12px; font-weight: 700; fill: #1E293B; }
+      .desc { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12.5px; fill: #334155; }
+      .tag { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: 700; }
+    </style>
+    <marker id="down-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="510" fill="#FFFFFF"/>
+
+  <text x="490" y="34" text-anchor="middle" class="title">C++ 編譯期與靜態分析防線：越早攔截，修復成本越低</text>
+  <text x="490" y="56" text-anchor="middle" class="subtitle">預設編譯幾乎完全靜默；逐層提高警告等級、搭配 CI -Werror 與靜態分析／Sanitizer，才能防止技術債滾雪球</text>
+
+  <!-- Layer 1 -->
+  <rect x="30" y="76" width="920" height="80" rx="10" fill="#FEF2F2" stroke="#F87171" stroke-width="1.8"/>
+  <rect x="46" y="92" width="150" height="48" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="121" y="112" text-anchor="middle" class="tag" fill="#B91C1C">第 0 層（危險）</text>
+  <text x="121" y="130" text-anchor="middle" class="flags">預設 g++</text>
+  <text x="214" y="104" class="lvl">幾乎靜默編譯，把未定義行為直接放行到執行期</text>
+  <text x="214" y="126" class="desc">Listing 12.19 僅報 1 條 -Wpointer-arith；未初始化指標、未使用變數／參數、窄化與遮蔽全數漏網</text>
+  <text x="214" y="145" class="tag" fill="#B91C1C">結果：看似編得過，實則執行期崩潰（segfault）或長期累積技術債</text>
+
+  <line x1="490" y1="156" x2="490" y2="178" stroke="#64748B" stroke-width="2" marker-end="url(#down-arr)"/>
+
+  <!-- Layer 2 -->
+  <rect x="55" y="182" width="870" height="80" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+  <rect x="71" y="198" width="166" height="48" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+  <text x="154" y="218" text-anchor="middle" class="tag" fill="#B45309">第 1 層（基本門檻）</text>
+  <text x="154" y="236" text-anchor="middle" class="flags">-Wall -Wextra</text>
+  <text x="254" y="210" class="lvl">立刻抓出常見致命錯誤與殘留重構痕跡</text>
+  <text x="254" y="232" class="desc">攔截：未初始化（-Wuninitialized）、未使用變數／參數／標籤（std:cout）、有號無號比較</text>
+  <text x="254" y="251" class="desc">對應 MSVC：/W4（最低應開 /W3）；注意 GCC 的 -Wall 並不代表「所有警告」</text>
+
+  <line x1="490" y1="262" x2="490" y2="284" stroke="#64748B" stroke-width="2" marker-end="url(#down-arr)"/>
+
+  <!-- Layer 3 -->
+  <rect x="80" y="288" width="820" height="84" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.8"/>
+  <rect x="96" y="302" width="194" height="56" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="193" y="320" text-anchor="middle" class="tag" fill="#1D4ED8">第 2 層（嚴謹工程）</text>
+  <text x="193" y="336" text-anchor="middle" class="flags">-Wpedantic -Wshadow</text>
+  <text x="193" y="351" text-anchor="middle" class="flags">-Wconversion</text>
+  <text x="308" y="317" class="lvl">封鎖隱式精度流失、變數遮蔽與非標準擴充</text>
+  <text x="308" y="339" class="desc">攔截：double→int 截斷（-Wfloat-conversion）、同名遮蔽（-Wshadow）、C99 VLA</text>
+  <text x="308" y="358" class="desc">老專案建議一次開啟一類警告、分批清零，避免陷入「警告疲勞（alert fatigue）」</text>
+
+  <line x1="490" y1="372" x2="490" y2="394" stroke="#64748B" stroke-width="2" marker-end="url(#down-arr)"/>
+
+  <!-- Layer 4 -->
+  <rect x="105" y="398" width="770" height="88" rx="10" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.8"/>
+  <rect x="121" y="414" width="198" height="56" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="220" y="432" text-anchor="middle" class="tag" fill="#15803D">第 3 層（防線鎖死）</text>
+  <text x="220" y="448" text-anchor="middle" class="flags">-Werror + 靜態分析</text>
+  <text x="220" y="463" text-anchor="middle" class="flags">+ ASan / UBSan</text>
+  <text x="336" y="427" class="lvl">警告清零後鎖死防線，並補足編譯器看不到的深層問題</text>
+  <text x="336" y="449" class="desc">• CI 啟用 -Werror（MSVC /WX）防止新警告回流；第三方標頭以 -isystem 隔離</text>
+  <text x="336" y="469" class="desc">• 搭配 Cppcheck / clang-tidy 靜態分析，以及 ASan / UBSan 執行期驗證</text>
+</svg>

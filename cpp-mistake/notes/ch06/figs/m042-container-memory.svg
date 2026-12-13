@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 760" width="1080" height="760">
+  <defs>
+    <style>
+      .title { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .sec-title { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 16px; font-weight: 700; }
+      .label { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 13.5px; fill: #1E293B; }
+      .small { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12.5px; fill: #475569; }
+      .code { font-family: 'Noto Sans Mono CJK TC', monospace; font-size: 13px; fill: #0F172A; }
+      .code-sm { font-family: 'Noto Sans Mono CJK TC', monospace; font-size: 12px; fill: #334155; }
+      .badge { font-family: 'Noto Sans CJK TC', sans-serif; font-size: 12px; font-weight: 700; fill: #FFFFFF; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <rect width="1080" height="760" fill="#FFFFFF"/>
+
+  <!-- Main Header -->
+  <text x="36" y="40" class="title">Mistake 42：容器存放多型元素的三種記憶體佈局與所有權對照</text>
+  <text x="36" y="64" class="small">容器的每個槽位（slot）大小固定為 sizeof(T)；唯有透過指標或參考包裝，才能保留衍生類別的額外成員與動態型別</text>
+
+  <!-- ==================== PANEL 1: Object Slicing ==================== -->
+  <rect x="30" y="84" width="1020" height="200" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.8"/>
+  <rect x="46" y="98" width="110" height="26" rx="5" fill="#DC2626"/>
+  <text x="101" y="116" text-anchor="middle" class="badge">錯誤示範</text>
+  <text x="168" y="117" class="sec-title" fill="#991B1B">1. std::vector&lt;Person&gt;：直接塞入 Employee 造成物件切片（Object Slicing）</text>
+
+  <!-- Source Employee -->
+  <rect x="52" y="142" width="225" height="118" rx="6" fill="#FFFFFF" stroke="#64748B" stroke-width="1.4"/>
+  <text x="64" y="164" class="code" font-weight="700">Employee e（來源物件）</text>
+  <rect x="64" y="174" width="201" height="24" rx="3" fill="#E0F2FE" stroke="#7DD3FC"/>
+  <text x="72" y="191" class="code-sm">vptr -&gt; Employee vtable</text>
+  <rect x="64" y="202" width="201" height="22" rx="3" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="72" y="218" class="code-sm">name = "Jane"</text>
+  <rect x="64" y="228" width="201" height="24" rx="3" fill="#FEE2E2" stroke="#F87171" stroke-dasharray="4,3"/>
+  <text x="72" y="245" class="code-sm" fill="#B91C1C">salary = 123.45（遭截斷！）</text>
+
+  <!-- Arrow push_back -->
+  <line x1="282" y1="200" x2="368" y2="200" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arr-red)"/>
+  <text x="325" y="188" text-anchor="middle" class="code-sm" fill="#991B1B">push_back(e)</text>
+  <text x="325" y="220" text-anchor="middle" class="small" fill="#B91C1C">只複製 Person 部分</text>
+
+  <!-- Vector<Person> contiguous array -->
+  <rect x="378" y="142" width="445" height="118" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="392" y="164" class="code" font-weight="700">std::vector&lt;Person&gt; 連續記憶體（每格僅 sizeof(Person)）</text>
+
+  <!-- Slot 0 -->
+  <rect x="392" y="176" width="200" height="72" rx="4" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="400" y="194" class="code-sm" font-weight="700">[0] Person</text>
+  <text x="400" y="214" class="code-sm">vptr -&gt; Person vtable</text>
+  <text x="400" y="234" class="code-sm">name = "Sue"</text>
+
+  <!-- Slot 1 -->
+  <rect x="604" y="176" width="206" height="72" rx="4" fill="#FFF1F2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="612" y="194" class="code-sm" font-weight="700" fill="#991B1B">[1] 切片後的 Person</text>
+  <text x="612" y="214" class="code-sm" fill="#991B1B">vptr -&gt; Person vtable</text>
+  <text x="612" y="234" class="code-sm" fill="#991B1B">name = "Jane"（無 salary）</text>
+
+  <!-- Result box -->
+  <rect x="840" y="142" width="194" height="118" rx="6" fill="#FFFFFF" stroke="#FCA5A5"/>
+  <text x="852" y="166" class="label" font-weight="700" fill="#991B1B">執行結果</text>
+  <text x="852" y="190" class="code-sm">people[1].toString()</text>
+  <text x="852" y="212" class="code-sm" fill="#DC2626">印出 "Jane"</text>
+  <text x="852" y="234" class="small" fill="#991B1B">多型行為完全失效</text>
+  <text x="852" y="252" class="small" fill="#991B1B">且編譯器不報錯</text>
+
+  <!-- ==================== PANEL 2: Raw Pointer (C++98) ==================== -->
+  <rect x="30" y="302" width="1020" height="188" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.8"/>
+  <rect x="46" y="316" width="110" height="26" rx="5" fill="#D97706"/>
+  <text x="101" y="334" text-anchor="middle" class="badge">C++98 權宜</text>
+  <text x="168" y="335" class="sec-title" fill="#92400E">2. std::vector&lt;Person*&gt;（原書 Listing 6.15）：保留多型，但容器「完全不擁有」目標物件</text>
+
+  <!-- Vector<Person*> -->
+  <rect x="52" y="358" width="260" height="114" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="64" y="380" class="code" font-weight="700">std::vector&lt;Person*&gt;</text>
+  <rect x="64" y="392" width="236" height="30" rx="4" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="74" y="412" class="code-sm">[0] Person* (8 bytes)</text>
+  <rect x="64" y="430" width="236" height="30" rx="4" fill="#FEF3C7" stroke="#F59E0B"/>
+  <text x="74" y="450" class="code-sm">[1] Person* (8 bytes)</text>
+
+  <!-- Arrows -->
+  <line x1="300" y1="407" x2="395" y2="386" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <line x1="300" y1="445" x2="395" y2="448" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+
+  <!-- Pointed Objects -->
+  <rect x="404" y="358" width="275" height="50" rx="5" fill="#FFFFFF" stroke="#64748B"/>
+  <text x="416" y="379" class="code-sm" font-weight="700">Person（stack 或 heap）</text>
+  <text x="416" y="399" class="code-sm">vptr -&gt; Person | name="Sue"</text>
+
+  <rect x="404" y="416" width="275" height="56" rx="5" fill="#FFFFFF" stroke="#64748B"/>
+  <text x="416" y="437" class="code-sm" font-weight="700">Employee（完整無切片）</text>
+  <text x="416" y="458" class="code-sm">vptr -&gt; Employee | "Jane", 123.45</text>
+
+  <!-- Risks Box -->
+  <rect x="698" y="358" width="336" height="114" rx="6" fill="#FFFFFF" stroke="#F59E0B"/>
+  <text x="710" y="380" class="label" font-weight="700" fill="#92400E">原始指標的兩大實務地雷</text>
+  <text x="710" y="404" class="small" fill="#78350F">1. 存放 new 物件：vector 解構時不會 delete</text>
+  <text x="724" y="422" class="small" fill="#991B1B">-> 忘記手動清理即造成記憶體洩漏</text>
+  <text x="710" y="444" class="small" fill="#78350F">2. 指向 stack 或另一 vector 元素：</text>
+  <text x="724" y="462" class="small" fill="#991B1B">-> 目標釋放或擴容即成懸置指標（UB）</text>
+
+  <!-- ==================== PANEL 3: Modern C++ ==================== -->
+  <rect x="30" y="508" width="1020" height="226" rx="10" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.8"/>
+  <rect x="46" y="522" width="110" height="26" rx="5" fill="#059669"/>
+  <text x="101" y="540" text-anchor="middle" class="badge">Modern C++</text>
+  <text x="168" y="541" class="sec-title" fill="#065F46">3. 依所有權（Ownership）語意二選一：unique_ptr（擁有）vs reference_wrapper（借用）</text>
+
+  <!-- Left Subpanel: unique_ptr -->
+  <rect x="52" y="562" width="485" height="154" rx="7" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5"/>
+  <text x="66" y="584" class="code" font-weight="700" fill="#065F46">A. 容器擁有生命週期：vector&lt;unique_ptr&lt;Person&gt;&gt;</text>
+
+  <rect x="66" y="596" width="165" height="54" rx="4" fill="#D1FAE5" stroke="#10B981"/>
+  <text x="76" y="616" class="code-sm">unique_ptr&lt;Person&gt;</text>
+  <text x="76" y="636" class="small" fill="#065F46">獨佔擁有、move-only</text>
+
+  <line x1="234" y1="623" x2="278" y2="623" stroke="#059669" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <rect x="286" y="596" width="236" height="54" rx="4" fill="#F8FAFC" stroke="#059669"/>
+  <text x="296" y="616" class="code-sm">Heap: Employee("Bob", 987.65)</text>
+  <text x="296" y="636" class="small" fill="#065F46">透過 make_unique 建立</text>
+
+  <text x="66" y="674" class="small" fill="#065F46">- 離開作用域自動 delete，透過 virtual ~Person() 完整解構</text>
+  <text x="66" y="696" class="small" fill="#065F46">- 0 記憶體洩漏、支援 C++11 move 語意（不需可複製）</text>
+
+  <!-- Right Subpanel: reference_wrapper -->
+  <rect x="553" y="562" width="481" height="154" rx="7" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="567" y="584" class="code" font-weight="700" fill="#1D4ED8">B. 外部擁有（僅借用）：vector&lt;reference_wrapper&lt;Person&gt;&gt;</text>
+
+  <rect x="567" y="596" width="180" height="54" rx="4" fill="#DBEAFE" stroke="#3B82F6"/>
+  <text x="577" y="616" class="code-sm">reference_wrapper</text>
+  <text x="577" y="636" class="small" fill="#1D4ED8">可複製、不可為空</text>
+
+  <line x1="750" y1="623" x2="794" y2="623" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <rect x="802" y="596" width="218" height="54" rx="4" fill="#F8FAFC" stroke="#2563EB"/>
+  <text x="812" y="616" class="code-sm">外部物件: Employee e</text>
+  <text x="812" y="636" class="small" fill="#1D4ED8">壽命須長於借用容器</text>
+
+  <text x="567" y="674" class="small" fill="#1E40AF">- 取代無法直接放進容器的 std::vector&lt;Person&amp;&gt;（編譯錯誤）</text>
+  <text x="567" y="696" class="small" fill="#1E40AF">- 明確傳達「不負釋放責任」，但不保護目標容器擴容失效</text>
+</svg>

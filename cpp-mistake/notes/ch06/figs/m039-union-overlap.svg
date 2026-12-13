@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#FFFFFF"/>
+  <style>
+    .title { font-family: "Noto Sans CJK TC", sans-serif; font-size: 20px; font-weight: bold; fill: #1E293B; }
+    .subtitle { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #475569; }
+    .section-bad { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #B91C1C; }
+    .section-good { font-family: "Noto Sans CJK TC", sans-serif; font-size: 15px; font-weight: bold; fill: #15803D; }
+    .label { font-family: "Noto Sans CJK TC", sans-serif; font-size: 13px; fill: #1E293B; }
+    .small { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; fill: #334155; }
+    .warn { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #991B1B; }
+    .ok { font-family: "Noto Sans CJK TC", sans-serif; font-size: 12px; font-weight: bold; fill: #166534; }
+    .code { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 12.5px; fill: #0F172A; }
+    .byte { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 14px; font-weight: bold; fill: #0F172A; }
+    .addr { font-family: "Noto Sans Mono CJK TC", monospace; font-size: 11px; fill: #64748B; }
+  </style>
+
+  <!-- Title -->
+  <text x="480" y="34" text-anchor="middle" class="title">Mistake 39：union 記憶體重疊（Type Punning）vs 安全替代方案</text>
+  <text x="480" y="56" text-anchor="middle" class="subtitle">C++ 讀取 union 非啟動成員屬未定義行為（UB），且硬編碼 bytes_per_int = 4 不可攜</text>
+
+  <!-- Top Panel: Bad (Union Overlap) -->
+  <rect x="28" y="74" width="904" height="222" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.8"/>
+  <text x="48" y="100" class="section-bad">錯誤做法（Listing 6.7）：union mixer 重疊 int n 與 char ch[4]</text>
+
+  <!-- Left: Union Code Box -->
+  <rect x="48" y="114" width="276" height="162" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="62" y="138" class="code">static const int bytes_per_int = 4;</text>
+  <text x="62" y="160" class="code">union mixer {</text>
+  <text x="76" y="180" class="code">char ch[bytes_per_int];</text>
+  <text x="76" y="200" class="code">int  n;</text>
+  <text x="62" y="220" class="code">};</text>
+  <text x="62" y="244" class="code">converter.n = 42;     // 啟動成員 = n</text>
+  <text x="62" y="264" class="warn">out.write(converter.ch, 4); // 讀非啟動成員！</text>
+
+  <!-- Center: Shared 4-byte Memory Diagram -->
+  <text x="352" y="128" class="label" font-weight="bold">同一塊 4-byte 記憶體（x86-64 Little-Endian）</text>
+
+  <!-- Top bracket: int n -->
+  <rect x="352" y="138" width="336" height="32" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="520" y="159" text-anchor="middle" class="code" font-weight="bold">int n = 42 （啟動成員 Active Member）</text>
+
+  <!-- 4 Byte cells -->
+  <rect x="352" y="176" width="84" height="44" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+  <text x="394" y="196" text-anchor="middle" class="byte">0x2A</text>
+  <text x="394" y="213" text-anchor="middle" class="addr">byte 0 (+0)</text>
+
+  <rect x="436" y="176" width="84" height="44" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+  <text x="478" y="196" text-anchor="middle" class="byte">0x00</text>
+  <text x="478" y="213" text-anchor="middle" class="addr">byte 1 (+1)</text>
+
+  <rect x="520" y="176" width="84" height="44" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+  <text x="562" y="196" text-anchor="middle" class="byte">0x00</text>
+  <text x="562" y="213" text-anchor="middle" class="addr">byte 2 (+2)</text>
+
+  <rect x="604" y="176" width="84" height="44" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+  <text x="646" y="196" text-anchor="middle" class="byte">0x00</text>
+  <text x="646" y="213" text-anchor="middle" class="addr">byte 3 (+3)</text>
+
+  <!-- Bottom bracket: char ch[4] -->
+  <rect x="352" y="226" width="84" height="28" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="394" y="245" text-anchor="middle" class="code">ch[0]</text>
+  <rect x="436" y="226" width="84" height="28" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="478" y="245" text-anchor="middle" class="code">ch[1]</text>
+  <rect x="520" y="226" width="84" height="28" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="562" y="245" text-anchor="middle" class="code">ch[2]</text>
+  <rect x="604" y="226" width="84" height="28" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="646" y="245" text-anchor="middle" class="code">ch[3]</text>
+
+  <text x="520" y="274" text-anchor="middle" class="warn">char ch[4]（非啟動成員 Inactive Member -> 讀取即 UB！）</text>
+
+  <!-- Right: Two Hazards Callout -->
+  <rect x="706" y="114" width="208" height="162" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.3"/>
+  <text x="720" y="138" class="warn">兩大隱藏地雷：</text>
+  <text x="720" y="162" class="small">1. C++ [class.union] 規定：</text>
+  <text x="734" y="180" class="small">讀取非啟動成員屬 UB</text>
+  <text x="734" y="198" class="small">（僅 GCC 擴充未報錯）</text>
+  <text x="720" y="224" class="small">2. 硬編碼 4 bytes 不可攜：</text>
+  <text x="734" y="242" class="small">若 sizeof(int) 為 2 或 8</text>
+  <text x="734" y="260" class="small">即會截斷或越界讀寫</text>
+
+  <!-- Bottom Panel: Good Alternatives -->
+  <rect x="28" y="314" width="904" height="202" rx="10" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.8"/>
+  <text x="48" y="340" class="section-good">正確與現代 C++ 替代方案（依用途各司其職）</text>
+
+  <!-- Card 1: reinterpret_cast + sizeof -->
+  <rect x="48" y="356" width="276" height="142" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>
+  <text x="62" y="378" class="ok">1. 二進位串流 I/O（原書 Listing 6.8）</text>
+  <text x="62" y="400" class="code">out.write(</text>
+  <text x="68" y="418" class="code">reinterpret_cast&lt;const char*&gt;(&amp;n),</text>
+  <text x="68" y="436" class="code">sizeof(n));</text>
+  <text x="62" y="460" class="small">• C++98 起可用；[basic.lval] 允許</text>
+  <text x="62" y="478" class="small">  以 char* 檢視物件底層位元組</text>
+  <text x="62" y="492" class="small">• 編譯期自動推導 sizeof(n)</text>
+
+  <!-- Card 2: std::memcpy / std::bit_cast -->
+  <rect x="342" y="356" width="276" height="142" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>
+  <text x="356" y="378" class="ok">2. 位元層重解釋（C++20 / C++98）</text>
+  <text x="356" y="400" class="code">// C++20：編譯期檢查大小與可複製性</text>
+  <text x="356" y="418" class="code">auto b = std::bit_cast&lt;uint32_t&gt;(f);</text>
+  <text x="356" y="438" class="code">// C++98–17：std::memcpy 零開銷</text>
+  <text x="356" y="458" class="small">• 支援 constexpr、零 UB、無嚴格別名違規</text>
+  <text x="356" y="478" class="small">• 編譯器直接最佳化為暫存器搬移</text>
+
+  <!-- Card 3: std::variant -->
+  <rect x="636" y="356" width="278" height="142" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.4"/>
+  <text x="650" y="378" class="ok">3. 同位置存多型別（C++17）</text>
+  <text x="650" y="400" class="code">std::variant&lt;int, double, string&gt; v;</text>
+  <text x="650" y="418" class="code">v = 42;</text>
+  <text x="650" y="436" class="code">std::get&lt;double&gt;(v); // 拋例外攔截！</text>
+  <text x="650" y="460" class="small">• 型別安全的 tagged union</text>
+  <text x="650" y="478" class="small">• 自動追蹤啟動成員，杜絕誤讀</text>
+</svg>

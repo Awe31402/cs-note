@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participantBackgroundColor #F8FAFC
+skinparam participantBorderColor #475569
+skinparam groupBorderColor #64748B
+skinparam groupHeaderFontStyle bold
+
+title Mistake 80：動態例外規格 throw(T) 遭違反 vs 移除規格後的執行流程
+
+participant "main()\ntry / catch(...)" as Main
+participant "std_dev(values)" as StdDev
+participant "arith_mean(values)" as Mean
+participant "C++ Runtime\n(unexpected / terminate)" as RT
+
+group 錯誤示範（C++98/14）：std_dev 宣告 throw(std::invalid_argument)（C++17 起編譯失敗）
+    Main -> StdDev : 呼叫 std_dev(empty_values)
+    activate StdDev
+    StdDev -> Mean : 呼叫 arith_mean(empty_values)
+    activate Mean
+    Mean -[#DC2626]-> StdDev : 拋出 std::domain_error("missing values")
+    deactivate Mean
+    note over StdDev #FEF2F2
+        編譯器插入的執行期檢查：
+        std::domain_error 不在 throw(std::invalid_argument) 清單內！
+    end note
+    StdDev -[#DC2626]-> RT : 呼叫 std::unexpected()
+    deactivate StdDev
+    activate RT
+    RT -[#DC2626]-> RT : 預設呼叫 std::terminate() -> std::abort()
+    note over Main, RT #FEE2E2
+        程式直接以 SIGABRT 崩潰終止！
+        main() 的 catch(...) 永遠沒有機會執行
+    end note
+    deactivate RT
+end
+
+group 正確寫法（Modern C++）：移除動態例外規格，且先檢查前置條件
+    Main -> StdDev : 呼叫 std_dev(empty_values)
+    activate StdDev
+    note over StdDev #F0FDF4
+        1. 不宣告動態例外規格（無執行期額外檢查）
+        2. 先檢查 values.size() < 2 再呼叫 arith_mean()
+    end note
+    StdDev -[#15803D]-> Main : 拋出 std::invalid_argument("too few values")
+    deactivate StdDev
+    note over Main #DCFCE7
+        正常堆疊展開（stack unwinding）
+        catch (const std::exception& ex) 成功接住並復原！
+    end note
+end
+
+@enduml

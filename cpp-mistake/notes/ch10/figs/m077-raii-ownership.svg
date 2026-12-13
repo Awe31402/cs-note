@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="520" viewBox="0 0 1080 520">
+  <defs>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <rect width="1080" height="520" fill="#FFFFFF"/>
+
+  <!-- Main Title -->
+  <text x="540" y="34" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="20" font-weight="bold" fill="#0F172A">Mistake 77：三種動態資源所有權設計比較（Listing 10.7 / 10.8 / 10.9）</text>
+  <text x="540" y="56" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="13" fill="#475569">RAII 核心：由資源管理類別「建構時獨佔取得、解構時自動釋放」，不與外部共享裸指標所有權</text>
+
+  <!-- Column 1: Listing 10.7 (Leak) -->
+  <rect x="24" y="76" width="330" height="420" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8"/>
+  <rect x="24" y="76" width="330" height="44" rx="10" fill="#DC2626"/>
+  <rect x="24" y="106" width="330" height="14" fill="#DC2626"/>
+  <text x="189" y="104" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF">1. Listing 10.7：建構中途拋例外</text>
+
+  <rect x="44" y="138" width="290" height="72" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="58" y="160" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#1E293B">Grades 建構子身兼多職</text>
+  <text x="58" y="180" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#334155">1. grades = new double[3];</text>
+  <text x="58" y="198" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#DC2626">2. 遇負分 → throw invalid_argument</text>
+
+  <line x1="189" y1="212" x2="189" y2="246" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-r)"/>
+
+  <rect x="44" y="250" width="290" height="68" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="189" y="276" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#991B1B">Heap: double[3] (24 bytes)</text>
+  <text x="189" y="300" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" fill="#991B1B">~Grades() 不會執行 → 無人釋放</text>
+
+  <rect x="44" y="342" width="290" height="134" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="58" y="366" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#B91C1C">結果：記憶體洩漏（Leak）</text>
+  <text x="58" y="390" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">• 建構子同時做配置、驗證、算平均</text>
+  <text x="58" y="412" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">• 驗證失敗拋出例外，建構未完成</text>
+  <text x="58" y="434" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">• LSan 實測抓出：</text>
+  <text x="58" y="456" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#991B1B">Direct leak of 24 byte(s)</text>
+
+  <!-- Column 2: Listing 10.8 (Double Free) -->
+  <rect x="375" y="76" width="330" height="420" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+  <rect x="375" y="76" width="330" height="44" rx="10" fill="#D97706"/>
+  <rect x="375" y="106" width="330" height="14" fill="#D97706"/>
+  <text x="540" y="104" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF">2. Listing 10.8：共享裸指標所有權</text>
+
+  <rect x="395" y="138" width="136" height="62" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.3"/>
+  <text x="463" y="160" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#92400E">main()</text>
+  <text x="463" y="182" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#334155">double* scores</text>
+
+  <rect x="549" y="138" width="136" height="62" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.3"/>
+  <text x="617" y="160" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#92400E">Grades g</text>
+  <text x="617" y="182" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#334155">double* grades</text>
+
+  <line x1="498" y1="202" x2="522" y2="246" stroke="#D97706" stroke-width="2" marker-end="url(#arr-o)"/>
+  <line x1="582" y1="202" x2="558" y2="246" stroke="#D97706" stroke-width="2" marker-end="url(#arr-o)"/>
+  <text x="502" y="230" text-anchor="end" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#B45309">② catch delete[]</text>
+  <text x="578" y="230" text-anchor="start" font-family="Noto Sans CJK TC, sans-serif" font-size="11" font-weight="bold" fill="#B45309">① ~Grades() delete[]</text>
+
+  <rect x="395" y="250" width="290" height="68" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="540" y="276" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#92400E">同一塊 Heap: double[3]</text>
+  <text x="540" y="300" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#DC2626">被釋放兩次（Double Free）！</text>
+
+  <rect x="395" y="342" width="290" height="134" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2"/>
+  <text x="409" y="366" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#B45309">結果：未定義行為／程式崩潰</text>
+  <text x="409" y="390" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">• 呼叫端把 scores 交給 Grades 後</text>
+  <text x="409" y="412" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">  誤以為例外時要自己 delete[]</text>
+  <text x="409" y="434" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">• ASan 立即中止：</text>
+  <text x="409" y="456" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#DC2626">attempting double-free</text>
+
+  <!-- Column 3: Listing 10.9 (RAII) -->
+  <rect x="726" y="76" width="330" height="420" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.8"/>
+  <rect x="726" y="76" width="330" height="44" rx="10" fill="#16A34A"/>
+  <rect x="726" y="106" width="330" height="14" fill="#16A34A"/>
+  <text x="891" y="104" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="15" font-weight="bold" fill="#FFFFFF">3. Listing 10.9：RAII 獨佔所有權</text>
+
+  <rect x="746" y="138" width="290" height="72" rx="6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.3"/>
+  <text x="760" y="160" font-family="Noto Sans CJK TC, sans-serif" font-size="13" font-weight="bold" fill="#166534">Grades 唯一擁有資源（SBRM）</text>
+  <text x="760" y="180" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#1E293B">建構子：僅做 new double[size]</text>
+  <text x="760" y="198" font-family="Noto Sans Mono CJK TC, monospace" font-size="11.5" fill="#166534">解構子：~Grades() { delete[] grades; }</text>
+
+  <line x1="891" y1="212" x2="891" y2="246" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-g)"/>
+  <text x="900" y="234" font-family="Noto Sans CJK TC, sans-serif" font-size="11.5" font-weight="bold" fill="#15803D">獨佔（唯一指標）</text>
+
+  <rect x="746" y="250" width="290" height="68" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="891" y="276" text-anchor="middle" font-family="Noto Sans Mono CJK TC, monospace" font-size="13" font-weight="bold" fill="#166534">Heap: double[size]</text>
+  <text x="891" y="300" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-size="12.5" font-weight="bold" fill="#15803D">正常／例外路徑皆恰好釋放一次 ✓</text>
+
+  <rect x="746" y="342" width="290" height="134" rx="6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.2"/>
+  <text x="760" y="366" font-family="Noto Sans CJK TC, sans-serif" font-size="13.5" font-weight="bold" fill="#15803D">結果：0 洩漏、0 Double Free</text>
+  <text x="760" y="390" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">• 建構成功 ⇔ 資源已取得（全有或全無）</text>
+  <text x="760" y="412" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">• 呼叫端不需寫任何 delete[]</text>
+  <text x="760" y="434" font-family="Noto Sans CJK TC, sans-serif" font-size="12" fill="#334155">• 自訂類別須遵守 Rule of 3/5 禁淺複製；</text>
+  <text x="760" y="456" font-family="Noto Sans CJK TC, sans-serif" font-size="12" font-weight="bold" fill="#1E40AF">  現代 C++ 優先用 std::vector（Rule of Zero）</text>
+</svg>

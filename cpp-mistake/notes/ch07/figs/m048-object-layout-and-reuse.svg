@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .sec-blue { font-size: 15px; font-weight: 700; fill: #1D4ED8; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="960" height="560" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">Mistake 48：正當 is-a 物件佈局 vs 只為程式碼重用的錯誤繼承</text>
+  <text x="24" y="55" class="subtitle">公開繼承代表「處處可替換（LSP）」，而不是為了少打幾行字硬把不相關類別掛在一起</text>
+
+  <!-- ==================== TOP LEFT: LEGITIMATE IS-A (Fig 7.1) ==================== -->
+  <rect x="20" y="72" width="420" height="224" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-blue">正當 is-a 佈局：Student : public Person（Figure 7.1）</text>
+
+  <!-- Person object -->
+  <text x="44" y="124" class="lbl">Person 物件</text>
+  <rect x="44" y="132" width="136" height="36" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="54" y="155" class="small mono">std::string name</text>
+  <rect x="44" y="168" width="136" height="36" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="54" y="191" class="small mono">int age</text>
+
+  <!-- Student object -->
+  <text x="220" y="124" class="lbl">Student 物件（is-a Person）</text>
+  <rect x="220" y="132" width="176" height="36" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="230" y="155" class="small mono">Person::name</text>
+  <rect x="220" y="168" width="176" height="36" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="230" y="191" class="small mono">Person::age</text>
+  <rect x="220" y="204" width="176" height="36" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="230" y="227" class="small mono">double gpa (衍生擴充)</text>
+
+  <!-- Slicing callout -->
+  <text x="36" y="264" class="small">• 前段佈局完全符合 Person → 透過指標/參考可安全替換</text>
+  <text x="36" y="282" class="bad-txt">• 若以「傳值」塞入 Person 陣列 → gpa 會被靜默切片（slicing）</text>
+
+  <!-- ==================== TOP RIGHT: BAD CODE REUSE (Listing 7.11) ==================== -->
+  <rect x="456" y="72" width="484" height="224" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="472" y="96" class="sec-bad">✗ 錯誤：Horse : public Square（只為重用 move，Listing 7.11）</text>
+
+  <!-- Horse object layout -->
+  <text x="472" y="124" class="lbl">Heap 上的 Horse(15) 物件（24B）</text>
+  <rect x="472" y="132" width="212" height="32" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="482" y="153" class="small mono">[+0]  vptr (8B)</text>
+  <rect x="472" y="164" width="212" height="32" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="482" y="185" class="bad-txt mono">[+8]  side = 15 (誤裝 height!)</text>
+  <rect x="472" y="196" width="212" height="32" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="482" y="217" class="small mono">[+16] offset = 0</text>
+
+  <!-- Symptoms box -->
+  <rect x="700" y="122" width="224" height="158" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="712" y="143" class="bad-txt">破壞 LSP 造成的連鎖災難：</text>
+  <text x="712" y="165" class="small">1. move(2) 算出 2×15 = 30</text>
+  <text x="712" y="183" class="small">   （拿馬身高當正方形邊長！）</text>
+  <text x="712" y="205" class="small">2. 白白繼承 area() = 225</text>
+  <text x="712" y="223" class="small">   （馬根本沒有面積！）</text>
+  <text x="712" y="245" class="bad-txt">3. vector&lt;Square*&gt; 被迫寫</text>
+  <text x="712" y="263" class="bad-txt mono">   dynamic_cast&lt;Horse*&gt;</text>
+
+  <text x="472" y="254" class="bad-txt">⚠ 還漏了 virtual ~Square()</text>
+  <text x="472" y="274" class="small">（透過 Square* delete 會觸發 UB）</text>
+
+  <!-- ==================== BOTTOM: TWO SOLUTIONS ==================== -->
+  <rect x="20" y="314" width="920" height="228" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="338" class="sec-good">✓ 正確解法：依業務需求選擇「水平分離」或「純虛擬介面」（Listing 7.12 / 7.13）</text>
+
+  <!-- Solution 1 Box -->
+  <rect x="36" y="354" width="424" height="172" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="52" y="376" class="good-txt">解法一：水平分離互不相關的類別（Listing 7.12）</text>
+  <text x="52" y="395" class="small">不需放進同一個多型容器 → 完全不要繼承！</text>
+
+  <rect x="52" y="408" width="184" height="74" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="64" y="427" class="lbl mono">class Square</text>
+  <text x="64" y="446" class="small mono">side, offset</text>
+  <text x="64" y="464" class="small mono">move(), getOffset(), area()</text>
+
+  <rect x="256" y="408" width="188" height="74" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="268" y="427" class="lbl mono">class Horse</text>
+  <text x="268" y="446" class="small mono">height, position</text>
+  <text x="268" y="464" class="small mono">move(), getPosition()</text>
+
+  <text x="52" y="504" class="good-txt">✓ 分別存放於 vector&lt;Square&gt; 與 vector&lt;Horse&gt;，語意清晰</text>
+
+  <!-- Solution 2 Box -->
+  <rect x="478" y="354" width="446" height="172" rx="8" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="494" y="376" class="good-txt">解法二：抽離純虛擬介面類別（Listing 7.13 + virtual dtor）</text>
+  <text x="494" y="395" class="small">真的需要同容器處理「會移動的物體」→ 只繼承抽象介面</text>
+
+  <rect x="576" y="404" width="250" height="44" rx="5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+  <text x="701" y="423" text-anchor="middle" class="lbl mono">&lt;&lt;interface&gt;&gt; Moveable</text>
+  <text x="701" y="440" text-anchor="middle" class="small mono">move(int)=0, getPosition()=0, ~Moveable()</text>
+
+  <!-- Inheritance arrows -->
+  <line x1="582" y1="472" x2="650" y2="448" stroke="#16A34A" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+  <line x1="818" y1="472" x2="750" y2="448" stroke="#16A34A" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+
+  <rect x="494" y="472" width="186" height="42" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="587" y="490" text-anchor="middle" class="lbl mono">Square : Moveable</text>
+  <text x="587" y="506" text-anchor="middle" class="small mono">offset += n * side</text>
+
+  <rect x="720" y="472" width="188" height="42" rx="5" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>
+  <text x="814" y="490" text-anchor="middle" class="lbl mono">Horse : Moveable</text>
+  <text x="814" y="506" text-anchor="middle" class="small mono">position += distance</text>
+</svg>

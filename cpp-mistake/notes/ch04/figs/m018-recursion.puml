@@ -1,0 +1,27 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam shadowing false
+title sum(3, 4, 6, 7)：編譯器一層一層產生函式，最後一層用 base case
+
+rectangle "sum<int, int, int, int>(3, 4, 6, 7)\nreturn 3 + sum(4, 6, 7)" as L1 #EAF2F8
+rectangle "sum<int, int, int>(4, 6, 7)\nreturn 4 + sum(6, 7)" as L2 #EAF2F8
+rectangle "sum<int, int>(6, 7)\nreturn 6 + sum(7)" as L3 #EAF2F8
+rectangle "sum<int>(7)  ← base case（只有一個參數）\nreturn 7" as L4 #EAFAF1
+
+L1 -down-> L2 : 拆成「第一個」＋「剩下的」
+L2 -down-> L3
+L3 -down-> L4
+L4 -up-> L3 : 7
+L3 -up-> L2 : 13
+L2 -up-> L1 : 17
+
+note right of L1
+結果 20。加法順序是 3 + (4 + (6 + 7))：從右邊開始
+回傳型別 T = 第一個參數的型別：sum(1, 2.5) 得到 int 3
+end note
+note right of L4
+「編譯期」做的是產生這 4 個函式；
+加法本身在執行期做（-O0 有 4 次 call）。
+-O2 時常數 3,4,6,7 會被折成 movl $20
+end note
+@enduml

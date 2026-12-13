@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 546" width="940" height="546">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-title-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-title-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+  </style>
+
+  <!-- White background -->
+  <rect x="0" y="0" width="940" height="546" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">Square 物件記憶體佈局與 delete s 派發機制（x86_64，sizeof(Shape)=16B, sizeof(Square)=24B）</text>
+  <text x="24" y="55" class="subtitle">變數宣告：Shape* s = new Square(2.5, 0, 0);   // 靜態型別 Shape*，動態型別 Square</text>
+
+  <!-- ==================== TOP PANEL: WRONG (NON-VIRTUAL) ==================== -->
+  <rect x="20" y="72" width="900" height="206" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-title-bad">✗ 錯誤：~Shape() 未加 virtual（Listing 8.15）— 靜態繫結跳過 ~Square()</text>
+
+  <!-- Pointer s -->
+  <rect x="34" y="128" width="88" height="44" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="78" y="147" text-anchor="middle" class="lbl mono">Shape* s</text>
+  <text x="78" y="164" text-anchor="middle" class="small">(stack)</text>
+  <line x1="122" y1="150" x2="164" y2="150" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Square object (24B) -->
+  <text x="170" y="122" class="lbl">Heap 上的 Square 物件（24 bytes）</text>
+  <rect x="170" y="130" width="210" height="36" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="180" y="153" class="small mono">[+0]  vptr (8B)</text>
+  <rect x="170" y="166" width="210" height="36" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="180" y="189" class="small mono">[+8]  Shape::location (8B)</text>
+  <rect x="170" y="202" width="210" height="36" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="180" y="225" class="bad-txt mono">[+16] Square::side (8B)</text>
+
+  <!-- Shape subobject bracket (clean gap for arrow at y=150) -->
+  <path d="M 164 132 L 154 132 L 154 142 M 154 158 L 154 200 L 164 200" fill="none" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="148" y="190" text-anchor="end" class="small" fill="#1D4ED8">Shape 16B</text>
+  <text x="148" y="225" text-anchor="end" class="bad-txt">未解構 8B</text>
+
+  <!-- Arrows from object fields -->
+  <line x1="380" y1="148" x2="432" y2="140" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="380" y1="184" x2="432" y2="192" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="380" y1="220" x2="432" y2="238" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
+
+  <!-- Right boxes (bad) -->
+  <rect x="438" y="114" width="238" height="50" rx="5" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="450" y="133" class="lbl">Square vtable（無解構子槽位）</text>
+  <text x="450" y="153" class="small mono">[0] &amp;Square::area</text>
+
+  <rect x="438" y="174" width="238" height="36" rx="5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="450" y="196" class="small mono">Point {0, 0}  ✓ ~Shape 釋放</text>
+
+  <rect x="438" y="220" width="238" height="38" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="450" y="243" class="bad-txt mono">double(2.5) 8B ✗ 永遠洩漏！</text>
+
+  <!-- Callout on far right -->
+  <rect x="690" y="114" width="214" height="144" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="702" y="136" class="bad-txt">delete s 發生了什麼？</text>
+  <text x="702" y="158" class="small">1. 靜態繫結 → Shape::~Shape()</text>
+  <text x="702" y="178" class="small">2. 跳過 Square::~Square()</text>
+  <text x="702" y="198" class="small">3. operator delete(s, 16)</text>
+  <text x="702" y="218" class="bad-txt">→ 16B ≠ 24B（C++ UB！）</text>
+  <text x="702" y="238" class="bad-txt">→ ASan: type-mismatch</text>
+  <text x="702" y="253" class="small">（LSan: 8B direct leak）</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD (VIRTUAL) ==================== -->
+  <rect x="20" y="296" width="900" height="230" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="320" class="sec-title-good">✓ 正確：virtual ~Shape()（Listing 8.16）— 經由 vtable 動態派發完整解構</text>
+
+  <!-- Pointer s -->
+  <rect x="34" y="356" width="88" height="44" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="78" y="375" text-anchor="middle" class="lbl mono">Shape* s</text>
+  <text x="78" y="392" text-anchor="middle" class="small">(stack)</text>
+  <line x1="122" y1="378" x2="164" y2="378" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+
+  <!-- Square object (24B) -->
+  <text x="170" y="352" class="lbl">Heap 上的 Square 物件（24 bytes）</text>
+  <rect x="170" y="360" width="210" height="36" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="180" y="383" class="small mono">[+0]  vptr (8B)</text>
+  <rect x="170" y="396" width="210" height="36" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="180" y="419" class="small mono">[+8]  Shape::location (8B)</text>
+  <rect x="170" y="432" width="210" height="36" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="180" y="455" class="small mono">[+16] Square::side (8B)</text>
+
+  <!-- Square full bracket (clean gap for arrow at y=378) -->
+  <path d="M 164 362 L 154 362 L 154 370 M 154 386 L 154 466 L 164 466" fill="none" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="148" y="434" text-anchor="end" class="good-txt">Square 24B</text>
+  <text x="148" y="452" text-anchor="end" class="small">完整釋放</text>
+
+  <!-- Arrows -->
+  <line x1="380" y1="378" x2="432" y2="370" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="380" y1="414" x2="432" y2="446" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="380" y1="450" x2="432" y2="488" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <!-- Right boxes (good) -->
+  <rect x="438" y="336" width="238" height="86" rx="5" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="450" y="355" class="good-txt">Square vtable（Itanium ABI）</text>
+  <text x="450" y="375" class="small mono">[0] &amp;Square::~Square (complete)</text>
+  <text x="450" y="394" class="good-txt mono">[1] &amp;Square::~Square (deleting)</text>
+  <text x="450" y="413" class="small mono">[2] &amp;Square::area</text>
+
+  <rect x="438" y="432" width="238" height="34" rx="5" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="450" y="453" class="small mono">Point {0, 0}  ✓ ~Shape 釋放</text>
+
+  <rect x="438" y="474" width="238" height="34" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="450" y="495" class="good-txt mono">double(2.5) 8B ✓ ~Square 釋放</text>
+
+  <!-- Callout on far right -->
+  <rect x="690" y="336" width="214" height="172" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="702" y="358" class="good-txt">delete s 執行順序</text>
+  <text x="702" y="382" class="small">1. 查 vtable[1] (deleting dtor)</text>
+  <text x="702" y="402" class="small">   → Square::~Square() 釋放 side</text>
+  <text x="702" y="422" class="small">2. 自動呼叫 Shape::~Shape()</text>
+  <text x="702" y="442" class="small">   → 釋放 location（印 ~Shape）</text>
+  <text x="702" y="466" class="good-txt">3. operator delete(s, 24)</text>
+  <text x="702" y="488" class="good-txt">→ 0 警告、0 洩漏、無 UB</text>
+</svg>

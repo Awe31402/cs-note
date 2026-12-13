@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" width="940" height="500">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Noto Sans", sans-serif; fill: #0F172A; }
+    .mono { font-family: "Noto Sans Mono CJK TC", "DejaVu Sans Mono", monospace; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 13px; fill: #475569; }
+    .sec-bad { font-size: 15px; font-weight: 700; fill: #B91C1C; }
+    .sec-good { font-size: 15px; font-weight: 700; fill: #15803D; }
+    .lbl { font-size: 13px; font-weight: 600; }
+    .small { font-size: 12px; fill: #334155; }
+    .bad-txt { font-size: 12px; font-weight: 700; fill: #B91C1C; }
+    .good-txt { font-size: 12px; font-weight: 700; fill: #15803D; }
+  </style>
+
+  <rect x="0" y="0" width="940" height="500" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="24" y="34" class="title">const 成員函式如何透過隱含 this 指標型別保護物件狀態（Person::getAge）</text>
+  <text x="24" y="55" class="subtitle">成員函式尾端的 const 修飾的正是隱含參數 this：從 Person* const 變為 const Person* const</text>
+
+  <!-- ==================== TOP PANEL: BAD ==================== -->
+  <rect x="20" y="72" width="900" height="196" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="36" y="96" class="sec-bad">✗ 錯誤：int getAge() 未標記 const（Listing 9.25）— 無法攔截誤改，且拒絕 const 物件</text>
+
+  <!-- Callers (bad) -->
+  <rect x="36" y="114" width="166" height="58" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <text x="119" y="135" text-anchor="middle" class="lbl mono">Person amy</text>
+  <text x="119" y="156" text-anchor="middle" class="bad-txt mono">age: 26 → 27 → 28</text>
+
+  <rect x="36" y="188" width="166" height="58" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="119" y="210" text-anchor="middle" class="lbl mono">const Person&amp; p</text>
+  <text x="119" y="230" text-anchor="middle" class="bad-txt">✗ 無法呼叫 getAge()</text>
+
+  <!-- Arrows from callers -->
+  <line x1="202" y1="143" x2="344" y2="143" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="273" y="135" text-anchor="middle" class="small mono">Person* const this</text>
+
+  <line x1="202" y1="217" x2="344" y2="217" stroke="#DC2626" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
+  <text x="273" y="209" text-anchor="middle" class="bad-txt">✗ discards qualifiers</text>
+  <text x="273" y="234" text-anchor="middle" class="small">（編譯失敗）</text>
+
+  <!-- Method body (bad) -->
+  <rect x="350" y="114" width="290" height="132" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="364" y="136" class="lbl mono">int Person::getAge()</text>
+  <line x1="362" y1="145" x2="628" y2="145" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="364" y="165" class="small mono">// 隱含參數：Person* const this</text>
+  <rect x="364" y="176" width="262" height="28" rx="4" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.2"/>
+  <text x="374" y="195" class="bad-txt mono">++this-&gt;age;  // 0 警告通過！</text>
+  <text x="364" y="228" class="small mono">return this-&gt;age;</text>
+
+  <!-- Result box (bad) -->
+  <rect x="658" y="114" width="246" height="132" rx="6" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5"/>
+  <text x="672" y="136" class="bad-txt">發生了什麼事？</text>
+  <text x="672" y="160" class="small">1. 編譯器假設寫入是刻意行為</text>
+  <text x="672" y="181" class="small">   → -Wall -Wextra 零警告</text>
+  <text x="672" y="202" class="small">2. 每次「讀取」都悄悄改壞狀態</text>
+  <text x="672" y="223" class="bad-txt">3. const 物件完全不能用此方法</text>
+
+  <!-- ==================== BOTTOM PANEL: GOOD ==================== -->
+  <rect x="20" y="284" width="900" height="196" rx="10" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="36" y="308" class="sec-good">✓ 正確：int getAge() const（Listing 9.26）— 編譯期鎖定唯讀，非 const 與 const 物件皆可呼叫</text>
+
+  <!-- Callers (good) -->
+  <rect x="36" y="326" width="166" height="58" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="119" y="347" text-anchor="middle" class="lbl mono">Person amy</text>
+  <text x="119" y="368" text-anchor="middle" class="good-txt mono">age: 26（始終不變）</text>
+
+  <rect x="36" y="400" width="166" height="58" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="119" y="422" text-anchor="middle" class="lbl mono">const Person&amp; p</text>
+  <text x="119" y="442" text-anchor="middle" class="good-txt">✓ 可安全呼叫</text>
+
+  <!-- Arrows from callers (good) -->
+  <line x1="202" y1="355" x2="344" y2="374" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="202" y1="429" x2="344" y2="412" stroke="#16A34A" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="273" y="352" text-anchor="middle" class="good-txt mono">const Person*</text>
+  <text x="273" y="396" text-anchor="middle" class="small">（自動加上 const）</text>
+  <text x="273" y="444" text-anchor="middle" class="good-txt mono">const Person*</text>
+
+  <!-- Method body (good) -->
+  <rect x="350" y="326" width="290" height="132" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.8"/>
+  <text x="364" y="348" class="good-txt mono">int Person::getAge() const</text>
+  <line x1="362" y1="357" x2="628" y2="357" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="364" y="377" class="small mono">// 隱含：const Person* const this</text>
+  <rect x="364" y="388" width="262" height="28" rx="4" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="374" y="407" class="bad-txt mono">++age;  // ✗ 編譯期立刻報錯！</text>
+  <text x="364" y="440" class="good-txt mono">return this-&gt;age;  // ✓ 唯讀安全</text>
+
+  <!-- Result box (good) -->
+  <rect x="658" y="326" width="246" height="132" rx="6" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="672" y="348" class="good-txt">編譯期保證的好處</text>
+  <text x="672" y="372" class="small">1. 任何誤改成員立刻編譯失敗</text>
+  <text x="672" y="393" class="small">   → error: read-only object</text>
+  <text x="672" y="414" class="small">2. const 參考／指標皆可呼叫</text>
+  <text x="672" y="435" class="good-txt">3. 零執行期開銷，強化介面契約</text>
+</svg>
