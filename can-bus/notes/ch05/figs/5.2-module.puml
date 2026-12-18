@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title Youmile MCP2515 CAN 模組（對應原書 Figure 5.1～5.3，p.53–55）
+
+package "MCU（Arduino Uno／Raspberry Pi）" #F1F5F9 {
+  [SPI：SCK、MOSI、MISO、CS\n＋一根 GPIO 接 INT] as mcu
+}
+package "CAN 模組（約 40 × 28 mm）" #DBEAFE {
+  rectangle "7-pin header\nINT｜SCK｜SI｜SO｜CS｜GND｜VCC(+5 V)" as hdr #FFFFFF
+  [MCP2515\nCAN 控制器\n協定、緩衝區、過濾\n3.3～5 V] as ctl
+  [8 MHz 晶振] as xtal
+  [TJA1050\nCAN 收發器\n只能 5 V] as xcv
+  rectangle "板上 120 Ω 終端\n（短路 J1、線改接 J3 才用到；p.60）" as term #FEF3C7
+  rectangle "2-pin 螺絲端子 J2\nCAN_H／CAN_L" as scr #FFFFFF
+  hdr --> ctl : SPI
+  xtal --> ctl
+  ctl --> xcv
+  xcv --> scr
+  term .. scr
+}
+mcu --> hdr
+rectangle "CAN 匯流排" as bus #BFDBFE
+scr --> bus
+note bottom of ctl : 模組上兩顆晶片共用 +5 V\n（第 9 章接 Raspberry Pi 時要拆開）
+@enduml

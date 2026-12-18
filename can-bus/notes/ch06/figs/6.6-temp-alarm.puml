@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title Project 4：SENSOR → ALARM（p.75–79）
+
+rectangle "LM35DZ\nVout = 10 mV/°C\n→ A0" as lm #FEF3C7
+rectangle "SENSOR（Uno）\nval = analogRead(A0)   // 0～1023\nmV = val × 5000 / 1024\n°C = mV / 10\ndata[0] = (int)°C\n每 3 秒送一次，ID 0x30" as s #DBEAFE
+rectangle "CAN 匯流排" as bus #BFDBFE
+rectangle "ALARM（Uno）\nif (data[0] > PresetTemp(22))\n  蜂鳴器 ON\nelse\n  蜂鳴器 OFF" as a #DCFCE7
+rectangle "主動蜂鳴器\n@ pin 2" as bz #FEE2E2
+lm -right-> s
+s -right-> bus
+bus -right-> a
+a -down-> bz
+note bottom of s : 例：val = 61 → 297.9 mV → 29.8 °C → 送 29\n（筆記推算）
+@enduml

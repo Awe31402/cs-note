@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title Project 7：三顆按鈕控制 RGB LED（p.86–91）
+
+package "BUTTONS（Uno）" #F1F5F9 {
+  rectangle "R @ pin 2 → data[0] = 1" as r
+  rectangle "G @ pin 3 → data[0] = 2" as g
+  rectangle "B @ pin 4 → data[0] = 3" as b
+  rectangle "任一顆按下並放開 → flag = 1\n→ sendMessage：ID 0x30、dlc 1" as snd
+  r --> snd
+  g --> snd
+  b --> snd
+}
+rectangle "CAN 匯流排" as bus #BFDBFE
+package "RGBLED（Uno）" #F1F5F9 {
+  rectangle "1 → 紅 @ pin 2\n2 → 綠 @ pin 3\n3 → 藍 @ pin 4\n亮 2 秒後熄" as led
+  rectangle "共陰極 RGB LED\n長腳＝共陰極\n經限流電阻" as hw #FEF3C7
+  led --> hw
+}
+snd --> bus
+bus --> led
+@enduml

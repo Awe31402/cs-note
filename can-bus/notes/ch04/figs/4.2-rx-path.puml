@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title 一個資料框從送出到被應用程式拿走（p.48–51）
+
+participant "Node A\n應用程式" as aa
+participant "Node A\nCAN 控制器" as ac
+participant "匯流排" as bus
+participant "Node C\nCAN 控制器" as cc
+participant "Node C\n應用程式" as ca
+participant "Node B\nCAN 控制器" as bc
+
+aa -> ac : 組資料框（ID、資料、RTR=0）
+ac -> bus : 廣播
+bus -> bc : 收到
+bus -> cc : 收到
+bc -> bc : ID ≠ 過濾值 → 忽略
+cc -> cc : ID == 過濾值 → 接受\n放進接收緩衝區
+ca -> cc : 應用程式自己來拿\n（輪詢或中斷，第 6 章）
+cc --> ca : 複製到自己的資料結構
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title Project 15：三個節點（p.149–155）——照程式碼實際會發生的事
+
+participant "ARDBUTTONS（Uno）\nBUTTONA pin 2、BUTTONB pin 3" as b
+participant "CAN 匯流排\n250 kbps" as bus
+participant "ARDLEDB（Uno）\nLED pin 2" as u
+participant "RPILEDA（Pi）\nLED GPIO2" as pi
+
+b -> bus : 按 BUTTONA → ID 0x50、data[0] = 1
+bus -> u : can_id == 0x50 && data == 1 → LED 亮 3 秒
+bus -> pi : data == b'\\x02'？否 → 不亮
+b -> bus : 按 BUTTONB → ID 0x60、data[0] = 2
+bus -> u : 不是 0x50 → 不亮
+bus -> pi : data == b'\\x02' → LED 亮 3 秒
+
+note over b, pi
+  書的描述：BUTTONA → RPILEDA 的 LEDA；BUTTONB → ARDLEDB 的 LEDB。
+  程式剛好相反：BUTTONA（0x50）點 ARDLEDB，BUTTONB（0x60）點 RPILEDA。
+  RPILEDA 定義了 filters（0x60、mask 0xFF）卻沒傳給 Bus，所以沒作用，是靠 data == 2 判斷。
+end note
+@enduml

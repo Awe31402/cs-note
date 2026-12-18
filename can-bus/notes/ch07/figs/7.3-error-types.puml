@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title 五種錯誤：誰檢查、在框的哪裡（p.118–119）
+
+rectangle "SOF" as sof #E2E8F0
+rectangle "仲裁欄" as arb #DBEAFE
+rectangle "控制欄" as ctl #DBEAFE
+rectangle "資料欄" as dat #DBEAFE
+rectangle "CRC 序列" as crc #DBEAFE
+rectangle "CRC 界定" as cd #FEF3C7
+rectangle "ACK slot" as ack #FEF3C7
+rectangle "ACK 界定" as ad #FEF3C7
+rectangle "EOF" as eof #FEF3C7
+rectangle "Interframe gap" as ifs #FEF3C7
+sof -right-> arb
+arb -right-> ctl
+ctl -right-> dat
+dat -right-> crc
+crc -right-> cd
+cd -right-> ack
+ack -right-> ad
+ad -right-> eof
+eof -right-> ifs
+
+rectangle "<b>1 Bit error</b>（發送端）\n送出的位 ≠ 線上讀回的位\n例外：仲裁時送隱性讀到顯性；\n送 6 個隱性的錯誤框時讀到顯性" as e1 #FEE2E2
+rectangle "<b>2 Stuffing error</b>（接收端）\n第 6 個位和第 5 個一樣\n例外：錯誤框、過載框" as e2 #FEE2E2
+rectangle "<b>3 CRC error</b>（接收端）\n自己從 SOF 算到資料欄結尾的 CRC\n≠ 框裡的 CRC\n→ 錯誤框延後 2 位才送（避開 ACK slot）" as e3 #FEE2E2
+rectangle "<b>4 Frame error</b>（書沒說誰檢查）\n固定欄位不對：界定位不見、\nEOF 或 interframe gap 有顯性" as e4 #FEE2E2
+rectangle "<b>5 ACK error</b>（發送端）\nACK slot 讀到隱性＝沒人回 ACK" as e5 #FEE2E2
+
+e1 .up.> arb
+e2 .up.> dat
+e3 .up.> crc
+e4 .up.> eof
+e5 .up.> ack
+
+note bottom of e3 : 任何一種錯誤 → 送錯誤框（3.3 篇）\n→ 這個框作廢，所有節點都丟掉
+@enduml

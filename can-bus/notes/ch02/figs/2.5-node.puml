@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+title CAN 節點的三種組法（對應原書 Figure 2.10，p.28）
+
+package "A：MCU 內建 CAN 控制器（例：ARM）" #DCFCE7 {
+  [MCU（含 CAN 控制器）] as a1
+  [外接收發器] as a2
+  a1 --> a2
+}
+package "B：MCU 沒有 CAN 控制器" #FEF3C7 {
+  [MCU] as b1
+  [外接 CAN 控制器] as b2
+  [外接收發器] as b3
+  b1 --> b2
+  b2 --> b3
+}
+package "C：現成模組（本書用這種）" #DBEAFE {
+  [MCU] as c1
+  [模組：控制器＋收發器\n（MCP2515＋TJA1050）] as c2
+  c1 --> c2 : SPI
+}
+rectangle "CAN 匯流排" as bus #BFDBFE
+a2 --> bus
+b3 --> bus
+c2 --> bus
+@enduml

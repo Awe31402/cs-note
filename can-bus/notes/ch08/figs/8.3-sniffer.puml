@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title Project 11（第 8 章）：用 Uno 當簡易 sniffer（p.129–134）
+
+participant "SND\nrandom(1, 101)" as s
+participant "CAN 匯流排\n500 kbps" as bus
+participant "CATCH\n同速度、沒設過濾" as c
+participant "Serial Monitor\n9600 baud" as mon
+
+c -> mon : 表頭 "ID  Size  Message"
+loop 每 5 秒
+  s -> bus : ID 0x30、dlc 1、data[0] = 1～100
+  bus -> c : readMessage() 全收
+  c -> mon : id [Tab] sz [Tab] msg\n例（筆記舉例）：48 [Tab] 1 [Tab] 73
+end
+note over c
+  id 用 Serial.print(int) 印十進位：0x30 → 48（筆記推算）
+  只印 data[0]；要印全部，用迴圈跑 k = 0 … can_dlc − 1
+  sniffer 要先知道匯流排速度（書：有時不知道）
+end note
+@enduml

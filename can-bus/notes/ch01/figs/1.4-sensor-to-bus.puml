@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+
+title 一個感測器的資料怎麼上 CAN（對應原書 Figure 1.6～1.8，p.19–21）
+
+package "一個 CAN 節點" #F1F5F9 {
+  [感測器\n（例：引擎溫度）] as s
+  [微控制器 MCU\n讀感測器、決定送什麼] as mcu
+  [CAN 控制器\n做 CAN 協定（組框、仲裁、CRC）] as ctl
+  [CAN 收發器\n把邏輯位準變成匯流排電壓] as xcv
+  s --> mcu
+  mcu --> ctl : MCU 控制它
+  ctl --> xcv
+}
+rectangle "CAN 匯流排（兩條線：CAN_HI／CAN_LO）\n兩端各一個終端電阻" as bus #BFDBFE
+xcv --> bus
+[ECU（引擎控制單元）\n協調、控制各單元] as ecu
+[安全氣囊模組] as air
+[診斷接頭 → 筆電或手持診斷器] as diag
+ecu -- bus
+air -- bus
+diag -- bus
+note right of diag : 透過 ECU 查各單元狀態\n例：問安全氣囊模組是否正常
+@enduml

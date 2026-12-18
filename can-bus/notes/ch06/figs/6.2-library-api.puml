@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title autowp/arduino-mcp2515 函式庫：本書用到的 API（p.61–63, 73, 107）
+
+rectangle "<b>建立</b>\nMCP2515 mcp2515(10);   // CS 腳\nSPI.begin(); mcp2515.reset();" as c #F1F5F9
+rectangle "<b>設定速度</b>\nsetBitrate(CAN_500KBPS, MCP_8MHZ)\n速度：CAN_5KBPS … CAN_1000KBPS（16 種）\n時脈：MCP_20MHZ／16MHZ（預設）／8MHZ" as b #FEF3C7
+rectangle "<b>模式</b>\nsetNormalMode()     正常收送\nsetLoopbackMode()   自己送給自己，不上線\nsetListenOnlyMode() 只聽、不回 ACK\nsetConfigMode()     設 mask／filter 前要進" as m #DCFCE7
+rectangle "<b>收送</b>\nstruct can_frame { can_id; can_dlc; data[8]; }\nsendMessage(&frame)\nreadMessage(&frame) == MCP2515::ERROR_OK\nreadMessage(MCP2515::RXB0, &frame)" as io #DBEAFE
+rectangle "<b>過濾</b>\nsetFilterMask(MCP2515::MASK0, false, 0x7FE)\nsetFilter(MCP2515::RXF0, false, 0x30)\nfalse＝標準 11-bit、true＝延伸" as f #FEE2E2
+rectangle "<b>中斷</b>\ngetInterrupts() & MCP2515::CANINTF_RX0IF\nclearInterrupts()" as i #EDE9FE
+c -down-> b
+b -down-> m
+m -down-> io
+io -right-> f
+io -left-> i
+@enduml

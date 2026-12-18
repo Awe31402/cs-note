@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title Project 1：GENERATOR → SQUARER（p.59–67）
+
+participant "GENERATOR\n（Uno + 模組）" as g
+participant "CAN 匯流排\n500 kbps、約 1 m 雙絞線\n兩端 120 Ω" as bus
+participant "SQUARER\n（Uno + 模組）" as s
+participant "Serial Monitor\n9600 baud" as mon
+
+loop 每 5 秒
+  g -> g : RandomNumber = random(1, 21)
+  g -> bus : sendMessage：can_id 0x30、dlc 8\ndata[0] = 數字、data[1..7] = 0
+  bus -> s : 沒設 mask／filter → 全收
+  s -> s : loop() 一直輪詢 readMessage()
+  s -> mon : "Received Number is: n"\n"Square is: n*n"
+end
+@enduml

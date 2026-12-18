@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+title 標準框 vs 延伸框的仲裁欄位（對應原書 Figure 3.10／3.11，p.47）
+
+rectangle "<b>CAN 2.0A 標準框</b>\n|= SOF |= ID 11 bit |= RTR |= IDE=0 |= r0 |= DLC |\n| 0 | ID10…ID0 | 0/1 | <b>顯性</b> | — | 0～8 |" as a #DBEAFE
+
+rectangle "<b>CAN 2.0B 延伸框</b>\n|= SOF |= ID 11 bit |= SRR=1 |= IDE=1 |= ID 18 bit |= RTR |= … |\n| 0 | 前 11 位 | <b>隱性</b> | <b>隱性</b> | 後 18 位 | 0/1 | 同 2.0A |\n仲裁欄位：從 11-bit ID 到 RTR，共 32 bit；ID 共 11 + 18 = 29 bit" as b #FEF3C7
+
+note bottom of b
+  前 11 位 ID 一樣時：標準框第 12 位是 RTR（資料框為顯性），
+  延伸框這裡是 SRR（永遠隱性）→ 標準框贏。
+  書：混用時「a standard data frame will have a higher priority than an extended data frame」
+  代價：延遲變長、頻寬多約 20%、錯誤偵測變差
+end note
+a -[hidden]down- b
+@enduml

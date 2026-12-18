@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 遠端要求框：先問、再答（p.44）
+
+participant "要資料的節點" as a
+participant "匯流排" as bus
+participant "有資料的節點" as s
+
+a -> bus : Remote frame\nID = X、RTR = 1（隱性）、沒有 Data 欄\nDLC = 想要的長度
+bus -> s : 過濾器接受 ID X
+s -> bus : Data frame\nID = X（同一個）、RTR = 0、DLC 同上、帶資料
+bus -> a : 收到資料
+note over bus
+  同 ID 的遠端框和資料框同時搶匯流排：
+  RTR 是仲裁的一部分，資料框 RTR=0（顯性）→ 資料框贏
+  只能有一個節點回資料
+  CiA 不建議用遠端框，實務上很少用
+end note
+@enduml

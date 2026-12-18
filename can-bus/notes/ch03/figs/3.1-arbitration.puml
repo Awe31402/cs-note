@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+title 三個節點同時送：逐位元仲裁（對應原書 Figure 3.3，p.40–41；ID 依書上 hex 值）
+
+rectangle "|= 位元（MSB=1） |= 1 |= 2 |= 3 |= 4 |= 5 |= 6 |= 7 |= 8 |= 9 |= 10 |= 11 |\n| Node 1（0x733） | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | <color:red>1</color> | 收 |\n| Node 2（0x73F） | 1 | 1 | 1 | 0 | 0 | 1 | 1 | <color:red>1</color> | 收 | 收 | 收 |\n| Node 3（0x731） | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 1 |\n|= 匯流排（Wired-AND） | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 1 |" as t #F8FAFC
+
+note bottom of t
+  • 先一起送 SOF，再一起送 ID，每送一位就回讀匯流排
+  • 第 8 位：Node 2 送 1（隱性），線上卻是 0（顯性）→ Node 2 退出、改當接收者
+  • 第 10 位：Node 1 送 1，線上是 0 → Node 1 退出
+  • Node 3 ID 最小（0x731）→ 贏，繼續送 RTR、控制、資料、CRC、ACK
+  • 輸的節點不是丟資料，只是這一輪先聽；之後可以再搶
+end note
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title Project 8：DHT11 → CAN → I2C LCD（p.91–102）
+
+rectangle "DHT11 @ pin 2\n溫度 0～50 °C ±2\n濕度 20～80 % ±5\n1 Hz" as dht #FEF3C7
+rectangle "THSENSOR（Uno）\ndht.getHumidity()\ndht.getTemperature()" as s #DBEAFE
+rectangle "CAN 匯流排\nID 0x30、每 5 秒" as bus #BFDBFE
+rectangle "THDISP（Uno）\nLiquidCrystal_I2C lcd(0x27, 16, 2)" as d #DCFCE7
+rectangle "1602 LCD＋PCF8574 背板\nA4 = SDA、A5 = SCL" as lcd #FEE2E2
+dht -right-> s
+s -right-> bus
+bus -right-> d
+d -down-> lcd
+
+rectangle "|= 版本 |= dlc |= data[0] |= data[1] |= data[2..4] |= data[5] |\n| THSENSOR | 2 | (int)溫度 | (int)濕度 | — | — |\n| THSENSOR2 | 6 | 字元 | 字元 | 字元 | (int)濕度 |\nTHSENSOR2：dtostrf(temperature, 5, 2, ary) → 例「23.00」共 5 個字元" as tbl #F8FAFC
+bus -down-> tbl
+@enduml

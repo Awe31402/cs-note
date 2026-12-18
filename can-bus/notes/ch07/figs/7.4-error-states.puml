@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam stateBorderColor #334155
+title 節點的三種錯誤狀態（p.119–121，對應 Figure 7.4）
+
+[*] --> Active : 上電／初始化
+state "Error Active（正常）\n可送所有框，包括錯誤框" as Active #DCFCE7
+state "Error Passive\n可收送一般框\n不能送錯誤框（不能破壞別人的框）" as Passive #FEF3C7
+state "Bus Off\n不收不送，離開匯流排\n不會自己恢復" as Off #FEE2E2
+
+Active --> Passive : TEC > 127 或 REC > 127
+Passive --> Active : TEC ≤ 127 且 REC ≤ 127
+Passive --> Off : TEC > 255
+Off --> Active : 重新初始化控制器\n或整個匯流排系統
+
+note right of Active
+  TEC：送框出錯 +，送成功 −
+  REC：收框出錯 +，收成功 −
+  （加減多少，書中未提）
+end note
+@enduml

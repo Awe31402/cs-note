@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title 只收 0x30 和 0x31：mask／filter 怎麼算（p.107–109）
+
+rectangle "|= |= 二進位（11 bit） |\n| 0x30 | 000 0011 000<b>0</b> |\n| 0x31 | 000 0011 000<b>1</b> |\n| 不同的位 | 只有最低位 |" as ids #F8FAFC
+rectangle "MASK = 111 1111 1110 = <b>0x7FE</b>\n（最低位不比，其他都要比）" as mask #FEF3C7
+rectangle "FILTER = 0x30（或 0x31，都一樣）\n→ 放行 0x30、0x31，其他全擋" as flt #DCFCE7
+rectangle "程式（DISPTEMP2）\nsetConfigMode();\nsetFilterMask(MCP2515::MASK0, false, 0x7FE);\nsetFilter(MCP2515::RXF0, false, 0x30);\nsetNormalMode();" as code #DBEAFE
+ids -down-> mask
+mask -down-> flt
+flt -down-> code
+note right of mask
+  書 p.107 兩處筆誤：
+  「A 1 in a mask bit accepts the ID bit whether it is 0 or 1」
+  → 照 Table 5.1，是 mask 0 才不管
+  「set the mask to 0x7E」→ 應為 0x7FE（程式就是 0x7FE）
+end note
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title Project 2：按鈕 → LED 亮 5 秒（p.68–72）
+
+participant "SENDER\n按鈕 @ pin 2\nINPUT_PULLUP" as s
+participant "CAN 匯流排" as bus
+participant "RECEIVER\nLED @ pin 2\n經 1 kΩ" as r
+
+s -> s : while(按鈕 == 1);  等按下\nwhile(按鈕 == 0);  等放開
+s -> bus : can_id 0x30、dlc 8、data[0] = 1
+bus -> r : readMessage() 輪詢收到
+alt data[0] == 1
+  r -> r : LED ON → delay(5000) → LED OFF
+else 其他
+  r -> r : LED OFF
+end
+note over r : delay(5000) 期間 loop() 卡住，不會去讀新訊息\n（訊息先留在 MCP2515 的緩衝區）
+@enduml

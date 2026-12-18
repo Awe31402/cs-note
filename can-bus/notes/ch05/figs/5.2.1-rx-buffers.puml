@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title MCP2515 收訊息：MAB → 遮罩／過濾 → RXB0／RXB1（對應原書 Figure 5.4，p.56–57）
+
+rectangle "匯流排上的訊息\n→ CAN 協定引擎先檢查錯誤" as in #BFDBFE
+rectangle "MAB（Message Assembly Buffer）\n第三個緩衝區：先把每個收到的訊息組好" as mab #F1F5F9
+
+package "RXB0（高優先）" #DCFCE7 {
+  rectangle "Mask 0\nFilter RXF0、RXF1" as f0
+  rectangle "RXB0" as b0
+  f0 --> b0 : 比對成功
+}
+package "RXB1（低優先）" #FEF3C7 {
+  rectangle "Mask 1\nFilter RXF2～RXF5" as f1
+  rectangle "RXB1" as b1
+  f1 --> b1 : 比對成功
+}
+in --> mab
+mab --> f0 : ① 先比 RXB0 這組
+mab --> f1 : ② 再比 RXB1 這組
+rectangle "RX0BF／RX1BF 腳：該緩衝區有有效訊息\nINT 腳：多種條件（收到、錯誤…）→ 通知 MCU\n要再查中斷原因" as pins #FEE2E2
+b0 --> pins
+b1 --> pins
+rectangle "MCU 經 SPI 讀走一個緩衝區時，\n另一個還能收新訊息或保留舊訊息" as mcu #DBEAFE
+pins --> mcu
+note right of mab
+  同時符合 RXF0 和 RXF2 → 算 RXF0
+  → 進 RXB0（只算一個 match）
+end note
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+title Error frame：從 6 位變 12 位（對應原書 Figure 3.7／3.8，p.44–45）
+
+rectangle "<b>節點 A 先發現錯誤</b>\n立刻送 Error Flag：6 個顯性 0\n（CRC 錯要等 2 bit 後才送，避開 ACK 欄位）" as a #FEE2E2
+rectangle "<b>其他節點</b>\n看到「6 個一樣的位元」＝違反規則\n→ 也送自己的 6 個顯性 0\n最晚在 A 的 6 位之後才開始" as b #FEF3C7
+rectangle "<b>線上的 Error Flag 疊成 6～12 個顯性 0</b>" as f #FECACA
+rectangle "<b>Error Delimiter：8 個隱性 1</b>\n每個節點先送第 1 個隱性位，等到整條線變隱性\n（＝大家都送完旗標），再送剩下 7 個" as d #DBEAFE
+rectangle "<b>框間距 3 bit</b> → 發送端重送原來的框" as g #DCFCE7
+rectangle "<b>最壞情況</b>：12 + 8 + 3 = 23 bit\n1 Mbps 時 23 µs 就恢復" as w #F1F5F9
+
+a -down-> b
+b -down-> f
+f -down-> d
+d -down-> g
+g -right-> w
+@enduml

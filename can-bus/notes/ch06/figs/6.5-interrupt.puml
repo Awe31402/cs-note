@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title Project 3：用 MCP2515 的 INT 腳收訊息（p.72–75）
+
+participant "SENDER" as s
+participant "MCP2515\n（RECEIVERINT 那塊）" as m
+participant "Uno pin 3\n外部中斷" as p
+participant "MyISR()" as isr
+participant "loop()" as lp
+
+s -> m : 資料框 data[0] = 1
+m -> m : 進 RXB0，設 CANINTF.RX0IF
+m -> p : INT 拉低（FALLING）
+p -> isr : attachInterrupt(…, MyISR, FALLING)
+isr -> m : getInterrupts()
+alt irq & CANINTF_RX0IF
+  isr -> m : readMessage(RXB0, &MyMsg)
+  isr -> m : clearInterrupts()
+  isr -> isr : flag = data[0]   // volatile
+end
+lp -> lp : if (flag == 1)
+lp -> lp : flag = 0；LED ON 5 秒；LED OFF
+note over isr : ISR 裡不要放 delay（p.73）\n慢的事留給 loop()
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title Bit stuffing：連續 5 個同值就插一個相反的（p.117–118，對應 Figure 7.2、7.3）
+
+rectangle "|= |= 1 |= 2 |= 3 |= 4 |= 5 |= 插 |= 6 |= 7 |\n| 原本要送 | D | D | D | D | D | | D | R |\n| 線上實際 | D | D | D | D | D | <b>R</b> | D | R |\n| 接收端拿掉後 | D | D | D | D | D | ✗ | D | R |\nD＝顯性（0）、R＝隱性（1）" as t1 #F8FAFC
+
+rectangle "|= |= 1 |= 2 |= 3 |= 4 |= 5 |= 插 |= 6 |\n| 原本要送 | R | R | R | R | R | | R |\n| 線上實際 | R | R | R | R | R | <b>D</b> | R |\n例 2：五個隱性後插一個顯性" as t2 #F8FAFC
+
+rectangle "<b>哪裡會填</b>\nSOF → 仲裁欄 → 控制欄 → 資料欄 → CRC 序列" as yes #DCFCE7
+rectangle "<b>哪裡不填（固定欄位）</b>\nCRC delimiter、ACK 欄、EOF、Interframe gap\n錯誤框、過載框也不填" as no #FEE2E2
+rectangle "<b>收到第 6 個同值</b>\n→ Stuffing Error\n（錯誤框正是故意送 6 個顯性）" as err #FEF3C7
+t1 -down-> t2
+t2 -down-> yes
+yes -right-> no
+no -right-> err
+@enduml

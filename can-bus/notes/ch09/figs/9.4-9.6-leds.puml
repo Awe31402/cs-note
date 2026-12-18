@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title Project 13（9.4）／Project 14（9.6）：Pi 控制 Uno 上的兩顆 LED
+
+participant "Raspberry Pi" as pi
+participant "CAN 匯流排" as bus
+participant "ARLEDS（Uno）\nLEDA pin 2、LEDB pin 3" as uno
+
+== Project 13：打指令（p.143–145） ==
+pi -> bus : cansend can0 100#41   （ID 0x100、'A'）
+bus -> uno : data[0] == 'A' → LEDA 亮 3 秒
+pi -> bus : cansend can0 100#42   （'B'）
+bus -> uno : data[0] == 'B' → LEDB 亮 3 秒
+
+== Project 14：Pi 上的按鈕＋Python（p.147–149） ==
+pi -> pi : RPIBUTTONS.py\nBUTTONA GPIO2、BUTTONB GPIO3\n按下並放開 → stat = b'A' 或 b'B'
+pi -> bus : can.Message(arbitration_id=100, data=stat)\n→ ID 是十進位 100 = 0x64（筆記推算）
+bus -> uno : 同一支 ARLEDS：看 data[0]，不看 ID
+note over pi, uno
+  cansend 的 "100" 是十六進位（0x100）；Python 的 100 是十進位（0x64）。
+  ARLEDS 不看 ID，所以兩種都能動。
+end note
+@enduml

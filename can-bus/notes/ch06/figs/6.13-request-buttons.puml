@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title Project 10：按 EXT／INT 向不同節點要溫度（p.109–116，照程式碼）
+
+participant "TEMPXINDISP\nEXT @ pin 2、INT @ pin 3\nI2C LCD" as d
+participant "CAN 匯流排" as bus
+participant "TEMPX\n外部溫度" as x
+participant "TEMPIN\n內部溫度" as n
+
+d -> bus : 按 EXT：ID 0x41、data[0] = 1
+bus -> x : data[0] == 1 → 回
+bus -> n : data[0] ≠ 2 → 不回
+x -> bus : ID 0x30、data[0] = 外部溫度
+bus -> d : ID 0x30 → LCD 第 1 行 "EXT: nn C"
+d -> bus : 按 INT：ID 0x41、data[0] = 2
+bus -> n : data[0] == 2 → 回
+n -> bus : ID 0x31、data[0] = 內部溫度
+bus -> d : ID 0x31 → LCD 第 1 行 "INT: nn C"
+note over d, n
+  PDL（Figure 6.52）寫 EXT 用 ID 0x41、INT 用 ID 0x42，
+  TEMPX／TEMPIN「IF ID = 1／2」；但程式兩顆鈕都用 ID 0x41，
+  TEMPX／TEMPIN 看的是 data[0]（1 或 2）。效果一樣，判斷依據不同。
+end note
+@enduml

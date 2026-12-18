@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title Project 5／6：用資料框「要」溫度（p.79–85）
+
+participant "TEMPREQ／REQBUTTON" as q
+participant "CAN 匯流排" as bus
+participant "TEMPSENSE\nLM35DZ @ A0" as t
+participant "Serial Monitor" as mon
+
+alt Project 5（TEMPREQ）
+  q -> q : 每 5 秒
+else Project 6（REQBUTTON）
+  q -> q : 等按鈕 SEND（pin 2）按下並放開
+end
+q -> bus : can_id 0x30、dlc 2、data = 'T','?'
+q -> q : 馬上 readMessage() 一次\n有就印出
+bus -> t : readMessage() 輪詢
+t -> t : data[0]=='T' && data[1]=='?' → 讀 A0、換算 °C
+t -> bus : can_id 0x30、dlc 1、data[0] = 溫度
+bus -> q : 存在 MCP2515 緩衝區
+q -> mon : "Temperature = nn"
+note over q, t
+  請求和回答都用 ID 0x30，用的是一般資料框（RTR=0），
+  不是 3.2 節的 remote frame；「要」的意思藏在資料內容 'T?' 裡
+end note
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title 模組接 Raspberry Pi 4：把電源分成 3.3 V／5 V（p.136–138，Figure 9.3、9.4）
+
+package "原本的模組" #F1F5F9 {
+  rectangle "VCC 腳" as v0
+  rectangle "MCP2515\n3.3～5 V 都可" as m0 #DBEAFE
+  rectangle "TJA1050\n只能 5 V" as t0 #FEE2E2
+  v0 --> m0
+  v0 --> t0 : 同一條電源線
+}
+package "改過的模組（本書用的方法 3）" #F1F5F9 {
+  rectangle "VCC 腳 ← Pi pin 1（3.3 V）" as v1
+  rectangle "MCP2515\n跑 3.3 V → SPI、INT 都是 3.3 V" as m1 #DBEAFE
+  rectangle "TJA1050" as t1 #FEF3C7
+  rectangle "新焊的線 NS* ← Pi pin 2（5 V）\n（焊在 TJA1050 電源腳，或 C5 一端）" as ns
+  v1 --> m1
+  ns --> t1
+  m1 .. t1 : 背面線路割斷
+}
+rectangle "其他兩種方法（書列出，沒採用）\n1. 分壓電阻降 SO、INT；Pi 輸出還要升壓到 ≥ 3.5 V（0.7 × 5 V）→ 要位準轉換模組\n2. 把 TJA1050 換成 3.3 V 的收發器（例 SN65HVD230）→ 要會焊" as alt #F8FAFC
+rectangle "注意（p.137）：TJA1050 最多吃 75 mA。\nPi 4 開機電流大，外接設備多時可能開不了機\n→ 先拔掉 TJA1050 的 5 V，開完機再接" as warn #FEE2E2
+m0 -[hidden]down- alt
+t1 -[hidden]down- warn
+@enduml

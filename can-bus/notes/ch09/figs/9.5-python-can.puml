@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title python-can 最常用的幾行（p.146–147）
+
+rectangle "<b>開匯流排</b>\nimport can\nbus = can.interface.Bus(bustype='socketcan',\n        channel='can0', bitrate=250000)" as a #DBEAFE
+rectangle "<b>做訊息</b>\nmsg = can.Message(arbitration_id=100,\n        data=[0x31,0x32,0x33,0x34,0x41],\n        is_extended_id=False)\n或 data=bytearray(b'Testing')\nmsg.dlc → 7" as b #FEF3C7
+rectangle "<b>送</b>\nbus.send(msg)\n→ 對方收到 1234A" as c #DCFCE7
+rectangle "<b>收</b>\nm = bus.recv()      會一直等\nm = bus.recv(2.0)   最多等 2 秒\nif m is None: 逾時" as d #DCFCE7
+a -right-> b
+b -right-> c
+a -down-> d
+note bottom of b
+  書上筆誤：is_extended__id（兩條底線）、can.Message((（多一個括號）、
+  print(No message received, timeout")（少一個引號）。
+  Figure 9.18 的程式寫的是正確的 is_extended_id。
+end note
+@enduml

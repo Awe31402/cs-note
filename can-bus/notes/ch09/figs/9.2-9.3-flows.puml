@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title Project 11（9.2）／Project 12（9.3）：Pi ⇄ Uno
+
+participant "Raspberry Pi\n(RPISND／RPICATCH)" as pi
+participant "CAN 匯流排\n250 kbps" as bus
+participant "Uno\n(ARCATCH／ARSND)" as uno
+
+== Project 11：Pi 送、Uno 收（p.135–141） ==
+pi -> bus : cansend can0 5a1#4142434445464748\nID 0x5A1、8 bytes = 'A'…'H'
+bus -> uno : ARCATCH：readMessage
+uno -> uno : 印 "Received"，再逐行印 data[0..7]\n→ A B C D E F G H（Figure 9.7）
+note over pi : 29-bit ID：cansend can0 000005a1#…
+
+== Project 12：Uno 送、Pi 收（p.141–143） ==
+uno -> bus : ARSND：ID 0x30、dlc 1、random(1,101)、每 2 秒
+bus -> pi : candump can0
+pi -> pi : can0  030  [1]  43\n介面  ID(hex)  [長度]  資料(hex)
+@enduml

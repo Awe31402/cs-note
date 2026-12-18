@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+skinparam sequenceArrowColor #1E40AF
+title 遠端框一問一答（原書 Figure 4.4／4.5，p.51–52）
+
+participant "Node A\n過濾值 00000000011" as a
+participant "匯流排" as bus
+participant "Node B\n過濾值 00000011111" as b
+participant "Node C\n過濾值 00000000111" as c
+
+a -> bus : Remote frame\nRTR = 1（隱性）、ID = 00000000111、沒有資料
+bus -> b : 收到 → 不接受
+bus -> c : 收到 → 接受
+c -> bus : Data frame\nID = 00000000111（同一個）、RTR = 0、帶資料
+bus -> a : Node A 收到要的資料
+note over a, c
+  兩個框用同一個 ID
+  註：書上寫「Node A sends the requested data frame」，
+  依前後文應是 Node C 送出資料框
+end note
+@enduml

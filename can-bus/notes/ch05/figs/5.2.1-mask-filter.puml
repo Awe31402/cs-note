@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title Mask／Filter 判斷規則（原書 Table 5.1，p.57）＋兩個例子（p.57–58）
+
+rectangle "|= Mask bit n |= Filter bit n |= 訊息 ID bit n |= 結果 |\n| 0 | x | x | <b>接受</b>（這一位不比） |\n| 1 | 0 | 0 | 接受 |\n| 1 | 0 | 1 | 拒絕 |\n| 1 | 1 | 0 | 拒絕 |\n| 1 | 1 | 1 | 接受 |\n每一位都通過 → 整個訊息接受" as t #F8FAFC
+
+rectangle "<b>例 1：只收 ID 1</b>\nFILTER = 000 0000 0001\nMASK  = 111 1111 1111\n→ 每一位都要一樣" as e1 #DCFCE7
+
+rectangle "<b>例 2：收書上列的 ID 1、2、3、4</b>\nID 1 = 000 0000 0001\nID 2 = 000 0000 0010\nID 3 = 000 0000 0011\nID 4 = 000 0000 0100\nMASK  = 111 1111 1000（大家一樣的位設 1）\nFILTER = 000 0000 0001（任一個 ID 都行）\n→ 只比前 8 位（都是 0）\n→ 筆記推算：實際放行 ID 0～7" as e2 #FEF3C7
+
+t -down-> e1
+t -down-> e2
+@enduml

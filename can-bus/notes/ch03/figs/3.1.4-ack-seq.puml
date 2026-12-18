@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title ACK slot 裡發生什麼（p.43）
+
+participant "發送節點" as tx
+participant "匯流排\n（Wired-AND）" as bus
+participant "接收節點 B" as b
+participant "接收節點 C" as c
+
+tx -> bus : SOF … Data、CRC（15）
+bus -> b : 收到，自己算 CRC
+bus -> c : 收到，自己算 CRC
+tx -> bus : CRC delimiter（1，隱性）
+tx -> bus : ACK slot：送隱性 1，並改成「聽」
+alt B、C 的 CRC 都對
+  b -> bus : 顯性 0
+  c -> bus : 顯性 0
+  bus --> tx : 線上是 0 → 至少一個收對\n（實際上＝全部收對）
+else 有節點 CRC 錯
+  b -> bus : 送 error frame（毀掉這框，大家都丟）
+  bus --> tx : 收到 error frame → 過一陣子重送
+else 沒人拉低（線上還是 1）
+  bus --> tx : 全部報錯／沒有接收者／線上資料壞了\n→ 過一陣子重送
+end
+tx -> bus : ACK delimiter（隱性）＋ EOF（7 個隱性）
+@enduml

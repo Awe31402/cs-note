@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam rectangleBorderColor #334155
+skinparam arrowColor #1E40AF
+skinparam packageStyle rectangle
+title Raspberry Pi 這一邊：CAN 變成網路介面 can0（p.138–139、146）
+
+rectangle "指令：cansend／candump／cangen／canplayer／canbusload\n（apt-get install can-utils）" as u #DCFCE7
+rectangle "Python：import can\nbus = can.interface.Bus(bustype='socketcan', channel='can0', bitrate=250000)\n（pip3 install python-can）" as py #DCFCE7
+rectangle "網路介面 can0\nip link set can0 up type can bitrate 250000\nip link set can0 down（改設定前）\nifconfig 看統計" as if #DBEAFE
+rectangle "/boot/config.txt\ndtoverlay=mcp2515-can0,oscillator=8000000,interrupt=25\n＋ raspi-config 打開 SPI" as dt #FEF3C7
+rectangle "SPI0：GPIO 8 CE0、9 MISO、10 MOSI、11 SCLK\nINT → GPIO 25" as spi #F1F5F9
+rectangle "MCP2515 模組（改過電源）" as m #FEE2E2
+u -down-> if
+py -down-> if
+if -down-> dt
+dt -down-> spi
+spi -down-> m
+note right of dt
+  oscillator=8000000 ↔ Arduino 的 MCP_8MHZ
+  interrupt=25 ↔ 模組 INT 接的 GPIO
+end note
+note right of if
+  第 9 章全部用 250 kbps，
+  Arduino 端也要改成 CAN_250KBPS
+end note
+@enduml
