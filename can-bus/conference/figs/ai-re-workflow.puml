@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam activityBackgroundColor #F8FAFC
+skinparam activityBorderColor #334155
+skinparam arrowColor #1E40AF
+title AI 反推 CAN 訊號的流程（CSS Electronics 影片，2026）
+
+|人|
+start
+:接上匯流排（silent mode）;
+:同時錄 **原始 CAN** ＋ **參考訊號**\n→ 同一份、照時間排好的 CSV;
+note right
+  參考訊號三選一（好到差）：
+  1. OBD-II 請求（例：每 300 ms 問一次車速）
+  2. 拍儀表板，OCR 轉成時間序列
+  3. 人手拉滑桿＋定點取樣
+end note
+|Claude Code skill（Python 腳本）|
+:**Survey**：每個 ID、每個 byte 怎麼變\n排除計數器、checksum、不相關的 ID;
+:**Correlation**：候選欄位跟參考訊號比相關性\n（先不管 scale／offset）;
+:**Bitsearch**：試遍起始位、長度、\n位元組順序、有無號;
+:**Fit**：求 scale，再求 offset;
+:輸出 **DBC**＋對照圖;
+|人|
+:DBC 載入 webCAN，畫圖驗證;
+stop
+@enduml

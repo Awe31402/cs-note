@@ -105,3 +105,11 @@
 - [x] [9.5 Using Python for CAN bus programs](notes/ch09/9.5-python-can.md)（p.146–147）
 - [x] [9.6 Project 14: Controlling LEDs using buttons](notes/ch09/9.6-project14-rpi-buttons.md)（p.147–149）
 - [x] [9.7 Project 15: 3 nodes（RPi＋2 Arduino）＋ 附錄零件表](notes/ch09/9.7-project15-three-nodes.md)（p.149–155）
+
+---
+
+## 影片／研討會隨課筆記（`conference/`）
+
+| 影片 | 筆記 | 跟本書的關係 |
+| --- | --- | --- |
+| [AI CAN Bus Reverse Engineering [Claude Code]](https://youtu.be/jQDqWuL5-nQ)（CSS Electronics，2026，31 分鐘） | [ai-can-reverse-engineering.md](conference/ai-can-reverse-engineering.md) | 書教你「自己定格式」；這支教你從真車的原始框反推別人定的格式（DBC）。接 [8.2](notes/ch08/8.2-can-bus-analyzers.md)、[9.5](notes/ch09/9.5-python-can.md) |
