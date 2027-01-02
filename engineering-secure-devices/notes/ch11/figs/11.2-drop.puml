@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title httpd 怎麼丟掉 root（p.308）
+participant "httpd 主行程" as M
+participant "kernel" as K
+participant "工作行程" as W
+M -> K : 以 root 啟動
+M -> K : 佔住 port 80（要 root 才行）
+M -> W : 開出工作行程
+W -> K : setgid()、setuid() 換成 daemon
+note over W : 之後只用 daemon 的權限處理請求\n被打穿也拿不到 root
+@enduml

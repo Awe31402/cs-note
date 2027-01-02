@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 打開一個檔案要過兩關（p.309–310）
+rectangle "程式 open(檔案)" as a #DBEAFE
+rectangle "第一關 DAC\n主人／群組／其他人" as d #FEF3C7
+rectangle "第二關 MAC（LSM hook）\nAppArmor／SELinux 的規則" as m #DCFCE7
+rectangle "打開成功" as o #F3F4F6
+rectangle "拒絕＋留紀錄" as x #FEE2E2
+a --> d
+d --> m : 過\n（root 在這關幾乎都會過）
+m --> o : 規則有寫可以
+d ..> x : 不過
+m ..> x : 規則沒寫可以\n（root 也一樣被擋）
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 第一棒的兩把金鑰放哪裡（對應原書 Figure 4-1、4-2）
+package "STM32MP1：全部燒進 fuse" #DBEAFE {
+  rectangle "fuse\n公鑰 hash（PKHTH）\n加密金鑰（EDMK）" as a1 #FEE2E2
+  rectangle "image\n公鑰＋簽章＋密文" as a2 #FFFFFF
+  rectangle "ROM：比 hash → 驗簽章 → 解密" as a3 #FFFFFF
+}
+package "i.MX：只燒公鑰 hash" #DCFCE7 {
+  rectangle "fuse\n公鑰 hash（SRK）" as b1 #FEE2E2
+  rectangle "檔案：DEK blob\n加密金鑰（封裝過）" as b4 #FEF3C7
+  rectangle "image\n公鑰＋簽章＋密文" as b2 #FFFFFF
+  rectangle "ROM：比 hash → 驗簽章\n→ 拆 DEK → 解密" as b3 #FFFFFF
+}
+a1 --> a3
+a2 --> a3
+b1 --> b3
+b4 --> b3
+b2 --> b3
+@enduml

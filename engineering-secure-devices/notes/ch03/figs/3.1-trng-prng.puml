@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 慢的真亂數餵快的假亂數（p.106–111）
+package "TRNG：真的亂，但是慢" #DCFCE7 {
+  rectangle "環形振盪器 ×N\n雜訊造成抖動" as ro #FFFFFF
+  rectangle "XOR 混合＋取樣" as x #FFFFFF
+  rectangle "健康檢查\nstartup／total failure／online" as h #FEE2E2
+}
+package "PRNG（DRBG）：算出來的，很快" #DBEAFE {
+  rectangle "內部狀態\nHash／HMAC／CTR_DRBG" as p #FFFFFF
+}
+rectangle "OS、應用程式\n金鑰、nonce、challenge" as a #FEF3C7
+ro --> x
+x --> h
+h --> p : seed（至少等於安全強度的熵）\n之後定期 reseed
+p --> a : 要多少有多少
+@enduml

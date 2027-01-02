@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title trusted key：明文只在 kernel，出來就是一包密文（對應原書 Figure 1-1）
+rectangle "硬體信任源\nTPM／OP-TEE／CAAM／DCP" as t #FEE2E2
+package "kernel（看得到明文）" #DCFCE7 {
+  rectangle "trusted key（KMK）" as k #FFFFFF
+  rectangle "encrypted key" as e #FFFFFF
+}
+package "檔案系統（只有密文）" #F3F4F6 {
+  rectangle "trustedkey.blob" as b1 #FFFFFF
+  rectangle "encryptedkey.blob" as b2 #FFFFFF
+}
+t --> k : 硬體負責包裝、拆封
+k -right-> e : 負責包裝、拆封
+k <--> b1 : 存檔 pipe／載回 load
+e <--> b2 : 存檔 pipe／載回 load
+@enduml

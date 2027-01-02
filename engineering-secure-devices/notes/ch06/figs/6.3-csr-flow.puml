@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 從硬體序號到裝置憑證（p.181–188）
+participant "裝置" as D
+participant "CA" as C
+D -> D : 產生 RSA-4096 金鑰對
+D -> D : SHA-256(CPU 序號＋Wi-Fi MAC)\n取前 4 byte → f30cf858
+D -> D : CN = 廠商序號-f30cf858
+D -> C : CSR（名字＋公鑰，用私鑰簽）
+C -> C : 驗簽章：對方真的有私鑰
+C -> D : 憑證（加上序號、有效期，CA 簽名）
+note over D,C : 私鑰從頭到尾沒有離開裝置
+@enduml

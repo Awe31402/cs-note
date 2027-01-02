@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title A/B 更新：新版寫到沒在用的那一邊（對應原書 Figure 9-2）
+rectangle "Bootloader\n看標記決定開哪邊" as b #FEF3C7
+rectangle "A（正在用，v1）\nkernel＋rootfs＋更新程式" as a #DCFCE7
+rectangle "B（沒在用）\n寫入 v2" as c #DBEAFE
+rectangle "使用者資料\n更新時不動" as u #F3F4F6
+b --> a : 現在開這邊
+a --> c : ① 下載、驗章、寫入
+a ..> b : ② 標記改成 B，重開機
+b ..> c : ③ 下次開 B\n開不起來就回 A
+a --> u
+c ..> u
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 系統照跑，背景換另一邊（p.181–188）
+participant "bundle-update.sh" as U
+participant "kernel\n（keyring、dm-crypt）" as K
+participant "沒在用的那邊" as O
+participant "U-Boot 變數" as B
+U -> U : 看現在用 b → 目標是 a
+U -> U : 驗 rootfs 包簽章
+U -> U : fitimage_a 放進 /boot
+U -> K : 建 /dev/mapper/root_a
+U -> O : 格式化
+U -> K : 用 logon 金鑰解開更新包
+K -> O : 解壓縮，寫進 root_a
+U -> B : ab_selector = a（最後一步）
+note over B : 這行之前斷電，都還是開 b
+@enduml

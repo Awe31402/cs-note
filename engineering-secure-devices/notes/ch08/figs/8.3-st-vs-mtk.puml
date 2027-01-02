@@ -1,0 +1,32 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 兩塊板子的開機鏈對照
+package "書：STM32MP157F" #DBEAFE {
+  rectangle "ROM：ECDSA 驗 BL2\n公鑰 hash 在 OTP" as a1 #FFFFFF
+  rectangle "TF-A BL2：驗 FIP\nTRUSTED_BOARD_BOOT=1" as a2 #FFFFFF
+  rectangle "OP-TEE（BL32）\nU-Boot（BL33）" as a3 #FFFFFF
+  rectangle "U-Boot：驗 FIT 的 configuration" as a4 #FFFFFF
+  rectangle "Linux" as a5 #FFFFFF
+}
+package "本板：MT8189" #DCFCE7 {
+  rectangle "ROM：SBC 驗 BL2\n（沒燒 eFuse，沒開）" as b1 #FEE2E2
+  rectangle "TF-A BL2：驗 FIP\n（secure-boot 開關，可開）" as b2 #FFFFFF
+  rectangle "BL31、OP-TEE、U-Boot" as b3 #FFFFFF
+  rectangle "U-Boot：驗 FIT，RSA-3072\n（可開）" as b4 #FFFFFF
+  rectangle "Linux" as b5 #FFFFFF
+}
+a1 --> a2
+a2 --> a3
+a3 --> a4
+a4 --> a5
+b1 --> b2
+b2 --> b3
+b3 --> b4
+b4 --> b5
+@enduml

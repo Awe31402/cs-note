@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 防拆系統：斷電了也要醒著（對應原書 Figure A-1）
+package "CPU" #F9FAFB {
+  package "一般區（主電源）" #DBEAFE {
+    rectangle "Linux" as l #FFFFFF
+    rectangle "監督者：TF-A／OP-TEE" as s #FFFFFF
+  }
+  package "電池區（一直有電）" #FEE2E2 {
+    rectangle "哨兵暫存器\n值不對＝被拆過" as w #FFFFFF
+    rectangle "主金鑰\n被拆就清成 0" as k #FFFFFF
+  }
+}
+rectangle "外殼開關、導線網" as o #FEF3C7
+rectangle "電壓、溫度、時脈監控" as i #FEF3C7
+rectangle "防拆電池" as b #DCFCE7
+l --> s
+s --> w
+o --> w
+i --> w
+b --> k
+w --> k : 觸發時清掉
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 安全開機鏈：每一棒驗下一棒（對應原書 Figure 8-3、8-4）
+rectangle "OTP／eFuse\n第一把公鑰的 hash" as o #FEE2E2
+rectangle "Boot ROM\n改不了的硬體" as r #DCFCE7
+rectangle "FSBL\n帶著 SSBL 的公鑰" as f #DBEAFE
+rectangle "SSBL\n帶著 kernel 的公鑰" as s #DBEAFE
+rectangle "OS kernel\n可以再帶模組的公鑰" as k #DBEAFE
+rectangle "停止開機" as x #FEE2E2
+o --> r
+r --> f : 驗簽章，過了才跑
+f --> s : 驗
+s --> k : 驗
+r ..> x : 任何一步失敗
+f ..> x
+s ..> x
+@enduml

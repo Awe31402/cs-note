@@ -1,0 +1,23 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title NXP i.MX 的連環解密（對應原書 Figure 5-1）
+rectangle "OTPMK\n燒在 OTP 的主金鑰" as o #FEE2E2
+rectangle "DEK BLOB\n被加密的資料金鑰（放 flash）" as b #DBEAFE
+rectangle "加密的應用資料（放 flash）" as d #DBEAFE
+package "CAAM：硬體加密模組" #DCFCE7 {
+  rectangle "解出 DEK" as x #FFFFFF
+  rectangle "用 DEK 解資料" as y #FFFFFF
+}
+rectangle "明文資料" as p #FEF3C7
+o --> x
+b --> x
+x --> y : DEK 不離開模組
+d --> y
+y --> p
+@enduml

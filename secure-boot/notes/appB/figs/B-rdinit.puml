@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 改一個變數，就能偷到金鑰（p.217–224）
+participant "攻擊者\n（已有 root 或序列埠）" as A
+participant "U-Boot 變數\n沒簽章、沒加密" as E
+participant "kernel\n有簽章，沒被改" as K
+participant "initramfs\n裡面有金鑰檔" as I
+A -> E : fw_setenv kernelargs 'rdinit=/bin/sh'
+E -> K : 下次開機，參數帶進去
+K -> I : 不跑 init，改跑 shell
+I -> A : 給你一個 shell
+A -> I : cat /etc/rootfs.key
+note over K : 簽章完全正確\n但行為被參數改掉了
+@enduml

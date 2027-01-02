@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 還原原廠的步驟（p.128–143）
+start
+:掛 factory 分區（唯讀）;
+:檔案都在嗎？rootfs 包簽章對嗎？;
+if (通過？) then (對)
+  :重做 boot 分區\n放 fitimage（需要時接上 dek）;
+  :產生**新的** rootfs 金鑰，封裝後存到 boot;
+  :重切分區表\n不動 boot 和 factory;
+  :建加密分區 → 格式化 → 倒進 rootfs 包;
+  :清掉 data、修 fstab;
+  :bootmode = normal，重開;
+  stop
+else (不對)
+  :停住，什麼都還沒動;
+  stop
+endif
+@enduml

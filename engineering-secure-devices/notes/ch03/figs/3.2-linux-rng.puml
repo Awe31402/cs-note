@@ -1,0 +1,29 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 亂數從硬體走到 Python（p.112–118）
+rectangle "硬體 TRNG" as h #DCFCE7
+rectangle "hw_random 框架\n/dev/hwrng" as w #DBEAFE
+rectangle "其他來源\n磁碟、鍵盤滑鼠、裝置初始化資料" as o #F3F4F6
+package "Linux RNG" #DBEAFE {
+  rectangle "熵池 256 bit\nBLAKE2s" as p #FFFFFF
+  rectangle "ChaCha20 PRNG" as c #FFFFFF
+}
+rectangle "/dev/random、getrandom()\n種子沒好就等" as r #FEF3C7
+rectangle "/dev/urandom\n不等" as u #FEF3C7
+rectangle "Python secrets（對）" as s #DCFCE7
+rectangle "Python random（錯）\nMersenne Twister" as b #FEE2E2
+h --> w
+w --> p : add_hwgenerator_randomness
+o --> p
+p --> c
+c --> r
+c --> u
+r --> s
+u -[hidden]-> b
+@enduml

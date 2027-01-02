@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName "Noto Sans CJK TC"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam arrowColor #1E40AF
+skinparam sequenceArrowColor #1E40AF
+title 第一次開機，自己把 rootfs 蓋好（對應原書 Figure 2-5）
+package "工廠燒進去的" #DBEAFE {
+  rectangle "bootloader（簽章）" as b #FFFFFF
+  rectangle "fitimage（簽章＋加密）\n裡面有 rootfs 包的金鑰" as f #FFFFFF
+  rectangle "rootfs.tar.zip.enc＋簽章" as r #FFFFFF
+}
+package "第一次開機時，裝置自己做" #DCFCE7 {
+  rectangle "① 驗 rootfs 包的簽章" as s1 #FFFFFF
+  rectangle "② 產生新金鑰（每台不同）" as s2 #FFFFFF
+  rectangle "③ 建加密分區" as s3 #FFFFFF
+  rectangle "④ 解開 rootfs 包，放進去" as s4 #FFFFFF
+}
+b --> f
+f --> s1
+r --> s1
+s1 --> s2
+s2 --> s3
+s3 --> s4
+@enduml
