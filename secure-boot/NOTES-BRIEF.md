@@ -47,5 +47,5 @@
 7. `### 延伸資源` — 原書提及之開源專案與工具
 
 **檔案產出**：
-- `/home/awe/disk/cs-note/secure-boot/reading-notes.md`（完整導讀摘要，約 1300 行 Markdown）
-- `/home/awe/disk/cs-note/secure-boot/NOTES-BRIEF.md`（規格與製作準則）
+- 舊的單檔筆記已在 2027-01-02 刪除；現在的筆記從 `/home/awe/disk/mtk-iot-yocto/cs-note/secure-boot/README.md` 看起，規格改用 `notes/BRIEF.md`
+- `/home/awe/disk/mtk-iot-yocto/cs-note/secure-boot/NOTES-BRIEF.md`（規格與製作準則）
