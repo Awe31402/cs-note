@@ -30,7 +30,7 @@
 
 - 第 1～4、6、7 節只寫**書裡有的**：《Secure Boot Encryption with Linux》的 PDF。自己補的要標「筆記補充」或「我推的」。
 - 第 5 節「本板對照」來自 `/home/awe/disk/mtk-iot-yocto/yocto-notes/`，要寫出檔案。沒測過就寫沒測過。
-- **不要拿舊的 `reading-notes.md` 當來源**：用程式檢查 51 句「原文引用」，47 句在書裡找不到、或頁碼不對。
+- **不要拿舊的 `reading-notes.md`（已刪，只在 git 歷史）當來源**：用程式檢查 51 句「原文引用」，47 句在書裡找不到、或頁碼不對。
 - `yocto-notes/secure-devices-notes/` 裡**本板**的數字可以用；寫「書」的數字和頁碼有些不對，要回書上查。
 - 涵蓋第 1～4 章和附錄 A、B。
 - 頁碼：跟 PDF 頁次差 16～20，每章不同，以書上印的數字為準。
